@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Playfield texture detail
+
+The bumper comparison exposed broad floors stretching each painted texel over several game pixels. Ice Cap’s lower snow and raised shelf now use 1024-pixel tiles. Egg Fleet’s steel deck and Aquarium Park’s inlaid flagstones use 512. The existing camera, UV scale, CRT and quiet Green Hill grass are still the reference. See [theme identity](THEME_IDENTITY.md#close-camera-playfield-textures).
+
 ## Weather in the Atmosphere Lab — 2026-11-28
 
 The Weather tab mixes nineteen effects on any registered theme. Alex wanted

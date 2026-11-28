@@ -175,7 +175,10 @@ func texture_evidence() -> Array[Dictionary]:
   if DirAccess.dir_exists_absolute(directory.path_join(subdirectory)):
    directory = directory.path_join(subdirectory)
    break
- for path: String in png_paths(directory):
+ var paths := png_paths(directory)
+ var dreamcast := "res://assets/textures/dreamcast/".path_join(receipt.theme)
+ if DirAccess.dir_exists_absolute(dreamcast): paths.append_array(png_paths(dreamcast))
+ for path: String in paths:
   var digest := image_digest(Image.load_from_file(ProjectSettings.globalize_path(path)))
   if textures.has(digest):
    matches.append({"source": path, "source_sha256": FileAccess.get_sha256(path),

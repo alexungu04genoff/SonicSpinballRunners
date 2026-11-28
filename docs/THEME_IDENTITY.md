@@ -1,5 +1,11 @@
 # Theme identity: one imaginary SEGA game
 
+## Close-camera playfield textures
+
+Ice Cap uses 1024 × 1024 albedos for its lower snowfield and raised shelf. Broken wind ridges outline the snow, and fine fractures catch light inside the larger ice plates. Egg Fleet’s main deck and Aquarium Park’s garden paving use 512 × 512 albedos. The steel has two-sided stamped treads, fasteners and recessed panel lips. The paving follows the existing grout, cobalt inlays and red trim.
+
+These four surfaces showed the greatest magnification in the six-theme floor comparison. Their tile repeats, material response and CRT use the established settings. The artwork is painted offline. Run `experiments/terrain_detail/generate.gd` with Godot’s OpenGL Compatibility renderer after any older texture study that regenerates these four PNGs. The optional `--output=` argument selects a review directory.
+
 ## Current art scope — 2026-11-21
 
 The five base-game stages are Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park. Their [terrain ramps and Loops](LOOP_WORKSHOP.md) carry the local construction into the shot. Casino Night uses printed cards in a pinball cabinet, Ice Cap has an upright crystal face, Rooftop Run has a cut-stone arch, and Aquarium Park has a timber bridge. Earlier comparison sheets below preserve their original roster.

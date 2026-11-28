@@ -7,6 +7,7 @@ const NORMAL_STRENGTH := {"1-mixed-floor":.65,"2A-red-gold-studs":.60,"3B":.55,"
 static var textures: Dictionary = {}
 
 static func texture(id: String) -> Texture2D:
+ if id == "1-mixed-floor": return preload("res://assets/textures/dreamcast/aquarium_park/selected/1-mixed-floor.png")
  if not textures.has(id):
   if OS.has_feature("editor"):
    var image := Image.load_from_file(DIRECTORY+id+".png")

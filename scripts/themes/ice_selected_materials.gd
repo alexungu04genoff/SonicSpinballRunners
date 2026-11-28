@@ -7,6 +7,8 @@ const NORMAL_STRENGTH := {"1A": .45, "2B": .4, "3A": .65, "5A": .35, "6A": .4, "
 static var textures: Dictionary = {}
 
 static func texture(id: String) -> Texture2D:
+ if id == "1A": return preload("res://assets/textures/dreamcast/ice_cap/selected/1A.png")
+ if id == "5A": return preload("res://assets/textures/dreamcast/ice_cap/selected/5A.png")
  if not textures.has(id):
   if OS.has_feature("editor"):
    # Embed current source pixels in authoring bakes, without stale import caches.
