@@ -1,0 +1,72 @@
+{
+  "game": "Sonic Runners (2015), version 2.0.3",
+  "owner": "SEGA / Sonic Team",
+  "source_url": "https://github.com/F121Live/SonicRunners-Archive/releases/tag/2.0.3",
+  "archive_url": "https://github.com/F121Live/SonicRunners-Archive/releases/download/2.0.3/SonicRunners_203.zip",
+  "archive_member": "assets/2.0.3_049/sound/Android/se_runners.acb",
+  "bank_sha256": "dde3822a5ac320c7382d7317776f78f42b844c4f6397a78530282e4ce8321334",
+  "decoder": "vgmstream r2168, -i (one-shot, no loop), original 32000 Hz mono PCM16",
+  "clips": [
+    {
+      "file": "ring_a.wav",
+      "stream_index": 90,
+      "original_cue": "obj_ring",
+      "sha256": "df848355a192ff59997eb78a0c65a39cbb7434bb74df1bf20b154a904a441a46"
+    },
+    {
+      "file": "ring_b.wav",
+      "stream_index": 91,
+      "original_cue": "obj_ring",
+      "sha256": "2e8541c4d3bff0c30acbee1abc2cf6684eaef1d74900d1b05ae6806db099789a"
+    },
+    {
+      "file": "enemy.wav",
+      "stream_index": 127,
+      "original_cue": "enm_dead",
+      "sha256": "a003a5dce750387af12eba61152fad1d0b9a192d1e5864c91b7cdd0bf5993703"
+    },
+    {
+      "file": "bumper.wav",
+      "stream_index": 129,
+      "original_cue": "enm_metal_hit",
+      "sha256": "4e5b8b644bd7206159c764297e9232116e973ded2b9b46c132548b011440ae83"
+    },
+    {
+      "file": "score.wav",
+      "stream_index": 23,
+      "original_cue": "sys_result_count",
+      "sha256": "be1858e9f4a41015ceb334f4c3590ffc0447980f1b953f9b35eaf9d3b824e88d"
+    },
+    {
+      "file": "feature.wav",
+      "stream_index": 24,
+      "original_cue": "sys_result_decide",
+      "sha256": "0aabd5ceaa2bbe042c5983754815e45e9bd0c70664b0efa0a39e3ddeb77a83c6"
+    },
+    {
+      "file": "unlock.wav",
+      "stream_index": 93,
+      "original_cue": "obj_superring",
+      "sha256": "9daeb81e25c6cdda85bd370f063154ba3d7441a544379a5dd70ff67982885164"
+    },
+    {
+      "file": "drain.wav",
+      "stream_index": 32,
+      "original_cue": "boss_failed; sys_retry",
+      "sha256": "18217f3f1308751f119ec01d6d7c656a2235c27aade0ac968c433b3665cbe20e"
+    },
+    {
+      "file": "act.wav",
+      "stream_index": 94,
+      "original_cue": "obj_checkpoint",
+      "sha256": "34eecbe11cad9558bc63546f96bc16a557adab1d384b671fee99e89329e7af7e"
+    },
+    {
+      "file": "win.wav",
+      "stream_index": 26,
+      "original_cue": "sys_clear; sys_dailychallenge",
+      "sha256": "4936c0b065c3284b91aa62b37b0234201f0149a179b898abe40698b1ec75534d"
+    }
+  ],
+  "processing": "Original PCM; score.wav has 4 ms fades at both edges. Runtime controls levels."
+}

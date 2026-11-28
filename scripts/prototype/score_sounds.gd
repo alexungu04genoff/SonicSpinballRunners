@@ -1,61 +1,99 @@
 extends Node
-## Short original synthesized cues. Presentation consumes score/state, never awards it.
+## Sonic Runners one-shots. Presentation consumes score/state, never awards it.
+const CUES := {
+ "ring": preload("res://assets/audio/runners/ring_a.wav"),
+ "ring_b": preload("res://assets/audio/runners/ring_b.wav"),
+ "enemy": preload("res://assets/audio/runners/enemy.wav"),
+ "bumper": preload("res://assets/audio/runners/bumper.wav"),
+ "score": preload("res://assets/audio/runners/score.wav"),
+ "feature": preload("res://assets/audio/runners/feature.wav"),
+ "unlock": preload("res://assets/audio/runners/unlock.wav"),
+ "drain": preload("res://assets/audio/runners/drain.wav"),
+ "act": preload("res://assets/audio/runners/act.wav"),
+ "win": preload("res://assets/audio/runners/win.wav"),
+}
+const COOLDOWNS := {"ring": 65, "enemy": 80, "bumper": 65, "score": 100, "feature": 120}
+const LEVELS := {"ring": -18.0, "ring_b": -18.0, "enemy": -14.0, "bumper": -20.0,
+ "score": -25.0, "feature": -19.0, "unlock": -16.0, "drain": -18.0, "act": -17.0, "win": -17.0}
 var game: Node
-var enabled := true
+var enabled := true:
+ set(value):
+  enabled = value
+  if not enabled:
+   for player: AudioStreamPlayer in players: player.stop()
+   if is_instance_valid(status_player): status_player.stop()
 var players: Array[AudioStreamPlayer] = []
-var cues: Dictionary = {}
-var last_tick := -1000
+var status_player: AudioStreamPlayer
+var last_ticks: Dictionary = {}
+var next_voice := 0
+var next_ring := false
 var previous_unlocked := false
 var previous_ball := 1
 var previous_act := 0
+var completed := false
 
 func _ready() -> void:
  process_mode = Node.PROCESS_MODE_ALWAYS
- for i in 4:
+ for i in 8:
   var player := AudioStreamPlayer.new()
-  player.volume_db = -18.0
+  player.process_mode = Node.PROCESS_MODE_PAUSABLE
   add_child(player)
   players.append(player)
- for entry: Array in [["ring", 880.0, 0.08], ["bumper", 220.0, 0.1], ["feature", 660.0, 0.22], ["unlock", 1046.5, 0.35], ["drain", 146.8, 0.24], ["act", 784.0, 0.3]]:
-  cues[entry[0]] = _tone(float(entry[1]), float(entry[2]))
+ # Run results pause the tree; their cue must still play to completion.
+ status_player = AudioStreamPlayer.new()
+ add_child(status_player)
+ previous_unlocked = game.exit_unlocked
+ previous_ball = game.ball_number
+ previous_act = game.active_sequence
  if is_instance_valid(game.scorecraft): game.scorecraft.score_awarded.connect(_on_award)
- game.completed.connect(func(result: Dictionary): _play("unlock" if result.won else "drain"))
+ game.completed.connect(_on_completed)
 
-func _tone(frequency: float, duration: float) -> AudioStreamWAV:
- var stream := AudioStreamWAV.new()
- stream.format = AudioStreamWAV.FORMAT_16_BITS
- stream.mix_rate = 22050
- var samples := int(duration * stream.mix_rate)
- var bytes := PackedByteArray()
- bytes.resize(samples * 2)
- for i in samples:
-  var time := float(i) / stream.mix_rate
-  var envelope := minf(time / 0.005, 1.0) * pow(1.0 - float(i) / samples, 2.0)
-  var value := (sin(TAU * frequency * time) + 0.2 * sin(TAU * frequency * 2.0 * time)) * envelope
-  bytes.encode_s16(i * 2, int(value * 18000))
- stream.data = bytes
- return stream
-
-func _play(cue: String) -> void:
+func _play(cue: String, status := false) -> void:
  if not enabled: return
- var player: AudioStreamPlayer = players[0]
- for candidate: AudioStreamPlayer in players:
-  if not candidate.playing: player = candidate; break
- player.stream = cues[cue]
+ var now := Time.get_ticks_msec()
+ if now - int(last_ticks.get(cue, -10000)) < int(COOLDOWNS.get(cue, 0)): return
+ last_ticks[cue] = now
+ if cue == "ring":
+  cue = "ring_b" if next_ring else "ring"
+  next_ring = not next_ring
+ var player := status_player
+ if not status:
+  player = players[next_voice]
+  for offset in players.size():
+   var index := (next_voice + offset) % players.size()
+   if not players[index].playing:
+    player = players[index]
+    next_voice = index
+    break
+  next_voice = (next_voice + 1) % players.size()
+ player.stream = CUES[cue]
+ player.volume_db = LEVELS[cue]
  player.play()
 
 func _on_award(details: Dictionary) -> void:
- if details.kind in ["ring_rack", "switch_bank", "spinner_goal", "lane_set"]:
-  _play("feature")
- elif Time.get_ticks_msec() - last_tick > 65:
-  last_tick = Time.get_ticks_msec()
-  _play("ring" if details.kind == "ring" else "bumper")
+ if completed or not game.started or game.closing or game.drafting or get_tree().paused: return
+ if is_instance_valid(game.transfer): return
+ match String(details.kind):
+  "ring": _play("ring")
+  "enemy": _play("enemy")
+  "bumper": _play("bumper")
+  "ring_rack", "switch_bank", "spinner_goal", "lane_set", "loop": _play("feature")
+  _: _play("score")
+
+func _on_completed(result: Dictionary) -> void:
+ if completed or game.closing: return
+ completed = true
+ for player: AudioStreamPlayer in players: player.stop()
+ _play("win" if result.won else "drain", true)
 
 func _process(_delta: float) -> void:
- if not game.started or game.closing: return
- if game.exit_unlocked and not previous_unlocked: _play("unlock")
- if game.ball_number > previous_ball: _play("drain")
- if game.active_sequence > previous_act: _play("act")
+ if completed or not game.started or game.closing or get_tree().paused: return
+ if game.ball_number > previous_ball:
+  _play("drain", true)
+ elif game.active_sequence > previous_act:
+  _play("act", true)
+ elif game.exit_unlocked and not previous_unlocked:
+  _play("unlock", true)
  previous_unlocked = game.exit_unlocked
  previous_ball = game.ball_number
  previous_act = game.active_sequence

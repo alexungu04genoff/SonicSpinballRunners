@@ -2,7 +2,7 @@
 
 ## Gameplay sound effects — 2026-11-28
 
-**Confirmed direction:** Alex approves using Sonic Runners sound effects for Ring collection, enemy interactions, scoring and similar gameplay feedback. Specific clips and mixing remain implementation choices; this records the approved source direction, not completed audio integration.
+**Confirmed and implemented:** Prototype and editor Play Act use original Sonic Runners sound effects for Rings, enemy destruction, bumper impacts, scoring ticks, feature completion, Goal readiness, Ball retries, Act entry and victory. The existing Scoring sounds option controls playback. Per-cue cooldowns and a bounded voice pool limit bursts; run-state cues have a separate voice. Audio only observes scoring and run state. Mixing remains provisional pending listening in normal play. [Clip sources, mapping and reproduction](RUNNERS_AUDIO.md).
 
 ## Big decor
 
