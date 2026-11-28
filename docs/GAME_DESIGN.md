@@ -1,5 +1,9 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Gameplay sound effects — 2026-11-28
+
+**Confirmed direction:** Alex approves using Sonic Runners sound effects for Ring collection, enemy interactions, scoring and similar gameplay feedback. Specific clips and mixing remain implementation choices; this records the approved source direction, not completed audio integration.
+
 ## Big decor
 
 The Act editor offers Small, Medium, Big and Landmark slots. Big props have individually authored proportions in each theme. The editor draws their top-down footprints and Play Act uses the preview theme. Existing Acts keep the saved `large` slot type, positions, rotations and variant selections.
