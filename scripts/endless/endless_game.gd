@@ -589,6 +589,10 @@ func _blend_lighting(from_zone: int, to_zone: int, weight: float) -> void:
  var after = backgrounds[to_zone].layer.atmosphere
  var fog := preload("res://scripts/atmosphere/directional_fog.gd")
  fog.apply(presentation.camera, fog.blend(before.values, after.values, weight))
+ var weather := preload("res://scripts/atmosphere/weather.gd")
+ var weather_values := weather.mix_values(before.values, after.values, weight)
+ weather.apply_surface(presentation.camera, weather_values)
+ weather.apply_air(_composite_view, weather_values)
  var light: DirectionalLight3D = presentation._key_light
  light.quaternion = before.lighting.quaternion.slerp(after.lighting.quaternion, weight)
  for property: String in ["light_color", "light_energy", "light_specular", "light_angular_distance", "shadow_blur", "shadow_opacity", "shadow_bias", "shadow_normal_bias", "directional_shadow_max_distance"]:

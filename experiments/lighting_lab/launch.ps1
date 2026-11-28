@@ -3,7 +3,8 @@ param(
     [string]$GodotPath,
     [ValidateSet('Forward', 'Mobile', 'Angle')]
     [string]$Renderer = 'Forward',
-    [ValidateSet('green_hill', 'rooftop_run', 'casino_night', 'ice_cap', 'aquarium_park')]
+    # The shared theme registry in the Lab resolves installed stage IDs.
+    [ValidatePattern('^[a-z][a-z0-9_]*$')]
     [string]$Theme = 'green_hill',
     [string]$Act = 'res://data/acts/Authored/First Try Smooth Decor.tres'
 )

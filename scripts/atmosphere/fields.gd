@@ -34,6 +34,7 @@ const GROUPS := {
   ["Saturation", "env/adjustment_saturation", "number", 0.0, 2.0, 0.01],
  ],
  "Sky": [],
+ "Weather": preload("res://scripts/atmosphere/weather.gd").FIELDS,
  "Palette": [],
  "Hue": [],
  "Glow & Fog": [

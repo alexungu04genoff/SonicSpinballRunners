@@ -1,5 +1,25 @@
 # Lighting Lab — Atmosphere authoring
 
+## Weather
+
+Open **Weather** for any theme. Each slider runs from zero to full strength.
+Combine rain, puddle ripples and thunder for a storm, or mix underwater
+caustics, bubbles and shafts of light. Cloud shadows, passing birds and ships,
+aurora, snow, heat shimmer, mist, leaves, petals, paper scraps, fireflies,
+embers and ash can each be used on their own.
+
+**Show original atmosphere** compares the draft with the authored look.
+**Play Prototype** carries unsaved weather with the selected Act and theme.
+Use **Save Variant** in the variant controls to keep the mix for future runs.
+Existing variants default to zero for every new effect. Selected intensities
+fade between Zones as the camera crosses their boundary.
+
+Clouds, shadows, caustics and ripples use scene depth. Airborne marks share
+one animated world pass before the retro display. Thunder plays a delayed
+rumble after a single flash. The renderer allocates weather passes on first
+use and hides them at zero strength. Weather has no collision or particle
+simulation.
+
 **Production variants (2026-11-01):** Named Theme atmospheres, weights, editable Default appearances, independent terrain-category/background/foliage/neon hue controls and deterministic Zone selection are now available in the same Lab. Default keeps its fixed name and entry; Show original atmosphere retains the authored comparison. See [Atmosphere Variants](ATMOSPHERE_VARIANTS.md). Older lab-only ownership statements below describe the initial authoring pass.
 
 **Renderer update — 2026-11-01:** Production gameplay and editors now also default to Forward+/Vulkan. Earlier statements below about unchanged production defaults describe the original lab rollout. Saved atmosphere presets remain lab-only.

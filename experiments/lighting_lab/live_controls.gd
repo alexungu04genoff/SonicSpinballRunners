@@ -7,6 +7,7 @@ const LightingLooks := preload("res://scripts/atmosphere/lighting_looks.gd")
 const Fields := preload("res://scripts/atmosphere/fields.gd")
 const ColorRanges := preload("res://scripts/atmosphere/color_ranges.gd")
 const DirectionalFog := preload("res://scripts/atmosphere/directional_fog.gd")
+const Weather := preload("res://scripts/atmosphere/weather.gd")
 const FogView := preload("res://experiments/lighting_lab/fog_view.gd")
 const RenderingOptions := preload("res://scripts/rendering_options.gd")
 const GROUPS := Fields.GROUPS
@@ -181,6 +182,11 @@ func _build_ui() -> void:
   controls.size_flags_horizontal = Control.SIZE_EXPAND_FILL
   controls.add_theme_constant_override("separation", 8)
   scroll.add_child(controls)
+  if group == "Weather":
+   var note := Label.new()
+   note.text = "Mix effects by strength. Zero switches an effect off. Lightning has a delayed thunder roll."
+   note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+   controls.add_child(note)
   if group == "Glow & Fog":
    var note := Label.new()
    note.text = "Enable Glow for screen halos. Lower Tight halo and raise Wide / soft or Diffuse for a softer look. Emission controls the source; Glow intensity controls the halo. Retro adds its own phosphor halo."
@@ -631,6 +637,7 @@ func _bind_palette() -> void:
    number.allow_lesser = false
 
 func _read_value(key: String) -> Variant:
+ if key.begins_with("weather/"): return 0.0
  if key in [Fields.CAST_LEVELS, Fields.NativeSSAO.LEVELS_KEY]: return 0
  if key == Fields.NativeSSAO.KEY: return Fields.NativeSSAO.DEFAULT_GAIN
  if key == Fields.NativeSSAO.RADIUS_KEY: return Fields.NativeSSAO.REFERENCE_RADIUS
@@ -709,13 +716,15 @@ func _fit_fog_to_view() -> void:
 
 func _apply(source: Dictionary) -> void:
  DirectionalFog.apply(game.presentation.camera, source)
+ Weather.apply_surface(game.presentation.camera, source)
+ Weather.apply_air(game.view, source, true)
  game.terrain_shadows.cast_levels = source.get(Fields.CAST_LEVELS, 0)
  var contact_curve := Vector3(source[Fields.NativeSSAO.KEY], source[Fields.NativeSSAO.RADIUS_KEY], source[Fields.NativeSSAO.CONTRAST_KEY])
  game.terrain_shadows.configure_contact(game.presentation._world_environment.environment, source[Fields.NativeSSAO.LEVELS_KEY], contact_curve)
  sync_fog_controls()
  for key: String in source:
   if key in [Fields.LEGACY_SHADOW_MODE, Fields.CAST_LEVELS]: continue
-  if key.begins_with("directional_fog/") or key.begins_with("ssao/"): continue
+  if key.begins_with("directional_fog/") or key.begins_with("ssao/") or key.begins_with("weather/"): continue
   if key.begins_with("palette/") or key.begins_with("hue/") or key.begins_with("saturation/") or key.begins_with("override/") or key.begins_with("brightness/") or key.begins_with("ranges/") or key.begins_with("stack/") or key.begins_with("link/"): continue
   if key == "emission": emission.apply(float(source[key]))
   elif key == "surface_halo_spread": continue # Applied with the bound material controls below.

@@ -1,0 +1,50 @@
+extends CanvasLayer
+## No per-frame script or particle nodes. A storm owns a timer and one audio voice.
+var material := ShaderMaterial.new()
+var interval: Timer
+var rumble: AudioStreamPlayer
+var strike: Tween
+var strength := 0.0
+var intervals := RandomNumberGenerator.new()
+
+func _ready() -> void:
+ var copy := BackBufferCopy.new()
+ copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+ add_child(copy)
+ var rect := ColorRect.new()
+ rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ material.shader = preload("res://scripts/atmosphere/weather_air.gdshader")
+ rect.material = material
+ add_child(rect)
+ rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func set_storm(value: float) -> void:
+ if is_equal_approx(strength, value): return
+ strength = value
+ if strength <= 0.0:
+  if interval != null: interval.stop()
+  if strike != null: strike.kill()
+  if rumble != null: rumble.stop()
+  material.set_shader_parameter("flash", 0.0)
+  return
+ if interval == null:
+  interval = Timer.new()
+  interval.one_shot = true
+  add_child(interval)
+  interval.timeout.connect(lightning)
+  rumble = AudioStreamPlayer.new()
+  rumble.stream = preload("res://assets/audio/atmosphere_thunder.tres")
+  add_child(rumble)
+ rumble.volume_db = linear_to_db(strength * .36)
+ if interval.is_stopped(): interval.start(1.4)
+
+func lightning() -> void:
+ if strength <= 0.0: return
+ material.set_shader_parameter("bolt_seed",float(intervals.randi_range(0,2047)))
+ if strike != null: strike.kill()
+ strike = create_tween()
+ strike.tween_property(material, "shader_parameter/flash", 1.0, .08).from(0.0)
+ strike.tween_property(material, "shader_parameter/flash", 0.0, .55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+ strike.tween_interval(.55)
+ strike.tween_callback(rumble.play)
+ interval.start(intervals.randf_range(9.0, 15.0))

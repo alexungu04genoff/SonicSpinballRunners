@@ -31,6 +31,19 @@ func run() -> void:
  root.add_child(lab)
  for frame in 6: await process_frame
  var controls: CanvasLayer = lab.lighting_controls
+ var weather := preload("res://scripts/atmosphere/weather.gd")
+ var fields := preload("res://scripts/atmosphere/fields.gd")
+ for theme: String in lab.ThemeRegistry.IDS:
+  check(fields.valid_values(theme, {"weather/rain":0.65,"weather/clouds":0.4}) and not fields.valid_values(theme, {"weather/snow":1.2}), "Weather strengths are bounded for "+theme)
+ check(lab.view.get_node_or_null("WeatherAir") == null and lab.presentation.camera.get_node_or_null("WeatherSurface") == null, "An unedited atmosphere allocates no weather passes")
+ controls.widgets["weather/rain"].value = 0.65
+ controls.widgets["weather/clouds"].value = 0.4
+ check(lab.view.get_node("WeatherAir").visible and lab.presentation.camera.get_node("WeatherSurface").visible, "Weather controls enable both Lab layers")
+ controls.compare.button_pressed = true
+ check(not lab.view.get_node("WeatherAir").visible and not lab.presentation.camera.get_node("WeatherSurface").visible, "Original comparison hides weather from a draft")
+ controls.compare.button_pressed = false
+ var blend := weather.mix_values({"weather/rain":1.0},{"weather/snow":1.0},0.25)
+ check(is_equal_approx(blend["weather/rain"],.75) and is_equal_approx(blend["weather/snow"],.25),"Weather fades independently across a Zone boundary")
  check(lab.presentation._key_light.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "Lab inherits device cascades")
  controls.set_value("env/tonemap_exposure", 0.65)
  controls.set_value("sun_yaw", -25.0)
@@ -111,6 +124,10 @@ func run() -> void:
  var game: Node = session.game
  check(is_instance_valid(game) and game.started, "Prototype starts the single Act with the unsaved Lab atmosphere")
  if is_instance_valid(game) and game.started:
+  var air = game._composite_view.get_node_or_null("WeatherAir")
+  var surface = game.presentation.camera.get_node_or_null("WeatherSurface")
+  var far_surface = game.backgrounds[0].layer.camera.get_node_or_null("WeatherSurface")
+  check(air != null and surface != null and far_surface != null and is_equal_approx(air.material.get_shader_parameter("rain"),.65) and is_equal_approx(far_surface.material_override.get_shader_parameter("clouds"),.4), "Prototype applies the weather snapshot to the composed air and both depth layers")
   check(is_equal_approx(game.presentation._key_light.shadow_blur, 25.0), "Prototype applies the full experimental shadow blur")
   var world_env: Environment = game.presentation._world_environment.environment
   check(world_env.ssao_enabled == forward and (not forward or is_equal_approx(world_env.ssao_intensity, 96.1)), "Prototype applies the Lab's 100× SSAO to the playfield")

@@ -1,5 +1,14 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Weather in the Atmosphere Lab — 2026-11-28
+
+The Weather tab mixes nineteen effects on any registered theme. Alex wanted
+clouds and passing shadows across the actual course, plus weather that could
+travel between themes without spending CPU on individual flakes or leaves.
+The surface pass uses scene depth. The air pass sits before the CRT. The
+usual variant and Play Prototype snapshot carry the slider values. Thunder
+is a single flash followed by a short original rumble. See [the Lab guide](LIGHTING_LAB.md#weather).
+
 ## Big decor in the Act editor — 2026-11-28
 
 The old Large button is now **Big**. Its palms, signs, trees and architecture have their own silhouettes at table scale. The separate Landmark button still places the zone's upright, span or circular landmark. The editor measures the same models Play Act places, including hand-set scale and yaw.
