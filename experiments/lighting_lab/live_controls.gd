@@ -184,7 +184,7 @@ func _build_ui() -> void:
   scroll.add_child(controls)
   if group == "Weather":
    var note := Label.new()
-   note.text = "Mix effects by strength. Zero switches an effect off. Lightning has a delayed thunder roll."
+   note.text = "Mix effects by strength. Open an effect’s settings to adjust size, frequency, color and fading."
    note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
    controls.add_child(note)
   if group == "Glow & Fog":
@@ -239,6 +239,14 @@ func _build_ui() -> void:
     controls.add_child(fog_view_note)
     fog_fit_button = _button(controls, "Fit distances to view", _fit_fog_to_view)
    _field(controls, spec)
+   if group == "Weather":
+    var fold := FoldableContainer.new()
+    fold.title = spec[0] + " settings"
+    fold.folded = true
+    controls.add_child(fold)
+    var details := VBoxContainer.new()
+    fold.add_child(details)
+    for setting: Array in Weather.detail_fields(spec[1]): _field(details, setting)
   if group == "Shadows": _build_device_shadow_controls(controls)
  var actions := HBoxContainer.new()
  column.add_child(actions)
@@ -403,7 +411,7 @@ func _field(parent: Node, spec: Array) -> void:
    number.custom_arrow_step = spec[5]
    number.allow_greater = true
    number.allow_lesser = true
-   if key.begins_with("directional_fog/") or key.begins_with("env/fog_") or key.begins_with("env/glow_") or key.begins_with("ssao/") or key in ["surface_halo_spread", "sun/shadow_blur"]:
+   if key.begins_with("weather/") or key.begins_with("directional_fog/") or key.begins_with("env/fog_") or key.begins_with("env/glow_") or key.begins_with("ssao/") or key in ["surface_halo_spread", "sun/shadow_blur"]:
     number.allow_greater = false
     number.allow_lesser = false
    number.value_changed.connect(func(value: float): set_value(key, value))
@@ -503,6 +511,8 @@ func bind_theme() -> void:
  originals.clear()
  for group: Array in GROUPS.values():
   for spec: Array in group: originals[spec[1]] = _read_value(spec[1])
+ for effect: Array in Weather.FIELDS:
+  for spec: Array in Weather.detail_fields(effect[1]): originals[spec[1]] = _read_value(spec[1])
  for spec: Array in sky_fields: originals[spec[1]] = _read_value(spec[1])
  originals.merge(emission.palette_originals)
  values = originals.duplicate(true)
@@ -637,7 +647,7 @@ func _bind_palette() -> void:
    number.allow_lesser = false
 
 func _read_value(key: String) -> Variant:
- if key.begins_with("weather/"): return 0.0
+ if key.begins_with("weather/"): return Weather.default_value(key)
  if key in [Fields.CAST_LEVELS, Fields.NativeSSAO.LEVELS_KEY]: return 0
  if key == Fields.NativeSSAO.KEY: return Fields.NativeSSAO.DEFAULT_GAIN
  if key == Fields.NativeSSAO.RADIUS_KEY: return Fields.NativeSSAO.REFERENCE_RADIUS
@@ -716,8 +726,8 @@ func _fit_fog_to_view() -> void:
 
 func _apply(source: Dictionary) -> void:
  DirectionalFog.apply(game.presentation.camera, source)
- Weather.apply_surface(game.presentation.camera, source)
- Weather.apply_air(game.view, source, true)
+ Weather.apply_surface(game.presentation.camera, source, compare.button_pressed)
+ Weather.apply_air(game.view, source, true, compare.button_pressed)
  game.terrain_shadows.cast_levels = source.get(Fields.CAST_LEVELS, 0)
  var contact_curve := Vector3(source[Fields.NativeSSAO.KEY], source[Fields.NativeSSAO.RADIUS_KEY], source[Fields.NativeSSAO.CONTRAST_KEY])
  game.terrain_shadows.configure_contact(game.presentation._world_environment.environment, source[Fields.NativeSSAO.LEVELS_KEY], contact_curve)

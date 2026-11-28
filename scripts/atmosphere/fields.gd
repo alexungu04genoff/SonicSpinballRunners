@@ -136,6 +136,8 @@ static func specs(theme: String) -> Dictionary:
  var result := {}
  for group: Array in GROUPS.values():
   for field: Array in group: result[field[1]] = field
+ for effect: Array in GROUPS.Weather:
+  for field: Array in preload("res://scripts/atmosphere/weather.gd").detail_fields(effect[1]): result[field[1]] = field
  for field: Array in PROCEDURAL_SKY_FIELDS + HUE_FIELDS + preload("res://scripts/atmosphere/color_ranges.gd").fields() + preload("res://scripts/themes/theme_atmosphere.gd").fields(theme): result[field[1]] = field
  for field: Array in preload("res://scripts/atmosphere/color_ranges.gd").stack_fields(theme): result[field[1]] = field
  result["env/background_energy_multiplier"] = ["Background brightness", "env/background_energy_multiplier", "number", 0.0, 3.0, 0.01]

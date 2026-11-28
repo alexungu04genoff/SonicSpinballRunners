@@ -36,14 +36,54 @@ func run() -> void:
  for theme: String in lab.ThemeRegistry.IDS:
   check(fields.valid_values(theme, {"weather/rain":0.65,"weather/clouds":0.4}) and not fields.valid_values(theme, {"weather/snow":1.2}), "Weather strengths are bounded for "+theme)
  check(lab.view.get_node_or_null("WeatherAir") == null and lab.presentation.camera.get_node_or_null("WeatherSurface") == null, "An unedited atmosphere allocates no weather passes")
+ for effect: Array in weather.FIELDS:
+  var key: String = effect[1]
+  for suffix: String in ["frequency","size","variation","hue","sparseness","opacity","falloff","fade_seconds"]:
+   var widget: SpinBox = controls.widgets.get(key+"/"+suffix)
+   check(widget != null and widget.has_meta("slider") and is_equal_approx(widget.value,weather.default_value(key+"/"+suffix)),key+"/"+suffix+" has a bounded slider with its default value")
+ controls.widgets["weather/rain/size"].value = 1.45
+ controls.widgets["weather/rain/variation"].value = .75
+ controls.widgets["weather/rain/frequency"].value = 0.
+ controls.widgets["weather/rain/hue"].value = -32.
+ controls.widgets["weather/rain/sparseness"].value = .4
  controls.widgets["weather/rain"].value = 0.65
+ check(lab.view.get_node_or_null("WeatherAir") == null,"Zero frequency keeps customized rain inactive")
+ controls.widgets["weather/rain/frequency"].value = 1.6
  controls.widgets["weather/clouds"].value = 0.4
  check(lab.view.get_node("WeatherAir").visible and lab.presentation.camera.get_node("WeatherSurface").visible, "Weather controls enable both Lab layers")
+ var weather_surface: ShaderMaterial = lab.presentation.camera.get_node("WeatherSurface").material_override
+ check(weather_surface.shader == weather.DRY_SURFACE, "Clouds use the surface shader without a screen-color copy")
+ controls.widgets["weather/ripples"].value = 1.
+ for frame in 3: await process_frame
+ check(weather_surface.shader == weather.WET_SURFACE, "Enabling puddles selects the scene-reflection shader")
+ controls.widgets["weather/ripples/fade_seconds"].value = 2.
+ controls.widgets["weather/ripples"].value = 0.
+ var wet_fade = lab.presentation.camera.get_node("WeatherSurface/WeatherFade")
+ wet_fade._process(.5)
+ check(weather_surface.shader == weather.WET_SURFACE and is_equal_approx(weather_surface.get_shader_parameter("ripples"),.75), "A two-second fade keeps puddle reflections active at 75 percent after half a second")
+ wet_fade._process(1.5)
+ check(weather_surface.shader == weather.DRY_SURFACE, "Disabling puddles releases the reflection pass while clouds remain")
  controls.compare.button_pressed = true
  check(not lab.view.get_node("WeatherAir").visible and not lab.presentation.camera.get_node("WeatherSurface").visible, "Original comparison hides weather from a draft")
  controls.compare.button_pressed = false
  var blend := weather.mix_values({"weather/rain":1.0},{"weather/snow":1.0},0.25)
  check(is_equal_approx(blend["weather/rain"],.75) and is_equal_approx(blend["weather/snow"],.25),"Weather fades independently across a Zone boundary")
+ blend = weather.mix_values({"weather/rain/hue":170.}, {"weather/rain/hue":-170.,"weather/rain/size":1.6,weather.HEAT_A:Color.BLUE}, .5)
+ check(is_equal_approx(absf(blend["weather/rain/hue"]),180.) and is_equal_approx(blend["weather/rain/size"],1.3) and blend[weather.HEAT_A].is_equal_approx(weather.default_value(weather.HEAT_A).lerp(Color.BLUE,.5)), "Weather settings blend from legacy defaults and hues cross the shortest arc")
+ check(controls.widgets[weather.PULSE].value == .125 and controls.widgets[weather.HEAT_B].color == weather.default_value(weather.HEAT_B),"Heat opens with two defined colors and an eight-second pulse")
+ controls.widgets["weather/leaves"].value = .8
+ for suffix: String in ["center_opacity","edge_opacity","screen_center_opacity","gust_fade"]:
+  controls.widgets["weather/leaves/"+suffix].value = {"center_opacity":.3,"edge_opacity":.8,"screen_center_opacity":.45,"gust_fade":0.}[suffix]
+ check(lab.view.get_node("WeatherAir").material.get_shader_parameter("leaf_opacity").is_equal_approx(Vector4(.3,.8,.45,0.)), "Leaf silhouette, screen center and gust opacity are independent")
+ controls.widgets["weather/leaves/opacity"].value = .5
+ controls.widgets["weather/leaves/falloff"].value = 2.
+ controls.widgets["weather/leaves/fade_seconds"].value = 2.
+ controls.widgets["weather/leaves/opacity"].value = 0.
+ var air_fade = lab.view.get_node("WeatherAir/WeatherFade")
+ air_fade._process(.4)
+ check(is_equal_approx(air_fade.material.get_shader_parameter("leaves"),.2) and is_equal_approx(air_fade.material.get_shader_parameter("leaves_falloff"),2.), "Opacity multiplies strength and fades at the selected rate")
+ controls.widgets["weather/leaves/opacity"].value = .9
+ check(not air_fade.is_processing() and is_equal_approx(air_fade.material.get_shader_parameter("leaves"),.72), "Raising opacity interrupts a fade and returns the controller to idle")
  check(lab.presentation._key_light.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "Lab inherits device cascades")
  controls.set_value("env/tonemap_exposure", 0.65)
  controls.set_value("sun_yaw", -25.0)
@@ -128,16 +168,18 @@ func run() -> void:
   var surface = game.presentation.camera.get_node_or_null("WeatherSurface")
   var far_surface = game.backgrounds[0].layer.camera.get_node_or_null("WeatherSurface")
   check(air != null and surface != null and far_surface != null and is_equal_approx(air.material.get_shader_parameter("rain"),.65) and is_equal_approx(far_surface.material_override.get_shader_parameter("clouds"),.4), "Prototype applies the weather snapshot to the composed air and both depth layers")
+  check(air.material.get_shader_parameter("rain_settings").is_equal_approx(Vector4(1.6,1.45,.75,-32./360.)) and is_equal_approx(air.material.get_shader_parameter("rain_sparseness"),.4), "All five rain controls reach the Prototype shader")
   check(is_equal_approx(game.presentation._key_light.shadow_blur, 25.0), "Prototype applies the full experimental shadow blur")
   var world_env: Environment = game.presentation._world_environment.environment
   check(world_env.ssao_enabled == forward and (not forward or is_equal_approx(world_env.ssao_intensity, 96.1)), "Prototype applies the Lab's 100× SSAO to the playfield")
   check(not forward or is_equal_approx(world_env.ssao_radius, 0.84), "Prototype carries the selected contact radius through the snapshot")
   check(game.terrain_shadows.cast_levels == 3 and (not forward or is_equal_approx(world_env.ssao_power, 4.0)), "Prototype restores three cast tones and the native contact curve")
   check(Options.shadow_resolution() == 4096 and Options.shadow_cascades() == 2 and Options.ultra_filter_enabled(), "Prototype retains device quality from the Lab")
-  check(game.presentation._key_light.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and game.view.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA, "Prototype foreground inherits device cascades and FXAA")
+  var expected_aa := Viewport.SCREEN_SPACE_AA_FXAA if Options.smooth_filter_supported() else Viewport.SCREEN_SPACE_AA_DISABLED
+  check(game.presentation._key_light.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and game.view.screen_space_aa == expected_aa, "Prototype foreground inherits device cascades and the renderer's FXAA policy")
   for background: Dictionary in game.backgrounds.values():
    check(not background.layer.atmosphere.environment.ssao_enabled, "Foreground contact shading leaves the backdrop independent")
-   check(background.layer.light.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and not background.layer.light.shadow_enabled and background.layer.view.screen_space_aa == Viewport.SCREEN_SPACE_AA_FXAA, "Streamed backdrop inherits policy and remains shadowless")
+   check(background.layer.light.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS and not background.layer.light.shadow_enabled and background.layer.view.screen_space_aa == expected_aa, "Streamed backdrop inherits policy and remains shadowless")
   for count: int in [1, 4, 2]:
    Options.set_shadow_cascades(count)
    game._last_atmosphere_blend = Vector3(-1, -1, -1)

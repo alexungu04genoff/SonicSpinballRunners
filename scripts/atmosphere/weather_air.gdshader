@@ -19,6 +19,56 @@ uniform float ash;
 uniform float flash;
 uniform float bolt_seed;
 uniform float still_time = -1.0;
+#include "res://scripts/atmosphere/weather_shapes.gdshaderinc"
+uniform vec4 aurora_settings = vec4(1.,1.,0.,0.);
+uniform float aurora_falloff = 1.0;
+uniform float aurora_sparseness;
+uniform vec4 snow_settings = vec4(1.,1.,0.,0.);
+uniform float snow_falloff = 1.0;
+uniform float snow_sparseness;
+uniform vec4 rain_settings = vec4(1.,1.,0.,0.);
+uniform float rain_falloff = 1.0;
+uniform float rain_sparseness;
+uniform vec4 thunder_settings = vec4(1.,1.,0.,0.);
+uniform float thunder_falloff = 1.0;
+uniform vec4 heat_settings = vec4(1.,1.,0.,0.);
+uniform float heat_falloff = 1.0;
+uniform float heat_sparseness;
+uniform vec4 underwater_settings = vec4(1.,1.,0.,0.);
+uniform float underwater_falloff = 1.0;
+uniform float underwater_sparseness;
+uniform vec4 bubbles_settings = vec4(1.,1.,0.,0.);
+uniform float bubbles_falloff = 1.0;
+uniform float bubbles_sparseness;
+uniform vec4 mist_settings = vec4(1.,1.,0.,0.);
+uniform float mist_falloff = 1.0;
+uniform float mist_sparseness;
+uniform vec4 shafts_settings = vec4(1.,1.,0.,0.);
+uniform float shafts_falloff = 1.0;
+uniform float shafts_sparseness;
+uniform vec4 leaves_settings = vec4(1.,1.,0.,0.);
+uniform float leaves_falloff = 1.0;
+uniform float leaves_sparseness;
+uniform vec4 petals_settings = vec4(1.,1.,0.,0.);
+uniform float petals_falloff = 1.0;
+uniform float petals_sparseness;
+uniform vec4 scraps_settings = vec4(1.,1.,0.,0.);
+uniform float scraps_falloff = 1.0;
+uniform float scraps_sparseness;
+uniform vec4 fireflies_settings = vec4(1.,1.,0.,0.);
+uniform float fireflies_falloff = 1.0;
+uniform float fireflies_sparseness;
+uniform vec4 embers_settings = vec4(1.,1.,0.,0.);
+uniform float embers_falloff = 1.0;
+uniform float embers_sparseness;
+uniform vec4 ash_settings = vec4(1.,1.,0.,0.);
+uniform float ash_falloff = 1.0;
+uniform float ash_sparseness;
+uniform vec4 heat_color_a : source_color;
+uniform vec4 heat_color_b : source_color;
+uniform float heat_grade;
+uniform float heat_pulse_hz;
+uniform vec4 leaf_opacity = vec4(1.);
 
 float hash(vec2 p) {
  vec3 h = fract(p.xyx * vec3(.1031,.1030,.0973));
@@ -39,19 +89,45 @@ vec3 speck(vec2 grid, float t, float sway) {
  center.x += sway*sin(t*1.4+seed*6.28);
  return vec3(fract(grid)-center,seed);
 }
-float flakes(vec2 p,float density,float t,float speed) {
- vec3 dotpos = speck(p*density-vec2(t*.45,t*speed),t,.13);
- return (1.0-smoothstep(.027,.062,length(dotpos.xy)))*(.42+.55*dotpos.z);
+vec3 particles(vec2 grid, float t, float sway, vec4 settings) {
+ float density = sqrt(settings.x);
+ vec3 s = speck(grid*density,t,sway);
+ s.xy /= density*weather_size(settings,s.z);
+ return s;
 }
-float streaks(vec2 p,float t) {
- vec2 grid = vec2(p.x+.21*p.y,p.y)*vec2(43.0,5.0) - vec2(0.0,t*3.0);
- vec3 drop = speck(grid,0.0,0.0);
- return (1.0-smoothstep(.015,.089,abs(drop.x))) * (1.0-smoothstep(.035,.18,abs(drop.y))) * (.38+.57*drop.z);
+// One fall speed per lane keeps drops and flakes continuous across cell boundaries.
+vec3 falling(vec2 p, vec2 spacing, float t, float speed, float drift, vec4 settings) {
+ vec2 grid = p*spacing*sqrt(settings.x);
+ grid.x += drift;
+ float lane = hash(vec2(floor(grid.x),37.8));
+ grid.y -= t*speed*mix(.68,1.34,lane)*sqrt(settings.x) + 13.*lane;
+ vec2 id = floor(grid);
+ float seed = hash(id+7.34);
+ vec2 center = vec2(.20)+.60*vec2(hash(id+2.14),seed);
+ vec2 q = (fract(grid)-center)/(spacing*sqrt(settings.x)*weather_size(settings,seed));
+ return vec3(q,seed);
 }
-vec3 gust(vec3 color,vec2 p,float t,float strength,int kind) {
+float flakes(vec2 p,float t,float density,float speed,float radius) {
+ float drift = (.37*t+.32*sin(t*.83+p.y*4.)+.14*sin(t*1.6+p.y*9.))*sqrt(snow_settings.x);
+ vec3 s = falling(p,vec2(density),t,speed,drift,snow_settings);
+ vec2 q = s.xy;
+ q.x *= .85+.57*abs(sin(t*1.55+6.28*s.z));
+ float edge = max(fwidth(q.y),.0006);
+ float dist = length(q);
+ return (1.-smoothstep(radius-edge*.5,radius+edge*.5,dist)) * (.45+.53*s.z);
+}
+float streaks(vec2 p,float t,float distance_scale) {
+ vec3 s = falling(vec2(p.x+.13*p.y,p.y)*distance_scale,vec2(28.,6.),t,4.3,0.,rain_settings);
+ float half_length = mix(.005,.011,s.z);
+ float along = clamp(.5+.5*s.y/half_length,0.,1.);
+ vec2 tip = vec2(s.x,s.y-clamp(s.y,-half_length,half_length));
+ float line = 1.-smoothstep(.00016,.00016+max(fwidth(p.x),.0007)*distance_scale,length(tip));
+ return line*(.18+.82*along)*(.4+.5*s.z);
+}
+vec3 gust(vec3 color,vec2 p,float t,float strength,int kind,vec4 settings,vec2 uv) {
  vec2 grid = p*9.0-vec2(t*1.8,t*.38)+float(kind)*9.7;
  grid.y += .37*sin(p.x*4.5-t*.82);
- vec3 s = speck(grid,t,.15);
+ vec3 s = particles(grid,t,.12,settings);
  float turn = t*2.2+s.z*6.28;
  vec2 q = mat2(vec2(cos(turn),sin(turn)),vec2(-sin(turn),cos(turn)))*s.xy;
  q.x /= .58+.42*abs(sin(turn*.75));
@@ -59,7 +135,11 @@ vec3 gust(vec3 color,vec2 p,float t,float strength,int kind) {
  float mask;
  vec3 paint;
  if (kind==0) {
-  mask = 1.0-smoothstep(.82,1.0,abs(q.y)/.065+pow(abs(q.x)/.15,1.5));
+  float radius = abs(q.y)/.065+pow(abs(q.x)/.15,1.5);
+  mask = (1.0-smoothstep(.82,1.0,radius))*mix(leaf_opacity.x,leaf_opacity.y,smoothstep(.12,.86,radius));
+  float screen_radius = length((uv-.5)*2.);
+  mask *= mix(leaf_opacity.z,1.,smoothstep(.18,.91,screen_radius));
+  gust_band = mix(1.,gust_band,leaf_opacity.w);
   paint = mix(vec3(.19,.37,.045),vec3(.66,.8,.16),smoothstep(-.008,.010,q.y+s.x*.06));
  } else if (kind==1) {
   q.y += .023*cos(q.x*19.0);
@@ -70,86 +150,107 @@ vec3 gust(vec3 color,vec2 p,float t,float strength,int kind) {
   mask = 1.0-smoothstep(.82,1.0,max(abs(q.x)/.14,abs(q.y)/.085));
   paint = mix(vec3(.45,.57,.64),vec3(.98,.88,.63),step(q.y,q.x*.32));
  }
- return mix(color,paint,mask*strength*gust_band);
+ float falloff = kind==0 ? leaves_falloff : (kind==1 ? petals_falloff : scraps_falloff);
+ return mix(color,weather_hue(paint,settings.w),strength*weather_alpha(mask*gust_band,falloff));
 }
 void fragment() {
  vec2 uv = SCREEN_UV;
  float aspect = SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x;
  vec2 p = vec2(uv.x*aspect,uv.y);
  float t = still_time < 0.0 ? TIME : still_time;
+ float patches = weather_patches(p,t);
  vec2 offset = vec2(0.0);
+ float warmth = heat * weather_alpha(weather_coverage(heat_sparseness,patches),heat_falloff);
  if (heat>0.0) {
-  float plume = smoothstep(.25,.75,noise2(vec2(p.x*5.0,p.y*3.0+t*.46)));
-  offset.x += heat*(.0015+.0065*plume)*(sin(p.y*49.0+t*3.3)+.38*sin(p.y*94.0-t*2.1))/aspect;
+  float size = weather_size(heat_settings,patches);
+  float plume = weather_alpha(smoothstep(.25,.75,noise2(vec2(p.x*5.0,p.y*3.0+t*.46*heat_settings.x)/size)),heat_falloff);
+  offset.x += warmth*(.0015+.0065*plume)*(sin(p.y*49.0/size+t*3.3*heat_settings.x)+.38*sin(p.y*94.0/size-t*2.1*heat_settings.x))/aspect;
  }
- if (underwater>0.0) offset += underwater*.002*vec2(sin(p.y*21.0+t*1.6)/aspect,cos(p.x*14.0+t*1.2));
+ float submerged = underwater*weather_alpha(.8*weather_coverage(underwater_sparseness,patches),underwater_falloff)/.8;
+ if (underwater>0.0) {
+  float size = weather_size(underwater_settings,patches);
+  offset += submerged*.002*vec2(sin(p.y*21.0/size+t*1.6*underwater_settings.x)/aspect,cos(p.x*14.0/size+t*1.2*underwater_settings.x));
+ }
  vec4 source = texture(scene,clamp(uv+offset,SCREEN_PIXEL_SIZE*.5,vec2(1)-SCREEN_PIXEL_SIZE*.5));
  vec3 c = source.rgb;
- if (underwater>0.0) c = mix(c,c*vec3(.65,.92,1.0)+vec3(.0,.044,.07),underwater*.80);
+ if (heat>0.0 && heat_grade>0.0) {
+  float pulse = .5-.5*cos(t*6.283185*heat_pulse_hz);
+  vec3 tint = weather_hue(mix(heat_color_a.rgb,heat_color_b.rgb,pulse),heat_settings.w);
+  float luma = dot(c,vec3(.2126,.7152,.0722));
+  c = mix(c,c*(.60+.45*tint)+tint*(.065+.18*luma),warmth*heat_grade);
+ }
+ if (underwater>0.0) c = mix(c,c*weather_hue(vec3(.65,.92,1.),underwater_settings.w)+weather_hue(vec3(.0,.044,.07),underwater_settings.w),submerged*.80);
  if (aurora>0.0) {
-  float x = p.x;
-  float hem = .19+.11*sin(x*5.0+t*.26)+.053*sin(x*10.4-t*.32)+.038*sin(x*15.1+t*.17);
+  float x = p.x/weather_size(aurora_settings,patches);
+  float phase = t*aurora_settings.x;
+  float hem = .19+.11*sin(x*5.0+phase*.26)+.053*sin(x*10.4-phase*.32)+.038*sin(x*15.1+phase*.17);
   float above = hem-p.y;
   float curtain = smoothstep(-.018,.027,above)*exp(-max(above,0.0)*10.0);
-  float pleats = .52+.48*pow(.5+.5*sin(x*72.0+4.4*sin(x*8.0+t*.36)),2.0);
+  float pleats = .52+.48*pow(.5+.5*sin(x*72.0+4.4*sin(x*8.0+phase*.36)),2.0);
   vec3 silk = mix(vec3(.22,.94,.64),vec3(.64,.38,.98),smoothstep(.005,.16,above));
-  c = mix(c,silk,aurora*curtain*pleats*.77);
+  c = mix(c,weather_hue(silk,aurora_settings.w),aurora*weather_alpha(curtain*pleats*.77*weather_coverage(aurora_sparseness,patches),aurora_falloff));
  }
  if (shafts>0.0) {
-  float stripe = p.x+.53*p.y+.035*sin(t*.36);
+  float stripe = (p.x+.53*p.y+.035*sin(t*.36*shafts_settings.x))/weather_size(shafts_settings,patches);
   float rays = pow(.5+.5*cos(stripe*17.0+.95*sin(stripe*5.0)),7.0);
-  c = mix(c,vec3(1.0,.88,.64),shafts*rays*(.32-.19*p.y));
+  c = mix(c,weather_hue(vec3(1.0,.88,.64),shafts_settings.w),shafts*weather_alpha(rays*(.32-.19*p.y)*weather_coverage(shafts_sparseness,patches),shafts_falloff));
  }
  if (mist>0.0) {
-  vec2 drift = vec2(p.x*.95-t*.095,p.y*6.7);
+  vec2 drift = vec2(p.x*.95-t*.095*mist_settings.x,p.y*6.7)/weather_size(mist_settings,patches);
   float banks = noise2(drift)*.7+noise2(drift*2.1+12.6)*.3;
-  c = mix(c,vec3(.77,.86,.90),mist*.56*smoothstep(.31,.75,banks));
+  c = mix(c,weather_hue(vec3(.77,.86,.90),mist_settings.w),mist*weather_alpha(.56*smoothstep(.31,.75,banks)*weather_coverage(mist_sparseness,patches),mist_falloff));
  }
- if (rain>0.0) c = mix(c,vec3(.73,.87,.98),rain*.80*streaks(p,t));
+ if (rain>0.0) {
+  float drops = max(streaks(p,t,1.),.40*streaks(p+3.71,t,1.64));
+  c = mix(c,weather_hue(vec3(.68,.80,.89),rain_settings.w),rain*weather_alpha(drops*.88*weather_coverage(rain_sparseness,patches),rain_falloff));
+ }
  if (snow>0.0) {
-  float a = flakes(p,13.0,t,1.35), b = flakes(p+3.2,23.0,t,.96);
-  c = mix(c,vec3(.96,.98,1.0),snow*max(a,.65*b));
+  float a = flakes(p,t,9.7,.98,.0027), b = flakes(p+3.2,t,17.4,.86,.00135);
+  c = mix(c,weather_hue(vec3(.88,.95,1.),snow_settings.w),snow*weather_alpha(max(a,.59*b)*weather_coverage(snow_sparseness,patches),snow_falloff));
  }
- if (leaves>0.0) c = gust(c,p,t,leaves,0);
- if (petals>0.0) c = gust(c,p,t,petals,1);
- if (scraps>0.0) c = gust(c,p,t,scraps,2);
+ if (leaves>0.0) c = gust(c,p,t,leaves*weather_coverage(leaves_sparseness,patches),0,leaves_settings,uv);
+ if (petals>0.0) c = gust(c,p,t,petals*weather_coverage(petals_sparseness,patches),1,petals_settings,uv);
+ if (scraps>0.0) c = gust(c,p,t,scraps*weather_coverage(scraps_sparseness,patches),2,scraps_settings,uv);
  if (bubbles>0.0) {
-  vec3 s = speck(p*7.0+vec2(0.0,t*.75),t,.13);
+  vec3 s = particles(p*7.0+vec2(0.0,t*.75),t,.13,bubbles_settings);
   float r = .050+.065*s.z;
   float shell = 1.0-smoothstep(.005,.024,abs(length(s.xy)-r));
   float glint = 1.0-smoothstep(.012,.028,length(s.xy-vec2(-.45,-.60)*r));
-  c = mix(c,vec3(.73,.94,1.0),bubbles*max(shell*.57,glint*.94));
+  c = mix(c,weather_hue(vec3(.73,.94,1.0),bubbles_settings.w),bubbles*weather_alpha(max(shell*.57,glint*.94)*weather_coverage(bubbles_sparseness,patches),bubbles_falloff));
  }
  if (fireflies>0.0) {
-  vec3 s = speck(p*7.5+vec2(.15*t,.20*sin(.6*t)),t,.16);
+  vec3 s = particles(p*7.5+vec2(.15*t,.20*sin(.6*t)),t,.16,fireflies_settings);
   float beat = .08+.92*pow(.5+.5*sin(t*2.6+s.z*19.0),2.0);
   float r = length(s.xy);
-  c = mix(c,vec3(.79,1.0,.25),fireflies*beat*(.85*exp(-r*r*750.0)+.15*exp(-r*r*90.0)));
+  float glow = beat*(.85*exp(-r*r*750.0)+.15*exp(-r*r*90.0))*weather_coverage(fireflies_sparseness,patches);
+  c = mix(c,weather_hue(vec3(.79,1.0,.25),fireflies_settings.w),fireflies*weather_alpha(glow,fireflies_falloff));
  }
  if (embers>0.0) {
-  vec3 s = speck(p*11.0+vec2(-t*.36,t*1.17),t,.11);
+  vec3 s = particles(p*11.0+vec2(-t*.36,t*1.17),t,.11,embers_settings);
   float r = abs(s.x)*1.8+abs(s.y)*.7;
-  c = mix(c,mix(vec3(1.0,.25,.038),vec3(1.0,.86,.35),s.z),embers*(1.0-smoothstep(.025,.087,r)));
+  c = mix(c,weather_hue(mix(vec3(1.0,.25,.038),vec3(1.0,.86,.35),s.z),embers_settings.w),embers*weather_alpha((1.0-smoothstep(.025,.087,r))*weather_coverage(embers_sparseness,patches),embers_falloff));
  }
  if (ash>0.0) {
-  vec3 s = speck(p*16.0-vec2(t*.84,t*.60),t,.13);
+  vec3 s = particles(p*16.0-vec2(t*.84,t*.60),t,.13,ash_settings);
   float mask = 1.0-smoothstep(.025,.069,abs(s.x+s.y*.45)+abs(s.y)*.8);
-  c = mix(c,mix(vec3(.24,.24,.28),vec3(.79,.77,.71),s.z),ash*mask*.92);
+  c = mix(c,weather_hue(mix(vec3(.24,.24,.28),vec3(.79,.77,.71),s.z),ash_settings.w),ash*weather_alpha(mask*.92*weather_coverage(ash_sparseness,patches),ash_falloff));
  }
  if (thunder>0.0) {
   float bank = .5+.5*noise2(vec2(p.x*4.0,p.y*6.0));
   c = mix(c,c*vec3(.82,.86,.95),thunder*.55);
-  c = mix(c,vec3(.90,.93,1.0),thunder*flash*bank*(.64-.23*p.y));
-  if (flash > .05 && p.y < .42) {
-   float y = p.y*25.0;
+  c = mix(c,weather_hue(vec3(.90,.93,1.0),thunder_settings.w),thunder*weather_alpha(flash*bank*(.64-.23*p.y),thunder_falloff));
+  float bolt_size = weather_size(thunder_settings,hash(vec2(bolt_seed,31.)));
+  float height = p.y/bolt_size;
+  if (flash > .05 && height < .42) {
+   float y = height*25.0;
    float seed = bolt_seed;
    float bend = mix(hash(vec2(floor(y),seed)),hash(vec2(floor(y)+1.0,seed)),fract(y));
    float spine = (.32+.36*hash(vec2(seed,7)))*aspect - p.y*.23 + .052*(bend-.5);
-   float line = abs(p.x-spine);
-   float fork = abs(p.x-spine-max(0.0,p.y-.13)*.58);
-   float branch = (1.0-smoothstep(.001,.0035,fork))*smoothstep(.13,.15,p.y)*(1.0-smoothstep(.22,.29,p.y));
-   float stroke = max(1.0-smoothstep(.001,.008,line),branch)*(1.0-smoothstep(.23,.42,p.y));
-   c = mix(c,vec3(.96,.98,1.0),stroke*flash*thunder);
+   float line = abs(p.x-spine)/bolt_size;
+   float fork = abs(p.x-spine-max(0.0,height-.13)*.58*bolt_size)/bolt_size;
+   float branch = (1.0-smoothstep(.001,.0035,fork))*smoothstep(.13,.15,height)*(1.0-smoothstep(.22,.29,height));
+   float stroke = max(1.0-smoothstep(.001,.008,line),branch)*(1.0-smoothstep(.23,.42,height));
+   c = mix(c,weather_hue(vec3(.96,.98,1.0),thunder_settings.w),thunder*weather_alpha(stroke*flash,thunder_falloff));
   }
  }
  COLOR = vec4(c,source.a);

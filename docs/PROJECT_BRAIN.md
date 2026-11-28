@@ -5,6 +5,11 @@
 The Weather tab mixes nineteen effects on any registered theme. Alex wanted
 clouds and passing shadows across the actual course, plus weather that could
 travel between themes without spending CPU on individual flakes or leaves.
+Every effect has its own size, size variation, frequency, hue and sparseness.
+Opacity, coverage falloff and fade-out time are independent per effect.
+Leaves can stay solid, soften at their edges or clear the center of the board.
+Heat can pulse between two grade colors. Puddles reflect nearby scenery and
+use the theme sky for off-screen reflections.
 The surface pass uses scene depth. The air pass sits before the CRT. The
 usual variant and Play Prototype snapshot carry the slider values. Thunder
 is a single flash followed by a short original rumble. See [the Lab guide](LIGHTING_LAB.md#weather).

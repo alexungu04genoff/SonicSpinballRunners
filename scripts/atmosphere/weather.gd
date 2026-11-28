@@ -2,13 +2,16 @@ extends RefCounted
 ## Shared atmosphere intensities. Surface marks follow scene depth, airborne effects
 ## are drawn once over the composed world, before the CRT and below the HUD.
 const Air := preload("res://scripts/atmosphere/weather_air.gd")
+const Fade := preload("res://scripts/atmosphere/weather_fade.gd")
+const DRY_SURFACE := preload("res://scripts/atmosphere/weather_surface.gdshader")
+const WET_SURFACE := preload("res://scripts/atmosphere/weather_wet_surface.gdshader")
 const FIELDS := [
  ["Cloud shadows", "weather/clouds", "number", 0.0, 1.0, 0.05],
  ["Aurora curtains", "weather/aurora", "number", 0.0, 1.0, 0.05],
  ["Snow", "weather/snow", "number", 0.0, 1.0, 0.05],
  ["Rain", "weather/rain", "number", 0.0, 1.0, 0.05],
  ["Lightning & thunder", "weather/thunder", "number", 0.0, 1.0, 0.05],
- ["Puddle ripples", "weather/ripples", "number", 0.0, 1.0, 0.05],
+ ["Puddles & ripples", "weather/ripples", "number", 0.0, 1.0, 0.05],
  ["Heat shimmer", "weather/heat", "number", 0.0, 1.0, 0.05],
  ["Underwater caustics", "weather/underwater", "number", 0.0, 1.0, 0.05],
  ["Rising bubbles", "weather/bubbles", "number", 0.0, 1.0, 0.05],
@@ -27,26 +30,87 @@ const SURFACE := ["clouds", "ripples", "underwater", "birds", "ship"]
 const AIR := ["aurora", "snow", "rain", "thunder", "heat", "underwater", "bubbles", "mist",
  "shafts", "leaves", "petals", "scraps", "fireflies", "embers", "ash"]
 
+const HEAT_A := "weather/heat/color_a"
+const HEAT_B := "weather/heat/color_b"
+const PULSE := "weather/heat/pulse_hz"
+const GRADE := "weather/heat/grade"
+const DEFAULTS := {"frequency":1.0, "size":1.0, "variation":0.0, "hue":0.0,
+ "color_a": Color("#ffb75c"), "color_b": Color("#f16f67"), "pulse_hz":0.125, "grade":0.45, "sparseness":0.0,
+ "center_opacity":1.0, "edge_opacity":1.0, "screen_center_opacity":1.0, "gust_fade":1.0,
+ "opacity":1.0, "falloff":1.0, "fade_seconds":0.0}
+
+static func detail_fields(key: String) -> Array:
+ var result := [
+  ["Size", key + "/size", "number", 0.5, 1.75, 0.05],
+  ["Size randomization", key + "/variation", "number", 0.0, 1.0, 0.05],
+  ["Frequency", key + "/frequency", "number", 0.0, 2.0, 0.05],
+  ["Hue (degrees)", key + "/hue", "number", -180.0, 180.0, 1.0],
+  ["Sparseness", key + "/sparseness", "number", 0.0, 1.0, 0.05],
+  ["Opacity", key + "/opacity", "number", 0.0, 1.0, 0.05],
+  ["Opacity falloff", key + "/falloff", "number", 0.25, 4.0, 0.05],
+  ["Full fade-out (s)", key + "/fade_seconds", "number", 0.0, 8.0, 0.1]]
+ if key == "weather/heat": result.append_array([
+  ["Grade color A", HEAT_A, "color"], ["Grade color B", HEAT_B, "color"],
+  ["Grade strength", GRADE, "number", 0.0, 1.0, 0.05],
+  ["Pulse speed (Hz)", PULSE, "number", 0.0, 0.5, 0.025]])
+ if key == "weather/leaves": result.append_array([
+  ["Leaf center opacity", key+"/center_opacity", "number", 0.0, 1.0, 0.05],
+  ["Leaf edge opacity", key+"/edge_opacity", "number", 0.0, 1.0, 0.05],
+  ["Screen center opacity", key+"/screen_center_opacity", "number", 0.0, 1.0, 0.05],
+  ["Gust fade", key+"/gust_fade", "number", 0.0, 1.0, 0.05]])
+ return result
+
+static func default_value(key: String) -> Variant:
+ return DEFAULTS.get(key.get_slice("/", 2), 0.0)
+
+static func strength(values: Dictionary, key: String) -> float:
+ return values.get(key, 0.0) if values.get(key + "/frequency", 1.0) > 0 else 0.0
+
 static func active(values: Dictionary, names: Array) -> bool:
  for effect: String in names:
-  if values.get("weather/" + effect, 0.0) > 0.0: return true
+  var key := "weather/" + effect
+  if strength(values,key) > 0.0 and (effect == "thunder" or values.get(key+"/opacity",1.0) > 0.0): return true
  return false
 
 static func mix_values(before: Dictionary, after: Dictionary, weight: float) -> Dictionary:
  if weight <= 0.0: return before
  if weight >= 1.0: return after
  var result := {}
- for spec: Array in FIELDS:
-  var key: String = spec[1]
-  if before.has(key) or after.has(key):
-   result[key] = lerpf(before.get(key, 0.0), after.get(key, 0.0), weight)
+ for source: Dictionary in [before, after]:
+  for key: String in source:
+   if not key.begins_with("weather/") or result.has(key): continue
+   var fallback: Variant = default_value(key)
+   var a: Variant = before.get(key, fallback)
+   var b: Variant = after.get(key, fallback)
+   if a is Color: result[key] = a.lerp(b, weight)
+   elif key.ends_with("/hue"): result[key] = rad_to_deg(lerp_angle(deg_to_rad(a), deg_to_rad(b), weight))
+   else: result[key] = lerpf(a, b, weight)
  return result
 
-static func set_uniforms(material: ShaderMaterial, names: Array, values: Dictionary) -> void:
- for effect: String in names:
-  material.set_shader_parameter(effect, values.get("weather/" + effect, 0.0))
+static func fade_controller(owner: Node, material: ShaderMaterial) -> Fade:
+ var fade := owner.get_node_or_null("WeatherFade") as Fade
+ if fade == null:
+  fade = Fade.new()
+  fade.name = "WeatherFade"
+  fade.material = material
+  if owner is MeshInstance3D: fade.dry_shader = DRY_SURFACE
+  owner.add_child(fade)
+ return fade
 
-static func apply_surface(camera: Camera3D, values: Dictionary) -> void:
+static func set_uniforms(fade: Fade, names: Array, values: Dictionary, immediate: bool) -> void:
+ var material := fade.material
+ for effect: String in names:
+  var key := "weather/" + effect
+  var amount := strength(values, key) * float(values.get(key+"/opacity",1.0))
+  fade.set_amount(effect,amount,values.get(key+"/fade_seconds",0.0 if amount > 0.0 else -1.0),immediate)
+  if amount <= 0.0: continue
+  material.set_shader_parameter(effect + "_falloff", values.get(key+"/falloff",1.0))
+  material.set_shader_parameter(effect + "_settings", Vector4(values.get(key+"/frequency", 1.0),
+   values.get(key+"/size", 1.0), values.get(key+"/variation", 0.0), values.get(key+"/hue", 0.0)/360.0))
+  if effect != "thunder": material.set_shader_parameter(effect + "_sparseness", values.get(key+"/sparseness", 0.0))
+ fade.finish_update()
+
+static func apply_surface(camera: Camera3D, values: Dictionary, immediate := false) -> void:
  if not is_instance_valid(camera): return
  var quad := camera.get_node_or_null("WeatherSurface") as MeshInstance3D
  var enabled := active(values, SURFACE)
@@ -61,14 +125,27 @@ static func apply_surface(camera: Camera3D, values: Dictionary) -> void:
   quad.extra_cull_margin = 16384.0
   quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   var material := ShaderMaterial.new()
-  material.shader = preload("res://scripts/atmosphere/weather_surface.gdshader")
   material.render_priority = 119
   quad.material_override = material
   camera.add_child(quad)
- quad.visible = enabled
- if enabled: set_uniforms(quad.material_override, SURFACE, values)
+ var material: ShaderMaterial = quad.material_override
+ var fade := fade_controller(quad,material)
+ if enabled:
+  var wet := strength(values, "weather/ripples") * float(values.get("weather/ripples/opacity",1.0)) > 0.0
+  var shader := WET_SURFACE if wet or fade.current.has("ripples") else DRY_SURFACE
+  if material.shader != shader: material.shader = shader
+  if wet:
+   var env := camera.environment
+   if env == null and camera.is_inside_tree(): env = camera.get_world_3d().environment
+   var sky_color := Color("#9cb9c7")
+   if env != null:
+    if env.background_mode == Environment.BG_COLOR: sky_color = env.background_color
+    elif env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:
+     sky_color = env.sky.sky_material.sky_horizon_color
+   material.set_shader_parameter("wet_sky", sky_color)
+ set_uniforms(fade, SURFACE, values, immediate)
 
-static func apply_air(view: SubViewport, values: Dictionary, lab_preview := false) -> void:
+static func apply_air(view: SubViewport, values: Dictionary, lab_preview := false, immediate := false) -> void:
  if not is_instance_valid(view): return
  var air := view.get_node_or_null("WeatherAir") as Air
  var enabled := active(values, AIR)
@@ -79,6 +156,15 @@ static func apply_air(view: SubViewport, values: Dictionary, lab_preview := fals
   air.layer = 90
   air.process_mode = Node.PROCESS_MODE_ALWAYS if lab_preview else Node.PROCESS_MODE_PAUSABLE
   view.add_child(air)
- air.visible = enabled
- if enabled: set_uniforms(air.material, AIR, values)
- air.set_storm(values.get("weather/thunder", 0.0))
+ var fade := fade_controller(air,air.material)
+ set_uniforms(fade, AIR, values, immediate)
+ if enabled:
+  if strength(values, "weather/heat") > 0.0:
+   for key: String in [HEAT_A, HEAT_B, PULSE, GRADE]:
+    air.material.set_shader_parameter("heat_" + key.get_slice("/", 2), values.get(key, default_value(key)))
+  if strength(values, "weather/leaves") > 0.0:
+   air.material.set_shader_parameter("leaf_opacity", Vector4(values.get("weather/leaves/center_opacity",1.),
+    values.get("weather/leaves/edge_opacity",1.), values.get("weather/leaves/screen_center_opacity",1.),
+    values.get("weather/leaves/gust_fade",1.)))
+ air.set_storm(strength(values, "weather/thunder"), values.get("weather/thunder/frequency", 1.0),
+  values.get("weather/thunder/sparseness", 0.0))

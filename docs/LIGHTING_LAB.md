@@ -2,7 +2,16 @@
 
 ## Weather
 
-Open **Weather** for any theme. Each slider runs from zero to full strength.
+Open **Weather** for any theme. Each effect has a strength slider and an expandable settings panel.
+**Size** sets the base scale. **Size randomization** adds variation between flakes, drops, silhouettes or features within a continuous pattern.
+**Frequency** changes particle density, the cadence of passing shapes or the movement rate of continuous effects. Zero turns the effect off.
+**Sparseness** opens gaps between groups, reduces puddle coverage or adds longer quiet intervals to storms.
+**Hue** rotates the effect’s colors in degrees. Try −25° on leaves for a golden tint.
+**Opacity** sets the visual strength independently of thunder volume. **Opacity falloff** shapes soft coverage. Values above 1 make faint regions disappear sooner, and values below 1 keep them visible longer.
+**Full fade-out (s)** sets the time to go from fully visible to invisible when lowering opacity, strength or frequency to zero. A half-visible effect takes half this time. Zero applies changes immediately. Show original switches immediately for comparison.
+Leaves have separate center and edge opacity for each silhouette. **Screen center opacity** controls visibility near the middle of the playfield. **Gust fade** controls the moving transparency bands. For solid leaves throughout, set strength and all three opacities to 1, then set gust fade to 0.
+Heat shimmer also has two grade colors, a grade strength and a pulse-speed slider. The default amber-to-coral cycle takes eight seconds.
+At zero pulse speed the grade holds color A. Set grade strength to zero for distortion alone.
 Combine rain, puddle ripples and thunder for a storm, or mix underwater
 caustics, bubbles and shafts of light. Cloud shadows, passing birds and ships,
 aurora, snow, heat shimmer, mist, leaves, petals, paper scraps, fireflies,
@@ -14,7 +23,8 @@ Use **Save Variant** in the variant controls to keep the mix for future runs.
 Existing variants default to zero for every new effect. Selected intensities
 fade between Zones as the camera crosses their boundary.
 
-Clouds, shadows, caustics and ripples use scene depth. Airborne marks share
+Clouds, shadows, caustics and puddles use scene depth. Shallow pools darken the visible terrain and reflect nearby on-screen geometry. Off-screen reflections use the theme sky. Only active puddles request a screen-color copy.
+Airborne marks share
 one animated world pass before the retro display. Thunder plays a delayed
 rumble after a single flash. The renderer allocates weather passes on first
 use and hides them at zero strength. Weather has no collision or particle

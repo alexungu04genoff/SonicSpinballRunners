@@ -5,6 +5,8 @@ var interval: Timer
 var rumble: AudioStreamPlayer
 var strike: Tween
 var strength := 0.0
+var frequency := 1.0
+var sparseness := 0.0
 var intervals := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -18,8 +20,12 @@ func _ready() -> void:
  add_child(rect)
  rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-func set_storm(value: float) -> void:
- if is_equal_approx(strength, value): return
+func set_storm(value: float, rate: float, gaps: float) -> void:
+ sparseness = gaps
+ if is_equal_approx(strength, value) and is_equal_approx(frequency, rate): return
+ if interval != null and not interval.is_stopped() and rate > 0.0 and frequency != rate:
+  interval.start(maxf(0.05, interval.time_left * frequency / rate))
+ frequency = rate
  strength = value
  if strength <= 0.0:
   if interval != null: interval.stop()
@@ -36,15 +42,20 @@ func set_storm(value: float) -> void:
   rumble.stream = preload("res://assets/audio/atmosphere_thunder.tres")
   add_child(rumble)
  rumble.volume_db = linear_to_db(strength * .36)
- if interval.is_stopped(): interval.start(1.4)
+ if interval.is_stopped(): interval.start(1.4 / frequency)
 
 func lightning() -> void:
  if strength <= 0.0: return
  material.set_shader_parameter("bolt_seed",float(intervals.randi_range(0,2047)))
  if strike != null: strike.kill()
  strike = create_tween()
- strike.tween_property(material, "shader_parameter/flash", 1.0, .08).from(0.0)
- strike.tween_property(material, "shader_parameter/flash", 0.0, .55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+ strike.tween_method(_set_flash, 0.0, 1.0, .08)
+ strike.tween_method(_set_flash, 1.0, 0.0, .55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
  strike.tween_interval(.55)
  strike.tween_callback(rumble.play)
- interval.start(intervals.randf_range(9.0, 15.0))
+ var delay := intervals.randf_range(9.0, 15.0)
+ if sparseness > 0.0 and intervals.randf() < sparseness: delay += intervals.randf_range(6.0, 30.0) * sparseness
+ interval.start(delay / frequency)
+
+func _set_flash(value: float) -> void:
+ material.set_shader_parameter("flash",value)
