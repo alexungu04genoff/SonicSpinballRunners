@@ -6,7 +6,7 @@ param(
     # The shared theme registry in the Lab resolves installed stage IDs.
     [ValidatePattern('^[a-z][a-z0-9_]*$')]
     [string]$Theme = 'green_hill',
-    [string]$Act = 'res://data/acts/Authored/First Try Smooth Decor.tres'
+    [string]$Act = 'res://data/acts/Experiments/atmosphere_review.tres'
 )
 
 $ErrorActionPreference = 'Stop'

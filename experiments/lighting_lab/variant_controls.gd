@@ -81,7 +81,7 @@ func capture() -> void:
  if syncing or context.is_empty(): return
  if context.selected != "draft":
   var record := selected_record().duplicate(true)
-  record.name = "Default" if record.id == "default" else title.text
+  if record.id != "default": record.name = title.text
   record.enabled = enabled.button_pressed
   record.weight = weight.value
   record.values = {}

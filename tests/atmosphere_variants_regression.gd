@@ -52,6 +52,8 @@ func run() -> void:
  invalid = records.duplicate(true)
  invalid[0].name = "Renamed Default"
  check(not Variants.validate("ice_cap", invalid).is_empty(), "Default identity is protected")
+ invalid[0].name = "Default · Authored"
+ check(Variants.validate("ice_cap", invalid).is_empty(), "Default accepts the authored display marker without changing its ID")
  check(registry.choose("ice_cap", 1, 0, "default").values == records[0].values, "Runtime selection uses edited Default values")
  check(Bake.pipeline_hash("ice_cap") == hash_before, "Atmosphere content does not change topology receipt")
  if "--production-fixture" in OS.get_cmdline_user_args():
@@ -152,12 +154,14 @@ func lab(registry: RefCounted) -> void:
  game.set_theme("ice_cap")
  var identity := [game.ball.get_instance_id(), game.presentation.get_instance_id(), game.presentation.camera.transform, game.presentation.scenery_root.get_instance_id()]
  variants.context.selected = "default"
+ variants.context.records[0].name = "Default · Authored"
  variants.load_selected()
  panel._select_look(2)
  check(panel.values != panel.originals and not panel.look_selector.disabled, "Default accepts atmosphere presets")
  panel.set_value("hue/terrain", 0.7)
  variants.save_variant()
  check(registry.error.is_empty() and registry.read("ice_cap")[0].values["hue/terrain"] == 0.7, "Save edited Default")
+ check(registry.read("ice_cap")[0].name == "Default · Authored", "Lab edits preserve the Default authored marker")
  panel.set_value("hue/terrain", -0.7)
  variants.revert()
  check(is_equal_approx(panel.values["hue/terrain"], 0.7), "Default Revert restores saved appearance")

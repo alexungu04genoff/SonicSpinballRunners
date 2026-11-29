@@ -11,6 +11,9 @@ var preview: SpinPreview
 var preview_states := {}
 var previous_tab := 0
 
+func _init() -> void:
+ authored_act_path = "res://data/acts/Experiments/atmosphere_review.tres"
+
 func _ready() -> void:
  # Exported authoring tools edit external Acts so scenery sidecars remain writable.
  authored_act_path = preload("res://scripts/portable_workspace.gd").external_act_path(authored_act_path)
@@ -35,6 +38,11 @@ func _ready() -> void:
  play_buttons.add_child(prototype_button)
  play_buttons.move_child(prototype_button, 0)
  presentation.set_camera_follow(false)
+ if authored_act_path.ends_with("atmosphere_review.tres"):
+  var bounds: Rect2 = authored_document.terrain_bounds()
+  presentation.overview_zoom = maxf(1.0, bounds.size.y / bounds.size.x)
+  presentation.overview_focus = Vector2(bounds.get_center().x, bounds.end.y - bounds.size.x * 0.5)
+  presentation.reset_camera()
  print("LIGHTING_LAB_READY | ", RenderingServer.get_current_rendering_method(), " | VSync ", DisplayServer.window_get_vsync_mode(), " | FPS cap ", Engine.max_fps, " | F6 controls | wheel zoom | middle-drag pan | O follow/overview")
 
 func prototype_playtest_request() -> Dictionary:
