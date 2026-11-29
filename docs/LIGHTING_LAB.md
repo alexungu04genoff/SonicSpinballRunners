@@ -11,6 +11,8 @@ review Act is excluded from the normal authored run pool. See
 
 The Scenery tab also offers 5.00 Frequent, 7.50 Very frequent, and 10.00 Maximum density. These settings spread existing prop groups along both sides, with at most 20 candidates and the usual footprint clearance. Short Acts may fit fewer groups. The casino review uses 5.00; other Acts keep their saved settings. Scenery density is stored per Act/theme and requires a bake refresh. Palette edits do not.
 
+For each new theme variant, include an original-game reference screenshot and a native in-game screenshot directly in the review conversation. Include these for Default atmospheres when relevant. Use the full-mechanics review Act and existing editor controls; reuse existing models and textures.
+
 ## Weather
 
 Open **Weather** for any theme. Each effect has a strength slider and an expandable settings panel.

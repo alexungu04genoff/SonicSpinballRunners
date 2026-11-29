@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Ice Cap Default follows Sonic 3 — 2026-11-29
+
+Alex corrected the aurora direction: Default Ice Cap should follow Sonic 3. Its existing aurora strength, sky glow, lake aurora reflection and stars are now off. Clearer white snow, blue shadows and reduced haze replace the previous aurora-lit default. Other Ice Cap variants keep their saved values. Future new variants, and defaults where relevant, get an original-game reference screenshot and a native full-mechanics screenshot directly in the review conversation.
+
 ## Background coverage across themes — 2026-11-29
 
 Alex asked to carry the Casino side-coverage fix across every current theme except Space Colony ARK, whose direction may change. Rooftop city blocks, Ice Cap ridges, Aquarium terraces, Green Hill offshore bluffs, Emerald Coast shoals and Egg Fleet supporting rows now continue through the tall four-court Atmosphere Lab review. Casino keeps its already-spaced hotels and frontage. The field uses at least 72 world units, accounting for the shared backdrop's 1200-pixel upstream offset. Existing scenery, palettes, local-density settings, lights and gameplay remain separate; there are no new models, textures or tint controls. Rooftop's rows sit slightly farther out to clear the local house terraces. This is broader coverage at the existing row spacing, not a higher local-density preset.
