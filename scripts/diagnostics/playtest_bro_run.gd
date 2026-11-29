@@ -28,12 +28,13 @@ func _ready() -> void:
  status = Label.new()
  status.add_theme_constant_override("outline_size", 5)
  status.add_theme_color_override("font_outline_color", Color("112232"))
- status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+ status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  overlay.add_child(status)
- status.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
- status.offset_left = -520
- status.offset_top = -62
- status.offset_right = -16
+ status.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+ status.offset_left = -200
+ status.offset_right = 200
+ status.offset_top = 10
+ status.offset_bottom = 58
  var error := _arguments(OS.get_cmdline_user_args())
  if not error.is_empty():
   _end(error, 2)
@@ -101,7 +102,8 @@ func _add_folder(folder: String) -> bool:
 
 func run_trials() -> void:
  var exit_code := 0
- for path: String in paths:
+ for index in paths.size():
+  var path := paths[index]
   var loaded := Document.load_document(path)
   if loaded.document == null or loaded.document.spawn_position == null:
    var failure := {"source":path, "outcome":"load_error", "error":loaded.error if loaded.document == null else "Act needs a Spawn."}
@@ -111,7 +113,8 @@ func run_trials() -> void:
    continue
   var cleared := false
   for attempt in attempts:
-   var row := await _trial(path, loaded.document, attempt)
+   var last_trial := index == paths.size() - 1 and attempt == attempts - 1
+   var row := await _trial(path, loaded.document, attempt, last_trial)
    if closing:
     get_tree().quit()
     return
@@ -150,10 +153,10 @@ func run_trials() -> void:
  if lines.size() > 9: detail += "\nSee the report for all trials."
  _end("%d of %d trials cleared.\n%s\n\n%s" % [wins, rows.size(), detail, absolute], exit_code)
 
-func _trial(path: String, document: Resource, attempt: int) -> Dictionary:
+func _trial(path: String, document: Resource, attempt: int, last_trial: bool) -> Dictionary:
  var tree := get_tree()
  var player := Player.new()
- player.attempt = attempt
+ player.start_attempt(attempt, seed_value)
  var title: String = document.title
  if title.is_empty() or title == "Untitled Act": title = path.get_file().get_basename()
  var row := {"source":path, "title":title, "fingerprint":document.fingerprint(), "attempt":attempt + 1, "seed":seed_value, "outcome":"load_error"}
@@ -186,6 +189,7 @@ func _trial(path: String, document: Resource, attempt: int) -> Dictionary:
  var tick_limit := seconds * Engine.physics_ticks_per_second
  game.controls.virtual_enabled = true
  var strikes := [0]
+ var steering := {"left":0, "right":0, "coast":0, "applied":0, "counter":0}
  for pad: PlaygroundFlipper in game.active.runtime.flippers:
   pad.shot_fired.connect(func(_point, _impulse, _fraction): strikes[0] += 1)
  var closest := INF
@@ -193,12 +197,23 @@ func _trial(path: String, document: Resource, attempt: int) -> Dictionary:
   await tree.physics_frame
   if closing or game.finished: break
   if tree.paused and not is_instance_valid(game.transfer): continue
-  player.play(game, delta)
   ticks += 1
+  # Sample the previous step after the normal input adapter and ball physics ran.
+  var steer_hint := ""
+  if not game.controls.input_blocked and not game.ball.serve_pending and not game.ball.freeze and not game.ball.on_ramp and not game.ball.in_loop:
+   var axis: float = game.controls.steering
+   var direction := "coast" if is_zero_approx(axis) else ("left" if axis < 0.0 else "right")
+   steering[direction] += 1
+   if not is_zero_approx(game.ball.steering_impulse_applied):
+    steering.applied += 1
+    if game.ball.steering_mode == "Counter": steering.counter += 1
+   if ticks % 30 == 1:
+    steer_hint = " · Coasting" if direction == "coast" else " · Steer %s %d%%" % [direction, roundi(100.0 * absf(axis))]
+  player.play(game, delta)
   if game.exit_unlocked and not game.ball.serve_pending:
    closest = minf(closest, game.ball.position.distance_to(game.active.runtime.goal_ring.center))
   if ticks % 30 == 1:
-   status.text = "Playtest Bro · %s · %d/%d\n%s" % [title, attempt + 1, attempts, player.intention]
+   status.text = "Playtest Bro · %s · %d/%d\n%s%s" % [title, attempt + 1, attempts, player.intention, steer_hint]
  if closing:
   await _close_game()
   return row
@@ -206,11 +221,25 @@ func _trial(path: String, document: Resource, attempt: int) -> Dictionary:
  var outcome := "cleared" if won else ("failed" if game.finished else "time_limit")
  var summary: Dictionary = game.run_summary(won, outcome)
  var act: Dictionary = summary.acts[0]
+ var steering_seconds := {}
+ for key: String in steering: steering_seconds[key] = snappedf(steering[key] * delta, 0.01)
  row.merge({"outcome":outcome, "score":act.score, "target":act.target,
   "target_at":act.telemetry.target_ready_time_seconds, "goal_at":act.telemetry.goal_touched_time_seconds,
   "seconds":snappedf(ticks * delta, 0.01), "rings":game.rings_collected, "drains":act.drains,
-  "flipper_hits":strikes[0], "plunges":player.launches, "manual_retries":player.retries,
+  "flipper_hits":strikes[0], "plunges":player.launches, "manual_retries":player.retries, "steering_seconds":steering_seconds,
   "closest_lit_goal_px":closest if is_finite(closest) else null}, true)
+ if last_trial and DisplayServer.get_name() != "headless":
+  status.hide()
+  await RenderingServer.frame_post_draw
+  if not closing:
+   var backdrop := TextureRect.new()
+   backdrop.texture = ImageTexture.create_from_image(get_viewport().get_texture().get_image())
+   backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+   backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+   backdrop.self_modulate = Color(0.48, 0.48, 0.48)
+   backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+   add_child(backdrop)
+   backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  await _close_game()
  return row
 
@@ -222,7 +251,7 @@ func _close_game() -> void:
  get_tree().paused = false
 
 func _end(message: String, code: int) -> void:
- status.text = message
+ status.hide()
  print("PLAYTEST_BRO | ", message)
  if DisplayServer.get_name() == "headless":
   get_tree().quit(code)

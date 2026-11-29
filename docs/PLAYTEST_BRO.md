@@ -4,6 +4,8 @@ Open a saved Act in the Act Geometry Editor and click **Watch Bro**. Bro plays i
 
 Bro plays single-Act Practice with the regular character physics and controls. It charges and releases Launch Tubes, serves ordinary spawns, steers, times flipper strokes, uses a charged Special and can request a normal retry when the ball gets stuck. It reads the live table on each run, so an Act can be new, edited or stored outside the project.
 
+During free play, the overlay shows the live steering direction and stick strength, or **Coasting**. The JSON field `steering_seconds` records left, right and neutral input while the Ball is free. Its `applied` and `counter` values measure time with a physical steering impulse and the part spent countersteering.
+
 ## Batch play
 
 From the project directory in PowerShell:

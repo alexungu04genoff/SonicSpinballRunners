@@ -20,6 +20,19 @@ var _last_score := -1
 var _dry_time := 0.0
 var _goal_time := 0.0
 var _planned_axis := 0.0
+var _shots := RandomNumberGenerator.new()
+var _strike_bias := 0.0
+var _lead_bias := 0.0
+var _catch_fraction := 0.0
+
+func start_attempt(index: int, run_seed: int) -> void:
+ attempt = index
+ # The first three tries cover the usual shots. Longer searches sample other timings.
+ if index >= 3:
+  _shots.seed = hash([run_seed, index])
+  _strike_bias = _shots.randf_range(-0.18, 0.18)
+  _lead_bias = _shots.randf_range(-0.15, 0.35)
+  _catch_fraction = _shots.randf_range(0.55, 0.96)
 
 func play(game: Node, delta: float) -> void:
  var controls: PlaygroundInput = game.controls
@@ -79,9 +92,10 @@ func play(game: Node, delta: float) -> void:
   var offset := ball.position - near
   var fraction := near.distance_to(pad.global_position) / pad.length
   var face := pad.strike_direction(fraction)
-  if fraction < [0.38, 0.25, 0.50][variation] and _idle_time < 0.45: continue
+  var strike_fraction: float = [0.38, 0.25, 0.50][variation] + _strike_bias
+  if fraction < strike_fraction and _idle_time < 0.45: continue
   if offset.dot(face) < -ball.radius * 0.25 or ball.linear_velocity.dot(face) > ball.radius: continue
-  var lead: float = [0.43, 0.7, 0.2][variation] * ball.radius
+  var lead: float = ([0.43, 0.7, 0.2][variation] + _lead_bias) * ball.radius
   if offset.length() > ball.radius + pad.radius + lead: continue
   if pad.side > 0.0: hold_left = 0.055
   else: hold_right = 0.055
@@ -118,7 +132,9 @@ func _plunge(tube: Node, controls: PlaygroundInput) -> void:
    var spec: Dictionary = tube.properties
    var threshold := sqrt(2.0 * float(spec.resistance) * float(tube.path.length))
    var minimum := clampf(inverse_lerp(spec.min_speed, spec.max_speed, threshold), 0.0, 1.0)
-   _next_charge = lerpf(minimum, 1.0, [0.82, 1.0, 0.4][(attempt + launches) % 3])
+   var strength: float = [0.82, 1.0, 0.4][(attempt + launches) % 3]
+   if attempt >= 3: strength = _shots.randf_range(0.1, 1.0)
+   _next_charge = lerpf(minimum, 1.0, strength)
   controls.virtual_launch = true
   intention = "Charging the plunger"
  elif tube.phase == Tube.Phase.CHARGING:
@@ -147,6 +163,7 @@ func _choose_aim(game: Node, explore: bool) -> Vector2:
   for pad: PlaygroundFlipper in game.active.runtime.flippers:
    if not pad.enabled: continue
    var reach := 0.9 if explore and goal.y < pad.global_position.y - 2.0 * cell else 0.75
+   if _catch_fraction > 0.0: reach = _catch_fraction
    var catch_point := pad.global_position + Vector2.from_angle(pad.rest_angle()) * pad.length * reach
    var depth := catch_point.y - pos.y
    if depth < -ball.radius or depth > cell * 2.2: continue
