@@ -2,6 +2,7 @@ extends RefCounted
 ## Authored presentation inputs beside an Act, independent of gameplay resources.
 const VERSION := 1
 const MAX_SEED := 2147483647
+const MAX_DENSITY := 10.0
 const THEMES := ["green_hill", "rooftop_run", "casino_night", "ice_cap"]
 const DEFAULTS := {"seed": 0, "density": 2.5}
 
@@ -9,7 +10,7 @@ static func path_for(act_path: String) -> String:
  return act_path.get_basename() + ".scenery.cfg"
 
 static func valid(values: Dictionary) -> bool:
- return typeof(values.get("seed")) == TYPE_INT and values.seed >= 0 and values.seed <= MAX_SEED and typeof(values.get("density")) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(values.density)) and float(values.density) >= 0.5 and float(values.density) <= 2.5
+ return typeof(values.get("seed")) == TYPE_INT and values.seed >= 0 and values.seed <= MAX_SEED and typeof(values.get("density")) in [TYPE_INT, TYPE_FLOAT] and is_finite(float(values.density)) and float(values.density) >= 0.5 and float(values.density) <= MAX_DENSITY
 
 static func read(act_path: String, theme: String) -> Dictionary:
  var result := DEFAULTS.duplicate()
@@ -27,7 +28,7 @@ static func read(act_path: String, theme: String) -> Dictionary:
   return result
  var values := {"seed": config.get_value(theme, "seed", DEFAULTS.seed), "density": config.get_value(theme, "density", DEFAULTS.density)}
  if not valid(values):
-  result.error = "Scenery settings need an integer seed and density between 0.50 and 2.50."
+  result.error = "Scenery settings need an integer seed and density between 0.50 and %.2f." % MAX_DENSITY
   return result
  result.seed = values.seed
  result.density = float(values.density)

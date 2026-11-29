@@ -34,7 +34,7 @@ func run() -> void:
  check(Settings.signature(path, "green_hill") != default_signature, "Selected theme receipt changes")
  check(Settings.signature(original, "green_hill") == default_signature, "Other Act receipt unchanged")
  check(FileAccess.get_sha256(path) == hash, "Saving scenery never changes Act bytes")
- for values: Dictionary in [{"seed": -1, "density": 1.0}, {"seed": 4.2, "density": 1.0}, {"seed": 1, "density": 2.51}, {"seed": 1, "density": NAN}, {"seed": 1, "density": 0.49}]:
+ for values: Dictionary in [{"seed": -1, "density": 1.0}, {"seed": 4.2, "density": 1.0}, {"seed": 1, "density": Settings.MAX_DENSITY + 0.01}, {"seed": 1, "density": NAN}, {"seed": 1, "density": 0.49}]:
   check(Settings.save(path, "green_hill", values) == ERR_INVALID_DATA, "Invalid input rejected")
  var document: Resource = preload("res://scripts/act_editor/act_geometry.gd").load_document(original).document
  var bake := Bake.new()
@@ -57,6 +57,22 @@ func run() -> void:
   var next := layout.fit(Rect2(0, 0, 600, 1800), -1, 110, 80)
   check(not is_finite(next) if density <= 1.5 else absf(next - 100.0) >= 190.0, "Overlapping footprint rejected or relocated with full clearance")
   check(not is_finite(layout.fit(Rect2(0, 0, 600, 100), 1, 50, 80)), "Oversized footprint rejected")
+ for density: float in [5.0, 7.5, 10.0]:
+  check(Settings.save(path, "casino_night", {"seed": 183742, "density": density}) == OK, "Frequent density saves")
+  check(Settings.read(path, "casino_night").density == density, "Frequent density round trips")
+  var authored := [{"side": -1, "at": 0.84}, {"side": 1, "at": 0.24}]
+  var plans := Layout.new({"seed": 183742, "density": density}).plans(authored)
+  check(plans == Layout.new({"seed": 183742, "density": density}).plans(authored), "Frequent plans are deterministic")
+  check(plans.size() == int(density * 2.0) and plans.size() <= 20, "Frequent group count remains bounded")
+  for side: int in [-1, 1]:
+   var positions: Array[float] = []
+   for plan: Dictionary in plans:
+    if plan.side == side: positions.append(plan.at)
+   positions.sort()
+   check(absi(positions.size() * 2 - plans.size()) <= 1, "Frequent settings balance both sides")
+   check(positions.front() < 0.18 and positions.back() > 0.82, "Frequent settings reach both ends")
+   for index in range(1, positions.size()):
+    check(positions[index] - positions[index - 1] > 0.04 and positions[index] - positions[index - 1] < 0.27, "Frequent anchors fill the length without clustering")
  game = load("res://experiments/lighting_lab/lighting_lab.tscn").instantiate()
  game.authored_act_path = original
  root.add_child(game)

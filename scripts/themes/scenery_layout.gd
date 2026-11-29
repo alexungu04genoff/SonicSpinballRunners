@@ -9,7 +9,7 @@ var group_attempts := 0
 
 func _init(values: Dictionary = {}, theme_id := "") -> void:
  seed_value = int(values.get("seed", 0))
- density = clampf(float(values.get("density", preload("res://scripts/themes/scenery_settings.gd").DEFAULTS.density)), 0.5, 2.5)
+ density = clampf(float(values.get("density", preload("res://scripts/themes/scenery_settings.gd").DEFAULTS.density)), 0.5, preload("res://scripts/themes/scenery_settings.gd").MAX_DENSITY)
  theme = theme_id
 
 func rng(stream: String) -> RandomNumberGenerator:
@@ -26,8 +26,12 @@ func choice(stream: String, authored: int, count: int) -> int:
 func plans(authored: Array) -> Array[Dictionary]:
  primary_count = authored.size()
  var result: Array[Dictionary] = []
- var count := clampi(roundi(authored.size() * density), 1, 5)
+ var count := clampi(roundi(authored.size() * density), 1, 20 if density > 2.5 else 5)
  var flip := -1 if seed_value != 0 and rng("sides").randi_range(0, 1) == 1 else 1
+ var side_counts := {-1: 0, 1: 0}
+ var side_rows := {-1: 0, 1: 0}
+ for index in count:
+  side_counts[int(authored[index % authored.size()].side) * flip] += 1
  for index in count:
   var plan: Dictionary = authored[index % authored.size()].duplicate(true)
   plan.id = index
@@ -36,7 +40,14 @@ func plans(authored: Array) -> Array[Dictionary]:
    # Extra landmarks target unused longitudinal bands, not copies at the anchors.
    plan.at = [0.18, 0.50, 0.82][(index - authored.size()) % 3]
   plan.side = int(plan.side) * flip
-  plan.at = clampf(varied("position/" + str(index), float(plan.at), 0.075), 0.12, 0.88)
+  if density > 2.5:
+   # Frequent settings fill the length of each side. Retain the original
+   # anchors and seeded composition for all existing density settings.
+   var step := 1.0 / float(side_counts[plan.side])
+   plan.at = clampf(varied("position/" + str(index), (float(side_rows[plan.side]) + 0.5) * step, minf(0.035, step * 0.15)), 0.035, 0.965)
+   side_rows[plan.side] += 1
+  else:
+   plan.at = clampf(varied("position/" + str(index), float(plan.at), 0.075), 0.12, 0.88)
   result.append(plan)
  return result
 

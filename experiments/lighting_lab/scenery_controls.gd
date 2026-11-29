@@ -1,7 +1,7 @@
 extends VBoxContainer
 ## Authored Act/theme composition controls; atmosphere presets stay lab-only.
 const Settings := preload("res://scripts/themes/scenery_settings.gd")
-const DENSITIES := [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5]
+const DENSITIES := [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5, 5.0, 7.5, 10.0]
 var lab: CanvasLayer
 var seed_field: SpinBox
 var density_field: OptionButton
@@ -28,7 +28,7 @@ func install(owner_lab: CanvasLayer) -> void:
  random_button = lab._button(self, "Randomize", randomize_seed)
  _label("Scenery Density")
  density_field = OptionButton.new()
- for title: String in ["0.50 · Sparse", "0.75 · Light", "1.00 · Normal", "1.25 · Dense", "1.50 · Very Dense", "2.00 · Packed", "2.50 · Showcase"]:
+ for title: String in ["0.50 · Sparse", "0.75 · Light", "1.00 · Normal", "1.25 · Dense", "1.50 · Very Dense", "2.00 · Packed", "2.50 · Showcase", "5.00 · Frequent", "7.50 · Very frequent", "10.00 · Maximum"]:
   density_field.add_item(title)
  density_field.item_selected.connect(func(index: int):
   if index < DENSITIES.size(): change({"seed": values.seed, "density": DENSITIES[index]})
@@ -39,7 +39,7 @@ func install(owner_lab: CanvasLayer) -> void:
  lab._button(views, "Inspect left", frame_edge.bind(-1))
  lab._button(views, "Inspect right", frame_edge.bind(1))
  diagnostics = _label("")
- _label("Save writes this Act/theme's scenery inputs. Then bake Prototype or Endless. Shared far scenery stays fixed. Short Acts may reject extra groups to preserve spacing.")
+ _label("Frequent settings spread more existing props along both sides. Save writes this Act/theme's scenery inputs. Then bake Prototype or Endless. Shared far scenery stays fixed. Short Acts may reject extra groups to preserve spacing.")
 
 func _label(text: String) -> Label:
  var label := Label.new()
