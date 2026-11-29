@@ -292,6 +292,11 @@ func terrain_track_style() -> Dictionary:
   var tile := _texture_material("top", Vector2(1.25, 1.8), false)
   var arch := _shader(preload("res://scripts/themes/rooftop_arch_stone.gdshader"))
   arch.set_shader_parameter("limestone", _library.materials.stone.albedo_color)
+  # The separately built loop/terrain-ramp surfaces share the editor's terrain controls.
+  tile.set_meta("atmosphere_hue", "terrain_upper")
+  arch.set_meta("atmosphere_hue", "terrain_walls")
+  preload("res://scripts/atmosphere/surface_controls.gd").prepare(tile)
+  preload("res://scripts/atmosphere/surface_controls.gd").prepare(arch)
   _terrain_track = {"profile": &"masonry", "track": tile, "crown": tile,
    "wall": arch, "ramp_wall": side_material,
    "trim": _library.materials.cream, "support": _library.materials.stone}
