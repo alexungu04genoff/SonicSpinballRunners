@@ -1,5 +1,13 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Aquarium underwater Default and Hydrocity tile study — 2026-11-29
+
+Alex explicitly chose to revise Aquarium Park's authored Default, rather than add another underwater variant. It now uses deeper blue lagoon colors, cool ambient light and depth haze, restrained surface caustics, rising bubbles, subtle wavy refraction and cool light shafts. Existing red architecture and warm lanterns remain readable. SSAO uses gain 4, radius 0.24 and contrast 1.15. Default retains its Authored title and enabled status.
+
+Hydrocity (`AP6`) was retuned from the original Sonic 3 [dry Act 1 tiles](https://www.spriters-resource.com/sega_genesis/sonicth3/asset/9935/) and [underwater Act 1 tiles](https://www.spriters-resource.com/sega_genesis/sonicth3/asset/224088/), inspected in the browser without importing assets. Gold upper surfaces and trim contrast with teal lower paths, violet surroundings and pale stone; underwater motion is restrained. This is an Aquarium-derived palette interpretation using existing controls, not a tile replacement. Original bumper/flipper palette colors bypass global hue ranges. Hydrocity remains a disabled draft, not Authored. Every other Aquarium preset, including Toxic Caves, is unchanged.
+
+No models, textures, controls, geometry or bake changed. Registry checks validate both presets and preserve all others. Native fullscreen captures cover four mechanics courts plus overview: `aquarium-underwater-*` and `hydrocity-tiles-*`; Hydrocity's previous look is `hydrocity-before-*`. Visuals are ready for Alex's review; motion strength still benefits from normal play inspection.
+
 ## Aquarium Park: three reference-led drafts — 2026-11-29
 
 Alex chose Dragon Road Night, Coral Cave and Toxic Caves, excluding Water Palace because it is intended as a separate level. Alex approved the corrected Toxic Caves preset; its title now includes Authored. Dragon Road Night and Coral Cave remain drafts. Rotation eligibility remains disabled. The local catalog now has 28 Authored presets. Default and every other Aquarium preset are unchanged. The pass uses only existing atmosphere fields, palette bindings, global color ranges, lighting and weather. No new models, textures, custom tint controls, geometry or bake.
