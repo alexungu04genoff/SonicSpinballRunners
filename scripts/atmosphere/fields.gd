@@ -79,6 +79,7 @@ const GROUPS := {
 }
 const CLOUD_BANKS := ["Cloud banks (tint and opacity)", "sky/cloud_banks", "rgba"]
 const PROCEDURAL_SKY_FIELDS := [
+ ["Sun halo size (degrees)", "sky/sun_angle_max", "number", 0.1, 30.0, 0.1],
  ["Sky top", "sky/sky_top_color", "color"],
  ["Sky horizon", "sky/sky_horizon_color", "color"],
  ["Ground / bottom", "sky/ground_bottom_color", "color"],

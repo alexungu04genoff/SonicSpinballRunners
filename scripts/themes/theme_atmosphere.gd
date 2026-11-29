@@ -6,6 +6,9 @@ const FIELDS := {
   ["Nearby sand", "local_sand"], ["Rock tint", "rock_tint"],
   ["Ocean deep", "ocean_deep"], ["Ocean wave", "ocean_wave"],
   ["Sky reflection", "ocean_reflection"], ["Sun highlight", "ocean_sun"],
+  ["Sun reflection strength", "ocean_sun_strength", "number", 0.0, 1.0, 0.01],
+  ["Sun reflection width", "ocean_sun_width", "number", 0.03, 1.0, 0.01],
+  ["Ocean wave speed", "ocean_wave_speed", "number", 0.0, 4.0, 0.05],
   ["Cloud shadow", "cloud_shadow"], ["Cloud highlight", "cloud_highlight"],
   ["Distant vegetation tint", "vegetation_tint"], ["Distant sand / stone tint", "shore_tint"],
  ],
@@ -50,7 +53,7 @@ const FIELDS := {
 # the old shader's linear constants; the Lab converts color-picker sRGB once on
 # apply. This avoids changing the authored image when introducing uniforms.
 const SHADERS := {
- "green_hill_ocean": {"deep_color": "ocean_deep", "wave_color": "ocean_wave", "reflection_color": "ocean_reflection", "sun_color": "ocean_sun"},
+ "green_hill_ocean": {"deep_color": "ocean_deep", "wave_color": "ocean_wave", "reflection_color": "ocean_reflection", "sun_color": "ocean_sun", "sun_reflection_strength": "ocean_sun_strength", "sun_reflection_width": "ocean_sun_width", "wave_speed": "ocean_wave_speed"},
  "green_hill_cloud": {"shadow_color": "cloud_shadow", "highlight_color": "cloud_highlight"},
  "rooftop_canal": {"deep_color": "canal_deep", "reflection_color": "canal_reflection"},
  "ice_sky": {"horizon_color": "ice_horizon", "upper_color": "ice_upper", "glow_color": "ice_sky_glow", "star_color": "star_tint", "star_intensity": "star_intensity"},
