@@ -40,6 +40,24 @@ func run() -> void:
   game.ball.freeze = true
   game.auto_launch_time = -1.0
   var goal: Node3D = game.active.runtime.goal_ring
+  var backstop: StaticBody2D = game.active.runtime.get("goal_backstop")
+  if game.active.document.exit_width > 0:
+   await physics_frame
+   var center: Vector2 = game.active.plan.offset + Vector2((game.active.document.exit_start_x + game.active.document.exit_width * 0.5) * game.active.document.cell_size, 0.0)
+   var query := PhysicsRayQueryParameters2D.create(center + Vector2.DOWN * 4.0, center + Vector2.UP * 4.0, 1)
+   var hit: Dictionary = game.ball.get_world_2d().direct_space_state.intersect_ray(query)
+   check(is_instance_valid(backstop) and hit.get("collider") == backstop, "A physical backstop spans the solo Act's exit connector")
+   game._detach_launch_tube()
+   game.ball.freeze = false
+   game.ball.teleport_to(center + Vector2.DOWN * (game.ball.radius + 18.0), Vector2.UP * 400.0)
+   var bounced := false
+   for tick in 30:
+    await physics_frame
+    if game.ball.linear_velocity.y > 80.0 and game.ball.position.distance_to(center) < game.ball.radius + 18.0:
+     bounced = true
+     break
+   check(bounced and not game.finished, "An early upward shot rebounds back into the solo table")
+   game.ball.freeze = true
   check(game.run_plan.size() == 1 and game.resident.size() == 1 and game.practice_mode, "One-Act Practice uses only the requested source")
   # Exercise a nondefault authored value without rewriting the experimental source.
   game.active.document.authored_difficulty = 4
@@ -51,6 +69,8 @@ func run() -> void:
   game.ball.serve_pending = false
   game.active.runtime.mechanics.mechanic_score.emit(&"wall_switch", "act_test_award", game.act_score_target)
   check(game.act_score_target == 1000 and goal.unlocked, "Prototype scoring unlocks the gold Goal at 1,000 points")
+  if is_instance_valid(backstop):
+   check(backstop.collision_layer == 1 and not backstop.unlocked, "Lighting the solo Goal keeps the exit backstop solid")
   if DisplayServer.get_name() != "headless":
    game.ball.position = goal.center + Vector2(0, 60)
    game.presentation.reset_camera(game.ball.position)

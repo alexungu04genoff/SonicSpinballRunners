@@ -37,6 +37,28 @@ func configure(document: Resource, offset: Vector2, visual_parent: Node3D, gated
  marker.visible = gated
  label.visible = gated
 
+## Prototype keeps the Ball on its current table until the Goal handoff.
+func configure_backstop(document: Resource, offset: Vector2, visual_parent: Node3D) -> void:
+ configure(document, offset, visual_parent, true)
+ name = "GoalBackstop"
+ label.hide()
+ var bands := Gradient.new()
+ bands.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CONSTANT
+ bands.offsets = PackedFloat32Array([0.0, 0.6])
+ bands.colors = PackedColorArray([Color("ffbf42"), Color("273847")])
+ var tape := GradientTexture1D.new()
+ tape.width = 16
+ tape.gradient = bands
+ _material.albedo_texture = tape
+ _material.albedo_color = Color.WHITE
+ _material.emission = Color("231e17")
+ _material.texture_repeat = true
+ _material.uv1_scale.x = maxf(3.0, 3.0 * float(document.exit_width))
+
+func open_backstop() -> void:
+ set_unlocked(true)
+ marker.hide()
+
 func set_unlocked(value: bool) -> void:
  unlocked = value
  # The ordinary ball CCD and conservative shape sweep see this body on layer 1.

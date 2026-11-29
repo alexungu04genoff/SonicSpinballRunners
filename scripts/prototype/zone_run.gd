@@ -167,6 +167,7 @@ func _foreground_safety_hold() -> bool:
 func _activate(act: RefCounted, initial := false) -> void:
  if finished or drafting or (not initial and active == act): return
  if not initial:
+  if active.runtime.has("goal_backstop"): active.runtime.goal_backstop.open_backstop()
   hub.cancel_loop(active.runtime.mechanics, act.spawn())
   _record_act(true)
   pending_act = act
@@ -179,6 +180,11 @@ func _activate(act: RefCounted, initial := false) -> void:
 
 func _begin_act(act: RefCounted, initial: bool) -> void:
  super._activate(act, initial)
+ if act.document.exit_width > 0 and not act.runtime.has("goal_backstop"):
+  var backstop := ScoreExit.new()
+  act.runtime.root.add_child(backstop)
+  backstop.configure_backstop(act.document, act.plan.offset, presentation)
+  act.runtime["goal_backstop"] = backstop
  active.runtime.exit_warning.visible = not initial
  buddies.run_seed = run_seed
  starting_balls = buddies.begin_act(BALLS_PER_ACT, practice_mode, int(act.plan.zone))

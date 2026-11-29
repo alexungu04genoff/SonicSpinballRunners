@@ -97,8 +97,10 @@ func run() -> void:
   while resident_at(index) == null and Time.get_ticks_msec() < until: await process_frame
   check(game.active_sequence == index and game.act_score == 0 and not game.exit_unlocked, "Act %d starts a fresh local target" % (index + 1))
   check(game.active.plan.zone == index / 3 and game.active.plan.theme == game.run_plan[index].theme, "Act %d uses its planned Zone and theme" % (index + 1))
-  check(game.active.runtime.has("goal_ring") and not game.active.runtime.goal_ring.unlocked and game.active.document.score_target == 0, "Run-owned target locks the mandatory goal without editing the source Act")
-  check(game.active.runtime.root.find_children("ActScoreExit", "", true, false).is_empty(), "Prototype connector has no blocking score wall")
+  var saved_target: int = preload("res://scripts/act_editor/act_geometry.gd").load_document(game.active.act_path).document.score_target
+  check(game.active.runtime.has("goal_ring") and not game.active.runtime.goal_ring.unlocked and game.active.document.score_target == saved_target, "Run-owned target locks the mandatory goal without editing the source Act")
+  var backstop: StaticBody2D = game.active.runtime.get("goal_backstop")
+  check(is_instance_valid(backstop) and not backstop.unlocked and backstop.marker.visible, "Each active connector starts with a closed backstop")
   var warning: Node3D = game.active.runtime.exit_warning
   check(warning.visible == (index > 0) and warning.find_children("*", "CollisionObject2D", true, false).is_empty(), "Cleared seam warning appears only after advancement and has no collisions")
   check(warning.position.z > TablePresentation.map_point(game.active.plan.offset + game.active.document.terrain_bounds().end).z, "Warning sits below the cleared connector, outside the new Act")
@@ -130,6 +132,7 @@ func run() -> void:
    return
   total += int(game.scorecraft.last_award.total)
   check(game.score == total and game.act_score >= target and game.exit_unlocked, "Act %d threshold uses local points and preserves cumulative score" % (index + 1))
+  check(not backstop.unlocked, "The score target alone does not open a shortcut into the next Act")
   await sample_play_time()
   var position: Vector2 = game.ball.position
   await frames(2)
@@ -149,6 +152,8 @@ func run() -> void:
    game.ball.position = at - Vector2.DOWN * 2
    game._observe_authored_motion(at + Vector2.DOWN * 2, at - Vector2.DOWN * 2)
    check(game.drafting and session.state == "draft" and paused and game.active_sequence == index, "Physical Act clear pauses for a mandatory Buddy choice")
+   await frames()
+   check(backstop.unlocked and backstop.collision_layer == 0 and not backstop.marker.visible, "The cleared rail opens for the receiving Act")
    check(not game.combo_celebration.visible, "Draft immediately dismisses the previous Act's celebration")
    check(not game.buddies.offers().is_empty() and not game.choose_buddy("unknown"), "Draft offers available upgrades and rejects an invalid ID")
    var before_draft: int = game.score
@@ -198,6 +203,7 @@ func run() -> void:
    var at: Vector2 = game.active.runtime.goal_ring.center
    game._observe_authored_motion(at + Vector2.DOWN * 2, at - Vector2.DOWN * 2)
    game._observe_authored_motion(at + Vector2.DOWN * 2, at - Vector2.DOWN * 2)
+   check(not backstop.unlocked and backstop.collision_layer == 1, "The final connector stays capped after the winning shot")
  check(game.finished and session.state == "results" and session.last_summary.acts.size() == 6, "Only the sixth physical exit produces the completed two-Zone result")
  await capture("results")
  var copied: String = session.run_data_json()

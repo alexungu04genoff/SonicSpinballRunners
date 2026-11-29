@@ -6,6 +6,8 @@ Bro plays single-Act Practice with the regular character physics and controls. I
 
 During free play, the overlay shows the live steering direction and stick strength, or **Coasting**. The JSON field `steering_seconds` records left, right and neutral input while the Ball is free. Its `applied` and `counter` values measure time with a physical steering impulse and the part spent countersteering.
 
+In Prototype, a striped rail across the exit returns early shots. Earning the target lights the Goal. Touching the lit Goal opens the rail when another Act is ready and starts the usual handoff. A solo Act and the final Act keep their rail in place as the run finishes.
+
 ## Batch play
 
 From the project directory in PowerShell:
