@@ -18,7 +18,7 @@ VIEWS = {
     "classic": "Classic court — two plungers, original bumpers, flippers and enemies",
     "scoring": "Scoring — terrain ramp, moving bumper, chute, targets, spinner, spring and slingshot",
     "routing": "Routing — switches, gate, diverter, lanes, dash panel and teleporter",
-    "traversal": "Traversal — loop, terrain tunnel launcher, raised rail and magnet",
+    "traversal": "Traversal — loop, raised rail and magnet",
     "overview": "Whole Act — placement overview",
 }
 

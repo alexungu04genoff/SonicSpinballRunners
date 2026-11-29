@@ -84,8 +84,7 @@ func _initialize() -> void:
   break
  probe.free()
  add("sonic_loop",0,Vector2(350,420),{"scale":0.75})
- add("launch_tube",0,Vector2(210,530),{"presentation":"tunnel","points":PackedVector2Array([Vector2.ZERO,Vector2(0,-110),Vector2(105,-260),Vector2(200,-360)])})
- add("elevated_rail",0,Vector2(420,510),{"points":PackedVector2Array([Vector2.ZERO,Vector2(0,-90),Vector2(-45,-160)])})
+ add("elevated_rail",0,Vector2(210,510),{"points":PackedVector2Array([Vector2.ZERO,Vector2(0,-80),Vector2(40,-160)])})
  add("magnetic_field",0,Vector2(250,170),{"radius":60.0})
  var target := add("switch_target",1,Vector2(250,500))
  var wall := add("wall_switch",1,Vector2(450,220))
@@ -103,8 +102,8 @@ func _initialize() -> void:
  add("slingshot",2,Vector2(200,470))
  add("elevated_rail",2,Vector2(380,520),{"terrain_ramp":true,"terrain_clearance":true,"points":PackedVector2Array([Vector2.ZERO,Vector2(0,-70),Vector2(0,-145)])})
  for x in [160,460]:
-  add("launch_tube",3,Vector2(x,560),{"width":28.0,"points":PackedVector2Array([Vector2.ZERO,Vector2(0,-80),Vector2(0,-160)])})
- var report := {"source":SOURCE,"act":OUTPUT,"mechanics":[],"decor":{},"launchers":{"classic_plungers":2,"terrain_tunnels":1},"ramps":["raised rail","terrain ramp"]}
+  add("launch_tube",3,Vector2(x,560),{"width":28.0,"presentation":"tunnel" if x == 160 else "exposed","points":PackedVector2Array([Vector2.ZERO,Vector2(0,-80),Vector2(0,-160)])})
+ var report := {"source":SOURCE,"act":OUTPUT,"mechanics":[],"decor":{},"launchers":{"starting_plungers":2,"left":"tunnel","right":"exposed"},"ramps":["raised rail","terrain ramp"]}
  for definition: Dictionary in Objects.definitions():
   if not act.gameplay_objects.any(func(item: Dictionary): return item.type == definition.id):
    push_error("Missing mechanic: "+definition.id)

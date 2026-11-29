@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="ActGeometry" format=4]
 
-[ext_resource type="Script" path="res://scripts/act_editor/act_geometry.gd" id="1_s0cgf"]
+[ext_resource type="Script" path="res://scripts/act_editor/act_geometry.gd" id="1_ac0x1"]
 
 [resource]
-script = ExtResource("1_s0cgf")
+script = ExtResource("1_ac0x1")
 format_version = 19
 library_version = 2
 title = "First Try Smooth Decor — Full Mechanics Review"
@@ -420,29 +420,13 @@ gameplay_objects = [{
 "rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
 "type": "sonic_loop"
 }, {
-"object_id": "review_0_launch_tube_28",
-"position": Vector2(210, 530),
-"properties": {
-"charge_seconds": PackedByteArray("AwABADMzMzMzM/M/"),
-"feedback_strength": PackedByteArray("AwAAAAAAgD8="),
-"max_speed": PackedByteArray("AwAAAAAAzUM="),
-"min_speed": PackedByteArray("AwAAAAAAoEI="),
-"points": PackedByteArray("IwAAAAQAAAAAAAAAAAAAAAAAAAAAANzCAADSQgAAgsMAAEhDAAC0ww=="),
-"presentation": "tunnel",
-"resistance": PackedByteArray("AwAAAAAAXEI="),
-"return_speed": PackedByteArray("AwAAAAAAlkM="),
-"width": PackedByteArray("AwAAAAAAIEI=")
-},
-"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
-"type": "launch_tube"
-}, {
 "object_id": "review_0_elevated_rail_29",
-"position": Vector2(420, 510),
+"position": Vector2(210, 510),
 "properties": {
 "drag": PackedByteArray("AwABALgehetRuK4/"),
 "entry_speed": PackedByteArray("AwAAAAAAyEI="),
 "height": PackedByteArray("AwAAAAAAIEI="),
-"points": PackedByteArray("IwAAAAMAAAAAAAAAAAAAAAAAAAAAALTCAAA0wgAAIMM="),
+"points": PackedByteArray("IwAAAAMAAAAAAAAAAAAAAAAAAAAAAKDCAAAgQgAAIMM="),
 "ring_spacing": PackedByteArray("AwAAAAAADEI="),
 "rings_enabled": true,
 "terrain_clearance": false,
@@ -631,7 +615,7 @@ gameplay_objects = [{
 "max_speed": PackedByteArray("AwAAAAAAzUM="),
 "min_speed": PackedByteArray("AwAAAAAAoEI="),
 "points": PackedByteArray("IwAAAAMAAAAAAAAAAAAAAAAAAAAAAKDCAAAAAAAAIMM="),
-"presentation": "exposed",
+"presentation": "tunnel",
 "resistance": PackedByteArray("AwAAAAAAXEI="),
 "return_speed": PackedByteArray("AwAAAAAAlkM="),
 "width": PackedByteArray("AwAAAAAA4EE=")

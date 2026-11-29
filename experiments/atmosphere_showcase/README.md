@@ -6,10 +6,11 @@ court keeps the original gameplay objects. The upper courts add scoring,
 routing and traversal mechanics. It is a visual coverage Act, not a balanced
 production level, and is not added to Prototype or Endless rotation.
 
-The original court has two straight exposed plunger lanes. The traversal court
-adds a tunnel launcher cutting through terrain and a raised rail. The scoring
-court has a terrain ramp, so both ramp presentations can be reviewed. Each Ball
-starts at the right classic plunger; hold and release **X** in Prototype.
+The original court has two straight plunger lanes: a closed tunnel on the left
+and an exposed lane on the right. The traversal court has a raised rail to the
+left of the loop, with no upper launcher. The scoring court has a terrain ramp,
+so both ramp presentations can be reviewed. Each Ball starts at the right
+classic plunger; hold and release **X** in Prototype.
 
 The builder validates all 22 editor mechanic types, a linked switch bank, and
 all 13 decor variants in each of Green Hill and Casino Night, including the

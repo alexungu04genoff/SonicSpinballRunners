@@ -2,9 +2,9 @@
 
 The default Act is `data/acts/Experiments/atmosphere_review.tres`: four familiar
 First Try Smooth Decor courts with all 22 mechanic types and all Green Hill and
-Casino Night decor variants. It includes two classic plungers, a tunnel launcher
-through terrain, a raised rail and a terrain ramp. The Lab opens framed on the
-lower court; middle-drag pans and the wheel zooms through the other sections.
+Casino Night decor variants. It includes two starting plungers (left closed
+tunnel, right exposed), a raised rail clear of the loop, and a terrain ramp.
+The Lab opens framed on the lower court; middle-drag pans and the wheel zooms through the other sections.
 Use Load Act or the launcher's `-Act` argument to inspect another level. This
 review Act is excluded from the normal authored run pool. See
 [review setup](../experiments/atmosphere_showcase/README.md).
