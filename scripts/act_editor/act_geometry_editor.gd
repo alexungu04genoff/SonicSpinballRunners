@@ -191,6 +191,7 @@ func _build_ui() -> void:
 	_button(header, "save", "Save", _save_current, "Ctrl+S")
 	_button(header, "save_as", "Save As", _open_save_dialog, "Ctrl+Shift+S")
 	_button(header, "play", "Play", _play_current, "Play the saved Act in a separate game window")
+	_button(header, "playtest_bro", "Watch Bro", _play_current.bind(true), "Watch the AI play the saved Act and report its result")
 	_button(header, "bake", "Bake", _bake_current, "Bake saved collision and complete visuals for endless streaming")
 	file_label = Label.new()
 	file_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -3372,19 +3373,31 @@ func _act_directory() -> String:
 	return OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
 
 
-func _play_current() -> void:
+func _play_current(with_bro := false) -> void:
 	if current_path.is_empty() or is_dirty():
-		_set_status("Save your Act before playing, then click Play again.")
+		_set_status("Save your Act before playing, then click %s again." % ("Watch Bro" if with_bro else "Play"))
 		return
 	var arguments := PackedStringArray(["--rendering-method", "forward_plus",
 		"--rendering-driver", "vulkan"])
 	var window_position := get_window().position
-	arguments.append_array(["--position", "%d,%d" % [window_position.x, window_position.y]])
+	var screen := get_window().current_screen
+	if with_bro and screen == DisplayServer.get_primary_screen():
+		for index in DisplayServer.get_screen_count():
+			if index != screen:
+				screen = index
+				window_position = DisplayServer.screen_get_position(screen) + Vector2i(20, 40)
+				break
+	arguments.append_array(["--screen", str(screen), "--position", "%d,%d" % [window_position.x, window_position.y]])
 	if OS.has_feature("editor"):
 		arguments.append_array(["--path", ProjectSettings.globalize_path("res://")])
-		arguments.append_array(["res://scenes/prototype_run.tscn", "--"])
+		arguments.append_array(["res://scenes/playtest_bro.tscn" if with_bro else "res://scenes/prototype_run.tscn", "--"])
 	else:
-		arguments.append_array(["--", "--portable-play"])
+		arguments.append_array(["--", "--portable-bro" if with_bro else "--portable-play"])
 	arguments.append_array(["--act", ProjectSettings.globalize_path(current_path), "--theme=" + Themes.IDS[decor_theme_field.selected]])
 	var process := OS.create_process(OS.get_executable_path(), arguments)
-	_set_status("Prototype Act test opened. Save edits here, then pause and Restart run to reload." if process >= 0 else "Could not open the Act player.")
+	if process < 0:
+		_set_status("Could not open the Act player.")
+	elif with_bro:
+		_set_status("Playtest Bro is playing the saved Act in a separate window.")
+	else:
+		_set_status("Prototype Act test opened. Save edits here, then pause and Restart run to reload.")

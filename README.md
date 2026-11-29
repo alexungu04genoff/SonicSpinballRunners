@@ -13,7 +13,9 @@ Green Hill represents Sonic 1, Casino Night represents Sonic 2, Ice Cap represen
 
 **Act Geometry Editor.cmd** authors terrain, gameplay objects, decor, ring trails, Spawn, Goal and connectors with undo/redo. Save, load and Verify share the runtime geometry rules; Verify does not guarantee reachability. The editor's **Play** button opens that saved Act in **Prototype**, defaulting to single-Act Practice: earn 1,000 points, then touch the Goal Ring to finish. Save edits, then pause and **Restart run** to reload. This authoring preview builds the selected Act and theme without production bakes. Its records and preferences do not overwrite normal runs. **Play Act.cmd** and Godot F5 open the normal Prototype menu; `Play Act.cmd -ActPath "data/acts/Experiments/Lockbox.tres"` directly tests a saved Act.
 
-**Bake Prototype.cmd** prepares all eight production Acts in the five base-game themes (40 variants). Committed `.tres` files in `data/acts/Authored` are production content discovered by run setup:
+**Watch Bro** in the Act Geometry Editor lets an AI play the saved Act using the regular controls. **Playtest Bro.cmd** opens an Act picker. It can also test a whole folder and write a report for each run. See [Playtest Bro](docs/PLAYTEST_BRO.md).
+
+**Bake Prototype.cmd** prepares the production Acts for the selected themes. Run setup discovers the committed `.tres` files in `data/acts/Authored`.
 
 - [Clover Scoop](data/acts/Authored/Clover%20Scoop.tres) — Easy. Shoot the yellow spring to ride the loop into the Goal Ring.
 - DropTarget-SW-SP-DT
@@ -23,6 +25,7 @@ Green Hill represents Sonic 1, Casino Night represents Sonic 2, Ice Cap represen
 - Reverse C Spring
 - Secret Entry
 - SpringUp
+- [Sunbell Cove](data/acts/Authored/Sunbell%20Cove.tres) — Easy. Plunge from the right, follow the rings up the cove and shoot the Goal Ring at the top. The left shooter gives a returning Ball another launch.
 
 **Bake Endless.cmd** prepares the separate seven-Act stress pool in `data/endless` across all five themes (35 variants). **Play Endless.cmd** streams three shuffled Acts per Zone with no score gates and unlimited checkpoint retries. It keeps the historical Second Simple and Third Complex snapshots as useful streaming fixtures. Its tour, warm-up, caches and profiler support graphics work. See [Endless](docs/ENDLESS_MODE.md).
 

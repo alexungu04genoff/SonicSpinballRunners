@@ -17,6 +17,8 @@ func _ready() -> void:
 		scene = "res://experiments/lighting_lab/lighting_lab.tscn"
 	if "--portable-play" in arguments:
 		scene = "res://scenes/prototype_run.tscn"
+	elif "--portable-bro" in arguments:
+		scene = "res://scenes/playtest_bro.tscn"
 	elif "--portable-endless" in arguments:
 		scene = "res://scenes/endless_runner.tscn"
 	elif "--portable-atmosphere" in arguments:

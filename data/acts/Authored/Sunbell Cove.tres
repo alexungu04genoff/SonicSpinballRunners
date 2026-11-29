@@ -1,0 +1,408 @@
+[gd_resource type="Resource" script_class="ActGeometry" format=4]
+
+[ext_resource type="Script" path="res://scripts/act_editor/act_geometry.gd" id="1_h3ybt"]
+
+[resource]
+script = ExtResource("1_h3ybt")
+format_version = 19
+library_version = 2
+title = "Sunbell Cove"
+authored_difficulty = 2
+design_thesis = "Plunge into the bumper bowl. Follow either ring trail up the table and shoot the lit Goal Ring in the opening between the headlands."
+grid_size = Vector2i(10, 13)
+placements = [{
+"anchor": Vector2i(0, 0),
+"base_size": Vector2i(10, 13),
+"composite_version": 1,
+"editor_sources": PackedByteArray("GwAAAAIAAAAEAAAACQAAAHJlZmVyZW5jZQAAAAsAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAEAAAABwAAAHNvdXJjZXMAHAAAAAEAAAAbAAAACQAAAAQAAAAIAAAAc2hhcGVfaWQEAAAACQAAAGNvbXBvc2l0ZQAAAAQAAAAGAAAAYW5jaG9yAAAGAAAAAAAAAAAAAAAEAAAACQAAAGJhc2Vfc2l6ZQAAAAYAAAAKAAAADQAAAAQAAAANAAAAcXVhcnRlcl90dXJucwAAAAIAAAAAAAAABAAAAAYAAABmbGlwX2gAAAEAAAAAAAAABAAAAAYAAABmbGlwX3YAAAEAAAAAAAAABAAAABEAAABjb21wb3NpdGVfdmVyc2lvbgAAAAIAAAABAAAABAAAABIAAABzbW9vdGhpbmdfc3RyZW5ndGgAAAMAAAAAAAAABAAAAAcAAABvdXRsaW5lACMAAAAiAAAAPQo3QAAAAAAAAIBAAAAAAAAAgEAzMzM/AABAQM3MjD8K1wNA7FH4P3E9yj+uR0FAFK7HP+F6hEC4HgVA9iicQEjhOkCamalACtdDQGZmtkD2KBxA7FHIQM3MDEB7FN5AZmYGQIXr8UAUrsc/9igEQXsUrj9xPRJBUrjeP65HIUFI4RpAKVwvQT0KV0DD9ThB4Xp0QArXQ0HXo4BAAABQQWZmRkAAAFBBw/UIQOF6REFcj4I/MzMzQXsUrj49Ch9BuB6FPo/CDUFcj0I/9ij8QKRwvT8pXN9AcT3KP6RwzUAUroc/cT26QK5H4T6amalAj8J1PfYojEDNzMw9rkdBQB+F6z5cjwJAexSuP4/CdT8="),
+"flip_h": false,
+"flip_v": false,
+"outline": PackedByteArray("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"),
+"quarter_turns": 0,
+"shape_id": "composite",
+"smoothing_strength": PackedByteArray("AwAAAAAAUEA=")
+}, {
+"anchor": Vector2i(0, 0),
+"base_size": Vector2i(10, 13),
+"composite_version": 1,
+"editor_sources": PackedByteArray("GwAAAAIAAAAEAAAACQAAAHJlZmVyZW5jZQAAAAsAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAEAAAABwAAAHNvdXJjZXMAHAAAAAEAAAAbAAAACQAAAAQAAAAIAAAAc2hhcGVfaWQEAAAACQAAAGNvbXBvc2l0ZQAAAAQAAAAGAAAAYW5jaG9yAAAGAAAAAAAAAAAAAAAEAAAACQAAAGJhc2Vfc2l6ZQAAAAYAAAAKAAAADQAAAAQAAAANAAAAcXVhcnRlcl90dXJucwAAAAIAAAAAAAAABAAAAAYAAABmbGlwX2gAAAEAAAAAAAAABAAAAAYAAABmbGlwX3YAAAEAAAAAAAAABAAAABEAAABjb21wb3NpdGVfdmVyc2lvbgAAAAIAAAABAAAABAAAABIAAABzbW9vdGhpbmdfc3RyZW5ndGgAAAMAAAAAAAAABAAAAAcAAABvdXRsaW5lACMAAAAgAAAAAADAQAAAAADNzNxAAAAAANejAEEAAAA/FK4PQVK4nj9xPRpB7FEYQGZmHkHD9WhAH4UbQc3MnEAzMxNBXI/CQNejEEGkcN1Aj8IVQUjh+kDhehxBpHANQZqZGUHXoyBBrkcRQXE9MkGamQFBcT1CQfYo3EAAAFBBKVy/QAAAUEHhesRAuB5FQeF61EDD9ThBXI/yQOF6LEEfhQNBzcwcQexRCEGPwg1B4XoEQVK4/kBcj/JAj8LlQEjh6kAzM9NAXI/yQHsUvkBxPQJB16OgQNejCEEAAIBAUrgGQVyPQkDXowBBexQOQHsU7kBxPco/4XrUQHE9ij8AAMBAPQpXPw=="),
+"flip_h": false,
+"flip_v": false,
+"outline": PackedByteArray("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"),
+"quarter_turns": 0,
+"shape_id": "composite",
+"smoothing_strength": PackedByteArray("AwAAAAAAUEA=")
+}, {
+"anchor": Vector2i(0, 0),
+"base_size": Vector2i(10, 13),
+"composite_version": 1,
+"editor_sources": PackedByteArray("GwAAAAIAAAAEAAAACQAAAHJlZmVyZW5jZQAAAAsAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAEAAAABwAAAHNvdXJjZXMAHAAAAAEAAAAbAAAACQAAAAQAAAAIAAAAc2hhcGVfaWQEAAAACQAAAGNvbXBvc2l0ZQAAAAQAAAAGAAAAYW5jaG9yAAAGAAAAAAAAAAAAAAAEAAAACQAAAGJhc2Vfc2l6ZQAAAAYAAAAKAAAADQAAAAQAAAANAAAAcXVhcnRlcl90dXJucwAAAAIAAAAAAAAABAAAAAYAAABmbGlwX2gAAAEAAAAAAAAABAAAAAYAAABmbGlwX3YAAAEAAAAAAAAABAAAABEAAABjb21wb3NpdGVfdmVyc2lvbgAAAAIAAAABAAAABAAAABIAAABzbW9vdGhpbmdfc3RyZW5ndGgAAAMAAAAAAAAABAAAAAcAAABvdXRsaW5lACMAAAAHAAAAAAAAQJqZGUHXoxBAUrgWQYXrMUAK1xtBFK5HQLgeJUHXo1BAexQuQZqZOUBcjypBmpkZQEjhIkE="),
+"flip_h": false,
+"flip_v": false,
+"outline": PackedByteArray("IwAAADgAAACpKwVAbnkbQZvzA0Bb8xpB0j8DQFRzGkFOEANAV/kZQQ5lA0BmhRlBFD4EQH8XGUFfmwVApK8YQe58B0DTTRhB6SYJQBkEGEECTAtAT7IXQehzDUCIehdBnZ4PQMRcF0EezBFAAlkXQW78E0BDbxdBjS8WQIefF0F4ZRhAzekXQarxIkA3iRlBRRknQIQ5GkFQAStAXfkaQcupLkDFyBtBthIyQLunHEEQPDVAPpYdQdwlOEBOlB5BFtA6QO2hH0HRRT9A2IghQeSVQUBtkSJBP7hDQK2eI0HjrEVAl7AkQc9zR0AsxyVBAw1JQGviJkGAeEpAVQIoQUW2S0DpJilBabFNQA0iK0FmQ05A7uErQUJKTkB3cixB/cVNQKjTLEGXtkxAgQUtQREcS0ABCC1BavZIQCrbLEGiRUZA+n4sQc/3Q0DdJCxB1glBQEquK0GcLD5ASTIrQSFgO0DasCpBZKQ4QP0pKkFn+TVAsp0pQSlfM0D3CylBqdUwQNB0KEEAAChABFYmQcTyI0DUVSVBlQUgQNNOJEFzOBxAAkEjQV2LGEBhLCJBU/4UQO4QIUFWkRFArO4fQWZEDkCZxR5B"),
+"quarter_turns": 0,
+"shape_id": "composite",
+"smoothing_strength": PackedByteArray("AwAAAAAAUEA=")
+}, {
+"anchor": Vector2i(0, 0),
+"base_size": Vector2i(10, 13),
+"composite_version": 1,
+"editor_sources": PackedByteArray("GwAAAAIAAAAEAAAACQAAAHJlZmVyZW5jZQAAAAsAAAAAAIA/AAAAAAAAAAAAAIA/AAAAAAAAAAAEAAAABwAAAHNvdXJjZXMAHAAAAAEAAAAbAAAACQAAAAQAAAAIAAAAc2hhcGVfaWQEAAAACQAAAGNvbXBvc2l0ZQAAAAQAAAAGAAAAYW5jaG9yAAAGAAAAAAAAAAAAAAAEAAAACQAAAGJhc2Vfc2l6ZQAAAAYAAAAKAAAADQAAAAQAAAANAAAAcXVhcnRlcl90dXJucwAAAAIAAAAAAAAABAAAAAYAAABmbGlwX2gAAAEAAAAAAAAABAAAAAYAAABmbGlwX3YAAAEAAAAAAAAABAAAABEAAABjb21wb3NpdGVfdmVyc2lvbgAAAAIAAAABAAAABAAAABIAAABzbW9vdGhpbmdfc3RyZW5ndGgAAAMAAAAAAAAABAAAAAcAAABvdXRsaW5lACMAAAAGAAAApHDdQPYoLEFSuN5ASOEiQZqZ6UBxPRpBrkfxQK5HGUGF6/FAKVwfQZqZ6UA9CidB"),
+"flip_h": false,
+"flip_v": false,
+"outline": PackedByteArray("IwAAADAAAAB56eJAI9spQWV44UD6ZCpBo0XgQHWxKkEzUd9Ak8AqQRSb3kBWkipBSCPeQLwmKkHN6d1AxX0pQaTu3UBylyhB3STeQFYOJ0FKY95ANOAlQU7K3kCxuCRB6VnfQM2XI0EcEuBAiX0iQeby4EDjaSFBRvzhQN1cIEE+LuNAdlYfQbKz50BPvxtBqkboQK1WG0Hq6ehASfkaQXGd6UAgpxpBP2HqQDRgGkFVNetAhCQaQbIZ7EAR9BlBVg7tQNnOGUHy0u1ARrYZQaa+7kA5ohlBM4jvQEelGUGXL/BAbr8ZQdS08ECu8BlB6hfxQAc5GkHXWPFAe5gaQZ138UAIDxtBy6HxQL6fHEG4p/FAJ2YdQV2P8UAmKR5Bu1jxQLroHkHRA/FA5KQfQaCQ8ECjXSBBJ//vQPgSIUFnT+9A4sQhQdoB7UAW5SNB2v3rQL3GJEFG5OpAmJ8lQSC16UCrbyZBZXDoQPM2J0EZFudAcvUnQTim5UAlqyhBxSDkQBBYKUE="),
+"quarter_turns": 0,
+"shape_id": "composite",
+"smoothing_strength": PackedByteArray("AwAAAAAAUEA=")
+}]
+gameplay_objects = [{
+"object_id": "left_flipper",
+"position": Vector2(168, 578),
+"properties": {
+"length_multiplier": PackedByteArray("AwABAFMrtVIrtQJA")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAkEE="),
+"type": "left_flipper"
+}, {
+"object_id": "right_flipper",
+"position": Vector2(332, 578),
+"properties": {
+"length_multiplier": PackedByteArray("AwABAFMrtVIrtQJA")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAIkM="),
+"type": "right_flipper"
+}, {
+"object_id": "tideline_plunger",
+"position": Vector2(389, 547),
+"properties": {
+"points": PackedByteArray("IwAAAAsAAAAAAAAAAAAAAAAAHEIAAITCAABUQgAA4MIAACBCAAAvwwAA0EEAAGHDAAA0QgCAjcMAAIpCAACrwwAAgkIAAMbDAAAgQgAA28MAAIC/AIDkwwAALMIAgNvD"),
+"width": PackedByteArray("AwAAAAAA8EE=")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"type": "launch_tube"
+}, {
+"object_id": "cove_scoop",
+"position": Vector2(85, 427),
+"properties": {
+"points": PackedByteArray("IwAAAAUAAAAAAAAAAAAAAAAAcEEAACjCAAAMQgAAlsIAAIxCAADKwgAA0kIAAPTC"),
+"width": PackedByteArray("AwAAAAAAyEE=")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"type": "launch_tube"
+}, {
+"object_id": "poppy_west",
+"position": Vector2(156, 128),
+"properties": {
+"scale": PackedByteArray("AwABAMl2vp8aL+0/")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"type": "round_bumper"
+}, {
+"object_id": "poppy_east",
+"position": Vector2(295, 115),
+"properties": {
+"scale": PackedByteArray("AwABANnO91Pjpes/")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"type": "round_bumper"
+}, {
+"object_id": "poppy_base",
+"position": Vector2(208, 191),
+"properties": {
+"scale": PackedByteArray("AwABALTIdr6fGu8/")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"type": "round_bumper"
+}, {
+"object_id": "bell",
+"position": Vector2(345, 241),
+"properties": {
+"scale": PackedByteArray("AwABAPYoXI/C9eg/")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"type": "round_bumper"
+}, {
+"object_id": "yellow_spring",
+"position": Vector2(100, 216),
+"properties": {
+"color": "yellow",
+"width": PackedByteArray("AwAAAAAA0EE=")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAA+EE="),
+"type": "spring"
+}, {
+"object_id": "red_spring",
+"position": Vector2(370, 430),
+"properties": {
+"color": "red",
+"width": PackedByteArray("AwAAAAAA8EE=")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAACMI="),
+"type": "spring"
+}, {
+"object_id": "windmill",
+"position": Vector2(191, 281),
+"properties": {
+"width": PackedByteArray("AwAAAAAAaEI=")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAoEE="),
+"type": "spinner"
+}, {
+"object_id": "three_bells",
+"position": Vector2(305, 310),
+"properties": {
+"width": PackedByteArray("AwAAAAAAaEI=")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAQME="),
+"type": "score_chute"
+}, {
+"object_id": "crown_patrol",
+"position": Vector2(283, 204),
+"properties": {
+"scale": PackedByteArray("AwABAOF6FK5H4fI/")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"type": "buzz_bomber"
+}, {
+"object_id": "flower_patrol",
+"position": Vector2(164, 425),
+"properties": {
+"scale": PackedByteArray("AwABAIXrUbgehfM/")
+},
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"type": "buzz_bomber"
+}]
+ring_trails = [{
+"end": Vector2(240, 386),
+"pattern_id": "left_feed",
+"spacing": PackedByteArray("AwAAAAAA0EE="),
+"start": Vector2(170, 554)
+}, {
+"end": Vector2(260, 386),
+"pattern_id": "right_feed",
+"spacing": PackedByteArray("AwAAAAAA0EE="),
+"start": Vector2(330, 554)
+}, {
+"end": Vector2(250, 102),
+"pattern_id": "finish_lane",
+"spacing": PackedByteArray("AwAAAAAA0EE="),
+"start": Vector2(250, 362)
+}]
+decor_seed = "sunbell-cove"
+decor_slots = [{
+"placement_hint": "edge",
+"position": Vector2(139, 30),
+"rotation_degrees": PackedByteArray("AwAAAAAAuME="),
+"scale": PackedByteArray("AwABAK5H4XoUrvM/"),
+"slot_id": "highest_palm",
+"slot_type": "large",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(123, 53),
+"rotation_degrees": PackedByteArray("AwAAAAAAcEE="),
+"scale": PackedByteArray("AwAAAAAAgD8="),
+"slot_id": "ridge_flowers",
+"slot_type": "medium",
+"variant_index": 2,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(50, 133),
+"rotation_degrees": PackedByteArray("AwAAAAAAEME="),
+"scale": PackedByteArray("AwABAHsUrkfheuQ/"),
+"slot_id": "west_loop",
+"slot_type": "landmark",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(42, 195),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwAAAAAAgD8="),
+"slot_id": "upper_tuft",
+"slot_type": "small",
+"variant_index": 2,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(85, 260),
+"rotation_degrees": PackedByteArray("AwAAAAAADEI="),
+"scale": PackedByteArray("AwABAArXo3A9Cu8/"),
+"slot_id": "poppy_ledge",
+"slot_type": "medium",
+"variant_index": 2,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(108, 281),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwABAEjhehSuR/E/"),
+"slot_id": "green_edge",
+"slot_type": "small",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(90, 329),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwABAMP1KFyPwuU/"),
+"slot_id": "thin_bush",
+"slot_type": "small",
+"variant_index": 2,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "edge",
+"position": Vector2(44, 451),
+"rotation_degrees": PackedByteArray("AwAAAAAAfMI="),
+"scale": PackedByteArray("AwABALgehetRuPI/"),
+"slot_id": "west_palm",
+"slot_type": "large",
+"variant_index": 1,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(46, 491),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwABAI/C9Shcj+o/"),
+"slot_id": "west_flowers",
+"slot_type": "medium",
+"variant_index": 2,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(132, 502),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwABAFyPwvUoXOc/"),
+"slot_id": "inlane_flowers",
+"slot_type": "small",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(102, 579),
+"rotation_degrees": PackedByteArray("AwAAAAAANEI="),
+"scale": PackedByteArray("AwABABSuR+F6FO4/"),
+"slot_id": "apron_tuft",
+"slot_type": "medium",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(162, 622),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwAAAAAAgD8="),
+"slot_id": "bottom_rocks",
+"slot_type": "medium",
+"variant_index": 1,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(337, 26),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwABAOxRuB6F6/E/"),
+"slot_id": "cape_rocks",
+"slot_type": "large",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(398, 66),
+"rotation_degrees": PackedByteArray("AwAAAAAA2ME="),
+"scale": PackedByteArray("AwABAEjhehSuR/E/"),
+"slot_id": "high_patch",
+"slot_type": "medium",
+"variant_index": 2,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(484, 175),
+"rotation_degrees": PackedByteArray("AwAAAAAA0kI="),
+"scale": PackedByteArray("AwABAFK4HoXrUeg/"),
+"slot_id": "east_sunflowers",
+"slot_type": "medium",
+"variant_index": 2,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(464, 238),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwAAAAAAgD8="),
+"slot_id": "eastern_shore",
+"slot_type": "small",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(393, 329),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwABAM3MzMzMzOw/"),
+"slot_id": "right_point",
+"slot_type": "medium",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(401, 348),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwABAGZmZmZmZuY/"),
+"slot_id": "right_point_flower",
+"slot_type": "small",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(466, 442),
+"rotation_degrees": PackedByteArray("AwAAAAAAqEE="),
+"scale": PackedByteArray("AwABAEjhehSuR/E/"),
+"slot_id": "east_rocks",
+"slot_type": "large",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(457, 489),
+"rotation_degrees": PackedByteArray("AwAAAAAAaEI="),
+"scale": PackedByteArray("AwABABSuR+F6FO4/"),
+"slot_id": "rock_flowers",
+"slot_type": "medium",
+"variant_index": 2,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(367, 502),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwABAArXo3A9Cuc/"),
+"slot_id": "east_guide_tuft",
+"slot_type": "small",
+"variant_index": 2,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "edge",
+"position": Vector2(403, 589),
+"rotation_degrees": PackedByteArray("AwAAAAAAlEI="),
+"scale": PackedByteArray("AwABAFK4HoXrUfA/"),
+"slot_id": "entrance_palm",
+"slot_type": "large",
+"variant_index": 0,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "surface",
+"position": Vector2(341, 624),
+"rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
+"scale": PackedByteArray("AwAAAAAAgD8="),
+"slot_id": "entry_flowers",
+"slot_type": "medium",
+"variant_index": 2,
+"variant_mode": "fixed"
+}]
+entry_start_x = 4
+entry_width = 2
+exit_start_x = 4
+exit_width = 2
+score_target = 1000
+activation_y = PackedByteArray("AwAAAAAA/0M=")
+spawn_position = Vector2(389, 547)
+goal_position = Vector2(250, 39)
+goal_diameter_cells = 1.48

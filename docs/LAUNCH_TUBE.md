@@ -1,6 +1,6 @@
 # Optional Launch Tube
 
-Confirmed direction: an authored launch object, absent from all existing production Acts. The experimental Act is `data/acts/Experiments/Launch Tube Workshop.tres`. No production roster or theme default is changed. This feature starts from closure commit `5d160094673982414615a572e8e33098066c9bd7`; Thursday's frozen benchmark is independent and remains unchanged.
+Sunbell Cove uses two authored Launch Tubes. The right tube serves each Ball. A return to the left plunger gives the player another shot. The experimental Launch Tube Workshop also demonstrates a single tube.
 
 ## Authoring and play
 
@@ -8,7 +8,7 @@ Open the experimental Act in **Act Geometry Editor**, or choose **Gameplay → L
 
 Both modes cut a lane at table height through solid terrain and open walls. Leave room behind the dock for the spring housing, which extends 1.05 lane widths along the reverse entry tangent plus the rounded end of the cut. The compiler derives the visible banks and 2D collisions from the same cut. Moving or deleting the tube restores the underlying authored terrain on the next play or bake. **Exposed** leaves the textured ramp deck visible. **Tunnel** covers it with a faceted arch using the same stage material.
 
-Undo/Redo, shared snapping, exact transforms, H/V mirrors, copy/paste, duplicate, assemblies and save/reopen use the existing editor paths and format 19. Scaling changes the path and presentation dimensions without silently changing launch speed. Copies receive independent identities. If several tubes exist, the dock nearest the active Act's Spawn owns serving and retry; ties use authored order. That same dock catches the ball if it rolls back down the shooter lane or settles in its plunger pocket. This supports reusable assemblies without inventing a new route-selection mechanic.
+Undo/Redo, shared snapping, exact transforms, H/V mirrors, copy/paste, duplicate, assemblies and save/reopen use the existing editor paths and format 19. Scaling changes the path and presentation dimensions without silently changing launch speed. Copies receive independent identities. The dock nearest the active Act’s Spawn serves each new Ball and retry. Any tube on that Act catches a ball that rolls back down its lane or settles in its plunger pocket. Authored order breaks ties.
 
 Use **Play Act** for source authoring, then **Bake Prototype → Play Prototype** for the supported gameplay run. **Bake Endless → Play Endless** remains the separate streaming stress workflow. The experiment can be selected explicitly in Prototype; it is not silently added to production pools.
 
