@@ -1,5 +1,13 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Final Fortress storm and Hydrocity approval — 2026-11-29
+
+Alex approved Aquarium Park's revised underwater Default and Hydrocity; Hydrocity now has an Authored title, with rotation eligibility and all appearance values unchanged. Default was already Authored.
+
+Egg Fleet's existing Final Fortress (`EF2`) draft now has a darker blue-grey storm, preserving red hulls and cool steel inspired by the original Sonic Heroes reference. Cool ambient fill, restrained contact shading and brighter emission retain mechanical readability. Existing weather controls provide faster rain, moving cloud shadows, light mist, windblown paper scraps and passing ship shadows. Lightning uses strength 0.8 and frequency 0.6: ordinary gaps are 15–25 seconds, with occasional longer gaps. The flying debris is the existing paper-scrap effect; no new flying models, textures or controls were added. This is an atmosphere-only pass using the existing bake, and remains a disabled draft pending visual approval.
+
+Registry validation checks raw field validity and preservation of every other Egg Fleet preset. Hydrocity validation checks that only its title changed. Fullscreen native captures cover all four mechanics courts and overview (`fortress-before-*`, `fortress-storm-*`); a separate runtime capture exercises the existing lightning tween. Audio playback and normal-speed storm motion still need a live review.
+
 ## Aquarium underwater Default and Hydrocity tile study — 2026-11-29
 
 Alex explicitly chose to revise Aquarium Park's authored Default, rather than add another underwater variant. It now uses deeper blue lagoon colors, cool ambient light and depth haze, restrained surface caustics, rising bubbles, subtle wavy refraction and cool light shafts. Existing red architecture and warm lanterns remain readable. SSAO uses gain 4, radius 0.24 and contrast 1.15. Default retains its Authored title and enabled status.
