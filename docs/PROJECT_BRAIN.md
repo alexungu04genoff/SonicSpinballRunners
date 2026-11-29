@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Rooftop Run: Apotos review — 2026-11-29
+
+Alex selected Apotos / Windmill Isle next and liked the existing white-and-blue direction. Preserve its pale masonry, blue roofs, green planting and turquoise canal. The launcher lanes looked purple, so the existing ramp controls now use a direct blue hue with global color-range stacking disabled for ramps. Original bumper and flipper palette colors are excluded from global shifts. The heavy contact shading was reduced: SSAO gain 12 to 4, radius 0.33 to 0.24, contrast 1.75 to 1.15; cast-shadow opacity 0.84 to 0.78 and blur 3.5 to 4.0. No assets, controls or geometry changed; the existing bake was reused. Apotos (`RR1`) remains a disabled review preset pending final approval. Registry validation preserves all other Rooftop presets, and native captures cover four mechanics courts plus overview (`apotos-before-*` and `apotos-blue-soft-shadows-*`).
+
 ## Default atmosphere approval — 2026-11-29
 
 Alex marked every stage's existing Default preset as Authored: Green Hill, Casino Night, Ice Cap, Rooftop Run, Emerald Coast, Aquarium Park, Egg Fleet and Space Colony ARK. This is a title-only approval; appearance settings, weights and enabled states are unchanged. Together with the approved variants, the local catalog now contains 25 Authored presets. All eight defaults passed registry validation.
