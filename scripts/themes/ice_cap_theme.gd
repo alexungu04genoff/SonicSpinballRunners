@@ -55,6 +55,7 @@ func build_background(p: Node3D) -> void:
  var center: Vector3 = p.map_point(p.table_bounds.get_center())
  var width: float = p.table_bounds.size.x * p.SCALE
  var length: float = p.table_bounds.size.y * p.SCALE
+ var ridge_count := ceili(maxf(length, 72.0) / 5.8) + 1
  var root := Node3D.new()
  root.name = "TwilightGlacier"
  p.scenery_root.add_child(root)
@@ -83,9 +84,9 @@ func build_background(p: Node3D) -> void:
  Atmosphere.color(ridge_mat, "ridge_tint", "tint")
  for layer in 2:
   for side: int in [-1, 1]:
-   for i in 5:
+   for i in ridge_count:
     if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-    var at := center + Vector3(side * (width * 0.5 + 4.5 + layer * 5.0), -7.0 - layer * 2.0, (i - 2) * 5.8 + layer * 2.4)
+    var at := center + Vector3(side * (width * 0.5 + 4.5 + layer * 5.0), -7.0 - layer * 2.0, (i - (ridge_count - 1) * 0.5) * 5.8 + layer * 2.4)
     _mountain(ranges, at, 3.8 + float((i * 3 + layer) % 4) * 0.7, 3.6 + float(i % 2) * 0.6, ridge_mat, 0.30 + layer * 0.28)
  await _batch(ranges, p)
  _snow(root, center, width, length)

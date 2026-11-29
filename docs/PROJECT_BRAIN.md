@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Background coverage across themes — 2026-11-29
+
+Alex asked to carry the Casino side-coverage fix across every current theme except Space Colony ARK, whose direction may change. Rooftop city blocks, Ice Cap ridges, Aquarium terraces, Green Hill offshore bluffs, Emerald Coast shoals and Egg Fleet supporting rows now continue through the tall four-court Atmosphere Lab review. Casino keeps its already-spaced hotels and frontage. The field uses at least 72 world units, accounting for the shared backdrop's 1200-pixel upstream offset. Existing scenery, palettes, local-density settings, lights and gameplay remain separate; there are no new models, textures or tint controls. Rooftop's rows sit slightly farther out to clear the local house terraces. This is broader coverage at the existing row spacing, not a higher local-density preset.
+
+The coverage regression checks all registered themes except ARK on both sides of all four courts, excluding broad ground/water planes from the count. It also checks collision isolation and the existing light budget. Actual baked Prototype captures remain the appearance check; this finite backdrop field is not an unbounded streaming guarantee.
+
 ## Casino scenery and raised-edge glow — 2026-11-29
 
 Casino Night now repeats its existing hotels and casino landmarks far enough along both sides to cover the tall Atmosphere Lab review Act, including the upstream offset used by the shared streamed backdrop. Nearby props have 5.0, 7.5 and 10.0 density choices in the Scenery tab; the casino review saves 5.0, with footprint clearance preserved. The raised edge strips emit their finished variant color and use the existing Emission control. Casino Park keeps red ground, cyan tops, purple upper trim and gold lower trim, with blue-cyan hardware for contrast. These changes reuse the existing models and textures and add no tint controls.

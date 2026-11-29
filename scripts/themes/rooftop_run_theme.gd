@@ -91,6 +91,9 @@ func build_background(p: Node3D) -> void:
  var center: Vector3 = p.map_point(p.table_bounds.get_center())
  var width: float = p.table_bounds.size.x * p.SCALE
  var length: float = p.table_bounds.size.y * p.SCALE
+ # Cover the shared backdrop offset and all four courts of a tall review Act.
+ var district_span := maxf(length, 72.0)
+ var block_count := ceili(district_span / 3.5) + 1
  var city := Node3D.new()
  city.name = "SpagoniaCity"
  root.add_child(city)
@@ -123,13 +126,13 @@ func build_background(p: Node3D) -> void:
  # row has broad shutters; the outer row reduces to three faceted masses.
  for side: int in [-1, 1]:
   for layer in 2:
-   var block_x := side * (width * 0.5 + 3.5 + layer * 3.4)
+   var block_x := side * (width * 0.5 + 4.2 + layer * 3.4)
    # Continuous curb-height blocks join the buildings into streets. A darker
    # masonry course at each foot supplies contact without adding shadow lights.
-   _library.box(city, "stone", center + Vector3(block_x, STREET_LEVEL + 0.09, layer * 1.65), Vector3(3.0, 0.18, 24.5))
-   for i in 7:
+   _library.box(city, "stone", center + Vector3(block_x, STREET_LEVEL + 0.09, layer * 1.65), Vector3(3.0, 0.18, block_count * 3.5))
+   for i in block_count:
     if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-    var at := center + Vector3(block_x, STREET_LEVEL + 0.18, (i - 3) * 3.5 + layer * 1.65)
+    var at := center + Vector3(block_x, STREET_LEVEL + 0.18, (i - (block_count - 1) * 0.5) * 3.5 + layer * 1.65)
     var size := Vector3(2.1 + (i % 2) * 0.45, 1.25 + float((i * 3 + layer) % 5) * 0.36, 2.3)
     var footing: MeshInstance3D = _library.box(city, "stone", at + Vector3.UP * 0.08, Vector3(size.x + 0.14, 0.16, size.z + 0.14))
     footing.material_override = _district_material("foundation", Color("99866c"))
@@ -143,7 +146,7 @@ func build_background(p: Node3D) -> void:
      var roof: MeshInstance3D = _library.piece(city, "roof", "roof", at + Vector3.UP * (size.y + 0.06), Vector3(size.x * 1.14, 0.65, size.z * 1.14))
      roof.material_override = _district_material("roof", Color("9d6959"))
  # One short arcade and one clock retain the skyline's strongest silhouettes.
- var far_z: float = p.table_bounds.position.y * p.SCALE - 3.5
+ var far_z: float = center.z - district_span * 0.5 - 3.5
  var span := _library.build_variant("aqueduct", false) as Node3D
  city.add_child(span)
  span.position = Vector3(center.x - width * 0.30, STREET_LEVEL, far_z)

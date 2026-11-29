@@ -392,18 +392,21 @@ func build_background(p: Node3D) -> void:
  Atmosphere.color(distant_soil, "shore_tint", "tint")
  var center = p.table_bounds.get_center() * TablePresentation.SCALE
  var decor := GreenHillDecor.new(p)
- # Four separated offshore silhouettes, rather than two matching cone stacks.
- # Different shelf heights and footprints retain broad stretches of open sea.
- for i: int in 4:
+ # Repeat the existing four silhouettes with broad open-water gaps along
+ # both sides, including the downstream courts of the shared backdrop.
+ var island_count := ceili(maxf(p.table_bounds.size.y * TablePresentation.SCALE, 72.0) / 10.5)
+ for index: int in island_count * 2:
+  var i := index % 4
   if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
   var side := -1 if i % 2 == 0 else 1
   var offset: float = [3.4, 4.0, 5.3, 5.8][i]
-  var fraction: float = [0.43, 0.48, 0.67, 1.02][i]
+  var row := index / 2
+  var along := (row - (island_count - 1) * 0.5) * 10.5 + (2.5 if side > 0 else -2.5)
   var radius: float = [1.8, 1.7, 1.5, 1.1][i]
   var height: float = [1.3, 0.7, 1.8, 0.95][i]
   var island := Node3D.new()
   island.name = "OffshoreBluff"
-  island.position = Vector3(center.x + side * (p.table_bounds.size.x * TablePresentation.SCALE * 0.5 + offset), -2.2, (p.table_bounds.position.y + p.table_bounds.size.y * fraction) * TablePresentation.SCALE)
+  island.position = Vector3(center.x + side * (p.table_bounds.size.x * TablePresentation.SCALE * 0.5 + offset), -2.2, center.y + along)
   var stretch := 0.70 + 0.18 * (i % 3)
   island.rotation.y = -0.25 + i * 0.34
   p.scenery_root.add_child(island)

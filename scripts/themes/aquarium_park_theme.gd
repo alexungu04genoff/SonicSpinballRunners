@@ -66,6 +66,9 @@ func build_background(p: Node3D) -> void:
  var center: Vector3 = p.map_point(p.table_bounds.get_center())
  var width: float = p.table_bounds.size.x*p.SCALE
  var length: float = p.table_bounds.size.y*p.SCALE
+ var park_span := maxf(length, 72.0)
+ var terrace_spacing := 6.84
+ var terrace_count := ceili(park_span / terrace_spacing) + 1
  var root := Node3D.new()
  root.name = "AquariumPark"
  p.scenery_root.add_child(root)
@@ -83,9 +86,9 @@ func build_background(p: Node3D) -> void:
  # Three heights, set outside the table footprint, give the overview a park below it.
  for side: int in [-1,1]:
   if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-  for i in 3:
+  for i in terrace_count:
    if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-   var at := center+Vector3(side*(width*0.5+3.8),-4.6,(i-1)*maxf(5.5,length*0.38))
+   var at := center+Vector3(side*(width*0.5+3.8),-4.6,(i-(terrace_count-1)*0.5)*terrace_spacing)
    _library.box(buildings,"stone",at,Vector3(4.8,0.48,4.4))
    _library.box(buildings,"wood",at+Vector3.UP*0.26,Vector3(4.55,0.04,4.15))
    _water(root,"TerracePool",at+Vector3.UP*0.31,Vector2(3.8,3.2))
@@ -95,22 +98,22 @@ func build_background(p: Node3D) -> void:
    prop.scale = Vector3.ONE*(2.7 if i%2 == 0 else 3.5)
    _library.coral(buildings,at+Vector3(-side*1.4,0.32,0.7),1.1)
    _library.lantern(buildings,at+Vector3(-side*1.7,1.2,-1.3),0.22)
-   if i < 2:
+   if i < terrace_count - 1:
     var span: Node3D = _library.build_variant("moon_bridge")
     buildings.add_child(span)
-    span.position = at+Vector3(0,0.1,maxf(5.5,length*0.38)*0.5)
+    span.position = at+Vector3(0,0.1,terrace_spacing*0.5)
     span.rotation.y = PI*0.5
-    span.scale = Vector3(maxf(1.2,(maxf(5.5,length*0.38)-3.0)/2.9),1.8,1.5)
+    span.scale = Vector3(maxf(1.2,(terrace_spacing-3.0)/2.9),1.8,1.5)
   # Large blue tanks and warm palaces alternate, never overhang the physical table.
   var far_at := center+Vector3(side*(width*0.5+10.5),-5.5,-length*0.30)
   _library.tank(buildings,far_at,3.5,9.0,true)
   _library.roof(buildings,far_at+Vector3.UP*9.2,8.0,8.0)
   var palace: Node3D = _library.build_variant("lantern_palace")
   buildings.add_child(palace)
-  palace.position = center+Vector3(side*(width*0.5+4.8),-4.4,-length*0.5-7.5)
+  palace.position = center+Vector3(side*(width*0.5+4.8),-4.4,-park_span*0.5-7.5)
   palace.scale = Vector3.ONE*3.2
  # A remote aquarium gallery forms the skyline between the two palace silhouettes.
- var back := center+Vector3(0,-5.2,-length*0.5-13.0)
+ var back := center+Vector3(0,-5.2,-park_span*0.5-13.0)
  _library.box(buildings,"stone",back,Vector3(width+14.0,0.7,4.2))
  for i in 5:
   if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
@@ -120,9 +123,10 @@ func build_background(p: Node3D) -> void:
  # Sparse perimeter markers help the eye judge scale without cluttering the table.
  for side: int in [-1,1]:
   if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-  for i in 9:
+  var marker_count := ceili(park_span / 3.0) + 1
+  for i in marker_count:
    if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-   var at := center+Vector3(side*(width*0.5+1.6),-4.8,(float(i)/8.0-0.5)*(length+6.0))
+   var at := center+Vector3(side*(width*0.5+1.6),-4.8,(float(i)/(marker_count-1)-0.5)*park_span)
    _library.box(buildings,"stone",at,Vector3(0.42,0.32,0.42))
    _library.bar(buildings,"wood",at,at+Vector3.UP*1.2,0.09)
    _library.lantern(buildings,at+Vector3.UP*1.20,0.17)
