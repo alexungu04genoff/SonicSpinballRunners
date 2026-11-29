@@ -22,6 +22,7 @@ func _init() -> void:
  cliff_material = Selected.surface("9A", 4, Vector2(0.96, 1.6))
  floor_border_material = Selected.surface("2A", 2, Vector2.ONE)
  top_border_material = Selected.surface("6B", 2, Vector2.ONE)
+ top_border_material.set_shader_parameter("emission_scale", 1.0)
  _ramp_deck_material = _shader(preload("res://scripts/themes/casino_playing_cards.gdshader"))
  _ramp_deck_material.set_shader_parameter("albedo_texture", Selected.texture("FourAces"))
  _ramp_deck_material.set_meta("playing_card_lane", true)
@@ -75,21 +76,35 @@ func build_background(p: Node3D) -> void:
  var width: float = p.table_bounds.size.x * p.SCALE
  var length: float = p.table_bounds.size.y * p.SCALE
  var far_z: float = p.table_bounds.position.y * p.SCALE - 4.5
- # Skyline sits below and outside the table. Large dark gaps separate buildings.
+ # The shared streamed backdrop uses a canonical 1800px field and is placed
+ # upstream of the first Act. Extend the repeated city beyond that field so
+ # long Acts and their starting courts retain scenery on both sides.
+ var city_span := maxf(length, 72.0)
  _library.box(city, "dark", center + Vector3(0, -5.9, 0), Vector3(180, 0.15, 180))
- # Lower hotel blocks sit behind the foreground slot towers. Sparse broad
- # window bands and stepped roofs imply a district without more neon heroes.
+ var hotel_count := clampi(ceili(city_span / 3.4) + 2, 7, 24)
  for side: int in [-1, 1]:
-  for i in 7:
+  for depth_row in 2:
+   for i in hotel_count:
+    if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
+    var height := 2.6 + float((i * 3 + depth_row) % 5) * 0.55
+    var at := center + Vector3(side * (width * 0.5 + 3.2 + depth_row * 3.6 + (i % 2) * 0.5), -5.8, (i - (hotel_count - 1) * 0.5) * 3.4 + depth_row * 1.7)
+    var facade := "purple" if (i + depth_row) % 3 == 0 else "navy"
+    _library.box(city, facade, at + Vector3.UP * height * 0.5, Vector3(2.5, height, 2.4))
+    _library.box(city, "purple", at + Vector3.UP * height, Vector3(2.65, 0.17, 2.55))
+    _library.box(city, "navy", at + Vector3.UP * (height + 0.30), Vector3(1.65, 0.60, 1.55))
+    for row in 2:
+     _library.box(city, "gold_light", at + Vector3(0, height * (0.3 + row * 0.38), 1.22), Vector3(1.7, 0.13, 0.025))
+     _library.box(city, "gold_light", at + Vector3(-side * 1.27, height * (0.3 + row * 0.38), 0), Vector3(0.025, 0.13, 1.6))
+  # Existing casino landmarks fill the near city frontage, below the playfield.
+  var frontage_count := clampi(ceili(city_span / 6.0), 2, 8)
+  var frontage_variants := ["jackpot_palace", "roulette_pavilion", "star_gateway"]
+  for i in frontage_count:
    if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-   var height := 2.0 + float((i * 3) % 5) * 0.55
-   var at := center + Vector3(side * (width * 0.5 + 4.0 + (i % 2) * 1.2), -5.8, (i - 3) * 3.7)
-   _library.box(city, "navy", at + Vector3.UP * height * 0.5, Vector3(2.5, height, 2.4))
-   _library.box(city, "purple", at + Vector3.UP * height, Vector3(2.65, 0.17, 2.55))
-   _library.box(city, "navy", at + Vector3.UP * (height + 0.30), Vector3(1.65, 0.60, 1.55))
-   for row in 2:
-    _library.box(city, "gold_light", at + Vector3(0, height * (0.3 + row * 0.38), 1.22), Vector3(1.7, 0.13, 0.025))
-    _library.box(city, "gold_light", at + Vector3(-side * 1.27, height * (0.3 + row * 0.38), 0), Vector3(0.025, 0.13, 1.6))
+   var landmark: Node3D = _library.build_variant(frontage_variants[(i + (1 if side > 0 else 0)) % frontage_variants.size()])
+   city.add_child(landmark)
+   landmark.position = center + Vector3(side * (width * 0.5 + 2.2), -3.4, (float(i) + 0.5) * city_span / frontage_count - city_span * 0.5)
+   landmark.scale = Vector3.ONE * 1.65
+   landmark.rotation.y = side * -0.20
  for i in 13:
   if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
   var height := 2.3 + float((i * 7) % 6) * 0.5

@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Casino scenery and raised-edge glow — 2026-11-29
+
+Casino Night now repeats its existing hotels and casino landmarks far enough along both sides to cover the tall Atmosphere Lab review Act, including the upstream offset used by the shared streamed backdrop. Nearby props have 5.0, 7.5 and 10.0 density choices in the Scenery tab; the casino review saves 5.0, with footprint clearance preserved. The raised edge strips emit their finished variant color and use the existing Emission control. Casino Park keeps red ground, cyan tops, purple upper trim and gold lower trim, with blue-cyan hardware for contrast. These changes reuse the existing models and textures and add no tint controls.
+
 ## Playfield texture detail
 
 The bumper comparison exposed broad floors stretching each painted texel over several game pixels. Ice Cap’s lower snow and raised shelf now use 1024-pixel tiles. Egg Fleet’s steel deck and Aquarium Park’s inlaid flagstones use 512. The existing camera, UV scale, CRT and quiet Green Hill grass are still the reference. See [theme identity](THEME_IDENTITY.md#close-camera-playfield-textures).

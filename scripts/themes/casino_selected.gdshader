@@ -1,5 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://scripts/atmosphere/hue.gdshaderinc"
+uniform float emission_scale = 0.0;
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cap_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 // 0: world floor, 1: contour wall, 2: contour strip, 3: ramp, 4: facade.
@@ -21,7 +23,12 @@ void fragment() {
   vec2 cap_uv = vec2(UV.x / repeat_size.x, clamp((wall_height - world_position.y) / cap_height, 0.001, 0.999));
   color = texture(cap_texture, cap_uv).rgb;
  }
- ALBEDO = color;
+ ALBEDO = atmosphere_shift(color);
+ // Atmosphere emission controls.
+ // Raised edge lights follow the finished variant color without a second
+ // neon hue shift. The existing Emission control scales their output.
+ float lit_detail = smoothstep(0.12, 0.45, max(color.r, max(color.g, color.b)));
+ EMISSION = ALBEDO * emission_scale * lit_detail;
  ROUGHNESS = 0.65;
  SPECULAR = 0.3;
 }
