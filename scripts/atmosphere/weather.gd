@@ -18,6 +18,7 @@ const FIELDS := [
  ["Rising bubbles", "weather/bubbles", "number", 0.0, 1.0, 0.05],
  ["Low mist banks", "weather/mist", "number", 0.0, 1.0, 0.05],
  ["Light shafts", "weather/shafts", "number", 0.0, 1.0, 0.05],
+ ["Searchlights", "weather/searchlights", "number", 0.0, 1.0, 0.05],
  ["Gust · leaves", "weather/leaves", "number", 0.0, 1.0, 0.05],
  ["Gust · petals", "weather/petals", "number", 0.0, 1.0, 0.05],
  ["Gust · paper scraps", "weather/scraps", "number", 0.0, 1.0, 0.05],
@@ -30,7 +31,7 @@ const FIELDS := [
 ]
 const SURFACE := ["clouds", "ripples", "underwater", "birds", "ship"]
 const AIR := ["aurora", "snow", "rain", "thunder", "heat", "waves", "bubbles", "mist",
- "shafts", "leaves", "petals", "scraps", "fireflies", "embers", "ash", "color_pulse"]
+ "shafts", "searchlights", "leaves", "petals", "scraps", "fireflies", "embers", "ash", "color_pulse"]
 
 const HEAT_A := "weather/heat/color_a"
 const HEAT_B := "weather/heat/color_b"
@@ -42,11 +43,27 @@ const DEFAULTS := {"frequency":1.0, "size":1.0, "variation":0.0, "hue":0.0,
  "opacity":1.0, "falloff":1.0, "fade_seconds":0.0, "speed":1.0, "saturation":1.0,
  "shaft_angle":28.0, "wave_angle":0.0, "wavelength":0.23, "displacement":0.007,
  "line_width":1.0, "cycle_seconds":8.0, "phase_spread":0.0, "gradient_angle":0.0,
- "tint_a":Color(1,0,0,0), "tint_b":Color(1,0.035,0.012,0.40)}
+ "tint_a":Color(1,0,0,0), "tint_b":Color(1,0.035,0.012,0.40),
+ "count":4.0, "beam_width":8.0, "beam_length":0.95, "sweep_angle":25.0,
+ "aim_angle":45.0, "source_height":0.10, "edge_inset":0.10, "source_glow":1.0}
 
 static func detail_fields(key: String) -> Array:
  var fade_field := ["Full fade-out (s)", key + "/fade_seconds", "number", 0.0, 8.0, 0.1]
  var speed_field := ["Motion speed (×)", key + "/speed", "number", 0.0, 4.0, 0.05]
+ if key == "weather/searchlights":
+  return [speed_field,
+   ["Lamp count",key+"/count","number",1.0,6.0,1.0],
+   ["Beam half-width (°)",key+"/beam_width","number",2.0,25.0,1.0],
+   ["Beam length (screen heights)",key+"/beam_length","number",0.2,1.8,0.05],
+   ["Sweep arc (±°)",key+"/sweep_angle","number",0.0,60.0,1.0],
+   ["Aim inward from vertical (°)",key+"/aim_angle","number",20.0,80.0,1.0],
+   ["Source row (screen fraction)",key+"/source_height","number",0.0,0.8,0.025],
+   ["Edge inset (screen fraction)",key+"/edge_inset","number",0.0,0.45,0.025],
+   ["Lamp glow",key+"/source_glow","number",0.0,2.0,0.05],
+   ["Hue (degrees)",key+"/hue","number",-180.0,180.0,1.0],
+   ["Saturation",key+"/saturation","number",0.0,3.0,0.05],
+   ["Opacity",key+"/opacity","number",0.0,1.0,0.05],
+   ["Opacity falloff",key+"/falloff","number",0.25,4.0,0.05],fade_field]
  if key == "weather/color_pulse":
   return [["Color A (RGBA)",key+"/tint_a","rgba"], ["Color B (RGBA)",key+"/tint_b","rgba"],
    ["Cycle duration (s)",key+"/cycle_seconds","number",0.5,120.0,0.5],speed_field,
@@ -128,7 +145,7 @@ static func set_uniforms(fade: Fade, names: Array, values: Dictionary, immediate
   var speed: float = values.get(key+"/speed",1.0)
   if effect == "color_pulse": speed /= float(values.get(key+"/cycle_seconds",8.0))
   if effect != "thunder": fade.set_motion(effect,speed)
-  if effect in ["color_pulse","waves"]: continue
+  if effect in ["color_pulse","waves","searchlights"]: continue
   material.set_shader_parameter(effect + "_falloff", values.get(key+"/falloff",1.0))
   material.set_shader_parameter(effect + "_settings", Vector4(values.get(key+"/frequency", 1.0),
    values.get(key+"/size", 1.0), values.get(key+"/variation", 0.0), values.get(key+"/hue", 0.0)/360.0))
@@ -186,6 +203,13 @@ static func apply_air(view: SubViewport, values: Dictionary, lab_preview := fals
  var fade := fade_controller(air,air.material)
  set_uniforms(fade, AIR, values, immediate)
  if enabled:
+  if strength(values,"weather/searchlights") > 0.0:
+   for suffix: String in ["count","beam_width","beam_length","sweep_angle","aim_angle",
+    "source_height","edge_inset","source_glow","hue","saturation","falloff"]:
+    var value: float = values.get("weather/searchlights/"+suffix,DEFAULTS[suffix])
+    if suffix in ["beam_width","sweep_angle","aim_angle"]: value = deg_to_rad(value)
+    if suffix == "hue": value /= 360.0
+    air.material.set_shader_parameter("searchlights_"+suffix,value)
   if strength(values,"weather/shafts") > 0.0:
    air.material.set_shader_parameter("shaft_saturation",values.get("weather/shafts/saturation",1.0))
    air.material.set_shader_parameter("shaft_angle",deg_to_rad(values.get("weather/shafts/shaft_angle",28.0)))

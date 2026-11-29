@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Searchlights as weather — 2026-11-29
+
+Searchlights are now a separate shared Weather effect, available on every theme. Up to six bright lamp points cast soft sweeping screen-space cones, always angled inward toward the course. Existing weather controls handle persistence, speed-zero freeze, continuous speed changes, Zone blending and fade-out. Beam shape, sweep, placement, glow and hue/saturation are adjustable without new models or textures. White Acropolis uses them instead of the parallel Light shafts effect; its snowy night palette and grey walls stay intact. These are visual overlays, not collision-aware world lights.
+
 ## Ice Cap Default follows Sonic 3 — 2026-11-29
 
 Alex corrected the aurora direction: Default Ice Cap should follow Sonic 3. Its existing aurora strength, sky glow, lake aurora reflection and stars are now off. Clearer white snow, blue shadows and reduced haze replace the previous aurora-lit default. Other Ice Cap variants keep their saved values. Future new variants, and defaults where relevant, get an original-game reference screenshot and a native full-mechanics screenshot directly in the review conversation.
@@ -20,7 +24,7 @@ The bumper comparison exposed broad floors stretching each painted texel over se
 
 ## Weather in the Atmosphere Lab — 2026-11-28
 
-The Weather tab mixes twenty-one effects on any registered theme. Alex wanted
+The Weather tab mixes twenty-two effects on any registered theme. Alex wanted
 clouds and passing shadows across the actual course, plus weather that could
 travel between themes without spending CPU on individual flakes or leaves.
 Moving effects have their own speed. Particles also have size, size variation, frequency, hue and sparseness.
