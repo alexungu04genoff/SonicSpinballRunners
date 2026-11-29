@@ -123,7 +123,11 @@ func run() -> void:
    check(game.active_sequence == index, "Next Act cannot activate below the current target")
   await sample_play_time()
   var target: int = game.act_score_target
+  var before_award: Vector2 = game.ball.position
+  var transfer_serial: int = game.ball.transfer_serial
+  var teleport_pending: bool = game.ball._teleport_pending
   game.active.runtime.mechanics.mechanic_score.emit(&"wall_switch", "integration_award", target)
+  check(game.ball.position == before_award and game.ball.transfer_serial == transfer_serial and game.ball._teleport_pending == teleport_pending, "Earning the target does not move the Ball or request a teleport")
   if not game.scorecraft.last_award.has("total"):
    check(false, "Controlled integration award reaches Scorecraft after transfer")
    await session.return_to_menu()
@@ -134,9 +138,8 @@ func run() -> void:
   check(game.score == total and game.act_score >= target and game.exit_unlocked, "Act %d threshold uses local points and preserves cumulative score" % (index + 1))
   check(not backstop.unlocked, "The score target alone does not open a shortcut into the next Act")
   await sample_play_time()
-  var position: Vector2 = game.ball.position
   await frames(2)
-  check(game.ball.position == position and not game.finished, "Unlocking never teleports or completes a run")
+  check(game.active_sequence == index and not game.drafting and not game.finished, "An unlocked Goal waits for contact before the Act can end")
   if index == 0:
    game.reset_ball(false)
    await frames()
