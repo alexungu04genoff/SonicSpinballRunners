@@ -56,6 +56,11 @@ func prepare() -> void:
  var tunnel: Resource = source.copy_document()
  tunnel.title = "Tunnel streaming fixture"
  tunnel.gameplay_objects[0].properties.presentation = "tunnel"
+ var return_tube: Dictionary = tunnel.gameplay_objects[0].duplicate(true)
+ return_tube.object_id = "side_return"
+ return_tube.position = Vector2(475, 515)
+ return_tube.properties.points = PackedVector2Array([Vector2.ZERO, Vector2(0, -125)])
+ tunnel.gameplay_objects.append(return_tube)
  check(tunnel.save_document(TUNNEL) == OK, "Tunnel fixture saves through the ordinary Act format")
 
 func hits_terrain(game: Node, point: Vector2) -> bool:
@@ -216,6 +221,15 @@ func endless_check() -> void:
   check(game.ball.launch_tube == next_tube and game.ball.position.is_equal_approx(tunnel_act.spawn()), "A later active Act docks at its streamed world offset")
   check(next_tube.properties.presentation == "tunnel", "The independently streamed Tunnel mode retains its authored settings")
   await launch(game)
+  check(tunnel_act.runtime.launch_tubes.size() == 2, "The active fixture contains both authored tubes")
+  if tunnel_act.runtime.launch_tubes.size() == 2:
+   var side: Node = tunnel_act.runtime.launch_tubes[1]
+   var axis: Vector2 = side.global_transform.basis_xform(side.dock_axis).normalized()
+   game.ball.teleport_to(side.dock_position() + axis * (game.ball.radius + 10.0), -axis * 90.0)
+   check(await until(func(): return game.ball.launch_tube == side), "A loose ball can return to the other tube")
+   if game.ball.launch_tube == side: await launch(game)
+   game.reset_ball(true)
+   check(game.ball.launch_tube == next_tube, "A retry after a side return still uses the Spawn tube")
  check(game.library.fallback_builds == 0, "Endless streaming and retries retain zero runtime fallback builds")
  var watched: WeakRef = weakref(next_tube)
  ordinary = null

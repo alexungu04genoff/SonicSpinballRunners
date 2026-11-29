@@ -634,10 +634,11 @@ func _physics_process(delta: float) -> void:
    reset_ball(true)
  elif not ball.serve_pending and not ball._teleport_pending and _at_playfield_drain():
   _on_ball_drained()
- elif _goal_motion_ready and not ball.serve_pending and not authored_runtime.get("launch_tubes", []).is_empty():
-  var tube := _active_launch_tube()
-  if tube != null and tube.can_catch(ball, previous_goal_position):
-   _dock_launch_tube(tube)
+ elif _goal_motion_ready and not ball.serve_pending:
+  for tube: Node2D in authored_runtime.get("launch_tubes", []):
+   if tube.can_catch(ball, previous_goal_position):
+    _dock_launch_tube(tube)
+    break
  if auto_launch_time >= 0:
   auto_launch_time -= delta
   if auto_launch_time <= 0:

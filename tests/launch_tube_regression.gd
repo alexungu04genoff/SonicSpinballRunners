@@ -319,6 +319,8 @@ func physics_checks() -> void:
  tuning.free()
 
 func run() -> void:
+ # Keep adjacent path handles distinguishable when the headless window starts at 64 × 64.
+ root.size = Vector2i(1280, 900)
  DirAccess.make_dir_recursive_absolute("res://test-results/launch-tube")
  await authoring()
  terrain_checks()
