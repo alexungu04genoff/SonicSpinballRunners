@@ -81,30 +81,43 @@ func build_background(p: Node3D) -> void:
  # long Acts and their starting courts retain scenery on both sides.
  var city_span := maxf(length, 72.0)
  _library.box(city, "dark", center + Vector3(0, -5.9, 0), Vector3(180, 0.15, 180))
- var hotel_count := clampi(ceili(city_span / 3.4) + 2, 7, 24)
+ var hotel_spacing := 4.0
+ var hotel_count := clampi(ceili(city_span / hotel_spacing) + 2, 7, 22)
  for side: int in [-1, 1]:
-  for depth_row in 2:
-   for i in hotel_count:
-    if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-    var height := 2.6 + float((i * 3 + depth_row) % 5) * 0.55
-    var at := center + Vector3(side * (width * 0.5 + 3.2 + depth_row * 3.6 + (i % 2) * 0.5), -5.8, (i - (hotel_count - 1) * 0.5) * 3.4 + depth_row * 1.7)
-    var facade := "purple" if (i + depth_row) % 3 == 0 else "navy"
-    _library.box(city, facade, at + Vector3.UP * height * 0.5, Vector3(2.5, height, 2.4))
-    _library.box(city, "purple", at + Vector3.UP * height, Vector3(2.65, 0.17, 2.55))
-    _library.box(city, "navy", at + Vector3.UP * (height + 0.30), Vector3(1.65, 0.60, 1.55))
-    for row in 2:
-     _library.box(city, "gold_light", at + Vector3(0, height * (0.3 + row * 0.38), 1.22), Vector3(1.7, 0.13, 0.025))
-     _library.box(city, "gold_light", at + Vector3(-side * 1.27, height * (0.3 + row * 0.38), 0), Vector3(0.025, 0.13, 1.6))
-  # Existing casino landmarks fill the near city frontage, below the playfield.
-  var frontage_count := clampi(ceili(city_span / 6.0), 2, 8)
+  # Reserve the actual rotated frontage footprints before placing hotels.
+  # The inner gap also keeps these larger props clear of the local scenery.
+  var frontage_footprints: Array[Rect2] = []
+  var frontage_count := clampi(ceili(city_span / 10.5), 2, 7)
   var frontage_variants := ["jackpot_palace", "roulette_pavilion", "star_gateway"]
   for i in frontage_count:
    if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
    var landmark: Node3D = _library.build_variant(frontage_variants[(i + (1 if side > 0 else 0)) % frontage_variants.size()])
+   landmark.name = "CityFrontage%d_%d" % [side, i]
    city.add_child(landmark)
-   landmark.position = center + Vector3(side * (width * 0.5 + 2.2), -3.4, (float(i) + 0.5) * city_span / frontage_count - city_span * 0.5)
-   landmark.scale = Vector3.ONE * 1.65
+   landmark.scale = Vector3.ONE * 1.45
    landmark.rotation.y = side * -0.20
+   var bounds := SceneryLayout.group_bounds(landmark)
+   landmark.position = center + Vector3(side * (width * 0.5 + 2.4) - (bounds.end.x if side < 0 else bounds.position.x), -3.4, (float(i) + 0.5) * city_span / frontage_count - city_span * 0.5)
+   bounds = SceneryLayout.group_bounds(landmark)
+   frontage_footprints.append(Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z)).grow(0.35))
+  for depth_row in 2:
+   for i in hotel_count:
+    if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
+    var height := 2.6 + float((i * 3 + depth_row) % 5) * 0.55
+    var at := center + Vector3(side * (width * 0.5 + 3.2 + depth_row * 3.6 + (i % 2) * 0.5), -5.8, (i - (hotel_count - 1) * 0.5) * hotel_spacing + depth_row * hotel_spacing * 0.5)
+    var footprint := Rect2(Vector2(at.x - 1.325, at.z - 1.275), Vector2(2.65, 2.55))
+    if frontage_footprints.any(func(reserved: Rect2): return reserved.intersects(footprint)): continue
+    var hotel := Node3D.new()
+    hotel.name = "CityHotel%d_%d_%d" % [side, depth_row, i]
+    hotel.position = at
+    city.add_child(hotel)
+    var facade := "purple" if (i + depth_row) % 3 == 0 else "navy"
+    _library.box(hotel, facade, Vector3.UP * height * 0.5, Vector3(2.5, height, 2.4))
+    _library.box(hotel, "purple", Vector3.UP * height, Vector3(2.65, 0.17, 2.55))
+    _library.box(hotel, "navy", Vector3.UP * (height + 0.30), Vector3(1.65, 0.60, 1.55))
+    for row in 2:
+     _library.box(hotel, "gold_light", Vector3(0, height * (0.3 + row * 0.38), 1.22), Vector3(1.7, 0.13, 0.025))
+     _library.box(hotel, "gold_light", Vector3(-side * 1.27, height * (0.3 + row * 0.38), 0), Vector3(0.025, 0.13, 1.6))
  for i in 13:
   if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
   var height := 2.3 + float((i * 7) % 6) * 0.5

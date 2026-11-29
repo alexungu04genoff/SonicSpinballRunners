@@ -7,6 +7,22 @@ class Preview extends Node3D:
  func _init() -> void: add_child(scenery_root)
  func map_point(point: Vector2) -> Vector3: return Vector3(point.x * SCALE, 0, point.y * SCALE)
 
+class AuditedTheme extends "res://scripts/themes/casino_night_theme.gd":
+ var overlaps := 0
+ func _batch_background(city: Node3D, scheduler: Node = null) -> void:
+  var frontage: Array[Rect2] = []
+  var hotels: Array[Rect2] = []
+  for child: Node3D in city.get_children():
+   if not child.name.begins_with("CityFrontage") and not child.name.begins_with("CityHotel"): continue
+   var bounds := SceneryLayout.group_bounds(child)
+   var footprint := Rect2(Vector2(bounds.position.x, bounds.position.z), Vector2(bounds.size.x, bounds.size.z))
+   if child.name.begins_with("CityFrontage"): frontage.append(footprint.grow(0.30))
+   else: hotels.append(footprint)
+  for landmark: Rect2 in frontage:
+   for hotel: Rect2 in hotels:
+    if landmark.intersects(hotel): overlaps += 1
+  await super._batch_background(city, scheduler)
+
 var failures := 0
 
 func _initialize() -> void: run.call_deferred()
@@ -14,8 +30,11 @@ func _initialize() -> void: run.call_deferred()
 func run() -> void:
  var preview := Preview.new()
  root.add_child(preview)
- var theme := preload("res://scripts/themes/casino_night_theme.gd").new()
+ var theme := AuditedTheme.new()
  await theme.build_background(preview)
+ if theme.overlaps > 0:
+  failures += 1
+  push_error("Hotel rows overlap the casino frontage clearance")
  var coverage := [0, 0, 0, 0, 0, 0, 0, 0]
  var lights := 0
  for node: Node in preview.find_children("*", "", true, false):
@@ -36,7 +55,7 @@ func run() -> void:
  if lights != 2:
   failures += 1
   push_error("Casino background must retain only its two existing fill lights")
- print("CASINO_BACKGROUND | four courts, both sides: ", coverage, " | lights=", lights, " failures=", failures)
+ print("CASINO_BACKGROUND | four courts, both sides: ", coverage, " | hotel/frontage overlaps=", theme.overlaps, " lights=", lights, " failures=", failures)
  preview.free()
  quit(1 if failures else 0)
 
