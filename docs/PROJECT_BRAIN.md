@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Default atmosphere approval — 2026-11-29
+
+Alex marked every stage's existing Default preset as Authored: Green Hill, Casino Night, Ice Cap, Rooftop Run, Emerald Coast, Aquarium Park, Egg Fleet and Space Colony ARK. This is a title-only approval; appearance settings, weights and enabled states are unchanged. Together with the approved variants, the local catalog now contains 25 Authored presets. All eight defaults passed registry validation.
+
 ## Emerald Coast: Misty Lake and Burning Angel Island trials — 2026-11-29
 
 Alex chose two more variants using existing assets and editor controls. Misty Lake · Morning Ruins (`misty_lake`) uses mossy ground, pale jade water, subdued stone, distance fog and drifting mist, plus occasional lightning and thunder (45–75 seconds between later strikes, after the existing initial 7-second delay). Burning Angel Island (`burning_angel_island`) retains green grass and palms, with red distance fog, ash, sparse embers and heat shimmer. Alex corrected the initial scorched-orange vegetation: the original Sonic 3 burning scene still has green vegetation. Default hardware palette colors remain excluded from the global color ranges. Alex approved both variants; their titles now include Authored, with rotation eligibility unchanged. Burning Angel Island received a final small increase in red fog and warm lighting while retaining green vegetation, ash and heat shimmer. No new models, textures, shaders, controls, geometry or bake were needed. Coastal silhouettes remain visible. The 17 earlier local presets are preserved. Review captures use the existing full-mechanics Act and native fullscreen rendering.
