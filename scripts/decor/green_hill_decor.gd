@@ -178,12 +178,19 @@ func _turf_loop(root: Node3D, apron_reach := 1.52) -> void:
 func loop_materials() -> Dictionary:
  if _loop_soil == null:
   _loop_soil = presentation.theme_definition._texture_material("3A", Vector2(0.64, 0.64), false)
+  _loop_soil.set_meta("atmosphere_hue", "terrain_walls")
   # Production bakes use flat turf. The existing UV surface shader preserves
   # that material policy while unwrapping the curved prop in source and bakes.
   _loop_turf = _loop_soil.duplicate()
+  _loop_turf.set_meta("atmosphere_hue", "terrain_upper")
   _loop_turf.set_shader_parameter("surface_texture", presentation.theme_definition._selected_texture("5B"))
   _loop_turf.set_shader_parameter("repeat_size", Vector2(2, 2))
  return {"wall": _loop_soil, "track": _loop_turf, "crown": _loop_turf}
+
+func _decor_material(source: Material) -> Material:
+ # Turf loops, tiered pedestals and palm islands continue the table's terrain.
+ if source != null and source.get_meta("atmosphere_hue", "") in ["terrain_upper", "terrain_walls"]: return source
+ return super._decor_material(source)
 
 func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, reverse := false, coordinates := PackedVector2Array()) -> void:
  var normal := (d - a).cross(b - a).normalized() * (-1.0 if reverse else 1.0)

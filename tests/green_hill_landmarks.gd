@@ -60,6 +60,10 @@ func run() -> void:
    var prop: Node3D = library.instantiate_slot("landmark-regression", slot)
    check(prop != null and valid_visual(prop), "Finite nondegenerate collisionless geometry: %s / %d" % [hint, index])
    check(prop.get_meta("decor_variant") == ["turf_loop", "rope_bridge"][index], "Fixed index resolves to intended landmark")
+   if index == 0:
+    var skin: Dictionary = stage.loop_materials()
+    check(prop.get_node("CheckerCliff").material_override == skin.wall and skin.wall.get_meta("atmosphere_hue") == "terrain_walls", "Landmark and playable loop share the wall palette")
+    check(prop.get_node("ContinuousTurfTrack").material_override == skin.crown and skin.track.get_meta("atmosphere_hue") == "terrain_upper", "Loop tread and crown share the raised surface palette")
    prop.free()
  source.variant_mode = "auto"
  var before := source.duplicate(true)

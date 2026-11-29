@@ -52,5 +52,12 @@ static func apply_properties(source: Dictionary, target: Environment, light: Dir
   elif key == "sun_pitch": light.rotation_degrees.x = source[key]
   elif key == "sun_yaw": light.rotation_degrees.y = source[key]
   elif key.begins_with("sky/") and target.sky != null and target.sky.sky_material is ProceduralSkyMaterial:
-   target.sky.sky_material.set(key.trim_prefix("sky/"), source[key])
+   apply_sky_value(target.sky.sky_material, key, source[key])
  Options.register_light(light)
+
+static func apply_sky_value(material: ProceduralSkyMaterial, key: String, value: Variant) -> void:
+ if key == Fields.CLOUD_BANKS[1]:
+  material.sky_cover = preload("res://assets/textures/green_hill/cloud_banks.png") if value.a > 0.0 else null
+  material.sky_cover_modulate = value
+ else:
+  material.set(key.trim_prefix("sky/"), value)

@@ -564,6 +564,7 @@ func _bind_sky(environment: Environment) -> void:
   sky_material = sky_material.duplicate()
   environment.sky.sky_material = sky_material
   sky_fields.append_array(PROCEDURAL_SKY_FIELDS)
+  if game.theme_id == "green_hill": sky_fields.append(Fields.CLOUD_BANKS)
   description = "Procedural sky · Colors and horizon blends save with the atmosphere. Inspect far scenery and local framing separately below."
  elif environment.background_mode == Environment.BG_COLOR:
   sky_fields.append(["Background color", "env/background_color", "color"])
@@ -656,6 +657,8 @@ func _read_value(key: String) -> Variant:
  if key in ["emission", "surface_halo_spread"]: return 1.0
  if key == "sun_pitch": return game.presentation._key_light.rotation_degrees.x
  if key == "sun_yaw": return game.presentation._key_light.rotation_degrees.y
+ if key == Fields.CLOUD_BANKS[1]:
+  return sky_material.sky_cover_modulate if sky_material.sky_cover != null else Color(1, 1, 1, 0)
  if key.begins_with("sky/"): return sky_material.get(key.get_slice("/", 1))
  var target: Object = game.presentation._world_environment.environment if key.begins_with("env/") else game.presentation._key_light
  return target.get(key.substr(key.find("/") + 1))
@@ -741,7 +744,8 @@ func _apply(source: Dictionary) -> void:
   elif key == "sun_pitch": game.presentation._key_light.rotation_degrees.x = float(source[key])
   elif key == "sun_yaw": game.presentation._key_light.rotation_degrees.y = float(source[key])
   elif key.begins_with("sky/"):
-   if sky_material is ProceduralSkyMaterial: sky_material.set(key.get_slice("/", 1), source[key])
+   if sky_material is ProceduralSkyMaterial:
+    preload("res://scripts/atmosphere/runtime.gd").apply_sky_value(sky_material, key, source[key])
   else:
    var target: Object = game.presentation._world_environment.environment if key.begins_with("env/") else game.presentation._key_light
    target.set(key.substr(key.find("/") + 1), source[key])

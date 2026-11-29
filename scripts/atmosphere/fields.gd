@@ -77,6 +77,7 @@ const GROUPS := {
  ],
  "Scenery": [],
 }
+const CLOUD_BANKS := ["Cloud banks (tint and opacity)", "sky/cloud_banks", "rgba"]
 const PROCEDURAL_SKY_FIELDS := [
  ["Sky top", "sky/sky_top_color", "color"],
  ["Sky horizon", "sky/sky_horizon_color", "color"],
@@ -134,6 +135,7 @@ const HUE_FIELDS := [
 ]
 static func specs(theme: String) -> Dictionary:
  var result := {}
+ if theme == "green_hill": result[CLOUD_BANKS[1]] = CLOUD_BANKS
  for group: Array in GROUPS.values():
   for field: Array in group: result[field[1]] = field
  for effect: Array in GROUPS.Weather:

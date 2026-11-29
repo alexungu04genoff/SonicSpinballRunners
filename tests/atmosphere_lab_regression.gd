@@ -73,10 +73,13 @@ func run() -> void:
   var copies: Dictionary = panel.emission.materials.duplicate()
   var scenery_copies: Dictionary = panel.emission.scenery_materials.duplicate()
   var modified: Dictionary = authored.duplicate(true)
+  if theme == "green_hill": modified["sky/cloud_banks"] = Color(0.86, 0.59, 0.68, 0.8)
   for spec: Array in panel.palette_fields:
    modified[spec[1]] = Color("481c68") if spec[2] == "color" else (true if spec[2] == "bool" else 0.31)
   panel.values = modified
   panel.apply_values()
+  if theme == "green_hill":
+   check(panel.sky_material.sky_cover != null and panel.sky_material.sky_cover_modulate == modified["sky/cloud_banks"], "Cloud bank mask takes the authored tint and opacity")
   if theme == "rooftop_run":
    root.gui_release_focus()
    var before: Array = panel.emission.materials.values() + panel.emission.scenery_materials.values()
@@ -95,6 +98,7 @@ func run() -> void:
   scenery_copies.clear()
   check(game.presentation.find_children("*", "", true, false).size() == nodes, "Palette edits preserve scene topology: " + theme)
   panel.compare.button_pressed = true
+  if theme == "green_hill": check(panel.sky_material.sky_cover == null, "Original sky restores clear coverage")
   for entry: Dictionary in panel.emission.palette_parameters:
    var actual = entry.target.get_shader_parameter(entry.property) if entry.shader else entry.target.get(entry.property)
    check(actual == entry.base, "Original comparison restores exact property: " + theme + "/" + entry.key)
