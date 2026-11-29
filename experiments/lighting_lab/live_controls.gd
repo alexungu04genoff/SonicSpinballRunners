@@ -184,7 +184,7 @@ func _build_ui() -> void:
   scroll.add_child(controls)
   if group == "Weather":
    var note := Label.new()
-   note.text = "Mix effects by strength. Open an effect’s settings to adjust size, frequency, color and fading."
+   note.text = "Mix effects by strength. Open their settings to change motion speed, color and fading. Zero speed holds the pattern."
    note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
    controls.add_child(note)
   if group == "Glow & Fog":
@@ -416,9 +416,9 @@ func _field(parent: Node, spec: Array) -> void:
     number.allow_lesser = false
    number.value_changed.connect(func(value: float): set_value(key, value))
    field = number
-  "color":
+  "color", "rgba":
    var color := ColorPickerButton.new()
-   color.edit_alpha = false
+   color.edit_alpha = spec[2] == "rgba"
    var picker := color.get_picker()
    picker.sampler_visible = true
    picker.ready.connect(func():

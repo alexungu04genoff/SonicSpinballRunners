@@ -1,3 +1,7 @@
+uniform float weather_clock = 0.0;
+float weather_phase(float clock, vec2 motion) {
+ return clock*motion.x+motion.y;
+}
 // Settings components are frequency, base size, size variation and hue turns.
 float weather_size(vec4 settings, float seed) {
  return settings.y * mix(1.0, mix(.55, 1.45, seed), settings.z);

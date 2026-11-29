@@ -160,8 +160,9 @@ static func valid_values(theme: String, values: Dictionary) -> bool:
   var spec: Array = allowed[key]
   var value: Variant = values[key]
   match spec[2]:
-   "color":
+   "color", "rgba":
     if not value is Color or not is_finite(value.r) or not is_finite(value.g) or not is_finite(value.b) or not is_finite(value.a): return false
+    if spec[2] == "rgba" and (value.a < 0.0 or value.a > 1.0): return false
    "bool":
     if not value is bool: return false
    "number":

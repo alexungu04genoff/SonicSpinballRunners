@@ -3,6 +3,7 @@
 ## Weather
 
 Open **Weather** for any theme. Each effect has a strength slider and an expandable settings panel.
+**Motion speed (×)** changes an effect independently of its strength. One is normal speed. Zero holds the current pattern. For thunder, speed controls flash duration and the delay before the rumble. Zero suspends strikes.
 **Size** sets the base scale. **Size randomization** adds variation between flakes, drops, silhouettes or features within a continuous pattern.
 **Frequency** changes particle density, the cadence of passing shapes or the movement rate of continuous effects. Zero turns the effect off.
 **Sparseness** opens gaps between groups, reduces puddle coverage or adds longer quiet intervals to storms.
@@ -12,6 +13,10 @@ Open **Weather** for any theme. Each effect has a strength slider and an expanda
 Leaves have separate center and edge opacity for each silhouette. **Screen center opacity** controls visibility near the middle of the playfield. **Gust fade** controls the moving transparency bands. For solid leaves throughout, set strength and all three opacities to 1, then set gust fade to 0.
 Heat shimmer also has two grade colors, a grade strength and a pulse-speed slider. The default amber-to-coral cycle takes eight seconds.
 At zero pulse speed the grade holds color A. Set grade strength to zero for distortion alone.
+**Underwater caustics** project moving filaments onto the course. Size sets their spacing and filament width controls the bright lines. Add **Wavy water · refraction** for a separate screen distortion. Its wavelength and displacement are fractions of screen height. Wave angle rotates the ripple direction.
+**Light shafts** have an angle and saturation control. Set saturation to zero for neutral shafts, or use hue and higher saturation for colored beams.
+**Screen color pulse** eases from color A to B and back. Each endpoint has its own alpha. For an alarm, raise strength to 1 and use the default transparent red and 40% red endpoints. The full cycle takes eight seconds at normal speed. Gradient spread at zero pulses the whole playfield together. Raise it and set the angle for a traveling band. The HUD stays readable above these effects.
+The VHS pass has its own **Tape motion speed** in Retro settings (Shift+F4).
 Combine rain, puddle ripples and thunder for a storm, or mix underwater
 caustics, bubbles and shafts of light. Cloud shadows, passing birds and ships,
 aurora, snow, heat shimmer, mist, leaves, petals, paper scraps, fireflies,

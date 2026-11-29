@@ -14,6 +14,7 @@ const FIELDS := [
  ["Puddles & ripples", "weather/ripples", "number", 0.0, 1.0, 0.05],
  ["Heat shimmer", "weather/heat", "number", 0.0, 1.0, 0.05],
  ["Underwater caustics", "weather/underwater", "number", 0.0, 1.0, 0.05],
+ ["Wavy water · refraction", "weather/waves", "number", 0.0, 1.0, 0.05],
  ["Rising bubbles", "weather/bubbles", "number", 0.0, 1.0, 0.05],
  ["Low mist banks", "weather/mist", "number", 0.0, 1.0, 0.05],
  ["Light shafts", "weather/shafts", "number", 0.0, 1.0, 0.05],
@@ -25,10 +26,11 @@ const FIELDS := [
  ["Fireflies", "weather/fireflies", "number", 0.0, 1.0, 0.05],
  ["Embers", "weather/embers", "number", 0.0, 1.0, 0.05],
  ["Falling ash", "weather/ash", "number", 0.0, 1.0, 0.05],
+ ["Screen color pulse", "weather/color_pulse", "number", 0.0, 1.0, 0.05],
 ]
 const SURFACE := ["clouds", "ripples", "underwater", "birds", "ship"]
-const AIR := ["aurora", "snow", "rain", "thunder", "heat", "underwater", "bubbles", "mist",
- "shafts", "leaves", "petals", "scraps", "fireflies", "embers", "ash"]
+const AIR := ["aurora", "snow", "rain", "thunder", "heat", "waves", "bubbles", "mist",
+ "shafts", "leaves", "petals", "scraps", "fireflies", "embers", "ash", "color_pulse"]
 
 const HEAT_A := "weather/heat/color_a"
 const HEAT_B := "weather/heat/color_b"
@@ -37,10 +39,25 @@ const GRADE := "weather/heat/grade"
 const DEFAULTS := {"frequency":1.0, "size":1.0, "variation":0.0, "hue":0.0,
  "color_a": Color("#ffb75c"), "color_b": Color("#f16f67"), "pulse_hz":0.125, "grade":0.45, "sparseness":0.0,
  "center_opacity":1.0, "edge_opacity":1.0, "screen_center_opacity":1.0, "gust_fade":1.0,
- "opacity":1.0, "falloff":1.0, "fade_seconds":0.0}
+ "opacity":1.0, "falloff":1.0, "fade_seconds":0.0, "speed":1.0, "saturation":1.0,
+ "shaft_angle":28.0, "wave_angle":0.0, "wavelength":0.23, "displacement":0.007,
+ "line_width":1.0, "cycle_seconds":8.0, "phase_spread":0.0, "gradient_angle":0.0,
+ "tint_a":Color(1,0,0,0), "tint_b":Color(1,0.035,0.012,0.40)}
 
 static func detail_fields(key: String) -> Array:
+ var fade_field := ["Full fade-out (s)", key + "/fade_seconds", "number", 0.0, 8.0, 0.1]
+ var speed_field := ["Motion speed (×)", key + "/speed", "number", 0.0, 4.0, 0.05]
+ if key == "weather/color_pulse":
+  return [["Color A (RGBA)",key+"/tint_a","rgba"], ["Color B (RGBA)",key+"/tint_b","rgba"],
+   ["Cycle duration (s)",key+"/cycle_seconds","number",0.5,120.0,0.5],speed_field,
+   ["Gradient spread (cycles)",key+"/phase_spread","number",0.0,1.0,0.025],
+   ["Gradient angle (°)",key+"/gradient_angle","number",-180.0,180.0,1.0],fade_field]
+ if key == "weather/waves":
+  return [speed_field,["Wavelength (screen heights)",key+"/wavelength","number",0.04,1.0,0.01],
+   ["Displacement (screen heights)",key+"/displacement","number",0.0,0.035,0.001],
+   ["Wave angle (°)",key+"/wave_angle","number",-180.0,180.0,1.0],fade_field]
  var result := [
+  speed_field,
   ["Size", key + "/size", "number", 0.5, 1.75, 0.05],
   ["Size randomization", key + "/variation", "number", 0.0, 1.0, 0.05],
   ["Frequency", key + "/frequency", "number", 0.0, 2.0, 0.05],
@@ -48,7 +65,11 @@ static func detail_fields(key: String) -> Array:
   ["Sparseness", key + "/sparseness", "number", 0.0, 1.0, 0.05],
   ["Opacity", key + "/opacity", "number", 0.0, 1.0, 0.05],
   ["Opacity falloff", key + "/falloff", "number", 0.25, 4.0, 0.05],
-  ["Full fade-out (s)", key + "/fade_seconds", "number", 0.0, 8.0, 0.1]]
+  fade_field]
+ if key == "weather/shafts": result.append_array([
+  ["Shaft saturation",key+"/saturation","number",0.0,3.0,0.05],
+  ["Shaft angle (°)",key+"/shaft_angle","number",-80.0,80.0,1.0]])
+ if key == "weather/underwater": result.append(["Filament width",key+"/line_width","number",0.4,2.5,0.05])
  if key == "weather/heat": result.append_array([
   ["Grade color A", HEAT_A, "color"], ["Grade color B", HEAT_B, "color"],
   ["Grade strength", GRADE, "number", 0.0, 1.0, 0.05],
@@ -83,7 +104,7 @@ static func mix_values(before: Dictionary, after: Dictionary, weight: float) -> 
    var a: Variant = before.get(key, fallback)
    var b: Variant = after.get(key, fallback)
    if a is Color: result[key] = a.lerp(b, weight)
-   elif key.ends_with("/hue"): result[key] = rad_to_deg(lerp_angle(deg_to_rad(a), deg_to_rad(b), weight))
+   elif key.ends_with("/hue") or key.ends_with("/wave_angle") or key.ends_with("/gradient_angle"): result[key] = rad_to_deg(lerp_angle(deg_to_rad(a), deg_to_rad(b), weight))
    else: result[key] = lerpf(a, b, weight)
  return result
 
@@ -104,6 +125,10 @@ static func set_uniforms(fade: Fade, names: Array, values: Dictionary, immediate
   var amount := strength(values, key) * float(values.get(key+"/opacity",1.0))
   fade.set_amount(effect,amount,values.get(key+"/fade_seconds",0.0 if amount > 0.0 else -1.0),immediate)
   if amount <= 0.0: continue
+  var speed: float = values.get(key+"/speed",1.0)
+  if effect == "color_pulse": speed /= float(values.get(key+"/cycle_seconds",8.0))
+  if effect != "thunder": fade.set_motion(effect,speed)
+  if effect in ["color_pulse","waves"]: continue
   material.set_shader_parameter(effect + "_falloff", values.get(key+"/falloff",1.0))
   material.set_shader_parameter(effect + "_settings", Vector4(values.get(key+"/frequency", 1.0),
    values.get(key+"/size", 1.0), values.get(key+"/variation", 0.0), values.get(key+"/hue", 0.0)/360.0))
@@ -144,6 +169,8 @@ static func apply_surface(camera: Camera3D, values: Dictionary, immediate := fal
      sky_color = env.sky.sky_material.sky_horizon_color
    material.set_shader_parameter("wet_sky", sky_color)
  set_uniforms(fade, SURFACE, values, immediate)
+ if strength(values, "weather/underwater") > 0.0:
+  material.set_shader_parameter("caustic_width",values.get("weather/underwater/line_width",1.0))
 
 static func apply_air(view: SubViewport, values: Dictionary, lab_preview := false, immediate := false) -> void:
  if not is_instance_valid(view): return
@@ -159,6 +186,17 @@ static func apply_air(view: SubViewport, values: Dictionary, lab_preview := fals
  var fade := fade_controller(air,air.material)
  set_uniforms(fade, AIR, values, immediate)
  if enabled:
+  if strength(values,"weather/shafts") > 0.0:
+   air.material.set_shader_parameter("shaft_saturation",values.get("weather/shafts/saturation",1.0))
+   air.material.set_shader_parameter("shaft_angle",deg_to_rad(values.get("weather/shafts/shaft_angle",28.0)))
+  if strength(values,"weather/waves") > 0.0:
+   air.material.set_shader_parameter("wave_shape",Vector3(values.get("weather/waves/wavelength",0.23),
+    values.get("weather/waves/displacement",0.007),deg_to_rad(values.get("weather/waves/wave_angle",0.0))))
+  if strength(values,"weather/color_pulse") > 0.0:
+   for suffix: String in ["tint_a","tint_b"]:
+    air.material.set_shader_parameter(suffix,values.get("weather/color_pulse/"+suffix,DEFAULTS[suffix]))
+   air.material.set_shader_parameter("pulse_gradient",Vector2(values.get("weather/color_pulse/phase_spread",0.0),
+    deg_to_rad(values.get("weather/color_pulse/gradient_angle",0.0))))
   if strength(values, "weather/heat") > 0.0:
    for key: String in [HEAT_A, HEAT_B, PULSE, GRADE]:
     air.material.set_shader_parameter("heat_" + key.get_slice("/", 2), values.get(key, default_value(key)))
@@ -167,4 +205,4 @@ static func apply_air(view: SubViewport, values: Dictionary, lab_preview := fals
     values.get("weather/leaves/edge_opacity",1.), values.get("weather/leaves/screen_center_opacity",1.),
     values.get("weather/leaves/gust_fade",1.)))
  air.set_storm(strength(values, "weather/thunder"), values.get("weather/thunder/frequency", 1.0),
-  values.get("weather/thunder/sparseness", 0.0))
+  values.get("weather/thunder/sparseness", 0.0),values.get("weather/thunder/speed",1.0))

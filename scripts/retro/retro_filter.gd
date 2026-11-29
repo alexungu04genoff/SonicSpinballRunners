@@ -27,6 +27,14 @@ var _original_view_index: int
 var _viewport_host: Node
 var _output: TextureRect
 var _resolution_divisor := 1.0
+var _tape_time := 0.0
+
+func _ready() -> void:
+ if passes.is_empty(): set_process(false)
+
+func _process(delta: float) -> void:
+ _tape_time += delta * settings.vhs_speed
+ passes[Preset.VHS].material.set_shader_parameter("tape_time",_tape_time)
 
 func attach(target: SubViewportContainer, viewport: SubViewport) -> void:
  container = target
@@ -117,6 +125,7 @@ func display_name() -> String:
  return "OFF" if labels.is_empty() else " + ".join(labels)
 
 func apply_settings() -> void:
+ set_process(is_instance_valid(container) and is_enabled(Preset.VHS) and settings.vhs_speed > 0.0)
  if not is_instance_valid(container):
   return
  # OFF restores every property owned by this adapter; there is no identity shader.
@@ -151,6 +160,7 @@ func apply_settings() -> void:
   "vignette": settings.crt_vignette, "brightness": settings.crt_brightness,
  })
  _parameters(passes[Preset.VHS].material, {
+  "tape_time": _tape_time,
   "scanline_intensity": 0.0 if is_enabled(Preset.CRT) else 0.025,
   "wobble_intensity": settings.vhs_wobble, "tape_noise_intensity": settings.vhs_grain,
   "tracking_height": 0.06, "tracking_distortion": settings.vhs_tracking,

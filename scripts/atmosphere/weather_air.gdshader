@@ -6,7 +6,16 @@ uniform float snow;
 uniform float rain;
 uniform float thunder;
 uniform float heat;
-uniform float underwater;
+uniform float waves;
+uniform float color_pulse;
+uniform vec3 wave_shape = vec3(.23,.007,0.);
+uniform vec2 waves_motion = vec2(1.,0.);
+uniform vec2 color_pulse_motion = vec2(.125,0.);
+uniform vec2 pulse_gradient = vec2(0.);
+uniform vec4 tint_a : source_color = vec4(1.,0.,0.,0.);
+uniform vec4 tint_b : source_color = vec4(1.,.035,.012,.4);
+uniform float shaft_saturation = 1.0;
+uniform float shaft_angle = .488692;
 uniform float bubbles;
 uniform float mist;
 uniform float shafts;
@@ -20,47 +29,57 @@ uniform float flash;
 uniform float bolt_seed;
 uniform float still_time = -1.0;
 #include "res://scripts/atmosphere/weather_shapes.gdshaderinc"
+uniform vec2 aurora_motion = vec2(1.,0.);
 uniform vec4 aurora_settings = vec4(1.,1.,0.,0.);
 uniform float aurora_falloff = 1.0;
 uniform float aurora_sparseness;
+uniform vec2 snow_motion = vec2(1.,0.);
 uniform vec4 snow_settings = vec4(1.,1.,0.,0.);
 uniform float snow_falloff = 1.0;
 uniform float snow_sparseness;
+uniform vec2 rain_motion = vec2(1.,0.);
 uniform vec4 rain_settings = vec4(1.,1.,0.,0.);
 uniform float rain_falloff = 1.0;
 uniform float rain_sparseness;
 uniform vec4 thunder_settings = vec4(1.,1.,0.,0.);
 uniform float thunder_falloff = 1.0;
+uniform vec2 heat_motion = vec2(1.,0.);
 uniform vec4 heat_settings = vec4(1.,1.,0.,0.);
 uniform float heat_falloff = 1.0;
 uniform float heat_sparseness;
-uniform vec4 underwater_settings = vec4(1.,1.,0.,0.);
-uniform float underwater_falloff = 1.0;
-uniform float underwater_sparseness;
+uniform vec2 bubbles_motion = vec2(1.,0.);
 uniform vec4 bubbles_settings = vec4(1.,1.,0.,0.);
 uniform float bubbles_falloff = 1.0;
 uniform float bubbles_sparseness;
+uniform vec2 mist_motion = vec2(1.,0.);
 uniform vec4 mist_settings = vec4(1.,1.,0.,0.);
 uniform float mist_falloff = 1.0;
 uniform float mist_sparseness;
+uniform vec2 shafts_motion = vec2(1.,0.);
 uniform vec4 shafts_settings = vec4(1.,1.,0.,0.);
 uniform float shafts_falloff = 1.0;
 uniform float shafts_sparseness;
+uniform vec2 leaves_motion = vec2(1.,0.);
 uniform vec4 leaves_settings = vec4(1.,1.,0.,0.);
 uniform float leaves_falloff = 1.0;
 uniform float leaves_sparseness;
+uniform vec2 petals_motion = vec2(1.,0.);
 uniform vec4 petals_settings = vec4(1.,1.,0.,0.);
 uniform float petals_falloff = 1.0;
 uniform float petals_sparseness;
+uniform vec2 scraps_motion = vec2(1.,0.);
 uniform vec4 scraps_settings = vec4(1.,1.,0.,0.);
 uniform float scraps_falloff = 1.0;
 uniform float scraps_sparseness;
+uniform vec2 fireflies_motion = vec2(1.,0.);
 uniform vec4 fireflies_settings = vec4(1.,1.,0.,0.);
 uniform float fireflies_falloff = 1.0;
 uniform float fireflies_sparseness;
+uniform vec2 embers_motion = vec2(1.,0.);
 uniform vec4 embers_settings = vec4(1.,1.,0.,0.);
 uniform float embers_falloff = 1.0;
 uniform float embers_sparseness;
+uniform vec2 ash_motion = vec2(1.,0.);
 uniform vec4 ash_settings = vec4(1.,1.,0.,0.);
 uniform float ash_falloff = 1.0;
 uniform float ash_sparseness;
@@ -157,30 +176,40 @@ void fragment() {
  vec2 uv = SCREEN_UV;
  float aspect = SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x;
  vec2 p = vec2(uv.x*aspect,uv.y);
- float t = still_time < 0.0 ? TIME : still_time;
- float patches = weather_patches(p,t);
+ float clock = still_time < 0.0 ? weather_clock : still_time;
  vec2 offset = vec2(0.0);
- float warmth = heat * weather_alpha(weather_coverage(heat_sparseness,patches),heat_falloff);
+ float warmth = 0.0;
  if (heat>0.0) {
+  float t = weather_phase(clock,heat_motion);
+  float patches = weather_patches(p,t);
+  warmth = heat*weather_alpha(weather_coverage(heat_sparseness,patches),heat_falloff);
   float size = weather_size(heat_settings,patches);
   float plume = weather_alpha(smoothstep(.25,.75,noise2(vec2(p.x*5.0,p.y*3.0+t*.46*heat_settings.x)/size)),heat_falloff);
   offset.x += warmth*(.0015+.0065*plume)*(sin(p.y*49.0/size+t*3.3*heat_settings.x)+.38*sin(p.y*94.0/size-t*2.1*heat_settings.x))/aspect;
  }
- float submerged = underwater*weather_alpha(.8*weather_coverage(underwater_sparseness,patches),underwater_falloff)/.8;
- if (underwater>0.0) {
-  float size = weather_size(underwater_settings,patches);
-  offset += submerged*.002*vec2(sin(p.y*21.0/size+t*1.6*underwater_settings.x)/aspect,cos(p.x*14.0/size+t*1.2*underwater_settings.x));
+ if (waves>0.0) {
+  float t = weather_phase(clock,waves_motion);
+  vec2 along = vec2(sin(wave_shape.z),cos(wave_shape.z));
+  vec2 across = vec2(along.y,-along.x);
+  float phase = dot(p,along)*TAU/wave_shape.x;
+  float cross_wave = dot(p,across)*TAU/(wave_shape.x*2.7);
+  float crest = sin(phase-t*1.45+.48*sin(cross_wave+t*.44));
+  vec2 bend = across*(crest+.24*sin(phase*1.7+t*.88)) + along*.29*cos(cross_wave-t*.67);
+  // Taper displacement at the frame edge to avoid stretching the last texel.
+  vec2 margin = min(uv,1.-uv)*vec2(aspect,1.);
+  offset += waves*wave_shape.y*bend/vec2(aspect,1.)*smoothstep(0.,.04,min(margin.x,margin.y));
  }
  vec4 source = texture(scene,clamp(uv+offset,SCREEN_PIXEL_SIZE*.5,vec2(1)-SCREEN_PIXEL_SIZE*.5));
  vec3 c = source.rgb;
  if (heat>0.0 && heat_grade>0.0) {
-  float pulse = .5-.5*cos(t*6.283185*heat_pulse_hz);
+  float pulse = .5-.5*cos(weather_phase(clock,heat_motion)*6.283185*heat_pulse_hz);
   vec3 tint = weather_hue(mix(heat_color_a.rgb,heat_color_b.rgb,pulse),heat_settings.w);
   float luma = dot(c,vec3(.2126,.7152,.0722));
   c = mix(c,c*(.60+.45*tint)+tint*(.065+.18*luma),warmth*heat_grade);
  }
- if (underwater>0.0) c = mix(c,c*weather_hue(vec3(.65,.92,1.),underwater_settings.w)+weather_hue(vec3(.0,.044,.07),underwater_settings.w),submerged*.80);
  if (aurora>0.0) {
+  float t = weather_phase(clock,aurora_motion);
+  float patches = weather_patches(p,t);
   float x = p.x/weather_size(aurora_settings,patches);
   float phase = t*aurora_settings.x;
   float hem = .19+.11*sin(x*5.0+phase*.26)+.053*sin(x*10.4-phase*.32)+.038*sin(x*15.1+phase*.17);
@@ -191,27 +220,48 @@ void fragment() {
   c = mix(c,weather_hue(silk,aurora_settings.w),aurora*weather_alpha(curtain*pleats*.77*weather_coverage(aurora_sparseness,patches),aurora_falloff));
  }
  if (shafts>0.0) {
-  float stripe = (p.x+.53*p.y+.035*sin(t*.36*shafts_settings.x))/weather_size(shafts_settings,patches);
+  float t = weather_phase(clock,shafts_motion);
+  float patches = weather_patches(p,t);
+  float stripe = (p.x+tan(shaft_angle)*p.y+.035*sin(t*.36*shafts_settings.x))/weather_size(shafts_settings,patches);
   float rays = pow(.5+.5*cos(stripe*17.0+.95*sin(stripe*5.0)),7.0);
-  c = mix(c,weather_hue(vec3(1.0,.88,.64),shafts_settings.w),shafts*weather_alpha(rays*(.32-.19*p.y)*weather_coverage(shafts_sparseness,patches),shafts_falloff));
+  vec3 paint = weather_hue(vec3(1.0,.88,.64),shafts_settings.w);
+  paint = clamp(mix(vec3(dot(paint,vec3(.2126,.7152,.0722))),paint,shaft_saturation),0.,1.);
+  c = mix(c,paint,shafts*weather_alpha(rays*(.32-.19*p.y)*weather_coverage(shafts_sparseness,patches),shafts_falloff));
  }
  if (mist>0.0) {
+  float t = weather_phase(clock,mist_motion);
+  float patches = weather_patches(p,t);
   vec2 drift = vec2(p.x*.95-t*.095*mist_settings.x,p.y*6.7)/weather_size(mist_settings,patches);
   float banks = noise2(drift)*.7+noise2(drift*2.1+12.6)*.3;
   c = mix(c,weather_hue(vec3(.77,.86,.90),mist_settings.w),mist*weather_alpha(.56*smoothstep(.31,.75,banks)*weather_coverage(mist_sparseness,patches),mist_falloff));
  }
  if (rain>0.0) {
+  float t = weather_phase(clock,rain_motion);
+  float patches = weather_patches(p,t);
   float drops = max(streaks(p,t,1.),.40*streaks(p+3.71,t,1.64));
   c = mix(c,weather_hue(vec3(.68,.80,.89),rain_settings.w),rain*weather_alpha(drops*.88*weather_coverage(rain_sparseness,patches),rain_falloff));
  }
  if (snow>0.0) {
+  float t = weather_phase(clock,snow_motion);
+  float patches = weather_patches(p,t);
   float a = flakes(p,t,9.7,.98,.0027), b = flakes(p+3.2,t,17.4,.86,.00135);
   c = mix(c,weather_hue(vec3(.88,.95,1.),snow_settings.w),snow*weather_alpha(max(a,.59*b)*weather_coverage(snow_sparseness,patches),snow_falloff));
  }
- if (leaves>0.0) c = gust(c,p,t,leaves*weather_coverage(leaves_sparseness,patches),0,leaves_settings,uv);
- if (petals>0.0) c = gust(c,p,t,petals*weather_coverage(petals_sparseness,patches),1,petals_settings,uv);
- if (scraps>0.0) c = gust(c,p,t,scraps*weather_coverage(scraps_sparseness,patches),2,scraps_settings,uv);
+ if (leaves>0.0) {
+  float t = weather_phase(clock,leaves_motion);
+  c = gust(c,p,t,leaves*weather_coverage(leaves_sparseness,weather_patches(p,t)),0,leaves_settings,uv);
+ }
+ if (petals>0.0) {
+  float t = weather_phase(clock,petals_motion);
+  c = gust(c,p,t,petals*weather_coverage(petals_sparseness,weather_patches(p,t)),1,petals_settings,uv);
+ }
+ if (scraps>0.0) {
+  float t = weather_phase(clock,scraps_motion);
+  c = gust(c,p,t,scraps*weather_coverage(scraps_sparseness,weather_patches(p,t)),2,scraps_settings,uv);
+ }
  if (bubbles>0.0) {
+  float t = weather_phase(clock,bubbles_motion);
+  float patches = weather_patches(p,t);
   vec3 s = particles(p*7.0+vec2(0.0,t*.75),t,.13,bubbles_settings);
   float r = .050+.065*s.z;
   float shell = 1.0-smoothstep(.005,.024,abs(length(s.xy)-r));
@@ -219,6 +269,8 @@ void fragment() {
   c = mix(c,weather_hue(vec3(.73,.94,1.0),bubbles_settings.w),bubbles*weather_alpha(max(shell*.57,glint*.94)*weather_coverage(bubbles_sparseness,patches),bubbles_falloff));
  }
  if (fireflies>0.0) {
+  float t = weather_phase(clock,fireflies_motion);
+  float patches = weather_patches(p,t);
   vec3 s = particles(p*7.5+vec2(.15*t,.20*sin(.6*t)),t,.16,fireflies_settings);
   float beat = .08+.92*pow(.5+.5*sin(t*2.6+s.z*19.0),2.0);
   float r = length(s.xy);
@@ -226,11 +278,15 @@ void fragment() {
   c = mix(c,weather_hue(vec3(.79,1.0,.25),fireflies_settings.w),fireflies*weather_alpha(glow,fireflies_falloff));
  }
  if (embers>0.0) {
+  float t = weather_phase(clock,embers_motion);
+  float patches = weather_patches(p,t);
   vec3 s = particles(p*11.0+vec2(-t*.36,t*1.17),t,.11,embers_settings);
   float r = abs(s.x)*1.8+abs(s.y)*.7;
   c = mix(c,weather_hue(mix(vec3(1.0,.25,.038),vec3(1.0,.86,.35),s.z),embers_settings.w),embers*weather_alpha((1.0-smoothstep(.025,.087,r))*weather_coverage(embers_sparseness,patches),embers_falloff));
  }
  if (ash>0.0) {
+  float t = weather_phase(clock,ash_motion);
+  float patches = weather_patches(p,t);
   vec3 s = particles(p*16.0-vec2(t*.84,t*.60),t,.13,ash_settings);
   float mask = 1.0-smoothstep(.025,.069,abs(s.x+s.y*.45)+abs(s.y)*.8);
   c = mix(c,weather_hue(mix(vec3(.24,.24,.28),vec3(.79,.77,.71),s.z),ash_settings.w),ash*weather_alpha(mask*.92*weather_coverage(ash_sparseness,patches),ash_falloff));
@@ -252,6 +308,15 @@ void fragment() {
    float stroke = max(1.0-smoothstep(.001,.008,line),branch)*(1.0-smoothstep(.23,.42,height));
    c = mix(c,weather_hue(vec3(.96,.98,1.0),thunder_settings.w),thunder*weather_alpha(stroke*flash,thunder_falloff));
   }
+ }
+ if (color_pulse>0.0) {
+  vec2 direction = vec2(cos(pulse_gradient.y),sin(pulse_gradient.y));
+  float grad = dot(uv-.5,direction*vec2(aspect,1.))/dot(abs(direction),vec2(aspect,1.));
+  float phase = weather_phase(clock,color_pulse_motion)+pulse_gradient.x*grad;
+  float blend = .5-.5*cos(TAU*phase);
+  float alpha = mix(tint_a.a,tint_b.a,blend);
+  vec3 tint = mix(tint_a.rgb*tint_a.a,tint_b.rgb*tint_b.a,blend);
+  c = c*(1.-color_pulse*alpha)+color_pulse*tint;
  }
  COLOR = vec4(c,source.a);
 }

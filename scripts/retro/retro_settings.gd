@@ -32,6 +32,7 @@ const SOFT_GRID := {"crt_480p": true, "crt_broad_lines": 0.50, "crt_scanlines": 
 ## Curvature is deliberately absent: the imported CRT uses an undistorted image.
 
 @export_group("VHS")
+@export_range(0, 4, 0.05) var vhs_speed := 1.0
 @export_range(0, 10, 0.05) var vhs_chroma_offset := 0.45
 @export_range(0, 10, 0.05) var vhs_chroma_bleed := 1.1
 @export_range(0, 0.1, 0.00005) var vhs_wobble := 0.0003

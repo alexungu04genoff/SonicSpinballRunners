@@ -38,19 +38,22 @@ float smooth_noise(float x) {
     return mix(random(vec2(i, i)), random(vec2(i + 1.0, i + 1.0)), u);
 }
 
+uniform float tape_time = -1.0;
+
 void fragment() {
+    float time = tape_time < 0.0 ? TIME : tape_time;
     vec2 pixel_size = SCREEN_PIXEL_SIZE;
-    vec2 time_offset = vec2(random(vec2(TIME, 0.0)), random(vec2(TIME, 1.0)));
+    vec2 time_offset = vec2(random(vec2(time, 0.0)), random(vec2(time, 1.0)));
 
 	// tape wobble
-    float wow = smooth_noise(SCREEN_UV.y * wobble_frequency + TIME * 2.0) * 2.0 - 1.0;
-    float flutter = smooth_noise(SCREEN_UV.y * wobble_frequency * 3.0 - TIME * 4.0) * 2.0 - 1.0;
+    float wow = smooth_noise(SCREEN_UV.y * wobble_frequency + time * 2.0) * 2.0 - 1.0;
+    float flutter = smooth_noise(SCREEN_UV.y * wobble_frequency * 3.0 - time * 4.0) * 2.0 - 1.0;
     float total_wobble = (wow + flutter * 0.4) * wobble_intensity;
 
     // tracking distortion
     float bottom_mask = smoothstep(1.0 - tracking_height, 1.0, SCREEN_UV.y);
-    float tear_noise = random(vec2(SCREEN_UV.y * 200.0, TIME * 10.0));
-    float skew = random(vec2(TIME * 2.0, 0.0)) - 0.5;
+    float tear_noise = random(vec2(SCREEN_UV.y * 200.0, time * 10.0));
+    float skew = random(vec2(time * 2.0, 0.0)) - 0.5;
     float head_shift = ((tear_noise - 0.5) * 0.5 + skew * 0.5) * tracking_distortion * bottom_mask;
 
     vec2 base_uv = SCREEN_UV + vec2(head_shift + total_wobble, 0.0);
@@ -90,7 +93,7 @@ void fragment() {
     // tracking noise
     float head_static = random(base_uv + time_offset);
     color = mix(color, vec3(head_static), bottom_mask * tracking_noise * tear_noise);
-    float fps_time = floor(TIME * 25.0);
+    float fps_time = floor(time * 25.0);
     vec2 frame_offset = vec2(random(vec2(fps_time, 0.0)), random(vec2(fps_time, 1.0)));
 
     // chroma loss streaks

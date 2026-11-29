@@ -1,5 +1,5 @@
 extends CanvasLayer
-## No per-frame script or particle nodes. A storm owns a timer and one audio voice.
+## A storm owns a timer and one audio voice. The shared shader draws airborne marks.
 var material := ShaderMaterial.new()
 var interval: Timer
 var rumble: AudioStreamPlayer
@@ -7,6 +7,7 @@ var strike: Tween
 var strength := 0.0
 var frequency := 1.0
 var sparseness := 0.0
+var strike_speed := 1.0
 var intervals := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -20,8 +21,11 @@ func _ready() -> void:
  add_child(rect)
  rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-func set_storm(value: float, rate: float, gaps: float) -> void:
+func set_storm(value: float, rate: float, gaps: float, speed := 1.0) -> void:
  sparseness = gaps
+ if strike != null and speed > 0.0: strike.set_speed_scale(speed)
+ strike_speed = speed
+ if speed <= 0.0: value = 0.0
  if is_equal_approx(strength, value) and is_equal_approx(frequency, rate): return
  if interval != null and not interval.is_stopped() and rate > 0.0 and frequency != rate:
   interval.start(maxf(0.05, interval.time_left * frequency / rate))
@@ -48,7 +52,7 @@ func lightning() -> void:
  if strength <= 0.0: return
  material.set_shader_parameter("bolt_seed",float(intervals.randi_range(0,2047)))
  if strike != null: strike.kill()
- strike = create_tween()
+ strike = create_tween().set_speed_scale(strike_speed)
  strike.tween_method(_set_flash, 0.0, 1.0, .08)
  strike.tween_method(_set_flash, 1.0, 0.0, .55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
  strike.tween_interval(.55)

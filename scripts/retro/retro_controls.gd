@@ -21,6 +21,7 @@ const PARAMETERS := {
   ["crt_brightness", "Brightness", -1, 1, 0.005],
   ["crt_vignette", "Vignette", 0, 1, 0.01]],
  Filter.Preset.VHS: [
+  ["vhs_speed", "Tape motion speed (×)", 0, 4, 0.05],
   ["vhs_chroma_offset", "Chroma offset [px]", 0, 10, 0.05],
   ["vhs_chroma_bleed", "Chroma bleed [px]", 0, 10, 0.05],
   ["vhs_wobble", "Wobble", 0, 0.1, 0.00005],

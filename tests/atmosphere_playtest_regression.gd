@@ -38,7 +38,8 @@ func run() -> void:
  check(lab.view.get_node_or_null("WeatherAir") == null and lab.presentation.camera.get_node_or_null("WeatherSurface") == null, "An unedited atmosphere allocates no weather passes")
  for effect: Array in weather.FIELDS:
   var key: String = effect[1]
-  for suffix: String in ["frequency","size","variation","hue","sparseness","opacity","falloff","fade_seconds"]:
+  var suffixes := ["speed","fade_seconds"] if key in ["weather/waves","weather/color_pulse"] else ["frequency","size","variation","hue","sparseness","opacity","falloff","fade_seconds","speed"]
+  for suffix: String in suffixes:
    var widget: SpinBox = controls.widgets.get(key+"/"+suffix)
    check(widget != null and widget.has_meta("slider") and is_equal_approx(widget.value,weather.default_value(key+"/"+suffix)),key+"/"+suffix+" has a bounded slider with its default value")
  controls.widgets["weather/rain/size"].value = 1.45
@@ -83,7 +84,21 @@ func run() -> void:
  air_fade._process(.4)
  check(is_equal_approx(air_fade.material.get_shader_parameter("leaves"),.2) and is_equal_approx(air_fade.material.get_shader_parameter("leaves_falloff"),2.), "Opacity multiplies strength and fades at the selected rate")
  controls.widgets["weather/leaves/opacity"].value = .9
- check(not air_fade.is_processing() and is_equal_approx(air_fade.material.get_shader_parameter("leaves"),.72), "Raising opacity interrupts a fade and returns the controller to idle")
+ check(air_fade.pending.is_empty() and is_equal_approx(air_fade.material.get_shader_parameter("leaves"),.72), "Raising opacity interrupts a fade while visible weather continues moving")
+ var phase: float = air_fade.clock
+ controls.widgets["weather/rain/speed"].value = 0.0
+ air_fade._process(.75)
+ var frozen: Vector2 = air_fade.material.get_shader_parameter("rain_motion")
+ check(frozen.x == 0 and is_equal_approx(frozen.y,phase),"Zero speed freezes rain at its current position")
+ controls.widgets["weather/rain/speed"].value = 1.8
+ var resumed: Vector2 = air_fade.material.get_shader_parameter("rain_motion")
+ check(is_equal_approx(air_fade.clock*resumed.x+resumed.y,phase),"Changing speed resumes without a phase jump")
+ controls.set_value("weather/color_pulse",1.0)
+ controls.set_value("weather/color_pulse/tint_b",Color(.8,.1,.2,.32))
+ controls.set_value("weather/waves",.45)
+ controls.set_value("weather/shafts",.65)
+ controls.set_value("weather/shafts/saturation",.22)
+ check(controls.widgets["weather/color_pulse/tint_b"].edit_alpha and air_fade.material.get_shader_parameter("tint_b").is_equal_approx(Color(.8,.1,.2,.32)), "Pulse endpoint alpha travels from the picker into the shader")
  check(lab.presentation._key_light.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "Lab inherits device cascades")
  controls.set_value("env/tonemap_exposure", 0.65)
  controls.set_value("sun_yaw", -25.0)
@@ -169,6 +184,7 @@ func run() -> void:
   var far_surface = game.backgrounds[0].layer.camera.get_node_or_null("WeatherSurface")
   check(air != null and surface != null and far_surface != null and is_equal_approx(air.material.get_shader_parameter("rain"),.65) and is_equal_approx(far_surface.material_override.get_shader_parameter("clouds"),.4), "Prototype applies the weather snapshot to the composed air and both depth layers")
   check(air.material.get_shader_parameter("rain_settings").is_equal_approx(Vector4(1.6,1.45,.75,-32./360.)) and is_equal_approx(air.material.get_shader_parameter("rain_sparseness"),.4), "All five rain controls reach the Prototype shader")
+  check(is_equal_approx(air.material.get_shader_parameter("rain_motion").x,1.8) and is_equal_approx(air.material.get_shader_parameter("shaft_saturation"),.22) and is_equal_approx(air.material.get_shader_parameter("waves"),.45) and is_equal_approx(air.material.get_shader_parameter("tint_b").a,.32),"Prototype restores independent speed, shaft saturation, waves and pulse alpha")
   check(is_equal_approx(game.presentation._key_light.shadow_blur, 25.0), "Prototype applies the full experimental shadow blur")
   var world_env: Environment = game.presentation._world_environment.environment
   check(world_env.ssao_enabled == forward and (not forward or is_equal_approx(world_env.ssao_intensity, 96.1)), "Prototype applies the Lab's 100× SSAO to the playfield")

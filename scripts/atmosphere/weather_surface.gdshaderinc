@@ -32,23 +32,29 @@ vec4 wet_reflection(vec3 origin,vec3 ray,vec3 up,mat4 projection,mat4 inverse_pr
 #endif
 uniform float clouds;
 uniform float underwater;
+uniform float caustic_width = 1.0;
 uniform float birds;
 uniform float ship;
 uniform float ripples;
 uniform float still_time = -1.0;
 #include "res://scripts/atmosphere/weather_shapes.gdshaderinc"
+uniform vec2 clouds_motion = vec2(1.,0.);
 uniform vec4 clouds_settings = vec4(1.,1.,0.,0.);
 uniform float clouds_falloff = 1.0;
 uniform float clouds_sparseness;
+uniform vec2 ripples_motion = vec2(1.,0.);
 uniform vec4 ripples_settings = vec4(1.,1.,0.,0.);
 uniform float ripples_falloff = 1.0;
 uniform float ripples_sparseness;
+uniform vec2 underwater_motion = vec2(1.,0.);
 uniform vec4 underwater_settings = vec4(1.,1.,0.,0.);
 uniform float underwater_falloff = 1.0;
 uniform float underwater_sparseness;
+uniform vec2 birds_motion = vec2(1.,0.);
 uniform vec4 birds_settings = vec4(1.,1.,0.,0.);
 uniform float birds_falloff = 1.0;
 uniform float birds_sparseness;
+uniform vec2 ship_motion = vec2(1.,0.);
 uniform vec4 ship_settings = vec4(1.,1.,0.,0.);
 uniform float ship_falloff = 1.0;
 uniform float ship_sparseness;
@@ -91,6 +97,33 @@ float airship(vec2 p, float t) {
  float tail = oval(vec2(q.x+.80+abs(q.y)*.4,q.y),vec2(.15,.34),.14);
  return max(max(hull,keel),max(engines,tail));
 }
+// Moving wave troughs focus thin ribbons of light between adjacent cells.
+float water_filaments(vec2 p, float t, float variation) {
+ vec2 swell = sin(p.yx*vec2(1.37,1.61)+t*vec2(.31,-.23));
+ vec2 warped = p+.38*sin(p.yx*vec2(2.32,2.07)+swell.yx*.77+t*vec2(.48,-.37));
+ warped += .075*sin(warped.yx*4.1+t*.23);
+ vec2 cell = floor(warped), f = fract(warped);
+ float first = 9., second = 9.;
+ for (int y=-1; y<=1; y++) {
+  for (int x=-1; x<=1; x++) {
+   vec2 neighbor = vec2(float(x),float(y));
+   vec2 id = cell+neighbor;
+   vec2 seed = vec2(hash(id),hash(id+vec2(29.1,13.4)));
+   vec2 center = .5+(.29+.11*variation)*sin(TAU*seed+t*vec2(.43,.37));
+   vec2 delta = neighbor+center-f;
+   float distance_sq = dot(delta,delta);
+   second = min(second,max(first,distance_sq));
+   first = min(first,distance_sq);
+  }
+ }
+ float edge = sqrt(second)-sqrt(first);
+ float pixel = max(fwidth(edge),.004);
+ float focus = smoothstep(.24,.78,soft_noise(p*.89+vec2(t*.14,-t*.11)));
+ float width = mix(.019,.042,focus)*caustic_width;
+ float core = 1.-smoothstep(max(0.,width-pixel),width+pixel,edge);
+ float skirt = 1.-smoothstep(0.,width*3.8+pixel,edge);
+ return (.62*core+.38*skirt)*mix(.22,1.,focus)*(1.-smoothstep(.12,.5,max(fwidth(p.x),fwidth(p.y))));
+}
 void vertex() {
  POSITION = vec4(VERTEX.xy,1.0,1.0);
 }
@@ -104,39 +137,49 @@ void fragment() {
  vec4 v = INV_PROJECTION_MATRIX*vec4(ndc,1.0);
  vec3 world = (INV_VIEW_MATRIX*vec4(v.xyz/v.w,1.0)).xyz;
  vec2 p = world.xz;
- float t = still_time < 0.0 ? TIME : still_time;
- float patches = weather_patches(p*.54,t);
+ float clock = still_time < 0.0 ? weather_clock : still_time;
  float shadow = 0.0;
  vec3 shadow_color = vec3(.024,.038,.072);
  vec3 shadow_paint = shadow_color;
  if (clouds > 0.0) {
+  float t = weather_phase(clock,clouds_motion);
+  float patches = weather_patches(p*.54,t);
   vec2 drift = (p*.65+vec2(t*.12,-t*.046)*clouds_settings.x)/weather_size(clouds_settings,patches);
   float banks = soft_noise(drift)*.69+soft_noise(drift*2.16+8.1)*.31;
   shadow = clouds*weather_alpha(.53*smoothstep(.24,.66,banks)*weather_coverage(clouds_sparseness,patches),clouds_falloff);
   shadow_paint = weather_hue(shadow_color,clouds_settings.w);
  }
  if (birds > 0.0) {
+  float t = weather_phase(clock,birds_motion);
+  float patches = weather_patches(p*.54,t);
   float mask = birds*weather_alpha(.62*flock(p,t)*weather_coverage(birds_sparseness,patches),birds_falloff);
   if (mask > shadow) {shadow = mask; shadow_paint = weather_hue(shadow_color,birds_settings.w);}
  }
  if (ship > 0.0) {
+  float t = weather_phase(clock,ship_motion);
+  float patches = weather_patches(p*.54,t);
   float mask = ship*weather_alpha(.65*airship(p,t)*weather_coverage(ship_sparseness,patches),ship_falloff);
   if (mask > shadow) {shadow = mask; shadow_paint = weather_hue(shadow_color,ship_settings.w);}
  }
  float light = 0.0;
- vec3 light_color = vec3(.64,.91,.99);
+ vec3 light_color = vec3(.88,.97,.91);
  if (underwater > 0.0) {
-  vec2 w = p*4.4/weather_size(underwater_settings,patches);
+  float t = weather_phase(clock,underwater_motion);
+  float patches = weather_patches(p*.54,t);
+  // Project through the moving water surface along an oblique light ray.
+  vec2 projected = (p-world.y*vec2(.29,.18))*3.1/underwater_settings.y;
   float phase = t*underwater_settings.x;
-  w += vec2(sin(w.y*.77+phase*.46),sin(w.x*.63-phase*.39))*.95;
-  float weave = sin(w.x+phase*.43)+sin(w.y-phase*.33)+.48*sin(w.x+w.y+phase*.26);
-  light = underwater*weather_alpha(.45*(1.0-smoothstep(.035,.28,abs(weave)))*weather_coverage(underwater_sparseness,patches),underwater_falloff);
+  float pattern = water_filaments(projected,phase,underwater_settings.z);
+  vec3 normal = cross(dFdx(world),dFdy(world));
+  float exposure = abs(dot(normal,normalize(vec3(.29,1.,.18))))/max(length(normal),1.e-8);
+  light = underwater*weather_alpha(pattern*(.015+.46*exposure*exposure)*weather_coverage(underwater_sparseness,patches),underwater_falloff);
   light_color = weather_hue(light_color,underwater_settings.w);
  }
  float opacity = shadow*(1.-light)+light;
  vec3 paint = shadow_paint*shadow*(1.-light)+light_color*light;
  #ifdef REFLECT_PUDDLES
  if (ripples > 0.0) {
+  float t = weather_phase(clock,ripples_motion);
   float basin_size = weather_size(ripples_settings,soft_noise(p*.45+8.3));
   vec2 basin = p*vec2(1.1,1.65)/basin_size;
   basin.x += .24*sin(basin.y*2.5)+.16*sin(basin.y*4.3);
