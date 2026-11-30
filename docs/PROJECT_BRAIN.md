@@ -1,5 +1,13 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Gallery approvals, Toxic Caves contrast and Cool Edge Night — 2026-11-30
+
+Alex approved the reviewed gallery. Final Fortress, Dragon Road Night, Coral Cave and Dusty Desert now carry Authored titles; their appearance and rotation eligibility are unchanged. The current catalog contains 33 Authored and 58 unauthored presets, including parked concepts.
+
+Toxic Caves retains its green foreground and purple surroundings, with stronger contrast (1.10), slightly lower ambient energy (0.56), stronger sun (1.18), reduced fog (0.15), and restrained glow (0.24). Cool Edge Night is a separate disabled draft (`cool_edge_night`), inspired by the original Sonic Unleashed night palette: pale cyan snow, dark navy water, subdued teal/violet auroras and gentle snowfall. Existing daytime Cool Edge and every other Ice Cap preset remain unchanged. Existing editor controls only; no new models, textures, controls, geometry or bake.
+
+Raw-field and registry checks pass, including exact preservation of all existing Ice Cap presets and title-only changes for the four approvals. Native fullscreen full-mechanics captures cover four courts plus overview (`toxic-contrast-*`, `cool-edge-night-*`), with before captures retained. Capture logs complete without runtime errors; normal-speed weather motion still benefits from live review.
+
 ## Twinkle Snow brightness and green aurora — 2026-11-30
 
 During the gallery review Alex requested slightly brighter Twinkle Snow and a green aurora. The IC2 preset now uses ambient energy 0.64, sun energy 0.58 and exposure 1.14, with SSAO gain reduced from 14 to 10. All three aurora palette colors are green and bypass global color ranges; lake reflection also bypasses those ranges. The purple terrain and existing purple hardware overrides remain intact. Authored status, rotation eligibility and every other Ice Cap preset are unchanged. Existing editor controls only; no new models, textures or shaders.
