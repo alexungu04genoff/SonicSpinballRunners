@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Cool Edge Night approved — 2026-11-30
+
+Alex approved Cool Edge Night. Its title now includes Authored, bringing the catalog to 34 Authored and 57 unauthored presets. Appearance, daytime Cool Edge and rotation eligibility are unchanged. This is a title-only update, verified against the previous configuration.
+
 ## Gallery approvals, Toxic Caves contrast and Cool Edge Night — 2026-11-30
 
 Alex approved the reviewed gallery. Final Fortress, Dragon Road Night, Coral Cave and Dusty Desert now carry Authored titles; their appearance and rotation eligibility are unchanged. The current catalog contains 33 Authored and 58 unauthored presets, including parked concepts.
