@@ -1,5 +1,13 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Hydrocity submerged palette revision — 2026-11-30
+
+Alex supplied two Hydrocity gameplay references and requested a stronger underwater interpretation. Aquarium Park's existing authored Hydrocity (`AP6`) now emphasizes teal surfaces, blue/navy scenery, gold upper trim and indigo-violet water depth. Cooler ambient lighting colors the existing pale stone; this remains an interpretation using Aquarium assets rather than a replacement brick texture or architecture model. Global red/blue range shifts and existing upper/border overrides establish the palette, while hardware palette exclusions preserve the default bumpers and flippers.
+
+Bubbles are more visible, with slow rising motion and varied sizes; restrained caustics, wavy refraction and cool light shafts establish the submerged setting. The first capture had overly busy caustics and greenish gold, so the final pass reduces caustic strength, warms the trim and lifts scenery. All changes use existing controls. No models, textures, controls, geometry or bake changed. Authored title and rotation eligibility remain unchanged; all other presets are preserved.
+
+Raw field validation and explicit registry selection pass. Native fullscreen full-mechanics captures cover four courts plus overview (`hydrocity-remake-before-*`, `hydrocity-submerged-*`, `hydrocity-submerged-final-*`). Normal-speed water motion still benefits from live play review.
+
 ## Final Fortress storm and Hydrocity approval — 2026-11-29
 
 Alex approved Aquarium Park's revised underwater Default and Hydrocity; Hydrocity now has an Authored title, with rotation eligibility and all appearance values unchanged. Default was already Authored.
