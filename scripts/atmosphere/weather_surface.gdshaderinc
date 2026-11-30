@@ -195,7 +195,7 @@ void fragment() {
    float radius = length(vec2(dot(q,vec2(-direction.y,direction.x))/width,dot(q,direction)/(width*1.55)));
    pools = max(pools,presence*(1.-smoothstep(.20,1.,radius)));
   }
-  float pool = .42*searchlights*facing*weather_alpha(pools,searchlights_falloff);
+  float pool = .18*searchlights*facing*weather_alpha(pools,searchlights_falloff);
   vec3 beam_color = clamp(mix(vec3(1.),weather_hue(vec3(.88,.94,1.),searchlights_hue),searchlights_saturation),0.,1.);
   light_color = mix(light_color,beam_color,pool/max(pool+light,.0001));
   light = clamp(light+pool,0.,.85);

@@ -221,7 +221,7 @@ void fragment() {
    cone *= pow(clamp(1.-along/max(reach,.01),0.,1.),.7)*smoothstep(0.,.015,along);
    float radius = length(delta);
    float lamp = (1.-smoothstep(.003,.009,radius))+.30*exp(-radius*100.);
-   c += paint*searchlights*presence*(.12*weather_alpha(cone,searchlights_falloff)+lamp*searchlights_source_glow);
+   c += paint*searchlights*presence*(.28*weather_alpha(cone,searchlights_falloff)+lamp*searchlights_source_glow);
   }
  }
  if (heat>0.0 && heat_grade>0.0) {
