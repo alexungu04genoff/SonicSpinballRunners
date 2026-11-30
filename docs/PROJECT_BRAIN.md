@@ -1,5 +1,13 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Flying Battery reference pass and cloud clipping — 2026-11-30
+
+Alex chose Flying Battery for the next Egg Fleet variant, supplying Sonic Mania interior and rainy exterior screenshots. Additional original gameplay references from DLH and Windows Central confirmed mauve steel, dark indigo recesses, orange-gold platform trim and purple storm clouds. EF1 now uses existing global red/blue color ranges, existing raised-floor and border overrides, cool lighting, restrained fog, rain and cloud shadows. Default hardware colors bypass the global ranges. Flying Battery remains an unauthored, disabled draft; every other Egg Fleet preset is unchanged. No assets, tint controls or bake were added.
+
+The first pale-lilac pass was rejected as too uniform. Later passes darken the metal and scenery and strengthen orange raised surfaces. Native full-mechanics captures retain before, trial, reference and final views under `test-results/atmosphere-showcase/flying-battery-*`.
+
+Alex also spotted disappearing cloud banks. The independent backdrop camera copied the gameplay camera's shortened far plane after close reframing, clipping the existing cloud sea along a hard line. It now keeps a minimum far distance of 180, matching the established themed scenery range, while preserving longer source distances. The gameplay camera is unchanged. `tests/backdrop_camera_regression.gd` reproduces the original failure at distance 28 and passes after the fix for distances 28, 180 and 300. Native captures confirm continuous clouds. Raw-field and registry checks preserve every other preset, metadata and default hardware palette exclusions. Normal-speed weather motion and the additional visible scenery's performance still need live review.
+
 ## Cool Edge Night approved — 2026-11-30
 
 Alex approved Cool Edge Night. Its title now includes Authored, bringing the catalog to 34 Authored and 57 unauthored presets. Appearance, daytime Cool Edge and rotation eligibility are unchanged. This is a title-only update, verified against the previous configuration.

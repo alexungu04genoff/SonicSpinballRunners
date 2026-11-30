@@ -58,7 +58,8 @@ func follow(source: Camera3D, viewport_size: Vector2i, weight: float, warming :=
  camera.fov = source.fov
  camera.size = source.size
  camera.near = source.near
- camera.far = source.far
+ # Close court framing must not clip the cloud sea and distant scenery.
+ camera.far = maxf(source.far, 180.0)
  camera.keep_aspect = source.keep_aspect
  modulate.a = weight
  var running := weight > 0.0 or warming
