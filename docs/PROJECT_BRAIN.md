@@ -1,5 +1,13 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Egg Fleet ocean gaps and Flying Battery contrast — 2026-11-30
+
+Alex corrected Egg Fleet's backdrop using a Sonic Heroes reference: blue ocean should remain visible between scattered clouds. The existing distant-plane shader now draws blue water with restrained surface variation and separated cloud patches; the existing solid billows remain. This replaces the continuous pale cloud carpet without adding models, textures or tint controls. The shared backdrop is used by Egg Fleet variants. Existing aqua/blue global color ranges can desaturate or darken the water for future grey-sky or night variants; those extra variants were not created here.
+
+Flying Battery's EF1 preset received another contrast pass: lower ambient fill and exposure, deeper and more saturated mauve metal, stronger direct light/shadows, brighter gold trim, and longer fog distances to avoid washing out the distant view. Hardware palette exclusions, draft status, rotation eligibility and all other preset settings are preserved. The ocean correction changes shared baked presentation, so the full-mechanics review Act was rebaked; contrast sliders alone do not require a bake. Before captures are `egg-ocean-before-*` and the previous `flying-battery-final-*`.
+
+Alex identified square patches in the initial cloud mask. Its regular noise grid now uses quintic interpolation and warped sampling coordinates to soften and break up grid-aligned contours. Existing faceted cloud-bank meshes remain unchanged. Raw-field and registry checks pass; the review bake and native Default/Flying Battery captures complete without shader errors (`egg-ocean-soft-*`, `flying-contrast-soft-*`).
+
 ## Flying Battery reference pass and cloud clipping — 2026-11-30
 
 Alex chose Flying Battery for the next Egg Fleet variant, supplying Sonic Mania interior and rainy exterior screenshots. Additional original gameplay references from DLH and Windows Central confirmed mauve steel, dark indigo recesses, orange-gold platform trim and purple storm clouds. EF1 now uses existing global red/blue color ranges, existing raised-floor and border overrides, cool lighting, restrained fog, rain and cloud shadows. Default hardware colors bypass the global ranges. Flying Battery remains an unauthored, disabled draft; every other Egg Fleet preset is unchanged. No assets, tint controls or bake were added.
