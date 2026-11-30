@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Twinkle Snow brightness and green aurora — 2026-11-30
+
+During the gallery review Alex requested slightly brighter Twinkle Snow and a green aurora. The IC2 preset now uses ambient energy 0.64, sun energy 0.58 and exposure 1.14, with SSAO gain reduced from 14 to 10. All three aurora palette colors are green and bypass global color ranges; lake reflection also bypasses those ranges. The purple terrain and existing purple hardware overrides remain intact. Authored status, rotation eligibility and every other Ice Cap preset are unchanged. Existing editor controls only; no new models, textures or shaders.
+
+Registry and raw-field validation pass, including preservation of hardware colors and all other presets. Native fullscreen captures cover four courts plus overview (`twinkle-gallery-before-*`, `twinkle-green-bright-*`). The gallery accidentally labeled an old Casino Park coverage image as Casino Night Default; a fresh explicit `casino_night:default` capture confirms the blue ground, red upper surfaces and gold trim are intact. Correct the gallery image only; Casino Night needs no palette change.
+
 ## Hydrocity submerged palette revision — 2026-11-30
 
 Alex supplied two Hydrocity gameplay references and requested a stronger underwater interpretation. Aquarium Park's existing authored Hydrocity (`AP6`) now emphasizes teal surfaces, blue/navy scenery, gold upper trim and indigo-violet water depth. Cooler ambient lighting colors the existing pale stone; this remains an interpretation using Aquarium assets rather than a replacement brick texture or architecture model. Global red/blue range shifts and existing upper/border overrides establish the palette, while hardware palette exclusions preserve the default bumpers and flippers.
