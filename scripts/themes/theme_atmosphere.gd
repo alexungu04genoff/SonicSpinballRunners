@@ -14,6 +14,7 @@ const FIELDS := {
  ],
  "rooftop_run": [
   ["Roof tint", "roof_tint"],
+  ["City neon emission", "city_glow", "number", 0.0, 3.0, 0.05],
   ["Canal deep", "canal_deep"], ["Canal reflection", "canal_reflection"],
   ["Distant haze", "distant_haze"], ["Architecture tint", "architecture_tint"],
   ["Vegetation tint", "vegetation_tint"],

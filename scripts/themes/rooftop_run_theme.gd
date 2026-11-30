@@ -182,6 +182,7 @@ func _district_material(key: String, color: Color) -> Material:
  var id := "district_" + key
  if not _library.materials.has(id):
   var mat := material(color)
+  if key == "trim": mat.set_meta("atmosphere_city_role", "trim")
   Atmosphere.color(mat, "roof_tint" if key == "roof" else "architecture_tint", "tint")
   _library.materials[id] = mat
  return _library.materials[id]
@@ -199,7 +200,8 @@ func _house(root: Node3D, at: Vector3, size: Vector3, variation: int) -> void:
  group.position = at
  root.add_child(group)
  _library.box(group, "stone" if variation % 2 == 0 else "ochre", Vector3(0, size.y * 0.5, 0), size)
- _library.box(group, "cream", Vector3(0, size.y - 0.04, 0), Vector3(size.x * 1.06, 0.10, size.z * 1.06))
+ var rim: MeshInstance3D = _library.box(group, "cream", Vector3(0, size.y - 0.04, 0), Vector3(size.x * 1.06, 0.10, size.z * 1.06))
+ rim.material_override = _library.city_trim(rim.material_override)
  _library.roof(group, Vector3(0, size.y, 0), Vector3(size.x * 1.12, 0.46, size.z * 1.12))
  # Fit rows inside the facade, including short buildings. Each visible layer
  # sits fully in front of the preceding face rather than intersecting it.

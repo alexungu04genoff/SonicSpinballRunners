@@ -7,6 +7,7 @@ var materials: Dictionary = {}
 var material_detail: RefCounted
 var roof_material: Material
 var detail_materials := {}
+var city_trim_materials := {}
 
 func _init(_presentation: Node3D) -> void:
  skin_id = "rooftop_run"
@@ -83,6 +84,7 @@ func piece(root: Node3D, kind: String, color: String, at: Vector3, size: Vector3
   elif kind=="box" and color in ["stone","cream"]:
    if not detail_materials.has(color): detail_materials[color]=material_detail.solid_stone(materials[color],Vector3.ONE,0.18 if color=="cream" else 0.30)
    mesh.material_override=detail_materials[color]
+ if color == "shutter": mesh.material_override.set_meta("atmosphere_city_role", "window")
  mesh.position = at
  mesh.scale = size
  root.add_child(mesh)
@@ -99,7 +101,15 @@ func roof(root: Node3D, at: Vector3, size: Vector3) -> void:
  piece(root, "roof", "roof", at, size)
  # Broad eaves remain readable; individual tiles would shimmer in the retro view.
  for side: int in [-1, 1]:
-  box(root, "cream", at + Vector3(side * size.x * 0.49, -0.025, 0), Vector3(0.045, 0.055, size.z))
+  var rim := box(root, "cream", at + Vector3(side * size.x * 0.49, -0.025, 0), Vector3(0.045, 0.055, size.z))
+  rim.material_override = city_trim(rim.material_override)
+
+func city_trim(source: Material) -> Material:
+ if not city_trim_materials.has(source):
+  var result: Material = source.duplicate()
+  result.set_meta("atmosphere_city_role", "trim")
+  city_trim_materials[source] = result
+ return city_trim_materials[source]
 
 func build_variant(variant: String, landmark_layout := true) -> Node3D:
  var root := Node3D.new()

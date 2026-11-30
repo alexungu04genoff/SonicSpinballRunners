@@ -32,7 +32,7 @@ func apply_case(id: String, overrides := {}) -> void:
    values[key+"/fade_seconds"] = 2.
  values.merge(overrides,true)
  backdrop.atmosphere.values = values
- Weather.apply_surface(backdrop.camera, values)
+ Weather.apply_surface(backdrop.camera, values, false, false)
  game._last_atmosphere_blend = Vector3(-1,-1,-1)
  game._blend_lighting(0,0,0.0)
 

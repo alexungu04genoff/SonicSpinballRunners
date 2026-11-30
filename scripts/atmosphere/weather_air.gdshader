@@ -19,19 +19,7 @@ uniform float shaft_angle = .488692;
 uniform float bubbles;
 uniform float mist;
 uniform float shafts;
-uniform float searchlights;
-uniform vec2 searchlights_motion = vec2(1.,0.);
-uniform float searchlights_count = 4.;
-uniform float searchlights_beam_width = .139626;
-uniform float searchlights_beam_length = .95;
-uniform float searchlights_sweep_angle = .436332;
-uniform float searchlights_aim_angle = .785398;
-uniform float searchlights_source_height = .10;
-uniform float searchlights_edge_inset = .10;
-uniform float searchlights_source_glow = 1.;
-uniform float searchlights_hue = 0.;
-uniform float searchlights_saturation = 1.;
-uniform float searchlights_falloff = 1.;
+#include "res://scripts/atmosphere/searchlights.gdshaderinc"
 uniform float leaves;
 uniform float petals;
 uniform float scraps;
@@ -221,24 +209,19 @@ void fragment() {
   // Screen-space cones share the weather clock; no scene lights or geometry.
   for (int i=0; i<6; i++) {
    float presence = clamp(searchlights_count-float(i),0.,1.);
-   if (presence<=0.) { continue; }
-   float side = mod(float(i),2.)<1. ? 1. : -1.;
-   vec2 origin = vec2((side>0. ? searchlights_edge_inset : 1.-searchlights_edge_inset)*aspect,
-    searchlights_source_height+(1.-searchlights_source_height)*.32*floor(float(i)/2.));
-   // Keep the whole sweep inward, including its endpoints, without a clamped pause.
-   float minimum_angle = max(.349066,searchlights_aim_angle-searchlights_sweep_angle);
-   float maximum_angle = min(1.396263,searchlights_aim_angle+searchlights_sweep_angle);
-   float angle = mix(minimum_angle,maximum_angle,.5+.5*sin(t*.48+float(i)*1.73));
-   vec2 direction = vec2(side*sin(angle),cos(angle));
+   if (presence<=0.) { break; }
+   vec2 origin, direction, target;
+   searchlight_layout(float(i),aspect,t,origin,direction,target);
    vec2 delta = p-origin;
    float along = dot(delta,direction);
    float across = abs(dot(delta,vec2(direction.y,-direction.x)));
    float width = .002+max(along,0.)*tan(searchlights_beam_width);
    float cone = (1.-smoothstep(width*.65,width,across))*step(0.,along);
-   cone *= pow(clamp(1.-along/searchlights_beam_length,0.,1.),.7)*smoothstep(0.,.015,along);
+   float reach = length(target-origin)*searchlights_beam_length;
+   cone *= pow(clamp(1.-along/max(reach,.01),0.,1.),.7)*smoothstep(0.,.015,along);
    float radius = length(delta);
    float lamp = (1.-smoothstep(.003,.009,radius))+.30*exp(-radius*100.);
-   c += paint*searchlights*presence*(.42*weather_alpha(cone,searchlights_falloff)+lamp*searchlights_source_glow);
+   c += paint*searchlights*presence*(.12*weather_alpha(cone,searchlights_falloff)+lamp*searchlights_source_glow);
   }
  }
  if (heat>0.0 && heat_grade>0.0) {

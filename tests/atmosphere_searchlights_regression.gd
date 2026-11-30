@@ -20,6 +20,26 @@ func run() -> void:
  var values := {"weather/searchlights":0.8,"weather/searchlights/count":6.0,
   "weather/searchlights/beam_width":12.0,"weather/searchlights/speed":0.75,
   "weather/searchlights/fade_seconds":2.0,"weather/searchlights/opacity":0.5}
+ var camera := Camera3D.new()
+ var backdrop := Camera3D.new()
+ view.add_child(camera)
+ view.add_child(backdrop)
+ Weather.apply_surface(camera,{},true)
+ check(camera.get_child_count() == 0,"Disabled floor lighting allocates no layer")
+ Weather.apply_surface(camera,values,true)
+ Weather.apply_surface(backdrop,values,true,false)
+ check(backdrop.get_child_count() == 0,"Searchlights never illuminate the scenery camera")
+ var floor_light = camera.get_node("WeatherSurface")
+ check(is_equal_approx(floor_light.material_override.get_shader_parameter("searchlights"),0.4),
+  "Light reaches the playable surface with strength and opacity")
+ var with_clouds := values.duplicate()
+ with_clouds["weather/clouds"] = 0.3
+ Weather.apply_surface(backdrop,with_clouds,true,false)
+ var background_material = backdrop.get_node("WeatherSurface").material_override
+ check(is_equal_approx(background_material.get_shader_parameter("clouds"),0.3)
+  and background_material.get_shader_parameter("searchlights") in [null,0.0],
+  "Background cloud shadows still work without floor-light spill")
+ check(view.find_children("*","Light3D",true,false).is_empty(),"Weather creates no real-time lights")
  check(Fields.valid_values("ice_cap",values),"Shared schema accepts searchlight controls")
  var invalid := values.duplicate()
  invalid["weather/searchlights/count"] = 7.0
@@ -43,6 +63,11 @@ func run() -> void:
  var prior: Vector2 = fade.motion.searchlights
  values["weather/searchlights/speed"] = 0.0
  Weather.apply_air(view,values,true,true)
+ Weather.apply_surface(camera,values,true)
+ var floor_fade = floor_light.get_node("WeatherFade")
+ check(not floor_fade.is_processing(),"Static floor lights do no frame processing")
+ check(floor_light.material_override.get_shader_parameter("searchlights_beam_width") == air.material.get_shader_parameter("searchlights_beam_width"),
+  "Air and floor use the same beam controls")
  var frozen: Vector2 = fade.motion.searchlights
  check(is_equal_approx(frozen.y,10.0*prior.x+prior.y) and frozen.x == 0.0 and not fade.is_processing(),
   "Zero speed freezes the current phase without a jump or idle processing")
@@ -53,6 +78,9 @@ func run() -> void:
  var blended := Weather.mix_values({},values,0.5)
  check(is_equal_approx(blended["weather/searchlights/count"],5.0),"Zone blends use the default lamp count")
  Weather.apply_air(view,{},true,false)
+ Weather.apply_surface(camera,{},false)
+ floor_fade._process(2.0)
+ check(not floor_light.visible and not floor_fade.is_processing(),"Floor fade-out stops rendering and processing")
  check(air.visible and fade.pending.has("searchlights"),"Leaving a Zone starts the saved fade-out")
  fade._process(2.0)
  check(not air.visible and not fade.is_processing(),"Fade-out hides the layer and stops processing")

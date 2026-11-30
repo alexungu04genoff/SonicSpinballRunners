@@ -98,6 +98,8 @@ func _slot(node: GeometryInstance3D, surface: int, material: Material, scenery :
  else: (node as MeshInstance3D).set_surface_override_material(surface, copy)
 
 func _private_material(source: Material) -> Material:
+ if source is BaseMaterial3D and source.has_meta("atmosphere_city_role"):
+  return StandardSurface.copy(source, true)
  if not _legacy_material_copies and source is BaseMaterial3D:
   # Conversion creates the private ShaderMaterial itself. Atmosphere-only
   # tags are applied below; the converter reads the original surface features.
@@ -109,7 +111,7 @@ func _copy(source: Material, scenery := false) -> Material:
  if source.get_meta("atmosphere_protected", false): return source
  var copy: Material = source
  var trim_layer := source.has_meta("grass_shell_fraction")
- var semantic := source.has_meta("atmosphere_bindings") or source.has_meta("atmosphere_hue") or trim_layer
+ var semantic := source.has_meta("atmosphere_bindings") or source.has_meta("atmosphere_hue") or source.has_meta("atmosphere_city_role") or trim_layer
  if source is ShaderMaterial and source.shader != null:
   semantic = semantic or Palette.SHADERS.has(source.shader.resource_path.get_file().get_basename())
  # Scenery ownership is an explicit opt-in, but its untagged source may also
@@ -125,6 +127,8 @@ func _copy(source: Material, scenery := false) -> Material:
   copy.set_meta("atmosphere_ranges_only", true)
   copy.set_meta("atmosphere_range_category", "background")
  if _legacy_material_copies and (semantic or scenery) and copy is BaseMaterial3D: copy = StandardSurface.copy(copy)
+ if source.has_meta("atmosphere_city_role"):
+  preload("res://scripts/atmosphere/city_glow.gd").prepare(copy)
  if source is BaseMaterial3D and source.emission_enabled:
   if copy == source: copy = source.duplicate()
   parameters.append({"material": copy, "property": "emission_energy" if copy is ShaderMaterial else "emission_energy_multiplier", "base": source.emission_energy_multiplier, "shader": copy is ShaderMaterial})
@@ -256,7 +260,7 @@ func apply_palette(values: Dictionary, sun: DirectionalLight3D, use_sun_directio
    material.set_shader_parameter("atmosphere_edge_adjustment", Vector3(float(values.get("hue/" + edge_group, 0.0)), float(values.get("saturation/" + edge_group, 1.0)), float(values.get("brightness/" + edge_group, 1.0))))
    material.set_shader_parameter("atmosphere_edge_ranges_enabled", edge_allow and ColorRanges.active(values))
   var raw_group: String = material.get_meta("atmosphere_hue", "")
-  var emission_group := "neon" if raw_group.begins_with("terrain_") else resolved_group(values, raw_group)
+  var emission_group: String = material.get_meta("atmosphere_emission_group", "neon" if raw_group.begins_with("terrain_") else resolved_group(values, raw_group))
   material.set_shader_parameter("atmosphere_emission_hue", float(values.get("hue/" + emission_group, 0.0)))
   material.set_shader_parameter("atmosphere_emission_saturation", float(values.get("saturation/" + emission_group, 1.0)))
   material.set_shader_parameter("atmosphere_emission_brightness", float(values.get("brightness/" + emission_group, 1.0)))

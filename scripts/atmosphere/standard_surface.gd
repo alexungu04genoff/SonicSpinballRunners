@@ -44,8 +44,8 @@ void fragment() {
 }
 """
 
-static func copy(source: BaseMaterial3D) -> Material:
- if source.albedo_texture == null and not source.vertex_color_use_as_albedo: return source
+static func copy(source: BaseMaterial3D, force := false) -> Material:
+ if not force and source.albedo_texture == null and not source.vertex_color_use_as_albedo: return source
  var modes := ["blend_mix", "depth_draw_opaque", ["cull_back", "cull_front", "cull_disabled"][source.cull_mode], "diffuse_burley", "specular_schlick_ggx"]
  if source.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED: modes.append("unshaded")
  if source.no_depth_test: modes.append("depth_test_disabled")

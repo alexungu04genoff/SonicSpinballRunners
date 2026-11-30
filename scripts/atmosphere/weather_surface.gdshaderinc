@@ -38,6 +38,7 @@ uniform float ship;
 uniform float ripples;
 uniform float still_time = -1.0;
 #include "res://scripts/atmosphere/weather_shapes.gdshaderinc"
+#include "res://scripts/atmosphere/searchlights.gdshaderinc"
 uniform vec2 clouds_motion = vec2(1.,0.);
 uniform vec4 clouds_settings = vec4(1.,1.,0.,0.);
 uniform float clouds_falloff = 1.0;
@@ -174,6 +175,30 @@ void fragment() {
   float exposure = abs(dot(normal,normalize(vec3(.29,1.,.18))))/max(length(normal),1.e-8);
   light = underwater*weather_alpha(pattern*(.015+.46*exposure*exposure)*weather_coverage(underwater_sparseness,patches),underwater_falloff);
   light_color = weather_hue(light_color,underwater_settings.w);
+ }
+ if (searchlights > 0.0) {
+  // Reuse the depth sample and reconstructed normal. Pools brighten real
+  // visible surfaces, leaving the sky and near-vertical walls untouched.
+  vec3 n = cross(dFdx(world),dFdy(world));
+  float facing = smoothstep(.3,.85,abs(n.y)/max(length(n),1.e-8));
+  float aspect = VIEWPORT_SIZE.x/VIEWPORT_SIZE.y;
+  vec2 screen = SCREEN_UV*vec2(aspect,1.);
+  float t = weather_phase(clock,searchlights_motion);
+  float pools = 0.;
+  for (int i=0;i<6;i++) {
+   float presence = clamp(searchlights_count-float(i),0.,1.);
+   if (presence<=0.) break;
+   vec2 origin, direction, center;
+   searchlight_layout(float(i),aspect,t,origin,direction,center);
+   vec2 q = screen-center;
+   float width = max(.035,searchlights_beam_length*.60*tan(searchlights_beam_width));
+   float radius = length(vec2(dot(q,vec2(-direction.y,direction.x))/width,dot(q,direction)/(width*1.55)));
+   pools = max(pools,presence*(1.-smoothstep(.20,1.,radius)));
+  }
+  float pool = .42*searchlights*facing*weather_alpha(pools,searchlights_falloff);
+  vec3 beam_color = clamp(mix(vec3(1.),weather_hue(vec3(.88,.94,1.),searchlights_hue),searchlights_saturation),0.,1.);
+  light_color = mix(light_color,beam_color,pool/max(pool+light,.0001));
+  light = clamp(light+pool,0.,.85);
  }
  float opacity = shadow*(1.-light)+light;
  vec3 paint = shadow_paint*shadow*(1.-light)+light_color*light;

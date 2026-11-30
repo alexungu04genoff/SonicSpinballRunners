@@ -29,7 +29,7 @@ const FIELDS := [
  ["Falling ash", "weather/ash", "number", 0.0, 1.0, 0.05],
  ["Screen color pulse", "weather/color_pulse", "number", 0.0, 1.0, 0.05],
 ]
-const SURFACE := ["clouds", "ripples", "underwater", "birds", "ship"]
+const SURFACE := ["clouds", "ripples", "underwater", "birds", "ship", "searchlights"]
 const AIR := ["aurora", "snow", "rain", "thunder", "heat", "waves", "bubbles", "mist",
  "shafts", "searchlights", "leaves", "petals", "scraps", "fireflies", "embers", "ash", "color_pulse"]
 
@@ -54,14 +54,14 @@ static func detail_fields(key: String) -> Array:
   return [speed_field,
    ["Lamp count",key+"/count","number",1.0,6.0,1.0],
    ["Beam half-width (°)",key+"/beam_width","number",2.0,25.0,1.0],
-   ["Beam length (screen heights)",key+"/beam_length","number",0.2,1.8,0.05],
+   ["Beam reach (×)",key+"/beam_length","number",0.2,1.8,0.05],
    ["Sweep arc (±°)",key+"/sweep_angle","number",0.0,60.0,1.0],
    ["Aim inward from vertical (°)",key+"/aim_angle","number",20.0,80.0,1.0],
-   ["Source row (screen fraction)",key+"/source_height","number",0.0,0.8,0.025],
-   ["Edge inset (screen fraction)",key+"/edge_inset","number",0.0,0.45,0.025],
-   ["Lamp glow",key+"/source_glow","number",0.0,2.0,0.05],
+   ["Source row from bottom",key+"/source_height","number",0.0,0.8,0.025],
+   ["Off-screen source distance",key+"/edge_inset","number",0.0,0.45,0.025],
+   ["Off-screen lamp spill",key+"/source_glow","number",0.0,2.0,0.05],
    ["Hue (degrees)",key+"/hue","number",-180.0,180.0,1.0],
-   ["Saturation",key+"/saturation","number",0.0,3.0,0.05],
+   ["Saturation",key+"/saturation","number",0.0,8.0,0.05],
    ["Opacity",key+"/opacity","number",0.0,1.0,0.05],
    ["Opacity falloff",key+"/falloff","number",0.25,4.0,0.05],fade_field]
  if key == "weather/color_pulse":
@@ -152,8 +152,13 @@ static func set_uniforms(fade: Fade, names: Array, values: Dictionary, immediate
   if effect != "thunder": material.set_shader_parameter(effect + "_sparseness", values.get(key+"/sparseness", 0.0))
  fade.finish_update()
 
-static func apply_surface(camera: Camera3D, values: Dictionary, immediate := false) -> void:
+static func apply_surface(camera: Camera3D, values: Dictionary, immediate := false, playable := true) -> void:
  if not is_instance_valid(camera): return
+ # Backdrop cameras render scenery separately; searchlight pools belong only
+ # on the depth buffer containing the playable course.
+ if not playable and strength(values,"weather/searchlights") > 0.0:
+  values = values.duplicate()
+  values["weather/searchlights"] = 0.0
  var quad := camera.get_node_or_null("WeatherSurface") as MeshInstance3D
  var enabled := active(values, SURFACE)
  if quad == null:
@@ -186,8 +191,17 @@ static func apply_surface(camera: Camera3D, values: Dictionary, immediate := fal
      sky_color = env.sky.sky_material.sky_horizon_color
    material.set_shader_parameter("wet_sky", sky_color)
  set_uniforms(fade, SURFACE, values, immediate)
+ if strength(values,"weather/searchlights") > 0.0: set_searchlight_uniforms(material, values)
  if strength(values, "weather/underwater") > 0.0:
   material.set_shader_parameter("caustic_width",values.get("weather/underwater/line_width",1.0))
+
+static func set_searchlight_uniforms(material: ShaderMaterial, values: Dictionary) -> void:
+ for suffix: String in ["count","beam_width","beam_length","sweep_angle","aim_angle",
+  "source_height","edge_inset","source_glow","hue","saturation","falloff"]:
+  var value: float = values.get("weather/searchlights/"+suffix,DEFAULTS[suffix])
+  if suffix in ["beam_width","sweep_angle","aim_angle"]: value = deg_to_rad(value)
+  if suffix == "hue": value /= 360.0
+  material.set_shader_parameter("searchlights_"+suffix,value)
 
 static func apply_air(view: SubViewport, values: Dictionary, lab_preview := false, immediate := false) -> void:
  if not is_instance_valid(view): return
@@ -204,12 +218,7 @@ static func apply_air(view: SubViewport, values: Dictionary, lab_preview := fals
  set_uniforms(fade, AIR, values, immediate)
  if enabled:
   if strength(values,"weather/searchlights") > 0.0:
-   for suffix: String in ["count","beam_width","beam_length","sweep_angle","aim_angle",
-    "source_height","edge_inset","source_glow","hue","saturation","falloff"]:
-    var value: float = values.get("weather/searchlights/"+suffix,DEFAULTS[suffix])
-    if suffix in ["beam_width","sweep_angle","aim_angle"]: value = deg_to_rad(value)
-    if suffix == "hue": value /= 360.0
-    air.material.set_shader_parameter("searchlights_"+suffix,value)
+   set_searchlight_uniforms(air.material, values)
   if strength(values,"weather/shafts") > 0.0:
    air.material.set_shader_parameter("shaft_saturation",values.get("weather/shafts/saturation",1.0))
    air.material.set_shader_parameter("shaft_angle",deg_to_rad(values.get("weather/shafts/shaft_angle",28.0)))
