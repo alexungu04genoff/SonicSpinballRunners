@@ -1,0 +1,134 @@
+[
+  {
+    "theme": "casino_night",
+    "matched": true,
+    "forward_plus_changed_pixels": 0,
+    "separate_process_forward_plus_differences": {
+      "production-classic.png": {
+        "changed_pixels": 7452,
+        "mean_absolute_rgb_error": 0.00020095315904139434
+      },
+      "production-scoring.png": {
+        "changed_pixels": 3458,
+        "mean_absolute_rgb_error": 5.272421931735656e-05
+      },
+      "off-classic.png": {
+        "changed_pixels": 6485,
+        "mean_absolute_rgb_error": 0.0002082253086419753
+      }
+    },
+    "response_restoration": {
+      "forward_plus": {
+        "changed_pixels": 0,
+        "max_rgb_error": 0.0,
+        "mean_absolute_rgb_error": 0.0
+      },
+      "gl_compatibility": {
+        "changed_pixels": 0,
+        "max_rgb_error": 0.0,
+        "mean_absolute_rgb_error": 0.0
+      }
+    },
+    "before_luma_error": 0.14081005583267947,
+    "after_luma_error": 0.008902073317647141
+  },
+  {
+    "theme": "ice_cap",
+    "matched": true,
+    "forward_plus_changed_pixels": 0,
+    "separate_process_forward_plus_differences": {
+      "production-classic.png": {
+        "changed_pixels": 13694,
+        "mean_absolute_rgb_error": 0.0003651806463326069
+      },
+      "production-scoring.png": {
+        "changed_pixels": 3609,
+        "mean_absolute_rgb_error": 5.253812636165578e-05
+      },
+      "off-classic.png": {
+        "changed_pixels": 12309,
+        "mean_absolute_rgb_error": 0.0004504166666666665
+      }
+    },
+    "response_restoration": {
+      "forward_plus": {
+        "changed_pixels": 0,
+        "max_rgb_error": 0.0,
+        "mean_absolute_rgb_error": 0.0
+      },
+      "gl_compatibility": {
+        "changed_pixels": 0,
+        "max_rgb_error": 0.0,
+        "mean_absolute_rgb_error": 0.0
+      }
+    },
+    "before_luma_error": 0.154244273814379,
+    "after_luma_error": 0.009571421981699357
+  },
+  {
+    "theme": "aquarium_park",
+    "matched": true,
+    "forward_plus_changed_pixels": 0,
+    "separate_process_forward_plus_differences": {
+      "production-classic.png": {
+        "changed_pixels": 0,
+        "mean_absolute_rgb_error": 0.0
+      },
+      "production-scoring.png": {
+        "changed_pixels": 1060,
+        "mean_absolute_rgb_error": 3.2244008714596954e-05
+      },
+      "off-classic.png": {
+        "changed_pixels": 0,
+        "mean_absolute_rgb_error": 0.0
+      }
+    },
+    "response_restoration": {
+      "forward_plus": {
+        "changed_pixels": 0,
+        "max_rgb_error": 0.0,
+        "mean_absolute_rgb_error": 0.0
+      },
+      "gl_compatibility": {
+        "changed_pixels": 24,
+        "max_rgb_error": 0.007843137254901988,
+        "mean_absolute_rgb_error": 2.2694262890341304e-08
+      }
+    },
+    "before_luma_error": 0.15208451403398687,
+    "after_luma_error": 0.028127935853594743
+  },
+  {
+    "theme": "egg_fleet",
+    "matched": true,
+    "forward_plus_changed_pixels": 0,
+    "separate_process_forward_plus_differences": {
+      "production-classic.png": {
+        "changed_pixels": 7738,
+        "mean_absolute_rgb_error": 5.925653594771242e-05
+      },
+      "production-scoring.png": {
+        "changed_pixels": 0,
+        "mean_absolute_rgb_error": 0.0
+      },
+      "off-classic.png": {
+        "changed_pixels": 6934,
+        "mean_absolute_rgb_error": 6.832334785766158e-05
+      }
+    },
+    "response_restoration": {
+      "forward_plus": {
+        "changed_pixels": 0,
+        "max_rgb_error": 0.0,
+        "mean_absolute_rgb_error": 0.0
+      },
+      "gl_compatibility": {
+        "changed_pixels": 0,
+        "max_rgb_error": 0.0,
+        "mean_absolute_rgb_error": 0.0
+      }
+    },
+    "before_luma_error": 0.121908868386928,
+    "after_luma_error": 0.014012409563398609
+  }
+]

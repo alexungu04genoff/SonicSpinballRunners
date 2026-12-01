@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Compatibility needs its own rendering response, not another palette
+
+The December 1 backend investigation reproduced the bright VIP/Ice/Aquarium floors and dark Final Fortress in matched baked Prototype captures. Bro found three causes: Compatibility adds gamma-encoded shadow-light contributions, the shared atmosphere transforms received sRGB instead of linear inputs, and spatial weather/haze blended their linear paint in an sRGB framebuffer. The [investigation and comparison](backend-lighting-20261201/README.md) keep the evidence and limits. Shared Compatibility helpers correct the transfer/overlay response and normalize only the gameplay's shadowed key after atmosphere interpolation. Forward+ keeps its existing picture. No Acts, atmosphere catalogs, palettes, Retro presets or quality defaults changed; normal source-hash rules require rebuilding derived bakes. This is a cheap readability correction, not an HDR, bloom or SSAO recreation.
+
 ## Smooth shadows on the approved artwork
 
 The December 1 pass tuned 43 looks across 13 Zones on the Atmosphere Review Act. Sunset Hill keeps a long palm shadow, Final Fortress gets weak storm light, and Hydrocity keeps a small contact patch under the gold pillars. The settings live in the individual atmosphere records. The [Zone sheets and settings](lighting-consistency-20261201/README.md) show which looks were reviewed and how their shadows changed.

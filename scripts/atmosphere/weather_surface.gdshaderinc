@@ -1,3 +1,4 @@
+#include "res://scripts/rendering/compatibility_color.gdshaderinc"
 uniform sampler2D depth_map : hint_depth_texture, repeat_disable, filter_nearest;
 #ifdef REFLECT_PUDDLES
 uniform sampler2D wet_scene : hint_screen_texture, repeat_disable, filter_linear;
@@ -24,7 +25,11 @@ vec4 wet_reflection(vec3 origin,vec3 ray,vec3 up,mat4 projection,mat4 inverse_pr
   float crossing = hit.z-probe.z;
   if (crossing>=0. && crossing<.11+.19*distance_along && dot(hit-origin,up)>.04) {
    vec2 edge = min(uv,1.-uv);
-   return vec4(textureLod(wet_scene,uv,0.).rgb,smoothstep(.002,.045,min(edge.x,edge.y)));
+   vec3 color = textureLod(wet_scene,uv,0.).rgb;
+   #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+   if (compatibility_color_response) color = compatibility_to_linear(color);
+   #endif
+   return vec4(color,smoothstep(.002,.045,min(edge.x,edge.y)));
   }
  }
  return vec4(0.);
@@ -231,11 +236,18 @@ void fragment() {
    if (PROJECTION_MATRIX[3][3] > .5) eye_ray = vec3(0.,0.,-1.);
    vec3 normal = normalize(up+mat3(VIEW_MATRIX)*vec3(.013*curl,0.,.009*curl+ring*.08));
    vec4 hit = wet_reflection(origin+up*.012,reflect(eye_ray,normal),up,PROJECTION_MATRIX,INV_PROJECTION_MATRIX);
-   vec3 reflected = mix(wet_sky.rgb,hit.rgb,hit.a);
+   vec3 sky_color = wet_sky.rgb;
+   #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+   if (compatibility_color_response) sky_color = compatibility_to_linear(sky_color);
+   #endif
+   vec3 reflected = mix(sky_color,hit.rgb,hit.a);
    float fresnel = .08+.43*pow(1.-clamp(dot(-eye_ray,normal),0.,1.),2.);
    vec3 terrain = textureLod(wet_scene,SCREEN_UV,0.).rgb;
+   #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+   if (compatibility_color_response) terrain = compatibility_to_linear(terrain);
+   #endif
    vec3 water = mix(terrain*mix(.66,.51,depth),reflected,min(.68,fresnel+hit.a*.29)*depth);
-   water += wet_sky.rgb*(.065*rim+.10*ring)*depth;
+   water += sky_color*(.065*rim+.10*ring)*depth;
    float cover = ripples*weather_alpha(upward*wet,ripples_falloff);
    paint = mix(paint,weather_hue(water,ripples_settings.w),cover);
    opacity = mix(opacity,1.,cover);
@@ -244,4 +256,10 @@ void fragment() {
  #endif
  ALBEDO = paint/max(opacity,.0001);
  ALPHA = opacity;
+ #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+ if (compatibility_color_response) {
+  ALPHA = compatibility_overlay_alpha(ALBEDO, opacity);
+  ALBEDO = compatibility_to_srgb(ALBEDO);
+ }
+ #endif
 }
