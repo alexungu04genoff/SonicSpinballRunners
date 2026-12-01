@@ -44,11 +44,13 @@ func run() -> void:
  while setup.checking and Time.get_ticks_msec() < menu_deadline: await process_frame
  await capture("startup")
  check(setup.theme_checks.size() == 6 and setup.atmosphere_choices.size() == 6, "Theme and variant selectors use the packaged catalogue")
- var character_choices: Array = session.overlay_root.find_children("*", "OptionButton", true, false).filter(func(node): return node.item_count > 0 and node.get_item_metadata(0) == "sonic")
- check(character_choices.size() == 1 and character_choices[0].item_count == 2, "Character menu has two choices")
- if not character_choices.is_empty():
-  character_choices[0].select(0 if character == "sonic" else 1)
-  character_choices[0].item_selected.emit(character_choices[0].selected)
+ var roster := session.overlay_root.find_child("RunnerRoster", true, false)
+ check(roster != null and roster.get_child_count() == 2 and roster.has_node("sonic") and roster.has_node("tails"), "Character menu offers exactly Sonic and Tails")
+ if roster and roster.has_node(character):
+  var choice: Button = roster.get_node(character)
+  choice.button_pressed = true
+  choice.pressed.emit()
+  check(session.selected_character == character and choice.icon != null, "Choosing the runner portrait updates the session")
  setup.zones.value = 1
  for id: String in setup.theme_checks: setup.theme_checks[id].set_pressed_no_signal(id == theme)
  var sources := ["GateDash.tres", "DropTarget-SW-SP-DT.tres", "First Try Smooth Decor.tres"]

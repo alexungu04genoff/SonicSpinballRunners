@@ -5,6 +5,7 @@ const Telemetry = preload("res://scripts/prototype/run_telemetry.gd")
 const Archive = preload("res://scripts/prototype/telemetry_archive.gd")
 const Sounds = preload("res://scripts/prototype/score_sounds.gd")
 const Art = preload("res://scripts/prototype/menu_style.gd")
+const RunnerCard = preload("res://scenes/ui/runner_card.tscn")
 const SETTINGS_PATH := "user://prototype_settings.cfg"
 const EXPORT_DEFAULTS_PATH := "res://data/prototype_export_defaults.cfg"
 const CHALLENGE_RECORDS := "two_zone_challenge_records"
@@ -47,6 +48,11 @@ func _ready() -> void:
  get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
  get_tree().auto_accept_quit = false
  get_tree().root.close_requested.connect(_quit)
+ if not InputMap.action_get_events(&"ui_accept").any(func(event): return event is InputEventJoypadButton):
+  var confirm := InputEventJoypadButton.new()
+  confirm.device = -1 # Accept the menu action from any connected controller.
+  confirm.button_index = JOY_BUTTON_A
+  InputMap.action_add_event(&"ui_accept", confirm)
  note_timer = Timer.new()
  note_timer.one_shot = true
  note_timer.wait_time = 0.6
@@ -208,27 +214,54 @@ func _action(parent: Node, text: String, callback: Callable, focus := false) -> 
  if focus: button.call_deferred("grab_focus")
  return button
 
+func _add_runner_picker(stack: VBoxContainer) -> void:
+ var card := RunnerCard.instantiate()
+ stack.add_child(card)
+ card.show_runner(selected_character)
+ var roster := HFlowContainer.new()
+ roster.name = "RunnerRoster"
+ roster.accessibility_name = "Choose a runner"
+ roster.alignment = FlowContainer.ALIGNMENT_CENTER
+ roster.add_theme_constant_override("h_separation", 5)
+ roster.add_theme_constant_override("v_separation", 5)
+ stack.add_child(roster)
+ var group := ButtonGroup.new()
+ for id: String in Run.RunPlan.Configuration.Profile.character_ids():
+  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
+  var button := Button.new()
+  button.name = id
+  button.theme_type_variation = &"RunnerTile"
+  button.custom_minimum_size = Vector2(44, 44)
+  button.icon = Art.face(id)
+  if not button.icon: button.text = definition.display_name.left(1)
+  button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  button.accessibility_name = definition.selection_label
+  button.tooltip_text = definition.selection_label + "\n" + definition.type_action.description
+  button.toggle_mode = true
+  button.button_group = group
+  button.button_pressed = id == selected_character
+  roster.add_child(button)
+  var mark := Art.icon(preload("res://assets/ui/runners/selected.png"), Vector2(15, 15))
+  button.add_child(mark)
+  mark.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+  mark.offset_left = -16
+  mark.offset_top = -16
+  mark.offset_right = -1
+  mark.offset_bottom = -1
+  mark.visible = button.button_pressed
+  button.toggled.connect(mark.set_visible)
+  if button.button_pressed: button.call_deferred("grab_focus")
+  button.pressed.connect(func():
+   if selected_character == id: return
+   selected_character = id
+   card.show_runner(id)
+   _save_settings())
+
 func _show_menu() -> void:
  state = "menu"
  var testing: bool = run_configuration.single_act_test
  var stack := _panel("ACT TEST" if testing else "RUN SETUP", "")
- _label(stack, "CHARACTER", 14, Color("a8e4ff"))
- var characters := OptionButton.new()
- characters.custom_minimum_size.y = 52
- characters.add_theme_constant_override("icon_max_width", 40)
- for id: String in Run.RunPlan.Configuration.Profile.character_ids():
-  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
-  characters.add_icon_item(Art.face(id), definition.selection_label)
-  characters.get_popup().set_item_icon_max_width(characters.item_count - 1, 32)
-  characters.get_popup().set_item_tooltip(characters.item_count - 1, definition.type_action.description)
-  characters.set_item_metadata(characters.item_count - 1, id)
-  if id == selected_character: characters.select(characters.item_count - 1)
- characters.item_selected.connect(func(index: int):
-  selected_character = characters.get_item_metadata(index)
-  _save_settings()
- )
- stack.add_child(characters)
- characters.call_deferred("grab_focus")
+ _add_runner_picker(stack)
  _label(stack, "GAME MODE", 14, Color("a8e4ff"))
  var practice := OptionButton.new()
  practice.add_item("Challenge · 3 Balls per Act")
@@ -475,14 +508,19 @@ func _on_completed(summary: Dictionary) -> void:
  state = "results"
  var stack := _panel("RUN COMPLETE" if summary.won else ("OUT OF BALLS" if last_export.termination_reason == "out_of_balls" else "RUN ABANDONED"), "")
  stack.add_theme_constant_override("separation", 7)
- var score_row := HBoxContainer.new()
- score_row.add_theme_constant_override("separation", 12)
- stack.add_child(score_row)
- var face := Art.face(summary.character)
- if face: score_row.add_child(Art.icon(face, Vector2(65, 65)))
- var score_label := _label(score_row, "%d PTS" % summary.score, 43, Color("ffdf47"))
- score_label.theme_type_variation = &"RaceTitle"
- _label(stack, "%s   ·   %s   ·   %d BALLS LOST" % ["PRACTICE" if summary.practice else "CHALLENGE", _time_text(summary.seconds), summary.drains], 17)
+ var card := RunnerCard.instantiate()
+ stack.add_child(card)
+ card.show_runner(summary.character, summary.score)
+ var stats := HFlowContainer.new()
+ stats.add_theme_constant_override("h_separation", 18)
+ stack.add_child(stats)
+ _label(stats, "PRACTICE" if summary.practice else "CHALLENGE", 17)
+ var time := HBoxContainer.new()
+ stats.add_child(time)
+ time.add_child(Art.icon(Art.STOPWATCH, Vector2(25, 25)))
+ var elapsed := _label(time, _time_text(summary.seconds), 17)
+ elapsed.accessibility_name = "Run time " + elapsed.text
+ _label(stats, "%d %s LOST" % [summary.drains, "BALL" if summary.drains == 1 else "BALLS"], 17)
  var details := VBoxContainer.new()
  details.add_theme_constant_override("separation", 7)
  var details_button := _action(stack, "Run details & feedback", func(): details.visible = not details.visible)
@@ -491,7 +529,7 @@ func _on_completed(summary: Dictionary) -> void:
  details.hide()
  _label(details, "Run seed: %d" % summary.seed, 16)
  var scroll := ScrollContainer.new()
- scroll.custom_minimum_size = Vector2(600, minf(180.0, get_viewport_rect().size.y * 0.21))
+ scroll.custom_minimum_size.y = minf(180.0, get_viewport_rect().size.y * 0.21)
  scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
  details.add_child(scroll)
  var act_rows := VBoxContainer.new()
@@ -502,7 +540,8 @@ func _on_completed(summary: Dictionary) -> void:
   var data: Dictionary = act.telemetry
   var target_time := "not reached" if data.time_to_target_seconds == null else _time_text(data.time_to_target_seconds)
   var goal_time := "not reached" if data.time_target_to_goal_seconds == null else "+" + _time_text(data.time_target_to_goal_seconds)
-  _label(act_rows, "ZONE %d · ACT %d · %s%s\n%d / %d · target %s · goal %s · total %s · Buddies +%d" % [act.zone, act.zone_act, act.title, " · NOT CLEARED" if not act.cleared else "", act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
+  var act_line := _label(act_rows, "ZONE %d · ACT %d · %s%s\n%d / %d · target %s · goal %s · total %s · Buddies +%d" % [act.zone, act.zone_act, act.title, " · NOT CLEARED" if not act.cleared else "", act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
+  act_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  _label(details, "Scoring: %d base / combo / special + %d from Buddies" % [summary.normal_score, Run.Buddies.total(summary.buddy_contributions)], 17)
  for id: String in summary.buddies:
   var level := " · One-shot" if not Run.Buddies.CATALOG[id].persistent else " Lv.%d" % summary.buddies[id]
@@ -510,14 +549,13 @@ func _on_completed(summary: Dictionary) -> void:
  if summary.has("buddy_state"):
   var state_label := _label(details, summary.buddy_state.summary, 15)
   state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-  state_label.custom_minimum_size.x = 610
   _label(details, "Buddy virtual Rings: %d · Emergency rescues: %d" % [summary.buddy_state.run.get("virtual_rings", 0), summary.buddy_state.run.get("rescues", 0)], 16)
  if not run_configuration.single_act_test: _label(stack, "%s best (all setups): %d" % ["Practice" if summary.practice else "Challenge", practice_best_score if summary.practice else best_score], 18, Color("8fe9b1"))
  _label(details, "Run feel (optional)", 16)
  run_feel = TextEdit.new()
  run_feel.name = "RunFeel"
  run_feel.placeholder_text = "How did this run feel? What felt fun, frustrating, too easy or confusing?"
- run_feel.custom_minimum_size = Vector2(560, 100)
+ run_feel.custom_minimum_size.y = 100
  run_feel.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
  run_feel.text = str(last_export.get("run_feel", ""))
  run_feel.text_changed.connect(func(): _set_run_feel(run_feel.text))
@@ -525,7 +563,6 @@ func _on_completed(summary: Dictionary) -> void:
  archive_status = _label(details, "Telemetry saved: " + str(archive_result.path).get_file() if archive_result.get("error", "").is_empty() else str(archive_result.error), 14)
  if not archive_result.get("error", "").is_empty(): details.show()
  archive_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
- archive_status.custom_minimum_size.x = 560
  _action(details, "Open telemetry folder", _open_telemetry_folder)
  _action(details, "Copy run data", _copy_run_data)
  copy_status = _label(details, "", 14, Color("8fe9b1"))

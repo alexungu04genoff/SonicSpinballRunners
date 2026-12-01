@@ -11,8 +11,15 @@ const TROPHY = preload("res://assets/ui/runners/trophy.png")
 const SETTINGS = preload("res://assets/ui/runners/settings.png")
 const PLAY = preload("res://assets/ui/runners/play.png")
 const PAUSE = preload("res://assets/ui/runners/pause.png")
+const STOPWATCH = preload("res://assets/ui/runners/stopwatch.png")
+const SCORE_DIGITS = preload("res://assets/ui/runners/score_digits.fnt")
+const TYPE_BADGES := {
+ "speed": preload("res://assets/ui/runners/speed.png"),
+ "fly": preload("res://assets/ui/runners/fly.png"),
+ "power": preload("res://assets/ui/runners/power.png"),
+}
 const FACES = preload("res://assets/ui/runners/faces.png")
-const FACE_IDS := ["sonic", "tails", "knuckles", "amy", "shadow", "blaze", "rouge", "big", "cream"]
+const FACE_IDS := ["sonic", "tails", "knuckles", "amy", "shadow", "blaze", "rouge", "big", "cream", "sage"]
 static var faces := {}
 var screen := "loading"
 

@@ -22,6 +22,25 @@ func run() -> void:
  root.add_child(session)
  await settle(session)
  var setup: VBoxContainer = session.setup_menu
+ var roster := session.overlay_root.find_child("RunnerRoster", true, false)
+ var card := session.overlay_root.find_child("RunnerCard", true, false)
+ for id: String in Session.Run.RunPlan.Configuration.Profile.character_ids():
+  var tile := roster.get_node(id) as Button
+  tile.button_pressed = true
+  tile.pressed.emit()
+  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
+  var shows_runner: bool = tile.icon != null and card.get_node("Portrait").texture != null and session.selected_character == id
+  check(shows_runner and card.get_node("Details/Ability/Name").text == definition.type_action.label(),
+   "Roster portrait selects %s and shows the right ability" % definition.display_name)
+ var tails: Button = roster.get_node("tails")
+ tails.grab_focus()
+ for pressed: bool in [true, false]:
+  var confirm := InputEventJoypadButton.new()
+  confirm.button_index = JOY_BUTTON_A
+  confirm.pressed = pressed
+  root.push_input(confirm, true)
+ check(session.selected_character == "tails" and tails.button_pressed, "Controller confirm activates the focused runner")
+ var saved_runner: String = session.selected_character
  var default_themes := ["green_hill", "casino_night", "ice_cap", "rooftop_run", "aquarium_park"]
  check(not session.start_button.disabled and session.run_configuration.zone_count == 2 and session.run_configuration.selected_theme_ids == default_themes and session.run_configuration.selected_act_paths == session.available_act_paths, "Fresh menu defaults and valid bakes enable Start")
  check(setup.theme_checks.keys() == Session.Run.RunPlan.Configuration.Profile.theme_ids() and setup.act_checks.keys() == session.available_act_paths, "Menu discovers the production catalogue")
@@ -65,6 +84,7 @@ func run() -> void:
  root.add_child(session)
  await settle(session)
  check(session.run_configuration.snapshot() == expected, "Actual session reload restores setup")
+ check(session.selected_character == saved_runner and session.overlay_root.find_child("RunnerRoster", true, false).get_node(saved_runner).button_pressed, "Reload restores the selected runner and its marked tile")
  var reset: Button
  for button: Node in session.setup_menu.find_children("*", "Button", true, false):
   if button.text == "Reset run setup": reset = button

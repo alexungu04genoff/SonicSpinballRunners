@@ -49,6 +49,7 @@ func run() -> void:
  game.diagnostics.text = "hidden"
  game._process(0.01)
  check(game.heading.text == "000" and game.player_hud.lives.text == "× 3" and game.detail.text.contains("ACT 1 / 3"), "Shared processing dispatches the icon HUD without needing Endless title data")
+ check(Rect2(Vector2.ZERO, game.player_hud.size).encloses(game.player_hud.action_badge.get_rect()), "The full Special badge fits inside the HUD at startup")
  check(game.diagnostics.text == "hidden" and game.breakdown_calls == 0, "Hidden diagnostics do no formatting work")
  var original := game.detail.text
  game._process(0.01)
@@ -69,6 +70,7 @@ func run() -> void:
  game.character_id = "tails"
  game._process(0.01)
  check(game.player_hud.special_name.text == "FLIGHT", "Changing character alone updates the Special label")
+ check(game.player_hud.action_badge.texture == game.player_hud.Art.TYPE_BADGES.fly, "Changing runner updates the matching action badge")
  game.practice_mode = true
  game.exit_unlocked = true
  game._process(0.01)

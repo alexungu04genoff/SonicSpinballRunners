@@ -1,6 +1,7 @@
 [gd_resource type="Theme" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/runners/buttons.png" id="1_buttons"]
+[ext_resource type="Texture2D" path="res://assets/ui/runners/buddy_plate.png" id="2_buddy"]
 
 [sub_resource type="SystemFont" id="Display"]
 font_names = PackedStringArray("Arial Black", "Arial", "sans-serif")
@@ -317,15 +318,10 @@ content_margin_right = 5
 content_margin_top = 3
 content_margin_bottom = 3
 
-[sub_resource type="StyleBoxFlat" id="PortraitMat"]
-bg_color = Color(1, 1, 1, 1)
-border_color = Color(0.57, 0.83, 1, 1)
-border_width_top = 3
-border_width_bottom = 3
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_left = 8
-corner_radius_bottom_right = 8
+[sub_resource type="StyleBoxTexture" id="PortraitMat"]
+texture = ExtResource("2_buddy")
+content_margin_left = 0
+content_margin_right = 0
 content_margin_top = 4
 content_margin_bottom = 4
 
@@ -344,6 +340,14 @@ ProgressBar/styles/background = SubResource("Track")
 ProgressBar/styles/fill = SubResource("Grab")
 PortraitPanel/base_type = &"PanelContainer"
 PortraitPanel/styles/panel = SubResource("PortraitMat")
+RunnerTile/base_type = &"Button"
+RunnerTile/styles/normal = SubResource("Tab")
+RunnerTile/styles/hover = SubResource("TabActive")
+RunnerTile/styles/pressed = SubResource("TabActive")
+RunnerTile/styles/hover_pressed = SubResource("TabActive")
+RunnerTile/styles/focus = SubResource("Focus")
+RunnerTile/constants/icon_max_width = 36
+RunnerTile/colors/icon_hover_color = Color(1.2, 1.2, 1.2, 1)
 Button/styles/normal = SubResource("BlueNormal")
 Button/styles/hover = SubResource("BlueHover")
 Button/styles/pressed = SubResource("BluePressed")
