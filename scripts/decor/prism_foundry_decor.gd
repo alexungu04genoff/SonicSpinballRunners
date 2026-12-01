@@ -33,6 +33,15 @@ func _init() -> void:
   mat.albedo_color = Color(entry[1])
   mat.roughness = 0.72
   _finishes[entry[0]] = mat
+ var palette := preload("res://scripts/themes/theme_atmosphere.gd")
+ palette.color(_finishes.teal, "cool_glass")
+ palette.color(_finishes.violet, "ribbon_glass")
+ palette.color(_finishes.amber, "molten_glass")
+ for id: String in ["iron","copper","brass"]:
+  palette.color(_finishes[id], "foundry_metal", "tint")
+ for id: String in ["10B","11A","12A"]:
+  _finishes[id].set_meta("atmosphere_hue", "neon")
+  _finishes[id].set_meta("atmosphere_decor_group", "neon")
  for entry: Array in [["quay","1B","9b94a0",0.47],["abutment","3B","797783",0.54]]:
   var stone := StandardMaterial3D.new()
   stone.albedo_texture = preload("res://scripts/themes/dreamcast_textures.gd").texture(ART + entry[1] + ".png")

@@ -1,5 +1,7 @@
 shader_type sky;
 uniform sampler2D storm : source_color, repeat_enable, filter_linear;
+uniform vec3 ink_color = vec3(1.0);
+uniform float ink_strength = 0.0;
 
 void sky() {
 	float bearing = atan(EYEDIR.x, -EYEDIR.z);
@@ -16,5 +18,9 @@ void sky() {
 	vec3 painted = texture(storm, uv).rgb;
 	painted = mix(painted, vec3(.039,.015,.029), smoothstep(.255,.39,height_angle));
 	// Continue the lower cloud bank into the ravine, below its painted horizon.
-	COLOR = mix(painted, vec3(0.090,0.032,0.052), smoothstep(0.015,0.168,-height_angle));
+	vec3 panorama = mix(painted, vec3(0.090,0.032,0.052), smoothstep(0.015,0.168,-height_angle));
+	// Preserve the painted moon and cloud values when changing the sky's ink.
+	float value = dot(panorama, vec3(0.2126, 0.7152, 0.0722));
+	vec3 ink = ink_color / max(max(ink_color.r, max(ink_color.g, ink_color.b)), 0.001);
+	COLOR = mix(panorama, value * ink, ink_strength);
 }

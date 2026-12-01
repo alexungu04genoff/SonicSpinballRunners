@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Cryptic Castle and Original Era atmosphere drafts
+
+Cryptic Castle, Meridian Garden, Prism Foundry, Amber Archive and Tapestry Heights each have five saved alternates in the Atmosphere Lab and the manual Prototype picker. All 25 are disabled for random rotation pending Alex’s visual review. Each family has 100 proposed weight units, with 40 on the inherited Default.
+
+The castle has separate controls for painted sky ink, masonry, lanterns and witchfire. The Original Zones expose their clockwork and flowers, optical glass and metals, fossil bone and minerals, or timber, rope and cloth. The Neon hue controls also reach the Foundry’s painted glass and the Archive’s fossil-bearing resin, including its cut edges.
+
 ## Cryptic Castle in Play Act
 
 Cryptic Castle is an opt-in *Shadow the Hedgehog* Zone. Its thirteen decor models use the shared Small, Medium, Big and Landmark slots. Pale flags cover the lower courts, checkers mark raised surfaces, and narrow orange apertures light the parapets. The shared castle courtyard and graveyard galleries sit below the table. The four-court full-mechanics Act is the [gameplay review](../experiments/cryptic_castle_texture_refined/README.md).

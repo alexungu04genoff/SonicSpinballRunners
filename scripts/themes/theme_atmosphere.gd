@@ -2,6 +2,22 @@ extends RefCounted
 ## Deliberate art-direction vocabulary. This is not a material/property inspector.
 ## Bindings are consumed on atmosphere changes, never by a per-frame traversal.
 const FIELDS := {
+ "cryptic_castle": [
+  ["Masonry tint", "castle_stone"], ["Lantern flame", "castle_lantern"], ["Witchfire", "witchfire"],
+  ["Painted sky ink", "castle_sky_ink"], ["Sky ink strength", "castle_sky_strength", "number", 0.0, 1.0, 0.01],
+ ],
+ "meridian_garden": [
+  ["Clockwork metal tint", "clockwork_tint"], ["Observatory stone tint", "observatory_stone"], ["Flower petals", "flower_petals"],
+ ],
+ "prism_foundry": [
+  ["Cooling glass", "cool_glass"], ["Ribbon glass", "ribbon_glass"], ["Molten glass", "molten_glass"], ["Furnace metal tint", "foundry_metal"],
+ ],
+ "amber_archive": [
+  ["Fossil bone tint", "fossil_tint"], ["Exposed mineral", "exposed_mineral"], ["Archive stone tint", "archive_stone"],
+ ],
+ "tapestry_heights": [
+  ["Workshop timber tint", "workshop_timber"], ["Rope tint", "workshop_rope"], ["Dyed cloth tint", "dyed_cloth"],
+ ],
  "stardust_speedway": [
   ["District window lights", "district_window_light"], ["Viaduct and rooftop trim", "district_trim"],
   ["Lit rooftop grilles", "district_skylights", "number", 0.0, 2.0, 0.05],
@@ -67,6 +83,7 @@ const FIELDS := {
 # the old shader's linear constants; the Lab converts color-picker sRGB once on
 # apply. This avoids changing the authored image when introducing uniforms.
 const SHADERS := {
+ "cryptic_castle_sky": {"ink_color": "castle_sky_ink", "ink_strength": "castle_sky_strength"},
  "green_hill_ocean": {"deep_color": "ocean_deep", "wave_color": "ocean_wave", "reflection_color": "ocean_reflection", "sun_color": "ocean_sun", "sun_reflection_strength": "ocean_sun_strength", "sun_reflection_width": "ocean_sun_width", "wave_speed": "ocean_wave_speed"},
  "green_hill_cloud": {"shadow_color": "cloud_shadow", "highlight_color": "cloud_highlight"},
  "rooftop_canal": {"deep_color": "canal_deep", "reflection_color": "canal_reflection"},

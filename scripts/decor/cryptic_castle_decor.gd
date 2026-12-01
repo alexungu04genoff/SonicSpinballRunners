@@ -54,6 +54,16 @@ func _init(textures: Dictionary) -> void:
 			mat.emission = Color(entry[1])
 			mat.emission_energy_multiplier = 1.4
 		finishes[entry[0]] = mat
+	var palette := preload("res://scripts/themes/theme_atmosphere.gd")
+	for id: String in ["stone","trim","cliff","basalt","scarp","3A","9B"]:
+		palette.color(finishes[id], "castle_stone", "tint")
+	for id: String in ["amber","lilac","blue"]:
+		palette.color(finishes[id], "castle_lantern" if id == "amber" else "witchfire")
+	palette.tag(slots, "emission", "castle_lantern")
+	palette.tag(wisp, "emission", "witchfire")
+	for id: String in ["10B","rind_edge"]:
+		finishes[id].set_meta("atmosphere_hue", "background")
+		finishes[id].set_meta("atmosphere_decor_group", "background")
 
 func slot_model(tier: String, id: String) -> Node3D:
 	var node := model(id)
