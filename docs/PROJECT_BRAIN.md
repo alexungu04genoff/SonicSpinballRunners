@@ -6,7 +6,7 @@ The December 1 pass tuned 43 looks across 13 Zones on the Atmosphere Review Act.
 
 ## Cryptic Castle and Original Era atmosphere drafts
 
-Cryptic Castle, Meridian Garden, Prism Foundry, Amber Archive and Tapestry Heights each have five saved alternates in the Atmosphere Lab and the manual Prototype picker. All 25 are disabled for random rotation pending Alex’s visual review. Each family has 100 proposed weight units, with 40 on the inherited Default.
+Cryptic Castle, Meridian Garden, Prism Foundry, Amber Archive and Tapestry Heights each have five saved alternates in the Atmosphere Lab and the manual Prototype picker. All 25 are disabled for random rotation pending Alex’s visual review. Each family has 100 proposed weight units, with 40 on the inherited Default. The December 1 completion pass merged main’s standardized lighting Defaults unchanged, authored smooth cast/contact shadows for all 25 drafts, and reduced the brightest floor exposures. The refreshed [comparison gallery](atmosphere-review-original-era/README.md) contains full-resolution review frames, silent motion clips and explicit remaining readability notes. Visual approval is still pending; the proposed weights do not enable rotation.
 
 The castle has separate controls for painted sky ink, masonry, lanterns and witchfire. The Original Zones expose their clockwork and flowers, optical glass and metals, fossil bone and minerals, or timber, rope and cloth. The Neon hue controls also reach the Foundry’s painted glass and the Archive’s fossil-bearing resin, including its cut edges.
 
