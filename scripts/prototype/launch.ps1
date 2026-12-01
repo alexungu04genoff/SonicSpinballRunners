@@ -1,11 +1,13 @@
 [CmdletBinding()]
-param([string]$GodotPath = 'C:\Program Files\Godot\Godot.exe', [switch]$Bake, [string]$Atmosphere = '', [string]$ActPath = '', [string]$Theme = 'green_hill')
+param([string]$GodotPath = 'C:\Program Files\Godot\Godot.exe', [switch]$Bake, [string]$Atmosphere = '', [string]$ActPath = '', [string]$Theme = 'green_hill', [string]$RenderingDriver = 'auto', [string]$Renderer = 'auto', [string]$GraphicsProfile = 'auto')
 $ErrorActionPreference = 'Stop'
+$graphics = & (Join-Path $PSScriptRoot '..\rendering\launch_options.ps1') -Renderer $Renderer -Driver $RenderingDriver -Profile $GraphicsProfile
 if ($Atmosphere -and $Atmosphere -notmatch '^[a-z_][a-z0-9_]*:[a-z_][a-z0-9_]*$') { throw 'Atmosphere must be theme_id:variant_id.' }
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 if (-not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) { throw 'Godot 4 was not found. Pass -GodotPath with its executable path.' }
 $acts = @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'data\acts\Authored') -Filter '*.tres' -File)
-$registry = Get-Content -LiteralPath (Join-Path $projectRoot 'scripts\themes\theme_registry.gd') -Raw
+$roster = Join-Path $projectRoot 'scripts\themes\theme_roster.gd'
+$registry = Get-Content -LiteralPath $roster -Raw
 $ids = [regex]::Match($registry, '(?m)^const IDS := \[(.+)\]').Groups[1].Value
 $themes = @([regex]::Matches($ids, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
 if (-not $themes.Count) { throw 'No production themes found in the theme registry.' }
@@ -16,7 +18,7 @@ if ($ActPath) {
     if ($ActPath.StartsWith('res://')) { $ActPath = Join-Path $projectRoot $ActPath.Substring(6) }
     elseif (-not [IO.Path]::IsPathRooted($ActPath)) { $ActPath = Join-Path $projectRoot $ActPath }
     $ActPath = (Resolve-Path -LiteralPath $ActPath).Path
-    $arguments = @('--path', ('"{0}"' -f $projectRoot), '--rendering-method', 'forward_plus', '--rendering-driver', 'vulkan', 'res://scenes/prototype_run.tscn', '--', '--act', ('"{0}"' -f $ActPath), "--theme=$Theme")
+    $arguments = @('--path', ('"{0}"' -f $projectRoot)) + $graphics.Engine + @('res://scenes/prototype_run.tscn', '--', '--act', ('"{0}"' -f $ActPath), "--theme=$Theme") + $graphics.Game
     if ($Atmosphere) { $arguments += "--atmosphere=$Atmosphere" }
     # This launcher was explicitly invoked to open an interactive playtest.
     $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -Wait -PassThru
@@ -41,7 +43,8 @@ if ($Bake -or $missing) {
 }
 if ($Bake) { return }
 # The player explicitly requested an interactive game window.
-$arguments = @('--path', ('"{0}"' -f $projectRoot), '--rendering-method', 'forward_plus', '--rendering-driver', 'vulkan', 'res://scenes/prototype_run.tscn')
-if ($Atmosphere) { $arguments += @('--', "--atmosphere=$Atmosphere") }
+$arguments = @('--path', ('"{0}"' -f $projectRoot)) + $graphics.Engine + @('res://scenes/prototype_run.tscn')
+if ($graphics.Game.Count -or $Atmosphere) { $arguments += @('--') + $graphics.Game }
+if ($Atmosphere) { $arguments += "--atmosphere=$Atmosphere" }
 $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -Wait -PassThru
 if ($process.ExitCode -ne 0) { throw "Prototype exited with code $($process.ExitCode)." }

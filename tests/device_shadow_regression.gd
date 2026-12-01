@@ -34,7 +34,21 @@ func run() -> void:
   return
  if FileAccess.file_exists(Options.settings_path): DirAccess.remove_absolute(Options.settings_path)
  check(Options.initial_quality("Intel(R) UHD Graphics 620") == Options.LAPTOP and Options.initial_quality("NVIDIA GeForce RTX 4060") == Options.defaults(), "Known UHD 620 adapter selects laptop defaults")
- check(Options.quality() == Options.initial_quality(RenderingServer.get_video_adapter_name()), "No preference loads the device defaults")
+ check(Options.initial_quality("AMD Radeon Graphics", RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU) == Options.LAPTOP, "Integrated adapters select the laptop profile")
+ var low := Options.preset("low")
+ check(low.msaa == 0 and low.scale_percent == 75 and low.directional_shadow_resolution == 1024 and low.directional_shadow_cascades == 1 and low.low_ssao and low.fxaa, "Low power reduces native pixels, samples and shadow workload")
+ check(Options.initial_quality("", RenderingDevice.DEVICE_TYPE_CPU) == low and Options.initial_quality("", RenderingDevice.DEVICE_TYPE_OTHER, true) == low, "Software rendering and lightweight renderers select low power")
+ check(Options.initial_quality("Intel Arc", RenderingDevice.DEVICE_TYPE_DISCRETE_GPU) == Options.defaults(), "Discrete Intel adapters keep desktop defaults")
+ var authored_environment := Environment.new()
+ authored_environment.glow_enabled = true
+ authored_environment.set_glow_level(6, 0.3)
+ var preview_light := DirectionalLight3D.new()
+ var atmosphere := Runtime.new()
+ atmosphere.configure("green_hill", {}, authored_environment, preview_light)
+ var expected_glow := 0.0 if RenderingServer.get_current_rendering_method() == "mobile" else 0.3
+ check(is_equal_approx(atmosphere.environment.get_glow_level(6), expected_glow) and is_equal_approx(authored_environment.get_glow_level(6), 0.3), "Rendered glow fits the backend and preserves the authored environment")
+ preview_light.free()
+ check(Options.quality() == Options.detected_quality(), "No preference loads the device defaults")
  var invalid := ConfigFile.new()
  invalid.set_value("rendering", "directional_shadow_resolution", "4096")
  invalid.set_value("rendering", "directional_shadow_cascades", 3)
@@ -42,7 +56,7 @@ func run() -> void:
  invalid.set_value("unrelated", "keep", 17)
  invalid.save(Options.settings_path)
  Options._loaded = false
- check(Options.quality() == Options.initial_quality(RenderingServer.get_video_adapter_name()), "Invalid saved values fall back without coercion")
+ check(Options.quality() == Options.detected_quality(), "Invalid saved values fall back without coercion")
  check(Options.set_shadow_resolution(3000) == ERR_INVALID_PARAMETER and Options.set_shadow_cascades(3) == ERR_INVALID_PARAMETER, "Invalid setters reject unsupported choices")
  invalid.set_value("rendering", "smooth_shadows", true)
  invalid.save(Options.settings_path)
@@ -72,6 +86,10 @@ func run() -> void:
   panel.shadow_treatment.item_selected.emit(Options.ShadowTreatment.NATIVE)
   lab.terrain_shadows.apply()
   check(lab.terrain_shadows.bands.mode == -1 and lab.terrain_shadows.contact_environment.ssao_enabled, "Smooth override restores native cast and SSAO in the foreground")
+ panel.graphics_profile.picker.item_selected.emit(3)
+ check(Options.quality() == low and lab.view.msaa_3d == Viewport.MSAA_DISABLED and is_equal_approx(lab.view.scaling_3d_scale, 0.75) and panel.low_ssao.button_pressed, "Low power reaches the live viewport and Lab controls")
+ Options._loaded = false
+ check(Options.quality() == low, "Saved low power survives adapter detection on reload")
  panel.graphics_profile.picker.item_selected.emit(0)
  check(Options.quality() == Options.defaults() and panel.graphics_profile.picker.selected == 0, "Desktop selector restores the authored treatment and full scale")
  check(panel.authored_faces.button_pressed and not panel.clean_eight.button_pressed, "Approved terrain look defaults to authored faces and native shadows")

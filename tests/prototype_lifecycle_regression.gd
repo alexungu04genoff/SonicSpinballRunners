@@ -83,7 +83,9 @@ func run() -> void:
  Options.settings_path = output.get_basename() + "-graphics.cfg"
  await settle()
  var initial := census()
- var default_scale := int(Options.initial_quality(RenderingServer.get_video_adapter_name()).scale_percent) / 100.0
+ var device_defaults := Options.detected_quality()
+ var default_scale := int(device_defaults.scale_percent) / 100.0
+ var default_msaa: int = {0: Viewport.MSAA_DISABLED, 2: Viewport.MSAA_2X, 4: Viewport.MSAA_4X}[device_defaults.msaa]
  for cycle in 3:
   var session := Session.new()
   session.settings_path = output.get_basename() + "-session.cfg"
@@ -108,7 +110,7 @@ func run() -> void:
    if not finished_runs.is_empty():
     check(surviving(finished_runs.back()).is_empty(), "Starting a new run releases the previous replay configuration and retired owners")
    check(game.library.fallback_builds == 0, "Session uses validated disk bakes")
-   check(game.view.msaa_3d == Viewport.MSAA_2X and is_equal_approx(game.view.scaling_3d_scale, default_scale), "Production pixel defaults remain intact")
+   check(game.view.msaa_3d == default_msaa and is_equal_approx(game.view.scaling_3d_scale, default_scale), "Production pixel defaults match the detected device")
    game.launch_ball()
    for tick in 30: await physics_frame
    game.set_celebration_retro(run_index == 1)

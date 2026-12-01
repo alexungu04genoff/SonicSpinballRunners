@@ -3032,6 +3032,10 @@ Potentially:
 
 ## Performance
 
+Windows now has a Low power preset in run setup. It runs the 3D world at 75%, drops MSAA, uses one 1024 shadow map and lowers Forward+ contact-shading quality. The four-preset benchmark plays the same baked Act for each sample. Use the actual target PC to judge the result. [Graphics profiles](DEVICE_SHADOW_QUALITY.md#graphics-profiles)
+
+The Buddy draft doubles as a build check. Open **Your Buddies** there or on pause for current effects, earned points and rescue state. The offered scoring cards show what each pick would add to the existing stack.
+
 Potentially:
 
 - lower shadow quality;

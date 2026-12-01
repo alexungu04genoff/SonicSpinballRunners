@@ -141,17 +141,18 @@ func award_area(kind: String, source: String, scale: int, body: Node = null, obj
  if is_instance_valid(body): object_id = str(body.get_meta("scoring_source", body.get_instance_id()))
  return _award(kind, base, clampi(scale, 1, 2), 0, false, body.get_instance_id() if is_instance_valid(body) else 0, object_id, source)
 
+static func buddy_bonus(kind: String, normal_total: int, modifier: Dictionary) -> int:
+ if normal_total <= 0 or (kind not in modifier.kinds and "*" not in modifier.kinds): return 0
+ # Each Buddy rounds its own contribution on the completed normal award.
+ return maxi(0, roundi(normal_total * float(modifier.get("percent", 0.0))) + clampi(int(modifier.get("points", 0)), 0, 100000))
+
 func _award(kind: String, base: int, applied: int, bonus: int, eligible: bool, target_id: int = 0, object_id: String = "", ability: String = "", combo_sensitive := false) -> int:
  var amount := base * applied + bonus
  if amount <= 0: return 0
  var normal_total := amount
  var buddy_bonuses := {}
  for id: String in award_bonuses:
-  var modifier: Dictionary = award_bonuses[id]
-  if kind not in modifier.kinds and "*" not in modifier.kinds: continue
-  # Each contribution uses the completed normal award, never another Buddy's
-  # contribution. Round each positive contribution to the nearest whole point.
-  var extra := maxi(0, roundi(normal_total * float(modifier.get("percent", 0.0))) + clampi(int(modifier.get("points", 0)), 0, 100000))
+  var extra := buddy_bonus(kind, normal_total, award_bonuses[id])
   if extra <= 0: continue
   buddy_bonuses[id] = extra
   amount += extra

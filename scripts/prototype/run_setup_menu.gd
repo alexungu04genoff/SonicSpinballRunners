@@ -70,6 +70,8 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
   themes.add_child(check)
   check.toggled.connect(func(_selected: bool): _changed())
   var choice := OptionButton.new()
+  choice.fit_to_longest_item = false
+  choice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
   choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
   choice.add_item("Random atmosphere")
   choice.set_item_metadata(0, "")

@@ -1,7 +1,9 @@
 [CmdletBinding()]
 param(
     [string]$GodotPath,
-    [ValidateSet('d3d12', 'vulkan')][string]$RenderingDriver = 'd3d12'
+    [string]$RenderingDriver = 'auto',
+    [string]$Renderer = 'auto',
+    [string]$GraphicsProfile = 'auto'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -16,10 +18,11 @@ if (-not $GodotPath) {
 if (-not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) {
     throw 'Godot 4 was not found. Pass -GodotPath with the full executable path.'
 }
-# This scene uses explicit script preloads and can open without an editor import.
-# Use the Windows D3D12 driver for the authoring canvas. Play Act starts its own process.
-$arguments = @('--path', ('"{0}"' -f $projectRoot), '--rendering-method', 'forward_plus',
-    '--rendering-driver', $RenderingDriver, 'res://scenes/act_geometry_editor.tscn')
+# Keep the tested Windows default for the authoring canvas.
+if ($Renderer -eq 'auto' -and $RenderingDriver -eq 'auto') { $RenderingDriver = 'd3d12' }
+$graphics = & (Join-Path $PSScriptRoot '..\rendering\launch_options.ps1') -Renderer $Renderer -Driver $RenderingDriver -Profile $GraphicsProfile
+$arguments = @('--path', ('"{0}"' -f $projectRoot)) + $graphics.Engine + @('res://scenes/act_geometry_editor.tscn')
+if ($graphics.Game.Count) { $arguments += @('--') + $graphics.Game }
 # The visible editor is the interactive application requested by this launcher.
 $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -Wait -PassThru
 if ($process.ExitCode -ne 0) {

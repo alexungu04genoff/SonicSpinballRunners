@@ -56,12 +56,13 @@ func prototype_playtest_request() -> Dictionary:
  if not record.is_empty() and not lighting_controls.compare.button_pressed: name = str(record.name)
  var saved := PlaytestSnapshot.save_preview({"theme": theme_id, "name": name, "values": source.duplicate(true)})
  if not saved.error.is_empty(): return saved
- var arguments := PackedStringArray(["--rendering-method", "forward_plus", "--rendering-driver", "vulkan"])
+ var arguments := preload("res://scripts/rendering/play_window.gd").renderer_arguments(get_window())
  if OS.has_feature("editor"):
   arguments.append_array(["--path", ProjectSettings.globalize_path("res://"), "res://scenes/prototype_run.tscn", "--"])
  else:
   arguments.append_array(["--", "--portable-play"])
  arguments.append_array(["--act", ProjectSettings.globalize_path(authored_act_path), "--theme=" + theme_id, "--character=" + character_id, "--atmosphere-preview=" + saved.path])
+ arguments.append_array(preload("res://scripts/rendering/play_window.gd").profile_arguments())
  return {"error": "", "arguments": arguments, "path": saved.path}
 
 func play_prototype() -> void:

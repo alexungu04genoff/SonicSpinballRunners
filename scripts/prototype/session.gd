@@ -45,6 +45,7 @@ var note_timer: Timer
 
 func _ready() -> void:
  process_mode = Node.PROCESS_MODE_ALWAYS
+ if get_parent() == get_tree().root: preload("res://scripts/rendering/play_window.gd").fit_to_display(get_window())
  get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
  get_tree().auto_accept_quit = false
  get_tree().root.close_requested.connect(_quit)
@@ -167,9 +168,6 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
  scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
  scroll.follow_focus = true
- if state == "menu":
-  scroll.anchor_left = 0.50
-  scroll.offset_right = -24
  overlay_root.add_child(scroll)
  var center := CenterContainer.new()
  center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -177,8 +175,16 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
  scroll.add_child(center)
  var card := PanelContainer.new()
  card.theme_type_variation = &"MenuCard"
- card.custom_minimum_size.x = 550 if state == "menu" else 600
  center.add_child(card)
+ var menu := state == "menu"
+ var fit_panel := func():
+  var width := scroll.get_parent_control().size.x
+  if menu:
+   scroll.anchor_left = 0.5 if width >= 1200.0 else 0.0
+   scroll.offset_right = -24 if width >= 1200.0 else -12
+  card.custom_minimum_size.x = minf(550.0 if menu else 600.0, maxf(0.0, width - 48.0))
+ overlay_root.resized.connect(fit_panel)
+ fit_panel.call()
  var stack := VBoxContainer.new()
  stack.add_theme_constant_override("separation", 10)
  card.add_child(stack)
@@ -394,6 +400,7 @@ func _show_pause() -> void:
  state = "paused"
  var stack := _panel("PAUSED", "%s · %d points" % [game.act_title(game.active), game.score])
  _action(stack, "Resume", func(): game.toggle_pause(), true).theme_type_variation = &"PrimaryButton"
+ _add_buddy_roster(stack)
  pause_camera_picker = OptionButton.new()
  for preset: int in Run.PLAY_CAMERAS:
   pause_camera_picker.add_item("Camera · " + TablePresentation.CAMERA_NAMES[preset], preset)
@@ -437,21 +444,58 @@ func _resume_spin_lab() -> void:
  state = "playing"
  if get_tree().paused: game.toggle_pause()
 
+func _add_buddy_roster(stack: VBoxContainer) -> void:
+ var owned: Run.Buddies = game.buddies
+ var toggle := Button.new()
+ toggle.name = "BuddySlots"
+ toggle.text = "Your Buddies   ·   %d / %d slots" % [owned.persistent_slots(), Run.Buddies.PERSISTENT_CAP]
+ toggle.toggle_mode = true
+ toggle.custom_minimum_size.y = 36
+ stack.add_child(toggle)
+ var list := VBoxContainer.new()
+ list.name = "BuddyRoster"
+ list.hide()
+ stack.add_child(list)
+ toggle.toggled.connect(list.set_visible)
+ if owned.levels.is_empty():
+  _label(list, "Your first pick comes after clearing an Act.", 16)
+ for id: String in owned.levels:
+  var entry: Dictionary = Run.Buddies.CATALOG[id]
+  var level: int = owned.levels[id]
+  var stats := PackedStringArray()
+  if entry.persistent: stats.append("Level %d" % level)
+  for effect: Dictionary in entry.effects:
+   match effect.id:
+    "score_percent": stats.append("+%d points this run" % int(owned.contributions.get(id, 0)))
+    "enemy_rings", "physical_ring_cadence": stats.append("%d virtual Rings" % int(owned.run_counters.get("virtual_rings:" + id, 0)))
+    "rescue": stats.append("Rescue used" if owned.rescues_used.has(id) else "Rescue ready")
+    "next_act_balls": stats.append("Next Act" if owned.next_act_balls > 0 else "Used")
+  var title := _label(list, "%s   ·   %s" % [entry.name, " · ".join(stats)], 17, Color("ffe07a"))
+  title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  var detail := _label(list, str(entry.descriptions[level - 1]).replace("\n", " "), 15)
+  detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
 func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> void:
  state = "draft"
  var next: Dictionary = game.pending_act.plan
  var next_theme: String = game.library.themes[next.theme].display_name
- var stack := _panel("CHOOSE A BUDDY", "Next: %s · Act %d" % [next_theme, next.act + 1])
- var cards := HBoxContainer.new()
- cards.add_theme_constant_override("separation", 12)
+ var stack := _panel("CHOOSE A BUDDY", "%s · Act %d · Next target %d" % [next_theme, next.act + 1, Run.RunPlan.target(next.sequence)])
+ var buddy_points: int = Run.Buddies.total(act_result.buddy_contributions)
+ var earned := _label(stack, "Act cleared   %d points + %d from Buddies = %d" % [act_result.normal_score, buddy_points, act_result.score], 17)
+ earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ _add_buddy_roster(stack)
+ var cards := GridContainer.new()
+ cards.add_theme_constant_override("h_separation", 12)
+ cards.add_theme_constant_override("v_separation", 12)
  stack.add_child(cards)
+ var portraits: Array[TextureRect] = []
  for i in offers.size():
   var offer: Dictionary = offers[i]
   var button := _action(cards, "", _choose_buddy.bind(str(offer.id)), i == 0)
   button.theme_type_variation = &"QuietButton"
   button.name = "Buddy_" + str(offer.id)
   button.tooltip_text = "%s · %s" % [offer.name, "Upgrade acquired Buddy" if offer.acquired else "Acquire Buddy"]
-  button.custom_minimum_size = Vector2(264, 320)
+  button.accessibility_name = "%s. %s" % [offer.name, str(offer.description).replace("\n", " ")]
   var row := VBoxContainer.new()
   row.mouse_filter = Control.MOUSE_FILTER_IGNORE
   row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -478,6 +522,7 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
    blend.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
    portrait.material = blend
   mat.add_child(portrait)
+  portraits.append(portrait)
   var copy := VBoxContainer.new()
   copy.alignment = BoxContainer.ALIGNMENT_CENTER
   copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -489,10 +534,26 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
   var description := _label(copy, str(offer.description).replace("\n", " "), 16)
   description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  var example: Dictionary = game.buddies.score_example(offer.id)
+  if not example.is_empty():
+   var kind := str(example.kind).replace("_", " ")
+   var preview := _label(copy, "100-point %s\n%d now  →  %d with Buddy" % [kind, example.before, example.after], 15, Color("ffe07a"))
+   preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var slot := _label(row, "Upgrade Buddy" if offer.acquired else ("No slot needed" if offer.consumable else "Uses 1 Buddy slot"), 14, Color("8fe9b1"))
   slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
   slot.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
   slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ var fit_cards := func():
+  var available := maxf(1, overlay_root.size.x - 64)
+  var gap := cards.get_theme_constant("h_separation")
+  cards.columns = clampi(floori((available + gap) / (220.0 + gap)), 1, maxi(1, offers.size()))
+  var width := minf(264, floorf((available - gap * (cards.columns - 1)) / cards.columns))
+  var compact := width < 250 or overlay_root.size.y < 680
+  for i in portraits.size():
+   (cards.get_child(i) as Button).custom_minimum_size = Vector2(width, 312 if compact else 348)
+   portraits[i].custom_minimum_size.y = 82 if compact else 110
+ overlay_root.resized.connect(fit_cards)
+ fit_cards.call()
  if offers.is_empty(): _action(stack, "All available Buddies maxed · Continue", _choose_buddy.bind(""), true)
  _action(stack, "Return to menu", return_to_menu)
 

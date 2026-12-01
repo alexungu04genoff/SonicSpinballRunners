@@ -16,23 +16,24 @@ static func combine_shadows(actor: Node3D) -> int:
  for child: Node in actor.get_children():
   if not _eligible(child) or child.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON: continue
   var source := child as MeshInstance3D
-  if source.mesh.get_surface_count() == 0: continue
-  var safe := true
-  for surface in source.mesh.get_surface_count():
-   if source.mesh is ArrayMesh and source.mesh.surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES: safe = false
+  var count := source.mesh.get_surface_count()
+  var surfaces: Array[Array] = []
+  for surface in count:
+   if source.mesh is ArrayMesh and source.mesh.surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES: break
    var material := source.get_active_material(surface)
    # This shader has no vertex displacement, alpha, discard or changed culling.
    # Preserve normals too: directional shadow normal bias uses them.
    if not material is ShaderMaterial or material.shader != Surface or material.next_pass != null:
-    safe = false
+    break
    var arrays := source.mesh.surface_get_arrays(surface)
-   if not _arrays_safe(arrays) or arrays[Mesh.ARRAY_NORMAL] == null or arrays[Mesh.ARRAY_NORMAL].size() != arrays[Mesh.ARRAY_VERTEX].size(): safe = false
-  if not safe: continue
+   if not _arrays_safe(arrays) or arrays[Mesh.ARRAY_NORMAL] == null or arrays[Mesh.ARRAY_NORMAL].size() != arrays[Mesh.ARRAY_VERTEX].size(): break
+   surfaces.append(arrays)
+  if surfaces.is_empty() or surfaces.size() != count: continue
   var state := {}
   for property: String in STATE: state[property] = source.get(property)
   var key := str(state)
   if not groups.has(key): groups[key] = {"sources": [], "state": state}
-  groups[key].sources.append(source)
+  groups[key].sources.append({"node": source, "surfaces": surfaces})
  var removed := 0
  for group: Dictionary in groups.values():
   if group.sources.size() < 2: continue
@@ -41,9 +42,9 @@ static func combine_shadows(actor: Node3D) -> int:
   arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array()
   arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array()
   arrays[Mesh.ARRAY_INDEX] = PackedInt32Array()
-  for source: MeshInstance3D in group.sources:
-   for surface in source.mesh.get_surface_count():
-    _append(arrays, source.mesh.surface_get_arrays(surface), source.position)
+  for piece: Dictionary in group.sources:
+   for surface: Array in piece.surfaces:
+    _append(arrays, surface, piece.node.position)
   var mesh := ArrayMesh.new()
   mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
   var caster := MeshInstance3D.new()
@@ -52,7 +53,7 @@ static func combine_shadows(actor: Node3D) -> int:
   for property: String in STATE: caster.set(property, group.state[property])
   caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
   actor.add_child(caster)
-  for source: MeshInstance3D in group.sources: source.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  for piece: Dictionary in group.sources: piece.node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   removed += group.sources.size() - 1
  return removed
 
@@ -92,9 +93,7 @@ static func combine(actor: Node3D, baked := false) -> Dictionary:
     arrays.resize(Mesh.ARRAY_MAX)
     for attribute: int in ATTRIBUTES:
      if format & (1 << attribute):
-      var empty: Variant = surface.arrays[attribute].duplicate()
-      empty.clear()
-      arrays[attribute] = empty
+      arrays[attribute] = surface.arrays[attribute].slice(0, 0)
     arrays[Mesh.ARRAY_INDEX] = PackedInt32Array()
     groups[key] = {"arrays": arrays, "material": surface.material, "state": state}
    _append(groups[key].arrays, surface.arrays, source.position)

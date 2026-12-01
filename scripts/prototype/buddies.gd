@@ -71,6 +71,25 @@ func modifiers() -> Dictionary:
    if effect.id == "score_percent": bonuses[id] = {"kinds": effect.kinds.duplicate(), "percent": float(_value(id, effect))}
  return bonuses
 
+## Compare the same 100-point play before and after the offered acquisition.
+func score_example(id: String) -> Dictionary:
+ if not can_acquire(id): return {}
+ for effect: Dictionary in CATALOG[id].effects:
+  if effect.id != "score_percent": continue
+  var kind := str(effect.kinds[0])
+  if kind == "*": kind = "bumper"
+  var current := 100
+  var replaced := 0
+  var active := modifiers()
+  for owned: String in active:
+   var points := Scorecraft.buddy_bonus(kind, 100, active[owned])
+   current += points
+   if owned == id: replaced = points
+  var next_percent: float = effect.values[int(levels.get(id, 0))]
+  var next_bonus := Scorecraft.buddy_bonus(kind, 100, {"kinds": effect.kinds, "percent": next_percent})
+  return {"kind": kind, "before": current, "after": current - replaced + next_bonus}
+ return {}
+
 func physics_modifier() -> PhysicsModifier:
  var modifier := PhysicsModifier.new()
  modifier.display_name = "Adventure Buddies"

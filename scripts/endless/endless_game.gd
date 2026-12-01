@@ -40,6 +40,7 @@ var active: RefCounted
 var character: Node3D
 var character_pose: Node3D
 var active_sequence := 0
+var opening_act_count := 2
 var next_zone_to_plan := 0
 var library_ready := false
 var started := false
@@ -91,7 +92,11 @@ func _pool_error(documents: Array) -> String:
 func _uses_authoring_builder() -> bool:
  return "--no-bakes" in OS.get_cmdline_user_args()
 
+func _stream_limit() -> int:
+ return active_sequence + 5 if started else opening_act_count - 1
+
 func _ready() -> void:
+ if get_parent() == get_tree().root: preload("res://scripts/rendering/play_window.gd").fit_to_display(get_window())
  process_mode = Node.PROCESS_MODE_ALWAYS
  preload("res://scripts/rendering_options.gd").install_profile_controls(self)
  add_child(terrain_shadows)
@@ -115,7 +120,7 @@ func _ready() -> void:
   return
  planner = Plan.new(run_seed)
  pending.assign(_next_planned_zone(documents))
- var opening_act_count := mini(2, pending.size())
+ opening_act_count = mini(opening_act_count, pending.size())
  next_zone_to_plan = 1
  authored_act_path = _source_paths()[pending[0].id]
  _opening_document = documents[pending[0].id]
@@ -276,8 +281,7 @@ func _process(delta: float) -> void:
    pass
   elif not pending.is_empty():
    var entry: Dictionary = pending[0]
-   # Startup prepares at most two Acts. During play prepare the rest of this Zone and the next Zone.
-   if entry.sequence > active_sequence + (5 if started else 1): break
+   if entry.sequence > _stream_limit(): break
    if not library.has_variant(entry.theme, entry.id):
     _request_variant(entry)
     break
@@ -398,12 +402,14 @@ func _prefetch_pending_variant() -> void:
  # can prepare the immediate next variant. Keep the same lookahead and limits.
  if not started or building == null or not building.preparing_materials() or pending.is_empty(): return
  var entry: Dictionary = pending[0]
- if entry.sequence > active_sequence + 5 or library.has_variant(entry.theme, entry.id): return
+ if entry.sequence > _stream_limit() or library.has_variant(entry.theme, entry.id): return
  _request_variant(entry)
 
 func _prefetch_next_theme() -> void:
  if not started or active == null: return
+ var limit := _stream_limit()
  for entry: Dictionary in pending:
+  if entry.sequence > limit: return
   if entry.zone == active.plan.zone + 1:
    library.prime_theme(entry.theme)
    break
@@ -518,19 +524,17 @@ func _ensure_background(entry: Dictionary) -> void:
  _composite_view.add_child(backdrop)
  _composite_view.move_child(backdrop, _foreground_container.get_index())
  backdrop.configure(self, entry, library)
+ var backdrop_nodes: Array[Node] = []
  backgrounds[entry.zone] = {"root": backdrop.scenery, "layer": backdrop, "theme": entry.theme,
   "entrance_y": float(entry.offset.y) + library.documents[entry.id].terrain_bounds().size.y,
-  "recipe": library.backgrounds[entry.theme], "nodes": [], "index": 0, "warm_until": -1, "ready": false}
+  "recipe": library.backgrounds[entry.theme], "nodes": backdrop_nodes, "index": 0, "warm_until": -1, "ready": false}
 
 func _step_background() -> bool:
  var started_at := Time.get_ticks_usec()
  for background: Dictionary in backgrounds.values():
   if background.ready: continue
   if background.index < background.recipe.records.size():
-   var nodes: Array[Node] = []
-   nodes.assign(background.nodes)
-   background.recipe.instantiate_one(background.index, nodes, background.root)
-   background.nodes = nodes
+   background.recipe.instantiate_one(background.index, background.nodes, background.root)
    background.index += 1
   elif background.warm_until < 0:
    background.recipe.bind_animations(background.nodes, presentation)
@@ -543,6 +547,9 @@ func _step_background() -> bool:
   elif Engine.get_process_frames() >= background.warm_until:
    background.ready = true
    background.layer.view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+  else:
+   # Rendering advances the warm-up. Leave this frame's budget for other work.
+   continue
   if library.profile_enabled: library._record_cpu("live.background", started_at)
   return true
  return false

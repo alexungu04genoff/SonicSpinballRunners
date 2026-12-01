@@ -53,7 +53,15 @@ static func apply_properties(source: Dictionary, target: Environment, light: Dir
   elif key == "sun_yaw": light.rotation_degrees.y = source[key]
   elif key.begins_with("sky/") and target.sky != null and target.sky.sky_material is ProceduralSkyMaterial:
    apply_sky_value(target.sky.sky_material, key, source[key])
+ limit_mobile_glow(target)
  Options.register_light(light)
+
+static func limit_mobile_glow(target: Environment) -> void:
+ # The Mobile blur samples one mip beyond the selected glow level. The small
+ # playfield and streaming viewports do not always allocate the deepest mips.
+ if RenderingServer.get_current_rendering_method() == "mobile":
+  target.set_glow_level(5, 0.0)
+  target.set_glow_level(6, 0.0)
 
 static func apply_sky_value(material: ProceduralSkyMaterial, key: String, value: Variant) -> void:
  if key == Fields.CLOUD_BANKS[1]:

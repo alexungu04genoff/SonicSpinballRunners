@@ -28,6 +28,20 @@ func check(value: bool, label: String) -> void:
 
 func run() -> void:
  var game := Run.new()
+ game.add_child(game.terrain_shadows)
+ var prototype := preload("res://scripts/prototype/zone_run.gd").new()
+ prototype.add_child(prototype.terrain_shadows)
+ check(prototype._stream_limit() == 1, "The usual opening buffer contains two Acts")
+ prototype.opening_act_count = prototype.RunPlan.ACTS_PER_ZONE
+ check(prototype._stream_limit() == 2, "Low power prepares all three opening Acts")
+ prototype.started = true
+ check(prototype._stream_limit() == 2, "Low power does not prefetch another Zone during the first Act")
+ prototype.drafting = true
+ check(prototype._stream_limit() == 5, "The first draft resumes normal lookahead")
+ prototype.drafting = false
+ prototype.active_sequence = 1
+ check(prototype._stream_limit() == 6, "Lookahead follows the player after the first choice")
+ prototype.free()
  var library := ProbeLibrary.new()
  game.library = library
  var act := Act.new()
