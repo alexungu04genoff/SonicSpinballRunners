@@ -54,9 +54,10 @@ func run() -> void:
  game.buddies.choose("dark_chao")
  game.buddies.choose("rc_ufo")
  game.scorecraft.award_bonuses = game.buddies.modifiers()
- check(first.destroy("easy_top", &"test") and game.score == 250 and game.rings_collected == 1, "Actual run adapter gives Dark Chao generic enemy rewards")
+ check(first.destroy("easy_top", &"test") and game.score == 280 and game.rings_collected == 1, "Actual run adapter gives 200 normal + 30 Team Dark + 50 Dark Chao")
  check(game.buddy_contributions.dark_chao == 50 and game.act_buddy_contributions.dark_chao == 50 and game.special_meter == 0, "Run and Act Buddy score ledgers reconcile without Special charge")
- check(not first.destroy("easy_top") and game.score == 250, "Repeated destruction cannot farm score")
+ check(game.telemetry.team_contributions.score == 30 and game.telemetry.run_team_contributions.score == 30, "Team score uses separate Act and run ledgers")
+ check(not first.destroy("easy_top") and game.score == 280, "Repeated destruction cannot farm score")
  var ring: Dictionary = active.ring_data[0]
  var index: int = game.ring_field.rings.find(ring)
  game.ring_field.claim_ring(index)
@@ -107,7 +108,7 @@ func run() -> void:
  check(game._spend_ball() and game.balls_remaining == 1 and not game.finished, "Actual Challenge final-ball loss consumes Chip and continues this Act")
  check(not game._spend_ball() and game.finished, "A second final-ball loss ends the run; Chip cannot repeat")
  var summary: Dictionary = game.results.back()
- check(summary.buddy_state.rescues_used.chip == 1 and summary.normal_score + Run.Buddies.total(summary.buddy_contributions) == summary.score, "Results preserve Chip's consumed state and exact contribution reconciliation")
+ check(summary.buddy_state.rescues_used.chip == 1 and summary.normal_score + summary.team_contributions.score + Run.Buddies.total(summary.buddy_contributions) == summary.score, "Results preserve Chip's consumed state and exact normal/Team/Buddy reconciliation")
  check(summary.telemetry.buddy_state.rescues_used.chip == 1, "Copyable Act telemetry preserves the consumed rescue state")
  var data: Dictionary = summary.telemetry
  check(data.character_action.type == "speed" and data.character_action.uses == 1 and data.character_action.successful_uses == 1 and data.character_action.speed.physical_target_hits == 1 and data.character_action.speed.hits_by_target_type.enemy == 1, "Real Speed contact populates generalized action evidence once")
@@ -118,7 +119,7 @@ func run() -> void:
  check(data.combo_advances_by_source.enemy == 5 and data.combo_support_by_source.ring_rack == 1 and data.combo_support_by_source.switch == 1, "Advances and support count their distinct production events")
  check(data.enemies.destructions == 6 and data.enemies.respawns == 5 and data.enemies.normal_score == 3400, "Enemy totals include normal and Homing destruction with no duplicate lifecycle event")
  check(is_equal_approx(data.longest_combo_seconds, 15.35) and data.longest_combo_max_multiplier == 4 and data.highest_multiplier == 4, "Longest combo uses the gameplay clock and retains its peak")
- var exported := preload("res://scripts/prototype/run_telemetry.gd").export_run({"seed": game.run_seed, "practice": false, "character": "shadow", "won": false, "score": game.score, "normal_score": summary.normal_score, "seconds": game.elapsed, "drains": 2, "buddies": game.buddies.levels, "buddy_contributions": game.buddy_contributions, "acts": game.results})
+ var exported := preload("res://scripts/prototype/run_telemetry.gd").export_run(game.run_summary(false, "out_of_balls"))
  var copy: Dictionary = JSON.parse_string(JSON.stringify(exported))
  check(copy.telemetry_format_version == preload("res://scripts/prototype/run_telemetry.gd").FORMAT_VERSION and data.score_by_category.keys().all(func(key): return int(copy.acts[0].score_by_category[key]) == data.score_by_category[key]) and copy.acts[0].score_at_target == data.score_at_target, "Copied JSON round-trips counters and original raw timing snapshots")
  var retired_mechanics: Node = neighbor.runtime.mechanics

@@ -15,4 +15,4 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
  material.set_shader_parameter("tier", game.scorecraft.multiplier)
- material.set_shader_parameter("remaining", clampf(game.scorecraft.remaining / maxf(0.5, game.scorecraft.config.combo_window), 0.0, 1.0))
+ material.set_shader_parameter("remaining", clampf(game.scorecraft.remaining / game.scorecraft.combo_window(), 0.0, 1.0))

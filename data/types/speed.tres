@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="TypeAction" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="TypeAction" load_steps=3 format=3]
 [ext_resource type="Script" path="res://scripts/type_action.gd" id="1"]
+[ext_resource type="Resource" path="res://data/balanced.tres" id="2"]
 [resource]
 script = ExtResource("1")
+profile = ExtResource("2")
 kind = 0
 action_name = "Target Boost"
 description = "Boost toward a clear enemy or bumper and turn to follow it. Physical hit pays base × combo + 400, then ends the chain. Controlled recoil returns to normal physics."

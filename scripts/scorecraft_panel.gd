@@ -44,14 +44,14 @@ func _process(_delta: float) -> void:
   title.text = "BASELINE SCORING"
   next_action.text = "Combos off · base point values"
  elif combo.chain == 0:
-  next_action.text = "Bumper, enemy or objective · %.1fs window" % combo.config.combo_window
+  next_action.text = "Bumper, enemy or objective · %.1fs window" % combo.combo_window()
  elif combo.ring_link_available:
   next_action.text = "%.1fs · RING LINK %d/%d" % [combo.remaining, combo.ring_progress, combo.config.rings_per_link]
  else:
   next_action.text = "%.1fs · Find a fresh builder" % combo.remaining
  if not combo.protected_rail.is_empty() and combo.rail_protection_remaining > 0.0:
   next_action.text = "Rail protection %.1fs · combo %.1fs" % [combo.rail_protection_remaining, combo.remaining]
- clock_bar.max_value = maxf(0.5, combo.config.combo_window)
+ clock_bar.max_value = combo.combo_window()
  clock_bar.value = combo.remaining
  award.text = "Repeated bumpers: ×1, no refresh"
  if combo.feedback_remaining > 0 and not combo.last_award.is_empty():

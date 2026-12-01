@@ -1,5 +1,11 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Shared Types and permanent Teams — 2026-12-01
+
+**Confirmed and implemented:** The ten existing characters reference one shared Type and one Team. Speed uses Sonic's Balanced movement and Target Boost; Fly uses Tails' movement and Flight; Power uses Knuckles' movement and Table Smash. Characters within a Type have identical base physics, meter rules and Special behavior. Team supplies a configurable permanent passive. Team and Buddy score bonuses independently round from the same normal award. Selection shows affiliation and passive; telemetry v6 separates contributions. Chaotix and Ancients have passive resources without adding missing characters. [Assignments, categories, lifecycle decisions, checks and balance questions](CHARACTER_TYPES_AND_TEAMS.md).
+
+Initial Team rates remain provisional: Sonic +5% all score, Dark +15% enemy, Rose +15% gimmick, Chaotix +30% physical Ring, Eggman +20% Special charge, Sol/Future +20% combo duration, Ancients +25% bumper. Gimmicks explicitly cover switches/banks, spinner ticks/goals, lanes/sets, rack completion, score chutes and Loops. Virtual Rings remain counter-only. This supersedes historical character-specific profile/passive concepts below.
+
 ## Buddy drafts on small screens — 2026-12-01
 
 After clearing an Act, the draft shows how many points came from play and from equipped Buddies, the occupied persistent slots, and the next Act's target. Scoring cards compare a 100-point play with the current build and with the offered Buddy. An upgrade replaces its previous level in the preview. One-shot cards show their effect and slot cost. The draft reflows to one, two or three columns as the window changes size.
@@ -26,7 +32,7 @@ Play Act, Prototype and Endless use the same placement rules. Empty banks stay e
 
 ## Sage Flight experiment
 
-Sage has her own selectable character, physics profile and animation set. She shares the Flight action with Cream, Rouge and Tails. Her cyber ball forms or dissolves over 0.45 seconds. On the starting ramp Sage plants both feet, faces down the launch lane and braces as charge builds. She curls on release. In Flight her arms and legs counter-swing while her hair and dress follow. Springs use Ring Dash, and dash panels and Loops use Boost Hover. Her combo milestones cycle through a held reach, guard and side kick with the shared victory turn. The procedural cyber ball also works when her local rig is unavailable. [Sage Lab and asset details](combo-celebration/README.md)
+Sage has her own selectable character and animation set. She shares Tails' movement profile and the Flight action with Cream, Rouge and Tails. Her cyber ball forms or dissolves over 0.45 seconds. On the starting ramp Sage plants both feet, faces down the launch lane and braces as charge builds. She curls on release. In Flight her arms and legs counter-swing while her hair and dress follow. Springs use Ring Dash, and dash panels and Loops use Boost Hover. Her combo milestones cycle through a held reach, guard and side kick with the shared victory turn. The procedural cyber ball also works when her local rig is unavailable. [Sage Lab and asset details](combo-celebration/README.md)
 
 ## Prototype combo celebrations — 2026-11-22
 

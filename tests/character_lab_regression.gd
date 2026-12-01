@@ -82,7 +82,7 @@ func run() -> void:
     break
   check(fastest <= game.specials.action.dash_speed + 5.0, "Close/far and incoming motion stay under the dash speed cap")
   check(game.ball.linear_velocity.length() <= game.specials.action.dash_exit_speed + 5.0, "Physical hit returns with bounded exit velocity")
-  check(game.score - before == 500 and game.specials.pending_target == null, "Physical contact awards one base + 400 cash-out: " + str(incoming))
+  check(game.score - before == 525 and game.scorecraft.last_award.normal_total == 500 and game.specials.pending_target == null, "Physical contact awards one base + 400 cash-out plus Team Sonic: " + str(incoming))
   check(game.special_meter == 2, "Special hit uses ordinary bumper recharge")
   check(homing_events == ["start", "end:Hit", "hit"], "Actual hit ends homing once before impact feedback")
  await place(Vector2(3000, 2000))

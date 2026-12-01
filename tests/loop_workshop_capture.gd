@@ -66,7 +66,7 @@ func capture(fixture: RefCounted, flipper: bool) -> bool:
    index += 1
   if tail >= 36: break
  print("CAPTURE | frames=%d | score=%d | rings=%d | ball_framed=%s" % [index, game.score, game.rings_collected, framed])
- return (flipper or ramp_saved) and entered and framed and crest_saved and tail >= 36 and game.score == 1000 and game.rings_collected == 3
+ return (flipper or ramp_saved) and entered and framed and crest_saved and tail >= 36 and game.score == 1050 and game.rings_collected == 3
 
 func sample(fixture: RefCounted, pass_index: int, overview: bool) -> void:
  var game: Node = fixture.game

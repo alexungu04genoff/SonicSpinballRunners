@@ -1,8 +1,13 @@
 class_name TypeAction
 extends Resource
-## One shared tuning resource per type; characters only choose one and a profile.
+## One shared Type resource owns base movement, charge rules and Special tuning.
 enum Kind { SPEED, FLY, POWER }
 @export var kind: Kind = Kind.SPEED
+@export var profile: PhysicsProfile
+@export var meter_capacity := 100.0
+@export var meter_cost := 100.0
+@export var ring_charge := 5.0
+@export var bumper_charge := 2.0
 @export var action_name := "Target Boost"
 @export_multiline var description := ""
 @export var target_range := 400.0

@@ -1,8 +1,8 @@
 # Shared character type actions V1
 
-Each character combines a physics profile with one shared Type Action. Sonic, Shadow and Amy use **Speed · Target Boost**. Tails, Rouge, Cream and Sage use **Fly · Flight**. Knuckles, Blaze and Big use **Power · Table Smash**.
+Each character references a shared Type and Team. Sonic, Shadow and Amy use **Speed · Target Boost** with Sonic's movement. Tails, Rouge, Cream and Sage use **Fly · Flight** with Tails' movement. Knuckles, Blaze and Big use **Power · Table Smash** with Knuckles' movement.
 
-`CharacterDefinition` retains identity, colors, profile and charge rules. Its `type_action` references one resource in `data/types/`. Characters of the same type reference the same action. `TypeAction` owns the type, action label, description and tuning. `CharacterSpecials` dispatches by type, never by character name. Future Fly characters can reference `fly.tres` without another ability implementation.
+`CharacterDefinition` retains identity, colors and shared Type/Team references. Its `type_action` references one resource in `data/types/`. `TypeAction` owns movement profile, charge rules, action label, description and tuning. `CharacterSpecials` dispatches by type, never by character name. Future Fly characters can reference `fly.tres` without another implementation. [Team passive rules and common-award stacking](CHARACTER_TYPES_AND_TEAMS.md).
 
 ## Speed: Target Boost
 
@@ -47,7 +47,7 @@ All eleven passed locally on Godot 4.7.2; authored gameplay also passed 72 check
 
 Manual checks for Alex:
 
-1. Replay the same Act as Sonic, then Shadow. Both should show Speed · Target Boost and use identical action tuning; their normal profile feel remains different.
+1. Replay the same Act as Sonic, then Shadow. Both use identical base movement and Speed · Target Boost; their permanent Team passives differ.
 2. Dash at a barely separated bumper/enemy, a medium target and a near-400 px target. Try moving toward and away, a closing/blocked route and a target beside a drain. Look for bounded approach, one cash-out and readable recoil.
 3. Use Flight during a fall, steer both ways, pause/resume and drain/retry. Check rescue usefulness and smooth return to normal gravity/control.
 4. Smash while stationary near Rings, enemies and bumpers. Check that targets react once on landing, two seconds after pressing Special, and that remote hits grant no meter. Switches, Drop Targets and directional mechanisms must remain unchanged.

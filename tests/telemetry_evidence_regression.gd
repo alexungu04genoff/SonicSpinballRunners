@@ -60,7 +60,7 @@ func statistics() -> void:
  check(randi() == expected and row.score == 1000, "Recording and snapshotting preserve RNG and input score")
  var summary := {"won": true, "seed": 18, "practice": true, "character": "sonic", "score": 1000, "normal_score": 1000, "buddy_contributions": {}, "buddies": {}, "seconds": 1.0, "drains": 0, "acts": [{"telemetry": result}]}
  var json: Dictionary = JSON.parse_string(JSON.stringify(Telemetry.export_run(summary)))
- check(json.telemetry_format_version == 5 and json.completed_act_difficulties == {"4": 1.0} and json.action_totals.uses == 3 and json.acts[0].ball_speed.max == 900.0 and json.acts[0].wide_spring == null, "V5 JSON keeps authored difficulty and compact run totals; unavailable Saver is null")
+ check(json.telemetry_format_version == 6 and json.completed_act_difficulties == {"4": 1.0} and json.action_totals.uses == 3 and json.acts[0].ball_speed.max == 900.0 and json.acts[0].wide_spring == null, "V6 JSON keeps authored difficulty and compact run totals; unavailable Saver is null")
  check(json.acts[0].teleporters.transfers == 2 and json.acts[0].teleporters.by_object.pair_a == 2 and json.acts[0].drop_targets.hits == 0, "Teleporter counters serialize independently of existing mechanic counts")
  result.erase("character_action")
  check(Telemetry.export_run(summary).action_totals.successful_uses == null, "Legacy rows without generalized success evidence remain unknown")
@@ -146,6 +146,8 @@ func run() -> void:
  game.ball.position = game.playfield.bumpers[0].global_position
  game.special_meter = 100
  check(game.specials.activate(), "Real Power activation uses accepted atomic target callbacks")
+ check(game.telemetry._action_snapshot().successful_uses == 0, "Power records no successful impact during the rise")
+ game.specials._advance_smash(2.0)
  var power: Dictionary = game.telemetry._action_snapshot()
  var affected: Dictionary = power.power.affected_by_type
  check(power.uses == 1 and power.successful_uses == 1 and power.power.affected_total == affected.ring + affected.bumper + affected.enemy and affected.bumper > 0, "Power totals reconcile with type breakdown and successful nonempty uses")
@@ -153,6 +155,7 @@ func run() -> void:
  game.ball.position = Vector2(-10000, -10000)
  game.special_meter = 100
  game.specials.activate()
+ game.specials._advance_smash(2.0)
  check(game.telemetry._action_snapshot().uses == 2 and game.telemetry._action_snapshot().successful_uses == 1, "Empty Smash spends a use but records no successful affected-object use")
  var final_row: Dictionary = game._act_result(false).telemetry
  check(final_row.character == "knuckles" and final_row.character_type == "power" and final_row.authored_difficulty == document.authored_difficulty and final_row.design_thesis == document.design_thesis, "Act row snapshots authored and character context")

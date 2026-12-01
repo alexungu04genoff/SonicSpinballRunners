@@ -76,6 +76,8 @@ func _ready() -> void:
  scorecraft.combo_advanced.connect(func(kind: StringName, id: String, tier: int, began: bool): telemetry.combo_advanced(kind, id, tier, began, elapsed))
  scorecraft.combo_supported.connect(telemetry.combo_supported)
  scorecraft.combo_ended.connect(func(reason: String, chain: int, tier: int): telemetry.combo_ended(reason, chain, tier, elapsed))
+ scorecraft.team_combo_window_assigned.connect(telemetry.record_team_combo_window)
+ specials.team_charge_added.connect(telemetry.record_team_charge)
  specials.special_activated.connect(func(_id: String): telemetry.action_used(specials.definition.character_type))
  specials.area_completed.connect(telemetry.area_completed)
  specials.homing_started.connect(func(target: Node2D, _direction: Vector2):
@@ -268,6 +270,9 @@ func _act_result(cleared: bool) -> Dictionary:
  row["act_fingerprint"] = active.document.fingerprint()
  row["character"] = character_id
  row["character_type"] = specials.definition.character_type
+ row["team"] = telemetry.team_definition.duplicate(true)
+ row["team_contributions"] = telemetry.team_contributions.duplicate(true)
+ row.normal_score -= int(telemetry.team_contributions.score)
  row["design_thesis"] = active.document.design_thesis
  row["telemetry"] = telemetry.finish_act(row, elapsed)
  return row
@@ -313,7 +318,7 @@ func run_summary(won := false, reason := "returned_to_menu") -> Dictionary:
  var rows: Array[Dictionary] = results.duplicate(true)
  if not finished and started and active != null and (rows.is_empty() or int(rows.back().act) != active_sequence + 1):
   rows.append(_act_result(false))
- return {"run_configuration": effective_configuration().snapshot(), "configuration_fingerprint": effective_configuration().fingerprint(), "course": course_snapshot(), "won": won, "completed": won, "termination_reason": reason, "started": started, "practice": practice_mode, "seed": run_seed, "score": score, "normal_score": score - Buddies.total(buddy_contributions), "buddy_contributions": buddy_contributions.duplicate(), "buddies": buddies.levels.duplicate(), "buddy_state": buddies.state(), "seconds": elapsed, "drains": ball_number - 1, "character": character_id, "acts": rows}
+ return {"run_configuration": effective_configuration().snapshot(), "configuration_fingerprint": effective_configuration().fingerprint(), "course": course_snapshot(), "won": won, "completed": won, "termination_reason": reason, "started": started, "practice": practice_mode, "seed": run_seed, "score": score, "normal_score": score - Buddies.total(buddy_contributions) - int(telemetry.run_team_contributions.score), "buddy_contributions": buddy_contributions.duplicate(), "buddies": buddies.levels.duplicate(), "buddy_state": buddies.state(), "team": specials.definition.team.snapshot(), "team_contributions": telemetry.run_team_contributions.duplicate(true), "seconds": elapsed, "drains": ball_number - 1, "character": character_id, "acts": rows}
 
 func _on_ball_drained() -> void:
  if finished or closing or drafting or is_instance_valid(transfer) or respawn_time >= 0.0: return

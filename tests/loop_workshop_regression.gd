@@ -231,7 +231,7 @@ func prototype(game: Node) -> void:
  check(await wait_for(func(): return ball.has_track_frame and ball.track_speed > 0 and (-ball.track_frame.z).y > 0.25, 90), "Rising ramp tangent reaches the real character frame")
  check(await wait_for(func(): return ball.in_loop, 450), "Unsteered natural serve reaches the straight Loop")
  check(await wait_for(func(): return not ball.in_loop, 360), "Natural serve exits the Loop")
- check(game.score == 1000 and game.rings_collected == 3, "First completion pays 1,000 Scorecraft points and three Rings")
+ check(game.score == 1050 and game.scorecraft.last_award.normal_total == 1000 and game.rings_collected == 3, "First completion pays 1,000 normal points plus Team Sonic and three virtual Rings")
  var last_trace := PackedVector3Array()
  var lengths := {}
  for id: String in ["straight_drop", "straight_drop", "small_side", "tall_right", "flipper_return"]:
@@ -242,7 +242,7 @@ func prototype(game: Node) -> void:
   game.active.visual.visible = not (id == "straight_drop" and not last_trace.is_empty())
   shoot(game, item)
   var trace := await ride(game, item)
-  check(not trace.is_empty() and game.score == points_before + int(item.properties.completion_score) and game.rings_collected == rings_before + award, "Successful traversal pays score and bounded Rings for " + id)
+  check(not trace.is_empty() and game.score == points_before + int(item.properties.completion_score) + roundi(int(item.properties.completion_score) * 0.05) and game.rings_collected == rings_before + award, "Successful traversal pays score and bounded Rings for " + id)
   if id == "straight_drop" and not last_trace.is_empty(): check(trace == last_trace, "Identical 120 Hz positions with the entire Act visual hidden")
   last_trace = trace
   lengths[id] = trace.size()

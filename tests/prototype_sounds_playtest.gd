@@ -50,7 +50,7 @@ func run() -> void:
  game._on_ring_collected(game.ball.position)
  await wait_audio(0.15)
  game._on_ring_collected(game.ball.position)
- check(game.score == 30, "Two ring events score normally during playback")
+ check(game.score == 32, "Two ring events score normally during playback")
  await wait_audio(1.3)
  game.scorecraft.award_mechanic(&"enemy", "audio_review_enemy", 200)
  await wait_audio(1.0)

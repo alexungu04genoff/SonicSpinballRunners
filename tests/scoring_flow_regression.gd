@@ -73,15 +73,15 @@ func _traversal_checks() -> void:
  check(game.score == 0 and game.scorecraft.chain == 0 and game.special_meter == 0, "Physical spring and dash cannot start combos, award points or charge specials")
  await move_in_run(Vector2(60, 800), Vector2(900, 0))
  await frames(8)
- check(game.score == 100 and game.act_score == 100 and game.scorecraft.chain == 1, "Physical bumper starts shared score and Act score together")
+ check(game.score == 105 and game.act_score == 105 and game.scorecraft.chain == 1, "Physical bumper starts shared score and Act score together")
  var meter: float = game.special_meter
  game.scorecraft._physics_process(2.0)
  await _spring_shot()
- check(game.scorecraft.remaining == 3.0 and game.scorecraft.multiplier == 1 and game.score == 100 and game.special_meter == meter, "First spring launch refreshes only the active combo window")
+ check(game.scorecraft.remaining == 3.0 and game.scorecraft.multiplier == 1 and game.score == 105 and game.special_meter == meter, "First spring launch refreshes only the active combo window")
  game.scorecraft._physics_process(2.2)
  var remaining: float = game.scorecraft.remaining
  await _spring_shot()
- check(game.scorecraft.remaining == remaining and game.score == 100, "Same spring cannot farm refresh within one chain")
+ check(game.scorecraft.remaining == remaining and game.score == 105, "Same spring cannot farm refresh within one chain")
  await _dash_shot()
  check(game.scorecraft.remaining == 3.0 and game.scorecraft.chain == 1 and game.special_meter == meter, "First dash crossing refreshes combo without links or meter")
  game.scorecraft._physics_process(2.2)
@@ -135,7 +135,7 @@ func _award_and_lifecycle_checks() -> void:
  var position: Vector2 = game.ball.position
  for feature: Array in [[&"switch_bank", 500], [&"spinner_goal", 300], [&"lane_set", 750]]:
   manager.complete_feature(feature[0], "fixture_feature", feature[1])
- check(game.score - before == 1550 and game.act_score == game.score, "Fixed feature events enter both ledgers exactly once")
+ check(game.score - before == 1628 and game.act_score == game.score, "Fixed feature events enter both ledgers exactly once")
  check(game.scorecraft.chain >= chain and game.scorecraft.chain == game.scorecraft.multiplier and game.scorecraft.remaining == 3.0 and game.special_meter == meter, "Distinct feature completions build visible tiers without charging Special")
  check(game.exit_unlocked and game.ball.position == position, "Target award unlocks exit without moving the authoritative ball")
  var sum := 0

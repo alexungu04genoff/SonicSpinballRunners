@@ -21,6 +21,8 @@ signal effects_cleared(reason: String)
 signal meter_changed(value: float)
 signal meter_spent(amount: float)
 signal meter_replenished(amount: float)
+## Only the extra charge actually retained after capacity clipping.
+signal team_charge_added(amount: float)
 const CHARACTERS := {
  "sonic": preload("res://data/characters/sonic.tres"),
  "tails": preload("res://data/characters/tails.tres"),
@@ -83,7 +85,11 @@ func ready_to_use() -> bool:
 
 func charge(base_amount: float) -> void:
  var before: float = game.special_meter
- game.special_meter = minf(definition.meter_capacity, before + base_amount * float(game.tuning.effective.special_meter_charge_multiplier))
+ var normal := base_amount * float(game.tuning.effective.special_meter_charge_multiplier)
+ var ordinary_meter := minf(definition.meter_capacity, before + normal)
+ game.special_meter = minf(definition.meter_capacity, before + normal * (1.0 + maxf(0.0, definition.team.special_charge_bonus_percent)))
+ var team_gain: float = game.special_meter - ordinary_meter
+ if team_gain > 0.0: team_charge_added.emit(team_gain)
  var gained: float = game.special_meter - before
  if gained > 0.0:
   meter_replenished.emit(gained)

@@ -105,7 +105,9 @@ func _ready() -> void:
  specials = CharacterSpecials.new()
  specials.game = self
  add_child(specials)
- specials.character_changed.connect(func(_id: String): scorecraft.reset("Character changed", true))
+ specials.character_changed.connect(func(_id: String):
+  scorecraft.reset("Character changed", true)
+  scorecraft.team = specials.definition.team)
  specials.select_character(character_id)
  previous_goal_position = ball.serve_position
  var presentation_started := Time.get_ticks_usec()

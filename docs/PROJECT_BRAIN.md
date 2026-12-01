@@ -1,5 +1,13 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Types own gameplay, Teams own passives — 2026-12-01
+
+Alex confirmed the roguelite foundation. Our ten installed characters now reference shared Types and Teams. Speed really uses Sonic's profile, Fly really uses Tails', and Power really uses Knuckles'; the old per-character movement differences no longer apply to playable definitions. Type also owns Special and meter tuning. Art identity stays individual.
+
+All seven Team resources exist, including unoccupied Chaotix and Ancients. No missing characters imported. Team and each Buddy independently calculate from the same normal award, then round and add. Rose's gimmicks explicitly include switches/banks, spinner ticks/goals, lanes/sets, racks, chutes and Loops. Physical Rings stay separate; virtual Rings still do not score or charge anything. Eggman changes charge gain, Sol/Future changes combo windows, and neither changes the underlying Special. Resets keep their established contracts.
+
+Selection names the Team/passive. Telemetry v6 separates Team points, retained extra charge and assigned combo-window seconds from Buddy contributions. Window seconds are not a claim about extra survival time. See [implementation decisions and open balance questions](CHARACTER_TYPES_AND_TEAMS.md). Percentages are initial knobs, not a balance verdict. The historical character notes below remain history.
+
 ## Three physical Zones on one integration branch — 2026-12-01
 
 Chaos Island, Crazy Gadget and Crisis City now share `codex/three-zone-integration`, based on the approved smooth-shadow lighting pass. The original branch assets, thirteen-slot decor libraries, scenery, saved appearances and review evidence remain intact. There are 17 registered Zones; the original five still own default rotation. The three new Defaults are enabled, while all sixteen new alternates remain manual selections. Their saved lighting uses smooth cast shadows and native SSAO, retaining the individual light colors, sun directions, palettes and weather. Shared relief metadata and material bindings preserve both the volcanic surfaces and the laboratory/road materials through baking. No Act resources or scenery sidecars were edited. [Integration evidence and verification](zone-integration-20261201/README.md).

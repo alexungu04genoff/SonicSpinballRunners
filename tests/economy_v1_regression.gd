@@ -64,7 +64,7 @@ func run() -> void:
  scoring.remaining = 0.4
  var before: int = game.score
  spin(10)
- check(game.score - before == 500 and scoring.remaining == 0.4 and scoring.chain == 4, "Repeated Spinner Goal pays 10x5x4 + 300 without advancing or refreshing")
+ check(game.score - before == 525 and scoring.remaining == 0.4 and scoring.chain == 4, "Repeated Spinner Goal pays 10x5x4 + 300 plus Team Sonic without advancing or refreshing")
  scoring._physics_process(0.4)
  check(scoring.multiplier == 3 and scoring.chain == 3 and not scoring.ring_link_available, "Decay to x3 has no stored Ring Link or hidden tier")
  scoring._physics_process(3.0)
@@ -82,12 +82,12 @@ func run() -> void:
  manager._activate_switch(manager.by_id.switch_0)
  check(scoring.last_award.normal_total == 100 and scoring.remaining == 3.0, "Switch pays 25x4 and extends the active combo")
  for i in range(1, 4): manager._activate_switch(manager.by_id["switch_%d" % i])
- check(game.score - before == 900 and scoring.last_award.normal_total == 500, "Four switches plus bank pay 900, never 2400")
+ check(game.score - before == 945 and scoring.last_award.normal_total == 500, "Four switches plus bank pay 900 normal + 45 Team, never multiply fixed completion")
  manager.tick(0.5)
  scoring.remaining = 0.3
  before = game.score
  for i in 4: manager._activate_switch(manager.by_id["switch_%d" % i])
- check(game.score - before == 900 and scoring.remaining == 0.3, "Rearmed targets and bank pay again without farming support or tiers")
+ check(game.score - before == 945 and scoring.remaining == 0.3, "Rearmed targets and bank pay again with Team bonus without farming support or tiers")
  scoring.reset("Outside combo")
  manager.tick(0.5)
  manager._activate_switch(manager.by_id.switch_0)
@@ -123,7 +123,7 @@ func run() -> void:
  var enemies: RefCounted = manager.enemies
  var enemy: Dictionary = enemies.by_id.enemy
  before = game.score
- check(enemies.destroy("enemy") and game.score - before == 400 and scoring.multiplier == 2, "Enemy destruction builds one visible tier and pays 200x2")
+ check(enemies.destroy("enemy") and game.score - before == 420 and scoring.multiplier == 2, "Enemy destruction builds one visible tier and pays 200x2 plus Team Sonic")
  check(not enemies.destroy("enemy"), "Enemy destruction is atomic")
  enemies.tick(5.0)
  var remaining: float = enemy.respawn_remaining
@@ -154,7 +154,7 @@ func run() -> void:
  check(enemy.alive and enemy.position == enemy.anchor and enemy.direction == 1.0 and enemy.pause_remaining == enemies.PATROL_PAUSE_SECONDS, "Safe respawn restores deterministic authored start and hover")
  scoring.remaining = 0.25
  before = game.score
- check(enemies.destroy("enemy") and game.score - before == 400 and scoring.multiplier == 2 and scoring.remaining == 0.25, "Same respawned source scores normally without rebuilding its still-active chain")
+ check(enemies.destroy("enemy") and game.score - before == 420 and scoring.multiplier == 2 and scoring.remaining == 0.25, "Same respawned source scores with Team bonus without rebuilding its still-active chain")
 
  # Both finishers consume a pre-hit x4 without an ordinary target award.
  scoring.chain = 4
@@ -164,7 +164,7 @@ func run() -> void:
  game.specials.homing_direction = Vector2.UP
  before = game.score
  game._on_bumper_hit(body_for("bumper_a"))
- check(game.score - before == 800 and scoring.chain == 0, "Already-used bumper Homing cashes out 100x4 + 400 exactly once")
+ check(game.score - before == 840 and scoring.last_award.normal_total == 800 and scoring.chain == 0, "Already-used bumper Homing cashes out 100x4 + 400 plus Team exactly once")
  enemies.tick(15.0)
  enemies.tick(0.35)
  scoring.chain = 4
@@ -175,7 +175,7 @@ func run() -> void:
  before = game.score
  var event_count := awards.size()
  enemies.destroy("enemy")
- check(game.score - before == 1200 and scoring.chain == 0 and awards.size() == event_count + 1 and not enemy.alive, "Enemy Homing destroys once and cashes out 200x4 + 400 through one score event")
+ check(game.score - before == 1260 and scoring.last_award.normal_total == 1200 and scoring.chain == 0 and awards.size() == event_count + 1 and not enemy.alive, "Enemy Homing destroys once and cashes out 200x4 + 400 plus Team through one score event")
  scoring.award_bumper(body_for("bumper_a"))
  manager.tick(1.5)
  manager.by_id.lanes.properties.reward_type = "rings"

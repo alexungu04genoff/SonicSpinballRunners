@@ -59,7 +59,7 @@ func run() -> void:
  check(areas.is_empty() and game.specials.smash_height_fraction() < 0.03, "The wave waits until the final physics step of the descent")
  timer = game.scorecraft.remaining
  game.specials._advance_smash(0.01)
- check(game.score - before == 230 and areas.back().targets == 2 and areas.back().rings == 2, "Table Smash pays two distinct bumpers and two rings at base value, excluding distant targets")
+ check(game.score - before == 242 and areas.back().targets == 2 and areas.back().rings == 2, "Table Smash pays two distinct bumpers and two rings at base plus Team Sonic, excluding distant targets")
  check(game.ball.bumper_hit_count == contacts and game.scorecraft.chain == chain and game.scorecraft.remaining == timer, "Remote smash impersonates no contacts, combo links or timer refresh")
  for snapshot: Dictionary in excluded:
   check(mechanics.by_id[snapshot.object_id] == snapshot, "Table Smash excludes stateful system: " + snapshot.type)
@@ -75,7 +75,7 @@ func run() -> void:
  game.specials.definition = original_definition.duplicate(true)
  game.specials.action.smash_radius = 5000
  check(not game.specials._area_contains("table_smash", Vector2.ZERO, Vector2(601, 0)), "Table Smash radius has a hard 600px safety ceiling even with oversized tuning")
- game.specials.definition.meter_cost = 60
+ game.specials.action.meter_cost = 60
  game.special_meter = 60
  check(game.specials.activate() and game.special_meter == 0, "Configured partial meter cost is spent exactly once without remote recharge")
  game.specials.definition = original_definition
@@ -88,10 +88,10 @@ func run() -> void:
  check(CharacterSpecials.CHARACTERS.knuckles.type_action == CharacterSpecials.CHARACTERS.blaze.type_action, "Blaze shares the exact Power tuning resource")
  check(CharacterSpecials.CHARACTERS.knuckles.type_action == CharacterSpecials.CHARACTERS.big.type_action, "Big shares the exact Power tuning resource")
  check(CharacterSpecials.CHARACTERS.tails.type_action == CharacterSpecials.CHARACTERS.cream.type_action, "Cream shares the exact Flight tuning resource")
- check(CharacterSpecials.CHARACTERS.sonic.profile != CharacterSpecials.CHARACTERS.shadow.profile, "Shared Speed retains distinct character physics profiles")
+ check(CharacterSpecials.CHARACTERS.sonic.profile == CharacterSpecials.CHARACTERS.shadow.profile, "Shared Speed uses identical base physics profiles")
  for id: String in CharacterSpecials.CHARACTER_IDS:
   game.specials.select_character(id)
-  check(game.tuning.base == CharacterSpecials.CHARACTERS[id].profile, "Selection retains original profile: " + id)
+  check(game.tuning.base == CharacterSpecials.CHARACTERS[id].type_action.profile, "Selection uses shared Type profile: " + id)
   check(game.specials.definition.selection_label.contains(game.specials.action.label()), "Selection names the shared type action: " + id)
  var speed: TypeAction = CharacterSpecials.CHARACTERS.sonic.type_action
  var velocity := Vector2(-100, 150)

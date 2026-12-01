@@ -110,7 +110,7 @@ func check_rings_and_score() -> void:
 	game.ring_field.reset_rings()
 	var target: Node2D = game.playfield.bumpers[0]
 	game._on_bumper_hit(target)
-	check(game.score == 100 and game.scorecraft.chain == 1 and game.special_meter == 2, "An authored bumper uses ordinary Scorecraft and special recharge")
+	check(game.score == 105 and game.scorecraft.last_award.normal_total == 100 and game.scorecraft.chain == 1 and game.special_meter == 2, "An authored bumper adds Team Sonic to ordinary Scorecraft without changing recharge")
 	game.tuning.effective.gravity_scale = 0.0
 	game.tuning.effective.ring_magnet_radius = 0.0
 	game.ball.teleport_to(Vector2(380, 400), Vector2(300, 0))
@@ -138,7 +138,7 @@ func check_specials() -> void:
 	for tick in 90:
 		await frames(1)
 		if game.score > 0: break
-	check(game.score == 500 and game.specials.pending_target == null and game.special_meter == 2, "Physical authored Homing cashes out 100x1 + 400 and ordinary recharge", str([game.score, game.special_meter]))
+	check(game.score == 525 and game.scorecraft.last_award.normal_total == 500 and game.specials.pending_target == null and game.special_meter == 2, "Physical authored Homing cashes out 100x1 + 400 plus Team Sonic and ordinary recharge", str([game.score, game.special_meter]))
 	game.specials.select_character("tails")
 	await place(Vector2(300, 500), Vector2(0, 400))
 	var gravity: float = game.tuning.effective.gravity_scale

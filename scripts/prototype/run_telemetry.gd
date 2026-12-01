@@ -1,6 +1,6 @@
 extends RefCounted
 ## Passive snapshots on the existing gameplay clock. No RNG, I/O or scoring writes.
-const FORMAT_VERSION := 5
+const FORMAT_VERSION := 6
 const SpeedSamples = preload("res://scripts/prototype/ball_speed_telemetry.gd")
 var ball_speed := SpeedSamples.new()
 var slingshots := {}
@@ -19,6 +19,10 @@ var target_at: Variant = null
 var goal_at: Variant = null
 var score_at_target: Variant = null
 var buddy_at_target: Variant = null
+var team_at_target: Variant = null
+var team_definition: Dictionary = {}
+var team_contributions: Dictionary = empty_team_contributions()
+var run_team_contributions: Dictionary = empty_team_contributions()
 var score_by_category := {}
 var combo_score_by_multiplier := {}
 var combo_advances_by_source := {}
@@ -33,12 +37,27 @@ var enemies := {}
 var _combo_started_at: Variant = null
 var _combo_peak := 1
 
+static func empty_team_contributions() -> Dictionary:
+ return {"score": 0, "score_by_category": {}, "special_charge": 0.0, "combo_window_seconds": 0.0, "combo_windows": 0}
+
+func record_team_charge(amount: float) -> void:
+ for ledger: Dictionary in [team_contributions, run_team_contributions]:
+  ledger.special_charge += amount
+
+func record_team_combo_window(extra_seconds: float) -> void:
+ for ledger: Dictionary in [team_contributions, run_team_contributions]:
+  ledger.combo_window_seconds += extra_seconds
+  ledger.combo_windows += 1
+
 func begin_act(at: float, document: Resource = null, character := "") -> void:
  started_at = at
  target_at = null
  goal_at = null
  score_at_target = null
  buddy_at_target = null
+ team_at_target = null
+ team_contributions = empty_team_contributions()
+ team_definition = CharacterSpecials.CHARACTERS[character].team.snapshot() if CharacterSpecials.CHARACTERS.has(character) else {}
  score_by_category = {}
  for kind: String in ["ring", "bumper", "enemy", "switch", "switch_bank", "spinner_tick", "spinner_goal", "score_chute", "lane", "lane_set", "ring_rack", "other"]:
   score_by_category[kind] = 0
@@ -162,6 +181,12 @@ func record_score(details: Dictionary) -> void:
  var kind := str(details.kind)
  var category := kind if score_by_category.has(kind) else "other"
  var normal := int(details.normal_total)
+ var team_bonus := int(details.get("team_bonus", 0))
+ if team_bonus > 0:
+  var team_category := str(details.get("category", Scorecraft.score_category(kind)))
+  for ledger: Dictionary in [team_contributions, run_team_contributions]:
+   ledger.score += team_bonus
+   ledger.score_by_category[team_category] = int(ledger.score_by_category.get(team_category, 0)) + team_bonus
  score_by_category[category] += normal
  if details.get("combo_sensitive", false):
   var tier := str(clampi(int(details.multiplier), 1, 4))
@@ -219,6 +244,7 @@ func target_ready(at: float, score: int, buddy_score: int) -> void:
  target_at = at
  score_at_target = score
  buddy_at_target = buddy_score
+ team_at_target = team_contributions.score
 
 func goal_touched(at: float) -> void:
  if goal_at == null: goal_at = at
@@ -244,6 +270,7 @@ func finish_act(row: Dictionary, ended_at: float) -> Dictionary:
   "authored_difficulty_label": row.get("authored_difficulty_label"),
   "act_fingerprint": row.get("act_fingerprint"),
   "character": row.get("character"), "character_type": row.get("character_type"),
+  "team": team_definition.duplicate(true), "team_contributions": team_contributions.duplicate(true),
   "design_thesis": row.get("design_thesis", ""),
   "target": row.target, "theme": row.get("theme", ""),
   "act_start_time_seconds": started_at, "target_ready_time_seconds": target_at,
@@ -255,12 +282,15 @@ func finish_act(row: Dictionary, ended_at: float) -> Dictionary:
   "score_after_target": null if score_at_target == null else row.score - int(score_at_target),
   "buddy_score_at_target": buddy_at_target, "final_buddy_score": buddy_score,
   "buddy_score_after_target": null if buddy_at_target == null else buddy_score - int(buddy_at_target),
-  "normal_score": row.score - buddy_score, "balls_lost": row.drains,
+  "team_score_at_target": team_at_target, "final_team_score": team_contributions.score,
+  "team_score_after_target": null if team_at_target == null else team_contributions.score - int(team_at_target),
+  "normal_score": row.score - buddy_score - int(team_contributions.score), "balls_lost": row.drains,
   "buddy_state": row.get("buddy_state", {}).duplicate(true),
   "score_per_second": ratio(row.score, duration),
   "score_per_second_until_target": null if until_target == null else ratio(float(score_at_target), float(until_target)),
   "final_score_over_target": ratio(row.score, row.target),
   "buddy_score_percent": ratio(buddy_score * 100.0, row.score),
+  "team_score_percent": ratio(team_contributions.score * 100.0, row.score),
   "score_by_category": score_by_category.duplicate(true),
   "combo_score_by_multiplier": combo_score_by_multiplier.duplicate(true),
   "combo_advances_by_source": combo_advances_by_source.duplicate(true),
@@ -300,6 +330,9 @@ static func export_run(summary: Dictionary) -> Dictionary:
   "mode": "practice" if summary.practice else "challenge", "character": summary.character,
   "character_type": CharacterSpecials.CHARACTERS[summary.character].character_type,
   "type_action": CharacterSpecials.CHARACTERS[summary.character].type_action.action_name,
+  "team": summary.get("team", {}).duplicate(true),
+  "team_contributions": summary.get("team_contributions", empty_team_contributions()).duplicate(true),
+  "team_score": summary.get("team_contributions", {}).get("score", 0),
   "won": summary.won, "completed": summary.get("completed", summary.won),
   "termination_reason": summary.get("termination_reason", "completed" if summary.won else "out_of_balls"),
   "run_feel": summary.get("run_feel", ""),
