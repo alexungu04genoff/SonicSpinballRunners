@@ -159,7 +159,8 @@ func run() -> void:
    var roster_button: Button = session.overlay_root.find_child("BuddySlots", true, false)
    var roster: Control = session.overlay_root.find_child("BuddyRoster", true, false)
    if roster_button != null: roster_button.button_pressed = true
-   check(roster != null and roster.visible and roster.get_child_count() == maxi(1, game.buddies.levels.size() * 2) and game.drafting, "The build inspector lists every acquisition during a mandatory draft")
+   var slot_titles: Array = [] if roster == null else roster.get_children().filter(func(node): return node is Label and node.text.get_slice(".", 0).is_valid_int())
+   check(roster != null and roster.visible and slot_titles.size() == Session.Run.Buddies.PERSISTENT_CAP and game.drafting, "The build inspector shows all five ordered slots during the draft")
    if roster_button != null: roster_button.button_pressed = false
    check(backstop.unlocked and backstop.collision_layer == 0 and not backstop.marker.visible, "The cleared rail opens for the receiving Act")
    check(not game.combo_celebration.visible, "Draft immediately dismisses the previous Act's celebration")
@@ -172,6 +173,8 @@ func run() -> void:
    var chosen: String = game.buddies.offers()[0].id
    var previous_level: int = game.buddies.levels.get(chosen, 0)
    press(str(Session.Run.Buddies.CATALOG[chosen].name))
+   check(paused and game.buddies.levels.get(chosen, 0) == previous_level, "Inspecting the offer leaves the build unchanged")
+   press("Confirm Buddy")
    check(not paused and game.active_sequence == index + 1 and game.balls_remaining == game.starting_balls and is_instance_valid(game.transfer) and game.ball.freeze and game.ball.linear_velocity == Vector2.ZERO, "Buddy choice starts a protected transfer with a fresh Buddy-adjusted budget")
    if index == 0 and "--capture" in OS.get_cmdline_user_args():
     while is_instance_valid(game.transfer) and game.transfer.elapsed < 0.55: await process_frame

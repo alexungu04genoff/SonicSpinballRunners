@@ -16,6 +16,7 @@ var starting_balls := BALLS_PER_ACT
 var drafting := false
 var pending_act: RefCounted
 var buddies := Buddies.new()
+@export var buddy_rarity_weights: Dictionary = Buddies.DEFAULT_RARITY_WEIGHTS.duplicate()
 var buddy_contributions: Dictionary:
  get: return buddies.contributions
 var act_buddy_contributions: Dictionary:
@@ -57,6 +58,8 @@ func _ready() -> void:
  if not effective_configuration().single_act_test and not _uses_authoring_builder() and graphics.quality() == graphics.preset("low"):
   opening_act_count = RunPlan.ACTS_PER_ZONE
  buddies.virtual_rings_awarded.connect(func(amount: int, _id: String): award_virtual_rings(amount))
+ buddies.rarity_weights = buddy_rarity_weights.duplicate()
+ buddies.build_changed.connect(_refresh_buddy_effects)
  scorecraft_config = scorecraft_config.duplicate()
  scorecraft_config.multiplier_cap = 4
  scorecraft_config.tiered_decay = true
@@ -201,8 +204,7 @@ func _begin_act(act: RefCounted, initial: bool) -> void:
  buddies.run_seed = run_seed
  starting_balls = buddies.begin_act(BALLS_PER_ACT, practice_mode, int(act.plan.zone))
  balls_remaining = starting_balls
- scorecraft.award_bonuses = buddies.modifiers()
- tuning.set_temporary("run_buddies", buddies.physics_modifier())
+ _refresh_buddy_effects()
  act_started_at = elapsed
  telemetry.begin_act(elapsed, act.document, character_id)
  if exit_unlocked: telemetry.target_ready(elapsed, act_score, 0)
@@ -210,11 +212,17 @@ func _begin_act(act: RefCounted, initial: bool) -> void:
  active.runtime.goal_ring.set_unlocked(exit_unlocked)
  if not initial: status_message = "ACT %d · NEW SCORE TARGET %d" % [active_sequence + 1, act_score_target]
 
-func choose_buddy(id: String) -> bool:
+func _refresh_buddy_effects() -> void:
+ scorecraft.award_bonuses = buddies.modifiers()
+ var modifier := buddies.physics_modifier()
+ if modifier.multipliers.is_empty(): tuning.clear_temporary("run_buddies")
+ else: tuning.set_temporary("run_buddies", modifier)
+
+func choose_buddy(id: String, replace_id := "") -> bool:
  if not drafting or finished or closing or pending_act == null: return false
  if id.is_empty():
-  if not buddies.offers().is_empty(): return false
- elif not buddies.choose(id): return false
+  if not replace_id.is_empty() or not buddies.skip(): return false
+ elif not buddies.choose(id, replace_id): return false
  _begin_act(pending_act, false)
  pending_act = null
  drafting = false

@@ -15,7 +15,7 @@ The [machine-readable inventory](buddy_candidates.json) stores each identity and
 
 ## Design and infrastructure
 
-The shortlist follows [Balatro's Joker design reference](https://www.playbalatro.com/) through reliable bonuses, narrow specialists, early growth, copying, amplification and survival. Proposed rarities describe intended draft roles. Existing offers are unweighted and seeded, three options per draft with a five-slot persistent cap. Rarity weighting, progression previews and choices such as Lock-On binding need design work in the next sprint.
+The shortlist follows [Balatro's Joker design reference](https://www.playbalatro.com/) through reliable bonuses, narrow specialists, early growth, copying, amplification and survival. Proposed rarities describe intended draft roles. The [draft foundation](BUDDY_DRAFTING.md) supports configurable weights and build previews with the existing Adventure deck. Final odds, progression rules and choices such as Lock-On binding remain open.
 
 - **Existing** uses a current score-kind percentage, charge-independent virtual Ring cadence, physics modifier, rescue or next-Act Ball primitive. Art, values and offer eligibility still need review.
 - **Hook** extends an existing event, receipt or state with a bounded trigger, context field or counter. Some hooks require a new flat Buddy award adapter. They do not require new authored geometry.

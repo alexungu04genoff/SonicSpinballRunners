@@ -1,6 +1,8 @@
 extends RefCounted
 ## Adventure identities; all effects and rarity here are adaptations for our game.
 const SOURCE_GAME := "Sonic Runners Adventure"
+## Provisional draft labels for the current deck. Unlisted entries are common.
+const RARITIES := {"chip": "rare", "dark_chaos": "epic", "wizard_chao": "rare", "rc_tornado": "rare"}
 const ENTRIES := {
  "chip": {"name": "Chip", "max_level": 1, "persistent": true, "effects": [{"id": "rescue", "values": [1]}], "descriptions": ["Once per run: rescue your final lost Ball.\nGrants 1 emergency Ball in the current Act."]},
  "dark_chao": {"name": "Dark Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["enemy"], "values": [0.25, 0.50]}, {"id": "enemy_rings", "values": [1, 2]}], "descriptions": ["+25% enemy score; +1 virtual Ring per enemy.", "+50% enemy score; +2 virtual Rings per enemy."]},
@@ -15,10 +17,13 @@ const ENTRIES := {
  "yacker": {"name": "Yacker", "max_level": 2, "persistent": true, "effects": [{"id": "physics", "values": [{"ring_magnet_radius": 1.25}, {"ring_magnet_radius": 1.50}]}], "descriptions": ["Magnet+: +25% Ring magnet radius.", "Magnet+: +50% Ring magnet radius."]}
 }
 
+static func rarity(id: String) -> String:
+ return ENTRIES.get(id, {}).get("rarity", RARITIES.get(id, "common"))
+
 static func definition(id: String) -> Dictionary:
  if not ENTRIES.has(id): return {}
  var item: Dictionary = ENTRIES[id].duplicate(true)
- item.merge({"id": id, "display_name": item.name, "source_game": SOURCE_GAME, "art_path": "res://assets/ui/buddies/sra/" + id + ".png", "source_art_url": "", "prototype_rarity": "unweighted", "consumable": not item.persistent})
+ item.merge({"id": id, "display_name": item.name, "source_game": SOURCE_GAME, "art_path": "res://assets/ui/buddies/sra/" + id + ".png", "source_art_url": "", "prototype_rarity": rarity(id), "consumable": not item.persistent})
  var path := "res://assets/ui/buddies/sra/sources.json"
  if FileAccess.file_exists(path):
   var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))

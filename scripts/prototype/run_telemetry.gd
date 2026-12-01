@@ -340,4 +340,5 @@ static func export_run(summary: Dictionary) -> Dictionary:
   "total_score": summary.score, "normal_score": summary.normal_score,
   "buddy_score": buddy_score, "total_time_seconds": summary.seconds,
   "balls_lost": summary.drains, "buddies": buddies,
+  "buddy_score_contributions": summary.buddy_contributions.duplicate(),
   "buddy_state": summary.get("buddy_state", {}).duplicate(true), "acts": acts}

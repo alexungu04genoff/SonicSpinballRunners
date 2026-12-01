@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Buddy inventory becomes an ordered build — 2026-12-01
+
+Prototype now previews acquisitions, upgrades, and replacements across five numbered slots. Players can reorder the build, take a one-shot, or skip a draft. The local weighted draw leaves the course and atmosphere seeds alone. Spent rescues and earned points follow the run even after a Buddy leaves the build. The eleven Adventure Buddies carry this foundation while the Rumble Party candidates remain in research. [Draft and inventory rules](BUDDY_DRAFTING.md)
+
 ## Type and Team foundation joins the completed environment work — 2026-12-01
 
 The character foundation now shares main with the environment consolidation and Compatibility correction. All 17 Zones, 149 appearances and 59 tracked Act resources/sidecars stay unchanged, as do the renderer and Buddy implementations. The focused integration checks pass; comparing the parent and merge isolates the remaining editor gesture failures and missing local bake/test fixtures as existing issues. [Milestone verification and preservation](type-team-integration-20261201/README.md) keep the details. This closes the integration milestone, not the still-open passive-balance and movement-feel review. All recent development notes below remain intact.

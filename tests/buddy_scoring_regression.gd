@@ -23,7 +23,8 @@ func _initialize() -> void:
   check(ids.size() <= 3 and ids.size() == unique.size(), "Draft has at most three distinct cards")
   if offers.is_empty(): break
   var selected: String = offers[0].id
-  check(build.choose(selected) and same.choose(selected), "Offered acquisition advances matching draft state")
+  var replace_id: String = build.inventory()[0].id if offers[0].requires_replacement else ""
+  check(build.choose(selected, replace_id) and same.choose(selected, replace_id), "Offered acquisition advances matching draft state")
  var fresh := Buddies.new()
  fresh.choose("hero_chaos")
  check(fresh.score_example("knuckles_omochao") == {"kind": "bumper", "before": 102, "after": 127}, "Draft example includes the current squad's score bonuses")
@@ -100,14 +101,77 @@ func _initialize() -> void:
  tuning.clear_temporary("run_buddies")
  check(tuning.effective == tuning.base.as_values(), "Clearing the run modifier restores baseline physics")
  build.choose("hero_chaos")
- check(build.offers().is_empty(), "Maxed persistent slots and consumed rewards leave no invalid offers")
+ var full_offers := build.offers()
+ check(full_offers.size() == 3 and full_offers.all(func(offer): return offer.requires_replacement), "Full maxed build still offers new persistent Buddies through replacement")
  var last := Buddies.new()
  for id: String in ["chip", "sonic_omochao", "tails_omochao", "yacker", "hero_chaos"]:
   last.choose(id)
   if id != "chip": last.choose(id)
- check(last.offers().size() == 1 and last.offers()[0].id == "rc_tornado", "Fewer than three valid entries shows every valid entry")
+ last.rarity_weights = {"rare": 1.0}
+ var rare_ids := last.offers().map(func(offer): return offer.id)
+ rare_ids.sort()
+ check(rare_ids == ["rc_tornado", "wizard_chao"], "Fewer than three eligible entries shows every valid entry")
+ inventory_regression()
  tuning.free()
  scoring.free()
  bumper.free()
  print("RESULT | Adventure Buddies | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)
+
+func inventory_regression() -> void:
+ var build := Buddies.new()
+ var untouched := Buddies.new()
+ check(build.inventory() == [{}, {}, {}, {}, {}], "Fresh run exposes five empty ordered slots")
+ var selections := ["chip", "sonic_omochao", "hero_chaos", "rc_ufo", "dark_chao"]
+ for id: String in selections: build.choose(id)
+ var old_slots := build.inventory()
+ check(old_slots.map(func(slot): return slot.id) == selections and build.persistent_slots() == 5, "Acquisition fills slots in order")
+ build.rarity_weights = {"epic": 4.0}
+ var seeded := RandomNumberGenerator.new()
+ seeded.seed = 754
+ seed(754)
+ var offers := build.offers()
+ check(offers.size() == 1 and offers[0].id == "dark_chaos" and offers[0].requires_replacement, "Tier weights filter offers even on a full build")
+ check(randi() == seeded.randi(), "Drawing uses no global RNG state")
+ check(build.swap_slots(0, 1) and build.slot_of("chip") == 1 and build.slot_of("sonic_omochao") == 0, "Equipment order and slot identity update on swap")
+ check(build.offers() == offers and not build.swap_slots(0, 5), "Reorder never rerolls the open draft and rejects out-of-range slots")
+ offers[0].id = "bogus"
+ old_slots[0].id = "bogus"
+ check(build.offers()[0].id == "dark_chaos" and build.slot_of("chip") == 1, "Offer and inventory snapshots cannot mutate authority")
+ var index := build.draft_index
+ check(not build.choose("dark_chaos") and not build.choose("hero_chaos", "chip") and build.draft_index == index, "Reject missing replacement target and unoffered acquisition without advancing")
+ var preview := build.preview_pick("dark_chaos", "sonic_omochao")
+ check(preview.slots[0].id == "dark_chaos" and build.slot_of("sonic_omochao") == 0, "Replacement preview leaves the existing slot in place until confirmation")
+ var score := Scorecraft.new()
+ score.config = ScorecraftConfig.new()
+ score.team = load("res://data/teams/sonic.tres")
+ score.award_bonuses = build.modifiers()
+ var normal := score.award_mechanic(&"switch_bank", "fixture", 100)
+ build.record_score(score.last_award)
+ check(normal == 107 and build.contributions.hero_chaos == 2, "Team and Buddy both add independently to the same normal award")
+ check(build.choose("dark_chaos", "sonic_omochao") and build.inventory() == preview.slots and build.draft_index == index + 1
+  and build.physics_modifier().multipliers.is_empty(), "Confirm replaces in-place and discards outgoing physics")
+ check(build.remove("hero_chaos") and not build.modifiers().has("hero_chaos") and build.contributions.hero_chaos == 2, "Removal ends future scoring and preserves historical attribution")
+ check(build.rescue() and build.remove("chip") and build.choose("chip") and not build.rescue(), "Reacquiring Chip does not refresh its run-wide rescue")
+ build.physical_ring_collected()
+ check(build.remove("rc_ufo") and build.cadence.rc_ufo == 1, "Unequipping preserves run-local cadence")
+ build.physical_ring_collected()
+ check(build.cadence.rc_ufo == 1 and build.choose("rc_ufo") and build.cadence.rc_ufo == 1, "Unequipped cadence stays frozen until reacquisition")
+ check(build.choose("rc_tornado") and build.next_act_balls == 1 and build.slot_of("rc_tornado") < 0, "Consumable use is queued outside the slots")
+ check(build.begin_act(3, false, 1) == 3 and build.begin_act(3, false, 1) == 2 and not build.choose("rc_tornado"), "One-shot resolves once with equipped starting-stock effects")
+ build.rarity_weights = {}
+ check(build.offers().is_empty(), "Zero or absent weights can exhaust a draft")
+ index = build.draft_index
+ var slots := build.inventory()
+ check(build.skip() and not build.skip() and build.inventory() == slots and build.draft_index == index + 1, "Skip closes exactly one draft without modifying slots")
+ check(untouched.contributions.is_empty() and untouched.rescues_used.is_empty() and untouched.consumables().is_empty()
+  and untouched.persistent_slots() == 0 and untouched.draft_index == 0, "Fresh run owns independent slots, rewards and ledgers")
+ # Compare first picks over fixed seeds, with every tier still eligible.
+ var epic_first := 0
+ for test_seed in 64:
+  var weighted := Buddies.new()
+  weighted.run_seed = test_seed
+  weighted.rarity_weights.epic = 100.0
+  if weighted.offers()[0].prototype_rarity == "epic": epic_first += 1
+ check(epic_first >= 48, "Positive rarity weights materially shift the first-pick distribution across fixed seeds")
+ score.free()

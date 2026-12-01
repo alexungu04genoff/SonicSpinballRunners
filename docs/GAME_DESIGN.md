@@ -1,5 +1,9 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Ordered Buddy drafting — 2026-12-01
+
+Prototype now gives the player five ordered Buddy slots, three weighted offers when available, and a preview before confirming acquisition, upgrade, or replacement. The player can also skip. Rarity settings are provisional, and the existing Adventure deck and its effects remain the playable deck for this milestone. [Implemented draft and lifecycle rules](BUDDY_DRAFTING.md)
+
 ## Shared Types and permanent Teams — 2026-12-01
 
 **Confirmed and implemented:** The ten existing characters reference one shared Type and one Team. Speed uses Sonic's Balanced movement and Target Boost; Fly uses Tails' movement and Flight; Power uses Knuckles' movement and Table Smash. Characters within a Type have identical base physics, meter rules and Special behavior. Team supplies a configurable permanent passive. Team and Buddy score bonuses independently round from the same normal award. Selection shows affiliation and passive; telemetry v6 separates contributions. Chaotix and Ancients have passive resources without adding missing characters. [Assignments, categories, lifecycle decisions, checks and balance questions](CHARACTER_TYPES_AND_TEAMS.md).

@@ -59,7 +59,9 @@ func run() -> void:
    if sequence < count * 3 - 1:
     check(game.drafting and not game.finished, "Nonfinal goal enters the existing Buddy draft")
     var offers: Array = game.buddies.offers()
-    check(game.choose_buddy("" if offers.is_empty() else offers[0].id), "Draft continues even after available upgrades are exhausted")
+    var offer: Dictionary = offers[0] if not offers.is_empty() else {}
+    var outgoing: String = game.buddies.inventory()[0].id if offer.get("requires_replacement", false) else ""
+    check(game.choose_buddy(offer.get("id", ""), outgoing), "Draft continues through replacement and exhausted pools")
     deadline = Time.get_ticks_msec() + 10000
     while is_instance_valid(game.transfer) and Time.get_ticks_msec() < deadline: await process_frame
   var data := Telemetry.export_run(summary) if not summary.is_empty() else {}

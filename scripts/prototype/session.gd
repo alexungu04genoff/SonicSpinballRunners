@@ -18,6 +18,7 @@ var transitioning := false
 var selected_character := "sonic"
 var sound_enabled := true
 var practice_mode := false
+@export var buddy_rarity_weights: Dictionary = Run.Buddies.DEFAULT_RARITY_WEIGHTS.duplicate()
 var best_score := 0
 var best_seconds := 0.0
 var practice_best_score := 0
@@ -351,6 +352,7 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
  last_json = ""
  archived_json = ""
  game = Run.new()
+ game.buddy_rarity_weights = buddy_rarity_weights
  game.initial_play_camera = _read_play_camera()
  game.play_camera_changed.connect(_save_play_camera)
  game.run_configuration = Run.RunPlan.Configuration.new(configuration.selected_act_paths)
@@ -444,7 +446,7 @@ func _resume_spin_lab() -> void:
  state = "playing"
  if get_tree().paused: game.toggle_pause()
 
-func _add_buddy_roster(stack: VBoxContainer) -> void:
+func _add_buddy_roster(stack: VBoxContainer, on_reorder := Callable()) -> void:
  var owned: Run.Buddies = game.buddies
  var toggle := Button.new()
  toggle.name = "BuddySlots"
@@ -457,23 +459,48 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
  list.hide()
  stack.add_child(list)
  toggle.toggled.connect(list.set_visible)
- if owned.levels.is_empty():
-  _label(list, "Your first pick comes after clearing an Act.", 16)
- for id: String in owned.levels:
+ _fill_buddy_roster(list, owned, on_reorder)
+
+func _fill_buddy_roster(list: VBoxContainer, owned: Run.Buddies, on_reorder: Callable, focus_index := -1) -> void:
+ for child: Node in list.get_children():
+  list.remove_child(child)
+  child.queue_free()
+ var slots := owned.inventory()
+ for index in slots.size():
+  var slot: Dictionary = slots[index]
+  var title := _label(list, "%d. %s" % [index + 1, _slot_label(slot)], 17, Color("ffe07a"))
+  title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  if slot.is_empty(): continue
+  var id: String = slot.id
   var entry: Dictionary = Run.Buddies.CATALOG[id]
-  var level: int = owned.levels[id]
+  var level: int = slot.level
   var stats := PackedStringArray()
-  if entry.persistent: stats.append("Level %d" % level)
   for effect: Dictionary in entry.effects:
    match effect.id:
     "score_percent": stats.append("+%d points this run" % int(owned.contributions.get(id, 0)))
     "enemy_rings", "physical_ring_cadence": stats.append("%d virtual Rings" % int(owned.run_counters.get("virtual_rings:" + id, 0)))
     "rescue": stats.append("Rescue used" if owned.rescues_used.has(id) else "Rescue ready")
-    "next_act_balls": stats.append("Next Act" if owned.next_act_balls > 0 else "Used")
-  var title := _label(list, "%s   ·   %s" % [entry.name, " · ".join(stats)], 17, Color("ffe07a"))
-  title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-  var detail := _label(list, str(entry.descriptions[level - 1]).replace("\n", " "), 15)
+  var copy := str(entry.descriptions[level - 1]).replace("\n", " ")
+  if not stats.is_empty(): copy += " · " + " · ".join(stats)
+  var detail := _label(list, copy, 15)
   detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  var moves := HBoxContainer.new()
+  list.add_child(moves)
+  for direction: int in [-1, 1]:
+   var destination := index + direction
+   if destination < 0 or destination >= slots.size(): continue
+   var move := _action(moves, "Move up" if direction < 0 else "Move down", func():
+    if not owned.swap_slots(index, destination): return
+    _fill_buddy_roster(list, owned, on_reorder, destination)
+    if on_reorder.is_valid(): on_reorder.call(), index == focus_index and moves.get_child_count() == 0)
+   move.name = "MoveBuddy_%d_%s" % [index, "up" if direction < 0 else "down"]
+   move.accessibility_name = "%s %s" % [move.text, entry.name]
+ for id: String in owned.consumables():
+  _label(list, "%s · %s" % [Run.Buddies.CATALOG[id].name, "Queued for next Act" if owned.next_act_balls > 0 else "Used"], 15)
+
+func _slot_label(slot: Dictionary) -> String:
+ if slot.is_empty(): return "Empty slot"
+ return "%s Lv.%d" % [Run.Buddies.CATALOG[slot.id].name, slot.level]
 
 func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> void:
  state = "draft"
@@ -483,7 +510,9 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
  var buddy_points: int = Run.Buddies.total(act_result.buddy_contributions)
  var earned := _label(stack, "Act cleared   %d points + %d from Team + %d from Buddies = %d" % [act_result.normal_score, act_result.team_contributions.score, buddy_points, act_result.score], 17)
  earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
- _add_buddy_roster(stack)
+ var selection := {"id": "", "replace_id": ""}
+ var preview := VBoxContainer.new()
+ _add_buddy_roster(stack, _update_buddy_preview.bind(preview, selection))
  var cards := GridContainer.new()
  cards.add_theme_constant_override("h_separation", 12)
  cards.add_theme_constant_override("v_separation", 12)
@@ -491,11 +520,14 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
  var portraits: Array[TextureRect] = []
  for i in offers.size():
   var offer: Dictionary = offers[i]
-  var button := _action(cards, "", _choose_buddy.bind(str(offer.id)), i == 0)
+  var button := _action(cards, "", func():
+   selection.id = str(offer.id)
+   selection.replace_id = ""
+   _update_buddy_preview(preview, selection, true), i == 0)
   button.theme_type_variation = &"QuietButton"
   button.name = "Buddy_" + str(offer.id)
   button.tooltip_text = "%s · %s" % [offer.name, "Upgrade acquired Buddy" if offer.acquired else "Acquire Buddy"]
-  button.accessibility_name = "%s. %s" % [offer.name, str(offer.description).replace("\n", " ")]
+  button.accessibility_name = "%s, %s. %s" % [offer.name, str(offer.prototype_rarity).capitalize(), str(offer.description).replace("\n", " ")]
   var row := VBoxContainer.new()
   row.mouse_filter = Control.MOUSE_FILTER_IGNORE
   row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -529,7 +561,7 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
   row.add_child(copy)
   var name_label := _label(copy, offer.name, 21, Color("ffe07a"))
   name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-  var level := _label(copy, "ONE-SHOT" if offer.consumable else "LEVEL %d" % offer.level, 14, Color("a8e4ff"))
+  var level := _label(copy, "%s · %s" % [str(offer.prototype_rarity).to_upper(), "ONE-SHOT" if offer.consumable else "LEVEL %d" % offer.level], 14, Color("a8e4ff"))
   level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var description := _label(copy, str(offer.description).replace("\n", " "), 16)
   description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -540,9 +572,9 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
    example.before += team_bonus
    example.after += team_bonus
    var kind := str(example.kind).replace("_", " ")
-   var preview := _label(copy, "100-point %s\n%d now  →  %d with Buddy" % [kind, example.before, example.after], 15, Color("ffe07a"))
-   preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-  var slot := _label(row, "Upgrade Buddy" if offer.acquired else ("No slot needed" if offer.consumable else "Uses 1 Buddy slot"), 14, Color("8fe9b1"))
+   var example_label := _label(copy, "100-point %s\n%d now  →  %d with Buddy" % [kind, example.before, example.after], 15, Color("ffe07a"))
+   example_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  var slot := _label(row, "Upgrade Buddy" if offer.acquired else ("No slot needed" if offer.consumable else ("New Buddy · Replace a slot" if offer.requires_replacement else "New Buddy")), 14, Color("8fe9b1"))
   slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
   slot.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
   slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -557,11 +589,87 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
    portraits[i].custom_minimum_size.y = 82 if compact else 110
  overlay_root.resized.connect(fit_cards)
  fit_cards.call()
- if offers.is_empty(): _action(stack, "All available Buddies maxed · Continue", _choose_buddy.bind(""), true)
+ preview.name = "BuddyPreview"
+ preview.hide()
+ stack.add_child(preview)
+ _action(stack, "Skip draft", _choose_buddy.bind(""), offers.is_empty()).name = "SkipBuddyDraft"
  _action(stack, "Return to menu", return_to_menu)
 
-func _choose_buddy(id: String) -> void:
- if transitioning or not is_instance_valid(game) or not game.choose_buddy(id): return
+func _update_buddy_preview(panel: VBoxContainer, selection: Dictionary, focus := false) -> void:
+ if selection.id.is_empty(): return
+ for child: Node in panel.get_children():
+  panel.remove_child(child)
+  child.queue_free()
+ panel.show()
+ var owned: Run.Buddies = game.buddies
+ var id: String = selection.id
+ var entry: Dictionary = Run.Buddies.CATALOG[id]
+ var replacing := (bool(entry.persistent) and owned.slot_of(id) < 0
+  and owned.persistent_slots() == Run.Buddies.PERSISTENT_CAP)
+ var pick := owned.preview_pick(id, selection.replace_id)
+ var title := entry.name as String
+ if replacing and pick.is_empty(): title += " · Choose a Buddy to replace"
+ else: title += " · Preview"
+ _label(panel, title, 19, Color("ffe07a")).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ var level := owned.slot_of(id)
+ var next_level := int(owned.inventory()[level].level) + 1 if level >= 0 else 1
+ _label(panel, str(entry.descriptions[next_level - 1]).replace("\n", " "), 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ var first_option: Button
+ if replacing and pick.is_empty():
+  var slots := owned.inventory()
+  for index in slots.size():
+   var slot: Dictionary = slots[index]
+   var outgoing: String = slot.id
+   var caption := "%d. %s" % [index + 1, _slot_label(slot)]
+   var button := _action(panel, caption, func():
+    selection.replace_id = outgoing
+    _update_buddy_preview(panel, selection, true))
+   button.name = "Replace_" + outgoing
+   if first_option == null: first_option = button
+ if pick.is_empty():
+  _add_back_to_offers(panel, selection)
+  if focus and first_option != null: _focus_draft_choice(first_option)
+  return
+ var lines := PackedStringArray()
+ for index in pick.slots.size(): lines.append("%d. %s" % [index + 1, _slot_label(pick.slots[index])])
+ var build := _label(panel, "Resulting build\n" + "\n".join(lines), 16)
+ build.name = "ResultingBuddyBuild"
+ build.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ if replacing:
+  _label(panel, "Replace %s with %s" % [Run.Buddies.CATALOG[selection.replace_id].name, entry.name], 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ var example := owned.score_example(id, selection.replace_id)
+ if not example.is_empty():
+  var team_bonus: int = game.specials.definition.team.score_bonus(Scorecraft.score_category(example.kind), 100)
+  _label(panel, "100-point %s · %d now → %d after pick" % [example.kind.replace("_", " "), example.before + team_bonus, example.after + team_bonus], 15).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ var confirm := _action(panel, "Confirm replacement" if replacing else "Confirm Buddy", _choose_buddy.bind(id, selection.replace_id))
+ confirm.name = "ConfirmBuddy"
+ confirm.theme_type_variation = &"PrimaryButton"
+ if focus: _focus_draft_choice(confirm)
+ if replacing:
+  _action(panel, "Change replacement", func():
+   selection.replace_id = ""
+   _update_buddy_preview(panel, selection, true))
+ _add_back_to_offers(panel, selection)
+
+func _focus_draft_choice(button: Button) -> void:
+ # Wait for the new panel height before scrolling to its focus target.
+ await get_tree().process_frame
+ if not is_instance_valid(button) or not button.is_visible_in_tree() or state != "draft": return
+ button.grab_focus()
+ var ancestor := button.get_parent()
+ while ancestor != null and not ancestor is ScrollContainer: ancestor = ancestor.get_parent()
+ if ancestor is ScrollContainer: ancestor.ensure_control_visible(button)
+
+func _add_back_to_offers(panel: VBoxContainer, selection: Dictionary) -> void:
+ _action(panel, "Back to offers", func():
+  var offer := panel.get_parent().find_child("Buddy_" + str(selection.id), true, false) as Button
+  selection.id = ""
+  selection.replace_id = ""
+  panel.hide()
+  if offer != null: offer.grab_focus()).name = "BackToBuddyOffers"
+
+func _choose_buddy(id: String, replace_id := "") -> void:
+ if transitioning or not is_instance_valid(game) or not game.choose_buddy(id, replace_id): return
  state = "playing"
  overlay_root.hide()
 
@@ -613,8 +721,11 @@ func _on_completed(summary: Dictionary) -> void:
   var act_line := _label(act_rows, "ZONE %d · ACT %d · %s%s\n%d / %d · target %s · goal %s · total %s · Buddies +%d" % [act.zone, act.zone_act, act.title, " · NOT CLEARED" if not act.cleared else "", act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
   act_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  _label(details, "Scoring: %d base / combo / special + %d from Team + %d from Buddies" % [summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)], 17)
- for id: String in summary.buddies:
-  var level := " · One-shot" if not Run.Buddies.CATALOG[id].persistent else " Lv.%d" % summary.buddies[id]
+ var earned_buddies: Dictionary = summary.buddies.duplicate()
+ for id: String in summary.buddy_contributions:
+  if not earned_buddies.has(id): earned_buddies[id] = 0
+ for id: String in earned_buddies:
+  var level := " · One-shot" if not Run.Buddies.CATALOG[id].persistent else (" Lv.%d" % earned_buddies[id] if earned_buddies[id] > 0 else " · Previously equipped")
   _label(act_rows, "%s%s: +%d points" % [Run.Buddies.CATALOG[id].name, level, int(summary.buddy_contributions.get(id, 0))], 17, Color("8fe9b1"))
  if summary.has("buddy_state"):
   var state_label := _label(details, summary.buddy_state.summary, 15)
