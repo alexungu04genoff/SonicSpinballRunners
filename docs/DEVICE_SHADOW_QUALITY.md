@@ -51,6 +51,8 @@ These are steady-state measurements on a discrete GPU. Startup ranged from 8 to 
 
 A separate 20-second Challenge replay used Low power at 1024×768 with the Windows game process limited to two logical processors. Before the opening-buffer change, 29 of its 30 frames over 100 ms occurred while the third Act was being prepared. With the whole opening Zone ready, the repeat recorded eight frames over 100 ms. Both runs scored 540 with controller inputs, a 120 Hz physics clock and zero boundary waiting. Shader caches and background load can affect the timing.
 
+The same input replay ran against the exported Windows PCK on the RTX 4060 using all CPU threads. The first launch with a new game profile recorded a 145 ms 95th-percentile frame and a 6.2-second stall. A repeat with the same profile recorded 12.5 ms at the 95th percentile and an 87 ms worst frame. Both runs scored 540 and used baked geometry throughout. These runs show how much opening frame times can vary on one PC.
+
 **Authored terrain faces** gives risers, sidewalls and undersides a little more depth. **Clean 8 shadow gradient** rounds the filtered directional shadow to eight attenuation levels on eligible terrain. Both switches work with the full Retro stack. [Matched Prototype screenshots and verification](TERRAIN_FACE_SHADING.md)
 
 Legacy `smooth_shadows=true` enables Ultra and FXAA. Explicit new keys take precedence independently. The first successful device save writes both keys and removes the legacy key. Reads preserve the file. Saves merge with the latest file and preserve unrelated keys.
