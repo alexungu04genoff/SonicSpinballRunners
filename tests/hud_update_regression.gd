@@ -59,18 +59,23 @@ func run() -> void:
  game.special_meter = 99.9
  game._process(0.01)
  check(game.player_hud.score.text == "250" and game.detail.text.contains("150 / 1000") and is_equal_approx(game.player_hud.charge, 0.999), "Run score, Act score and gauge changes appear in the same update")
+ check(not game.player_hud.charged, "A nearly full Special keeps the end lamp off")
  game.score = 260
  game._process(0.01)
  check(game.player_hud.score.text == "260", "A run score change alone refreshes the counter")
  game.special_meter = 100.0
  game.balls_remaining = 2
  game._process(0.01)
- check("SPACE / A" in game.player_hud.ready_label.text and game.player_hud.lives.text == "× 2", "Full Special shows the input prompt alongside remaining Balls")
+ check(game.player_hud.charged and game.player_hud.lives.text == "× 2", "Full Special lights the gauge and updates remaining Balls")
  check(is_equal_approx(game.player_hud.target_progress, 0.15), "The target bar shows Act points independently of run score")
  game.character_id = "tails"
  game._process(0.01)
- check(game.player_hud.special_name.text == "FLIGHT", "Changing character alone updates the Special label")
  check(game.player_hud.action_badge.texture == game.player_hud.Art.TYPE_BADGES.fly, "Changing runner updates the matching action badge")
+ var has_prompt := game.player_hud.find_children("*", "Label", true, false).any(func(label: Label) -> bool: return label.text == "FLIGHT" or label.text.contains("SPACE / A"))
+ check(not has_prompt, "The charged meter leaves the playfield clear of Special prompts")
+ game.special_meter = 0.0
+ game._process(0.01)
+ check(not game.player_hud.charged and game.player_hud.charge == 0.0, "Spending the Special clears the fill and end lamp")
  game.practice_mode = true
  game.exit_unlocked = true
  game._process(0.01)

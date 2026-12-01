@@ -52,6 +52,9 @@ func _draw() -> void:
  if screen == "paused":
   draw_rect(Rect2(Vector2.ZERO, size), Color(0.025, 0.06, 0.18, 0.66))
   return
+ if screen == "draft":
+  _draw_buddy_backdrop()
+  return
  if screen == "menu":
   # Keep all three runners to the left of setup, including on a 4:3 canvas.
   draw_rect(Rect2(Vector2.ZERO, size), Color("123eae"))
@@ -82,3 +85,26 @@ func _draw() -> void:
  draw_texture_rect(PATTERN, Rect2(0, size.y - pattern_height, size.x, pattern_height), false, Color(1, 1, 1, 0.7))
  var decor_size := CORNER.get_size() * minf(1.35, size.y / 650)
  draw_texture_rect(CORNER, Rect2(size - decor_size, decor_size), false)
+
+func _draw_buddy_backdrop() -> void:
+ draw_rect(Rect2(Vector2.ZERO, size), Color("c5e3fc"))
+ var side := minf(size.x, size.y)
+ var center := Vector2(0.055, 0.085) * side
+ var radius := 0.18 * side
+ var rim := 0.04 * side
+ draw_arc(center + Vector2(0.007, 0.012) * side, radius, 0, TAU, 96, Color("d18a3d"), rim, true)
+ draw_arc(center, radius, 0, TAU, 96, Color("f0b747"), rim, true)
+ draw_arc(center, radius + rim * 0.24, -0.5, 0.65, 24, Color("ffe396"), rim * 0.16, true)
+
+ var left := Vector2(0, size.y * 0.95)
+ var right := Vector2(size.x, size.y * 0.55)
+ draw_colored_polygon(PackedVector2Array([left, right, size, Vector2(0, size.y)]), Color("295aaf"))
+ var gap := Vector2(0, side * 0.014)
+ draw_line(left - gap, right - gap, Color("7ba8dc"), side * 0.006, true)
+
+ var tile := side * 0.035
+ var corner := size - Vector2(8, 2) * tile
+ for row in 2:
+  for pair in 4:
+   var cell := Vector2(pair * 2 + row, row)
+   draw_rect(Rect2(corner + cell * tile, Vector2.ONE * tile), Color("477ac3"))

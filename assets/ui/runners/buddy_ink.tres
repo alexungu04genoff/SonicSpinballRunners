@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[sub_resource type="Shader" id="BlueInk"]
+code = "shader_type canvas_item;
+
+uniform vec4 paper_color : source_color = vec4(0.77255, 0.89020, 0.98824, 1.0);
+
+void fragment() {
+    vec3 ink = COLOR.rgb;
+    float paper = min(ink.r, min(ink.g, ink.b));
+    ink.g -= 0.60 * max(ink.g - ink.r, 0.0);
+    COLOR.rgb = ink - paper * (vec3(1.0) - paper_color.rgb);
+}
+"
+
+[resource]
+shader = SubResource("BlueInk")

@@ -463,6 +463,7 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
   button.add_child(row)
   var mat := PanelContainer.new()
   mat.theme_type_variation = &"PortraitPanel"
+  mat.material = preload("res://assets/ui/runners/buddy_ink.tres")
   mat.mouse_filter = Control.MOUSE_FILTER_IGNORE
   row.add_child(mat)
   var portrait := TextureRect.new()
@@ -471,6 +472,11 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
   portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
   portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
   if ResourceLoader.exists(offer.art_path): portrait.texture = load(offer.art_path)
+  if offer.id == "yacker":
+   # The source portrait has a white matte. Multiply lets the blue paper show through it.
+   var blend := CanvasItemMaterial.new()
+   blend.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+   portrait.material = blend
   mat.add_child(portrait)
   var copy := VBoxContainer.new()
   copy.alignment = BoxContainer.ALIGNMENT_CENTER
