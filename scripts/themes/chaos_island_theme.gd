@@ -5,6 +5,10 @@ const Landscape := preload("res://scripts/decor/chaos_island_landscape.gd")
 const Contour := preload("res://scripts/themes/egg_fleet_selected_materials.gd")
 const ART := "res://assets/textures/chaos_island/"
 const WALL_PERIOD := .98
+const SURFACE_SWATCHES := {
+ "rope_basalt":["ground_color","57585c"], "vault_paving":["upper_color","7f807f"],
+ "cut_masonry":["masonry_tint","ffffff"], "ledge_coping":["masonry_tint","ffffff"],
+ "column_face":["basalt_tint","ffffff"], "ash_binding":["basalt_tint","ffffff"]}
 enum Chart { GROUND, STRIP, WALL, DECK, FACADE }
 var library := Decor.new()
 var landscape := Landscape.new(library)
@@ -43,6 +47,11 @@ func _surface(id: String, chart: Chart, period: Vector2, has_inlays := false) ->
  mat.set_shader_parameter("relief_normal",load(ART+id+"_normal.png"))
  mat.set_shader_parameter("relief_strength",.62)
  mat.set_shader_parameter("has_inlays",has_inlays)
+ if SURFACE_SWATCHES.has(id):
+  var swatch: Array = SURFACE_SWATCHES[id]
+  mat.set_shader_parameter("source_swatch",Color(swatch[1]))
+  mat.set_shader_parameter("surface_swatch",Color(swatch[1]))
+  preload("res://scripts/themes/theme_atmosphere.gd").tag(mat,"surface_swatch",swatch[0],"direct",{"shader":true})
  if has_inlays: mat.set_shader_parameter("inlays",load(ART+id+"_response.png"))
  return mat
 

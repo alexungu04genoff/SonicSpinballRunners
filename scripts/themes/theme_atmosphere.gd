@@ -3,9 +3,16 @@ extends RefCounted
 ## Bindings are consumed on atmosphere changes, never by a per-frame traversal.
 const FIELDS := {
  "chaos_island": [
+  ["Lower volcanic ground", "ground_color"], ["Upper vault paving", "upper_color"],
   ["Basalt and ash", "basalt_tint"], ["Ancient masonry", "masonry_tint"],
-  ["Geothermal deposits", "sulfur_tint"], ["Hot spring water", "spring_tint"],
-  ["Vault light", "vault_tint"], ["Lava flows", "magma_tint"],
+  ["Geothermal deposits", "sulfur_tint"], ["Mineral chimney tips", "mineral_tip"], ["Hot spring water", "spring_tint"],
+  ["Vault light", "vault_tint"], ["Vault hot center", "vault_core"], ["Technology contacts", "circuit_color"],
+  ["Lava flows", "magma_tint"], ["Lava hot center", "magma_core"],
+  ["Distant mountains", "range_color"], ["Volcano slopes", "cone_tint"],
+  ["Ash sea shadow", "sea_shadow"], ["Ash sea highlight", "sea_highlight"],
+  ["Plume shadow", "plume_shadow"], ["Plume highlight", "plume_light"],
+  ["Sky horizon", "caldera_horizon"], ["Upper sky", "caldera_upper"], ["Cloud banks", "caldera_cloud"],
+  ["Eclipse corona", "eclipse", "number", 0.0, 1.0, 0.01],
  ],
  "green_hill": [
   ["Nearby sand", "local_sand"], ["Rock tint", "rock_tint"],
@@ -59,6 +66,7 @@ const FIELDS := {
 # the old shader's linear constants; the Lab converts color-picker sRGB once on
 # apply. This avoids changing the authored image when introducing uniforms.
 const SHADERS := {
+ "chaos_island_sky": {"horizon_color":"caldera_horizon", "upper_color":"caldera_upper", "cloud_color":"caldera_cloud", "eclipse":"eclipse"},
  "green_hill_ocean": {"deep_color": "ocean_deep", "wave_color": "ocean_wave", "reflection_color": "ocean_reflection", "sun_color": "ocean_sun", "sun_reflection_strength": "ocean_sun_strength", "sun_reflection_width": "ocean_sun_width", "wave_speed": "ocean_wave_speed"},
  "green_hill_cloud": {"shadow_color": "cloud_shadow", "highlight_color": "cloud_highlight"},
  "rooftop_canal": {"deep_color": "canal_deep", "reflection_color": "canal_reflection"},

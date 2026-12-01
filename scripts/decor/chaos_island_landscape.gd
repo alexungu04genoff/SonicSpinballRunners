@@ -93,7 +93,7 @@ func volcano(b: Stone, base: Vector3, radius: float, height: float, dormant := f
   for i in lower.size():
    var j := (i+1)%lower.size()
    var direction := ((lower[i]+lower[j])*.5-base).slide(Vector3.UP)
-   var key := "range" if dormant else ("basalt" if (i+level)%5<3 else "ash")
+   var key := "range" if dormant else ("cone_basalt" if (i+level)%5<3 else "cone_ash")
    b.face(key,lower[i],lower[j],upper[j],upper[i],direction)
    # Two winding lava falls follow the same triangles as the actual mountain.
    if not dormant and i in [3,8] and (i==3 or level<4):

@@ -8,6 +8,9 @@ uniform sampler2D inlays : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool has_inlays = false;
 uniform int chart = 0;
 uniform vec2 period = vec2(1.);
+// Identical source and destination swatches preserve every authored texel.
+uniform vec4 source_swatch : source_color = vec4(1.);
+uniform vec4 surface_swatch : source_color = vec4(1.);
 varying vec3 world_position;
 varying vec3 world_normal;
 void vertex() {
@@ -31,6 +34,7 @@ void fragment() {
  } else {
   NORMAL=relief(VERTEX,n,uv,uv);
  }
+ color*=surface_swatch.rgb/max(source_swatch.rgb,vec3(.001));
  ALBEDO=atmosphere_shift(color);
  vec3 response=has_inlays ? texture(inlays,uv).rgb : vec3(.87,.015,0.);
  ROUGHNESS=response.r;

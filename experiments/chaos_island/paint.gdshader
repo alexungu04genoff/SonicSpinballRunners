@@ -20,16 +20,18 @@ float noise_tile(vec2 uv, vec2 cells) {
 float line_at(float value, float center, float width) {
  return 1.0-smoothstep(width, width+.009, abs(value-center));
 }
-float cells_edge(vec2 uv) {
+float cells_edge(vec2 uv, out float plate) {
  vec2 grid = vec2(5.,4.);
  vec2 p = uv*grid;
  float nearest=8., second=8.;
+ plate=0.;
  for(int y=-1;y<=1;y++){
   for(int x=-1;x<=1;x++){
    vec2 offset=vec2(float(x),float(y));
    vec2 key=mod(floor(p)+offset,grid);
    vec2 site=offset+.18+.64*vec2(hash(key),hash(key+18.47));
    float d=length(site-fract(p));
+   if(d<nearest){plate=hash(key+49.31);}
    second=min(second,max(nearest,d));
    nearest=min(nearest,d);
   }
@@ -43,18 +45,23 @@ void paint(vec2 uv, out vec3 ink, out float height, out vec3 response) {
  float wash=noise_tile(uv,vec2(4.,4.));
  height=.5;
  response=vec3(.87,.015,0.);
- if(family==0 || family==5){
-  // Broad ropes in cooled basalt, split by irregular contraction joints.
+ if(family==0){
+  // Keep the original contraction joints. Each plate has a flat broken face.
   vec2 warped=uv+vec2(.042*(mottle-.5),.041*(wash-.5));
-  float seam=cells_edge(warped);
-  float flow=sin(TAU_F*(warped.y*7.+warped.x*3.+.67*sin(TAU_F*uv.x)+wash*1.54+mottle*.39));
-  float fold=smoothstep(-.4,.95,flow);
-  float crust=smoothstep(.018,.10,seam);
-  ink=mix(vec3(.265,.277,.302),vec3(.435,.436,.445),wash*.59+mottle*.25+fold*.16);
-  ink=mix(ink,vec3(.218,.218,.241),(.13+.48*smoothstep(.35,.76,mottle))*(1.-crust));
-  ink+=vec3(.064,.037,.018)*smoothstep(.48,.78,mottle)*fold;
-  height=.37+.067*fold+.19*crust;
-  if(family==5){
+  float plate;
+  float joint=cells_edge(warped,plate);
+  float crack=1.-smoothstep(.006,.039,joint);
+  float split=crack*(.24+.68*smoothstep(.19,.71,mottle));
+  float blocks=noise_tile(uv,vec2(23.,19.));
+  float flecks=noise_tile(uv,vec2(73.,53.));
+  float mineral=smoothstep(.57,.72,blocks*.73+flecks*.27)*smoothstep(.28,.65,wash);
+  float chip=(1.-smoothstep(.013,.030,abs(joint-.055)))*smoothstep(.62,.84,blocks);
+  ink=mix(vec3(.302,.318,.341),vec3(.392,.384,.377),.59*plate+.41*wash);
+  ink+=vec3((blocks-.5)*.043)+mineral*vec3(.046,.044,.038)+chip*vec3(.052,.049,.043);
+  ink=mix(ink,vec3(.194,.204,.223),split*.82);
+  // Pigment stays in the albedo. Only recessed breaks and small chipped lips tilt the normal.
+  height=.50+.010*(plate-.5)-.068*split+.012*chip;
+ } else if(family==5){
    // Cropped column faces and a bent horizontal tuff stratum on the exterior.
    float slip=.13*sin(uv.y*TAU_F*2.+wash*4.)+.19*(mottle-.5);
    float joint=abs(fract(uv.x*7.+.34*uv.y+slip)-.5);
@@ -64,7 +71,6 @@ void paint(vec2 uv, out vec3 ink, out float height, out vec3 response) {
    ink=mix(vec3(.21,.22,.25),vec3(.395,.38,.395),rim*(.28+.72*mottle))+bed*vec3(.075,.054,.04);
    ink+=vec3(.055,.046,.048)*smoothstep(.25,.68,fract(stratum*3.+.18*wash));
    height=.32+.27*rim+.08*bed;
-  }
  } else if(family==1 || family==2){
   // Offset foundation courses with a chamfered corner and paired blind keyways.
   vec2 grid=family==1 ? vec2(3.,4.) : vec2(2.,2.);
@@ -106,7 +112,8 @@ void paint(vec2 uv, out vec3 ink, out float height, out vec3 response) {
   height=.35+.26*inner+.09*bevel-.12*key-.19*(1.-joint);
  } else if(family==8) {
   // Neutral weathering multiplies the palette of ancient stone and lava shelves.
-  float fissure=cells_edge(uv+vec2(.027*wash,.034*mottle));
+  float unused_plate;
+  float fissure=cells_edge(uv+vec2(.027*wash,.034*mottle),unused_plate);
   float hairline=1.-smoothstep(.007,.032,fissure);
   float exposed=smoothstep(.35,.68,wash+.16*(mottle-.5));
   float lichen=smoothstep(.51,.68,mottle)*smoothstep(.40,.64,wash);
@@ -144,5 +151,6 @@ void fragment() {
   paint(UV+vec2(0,px),unused_color,d,unused_response);
   ink=.5+.5*normalize(vec3((a-b)*1.8,(d-c)*1.8,1.));
  } else if(output_map==2){ink=response;}
+ else if(output_map==3){ink=vec3(h);}
  COLOR=vec4(ink,1.);
 }

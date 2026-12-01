@@ -22,17 +22,25 @@ func bake() -> void:
  rect.size = viewport.size
  rect.material = paint
  viewport.add_child(rect)
+ var args := OS.get_cmdline_user_args()
+ var study := "--study-ground" in args
+ var directory := DIRECTORY
+ if study:
+  directory = "res://test-results/chaos-island/atmospheres/"+("ground-before/" if "--before-ground" in args else "ground-after/")+"maps/"
+  DirAccess.make_dir_recursive_absolute(directory)
  for family in NAMES.size():
+  if family!=0 and (study or "--ground-only" in args): continue
   paint.set_shader_parameter("family",family)
   var maps := 1 if family==8 else (3 if family>=6 else 2)
-  for channel in maps:
+  var channels: Array = [0,1,3] if study else range(maps)
+  for channel: int in channels:
    paint.set_shader_parameter("output_map",channel)
    viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
    await process_frame
    await RenderingServer.frame_post_draw
    var art := viewport.get_texture().get_image()
    art.convert(Image.FORMAT_RGB8)
-   var path := DIRECTORY + str(NAMES[family]) + str(["","_normal","_response"][channel]) + ".png"
+   var path := directory + str(NAMES[family]) + str(["","_normal","_response","_height"][channel]) + ".png"
    if art.save_png(path) != OK:
     push_error("Could not write " + path)
     quit(1)

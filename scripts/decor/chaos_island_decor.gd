@@ -15,8 +15,10 @@ const COLORS := {
  "smoke":"aca8b6", "plume_light":"c8c0be", "sea":"67798c", "range":"686977"}
 const TINT_GROUPS := {
  "basalt_tint":["ash","basalt","strata","obsidian"], "masonry_tint":["stone","light_stone","weathered","cut"],
- "sulfur_tint":["sulfur","chalk","sinter"], "spring_tint":["water","spring_deep"],
- "vault_tint":["signal","core"], "magma_tint":["lava","fire"]}
+ "sulfur_tint":["sulfur","sinter"], "spring_tint":["water","spring_deep"]}
+const SIGNAL_COLORS := {"signal":"vault_tint", "core":"vault_core", "circuit":"circuit_color",
+ "lava":"magma_tint", "fire":"magma_core", "range":"range_color", "chalk":"mineral_tip"}
+const Atmosphere := preload("res://scripts/themes/theme_atmosphere.gd")
 var finishes := {}
 var meshes := {}
 
@@ -56,7 +58,21 @@ func _init() -> void:
   finishes[key] = haze
  for control: String in TINT_GROUPS:
   for key: String in TINT_GROUPS[control]:
-   preload("res://scripts/themes/theme_atmosphere.gd").color(finishes[key],control,"tint")
+   Atmosphere.color(finishes[key],control,"tint")
+ for key: String in SIGNAL_COLORS:
+  Atmosphere.color(finishes[key],SIGNAL_COLORS[key])
+ for key: String in ["basalt","ash"]:
+  var slope: StandardMaterial3D = finishes[key].duplicate()
+  slope.resource_name = "Chaos Island cone "+key
+  Atmosphere.color(slope,"cone_tint","tint")
+  finishes["cone_"+key] = slope
+ for key: String in ["sea","smoke","plume_light"]:
+  var haze: ShaderMaterial = finishes[key]
+  if key=="sea":
+   haze.set_shader_parameter("shadow_tint",Color(.53,.57,.65))
+   haze.set_shader_parameter("light_tint",Color(.76,.77,.79))
+  Atmosphere.tag(haze,"shadow_tint","sea_shadow" if key=="sea" else "plume_shadow","direct",{"shader":true})
+  Atmosphere.tag(haze,"light_tint","sea_highlight" if key=="sea" else "plume_light","direct",{"shader":true})
 
 func model(id: String) -> MeshInstance3D:
  if not meshes.has(id):
