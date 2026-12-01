@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Smooth shadows on the approved artwork
+
+The December 1 pass tuned 43 looks across 13 Zones on the Atmosphere Review Act. Sunset Hill keeps a long palm shadow, Final Fortress gets weak storm light, and Hydrocity keeps a small contact patch under the gold pillars. The settings live in the individual atmosphere records. The [Zone sheets and settings](lighting-consistency-20261201/README.md) show which looks were reviewed and how their shadows changed.
+
 ## Cryptic Castle in Play Act
 
 Cryptic Castle is an opt-in *Shadow the Hedgehog* Zone. Its thirteen decor models use the shared Small, Medium, Big and Landmark slots. Pale flags cover the lower courts, checkers mark raised surfaces, and narrow orange apertures light the parapets. The shared castle courtyard and graveyard galleries sit below the table. The four-court full-mechanics Act is the [gameplay review](../experiments/cryptic_castle_texture_refined/README.md).
