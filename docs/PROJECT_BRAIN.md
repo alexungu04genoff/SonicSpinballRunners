@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Crazy Gadget in the isolated Play Act worktree
+
+Crazy Gadget is an opt-in orbital test lab from SA2. Green-lit steel, paired red ramp inserts and red gravity hardware carry Default. Purple shows up on occasional test blocks outside the hull. The authored slots use the same 3 Small, 4 Medium, 3 Big and 3 Landmark pattern as Ice Cap and Aquarium Park. Five alternate atmospheres are selectable by hand. Default alone is enabled for random selection inside the Zone. Crazy Gadget stays outside the five-Zone rotation. [Frames, catalog and Play Act command](crazy-gadget-review/README.md) · [Six-appearance comparison](crazy-gadget-review/atmospheres/README.md)
+
 ## Speed Highway neon and lightweight course searchlights — 2026-12-01
 
 Alex requested stronger Speed Highway neon while keeping other presets isolated, off-screen searchlight sources, visible illumination on the playable floor, warm-yellow contrast and distinct landing spots. Existing window/shutter and thin eave/cornice materials now have optional city-emission roles. Private runtime copies expose the Rooftop-only City neon emission control; zero preserves other presets. Speed Highway remains a disabled draft with cyan trim, warm windows, static yellow searchlights and cooler architecture. No models or textures were added. Radical Highway remains parked.

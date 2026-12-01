@@ -2,6 +2,19 @@ extends RefCounted
 ## Deliberate art-direction vocabulary. This is not a material/property inspector.
 ## Bindings are consumed on atmosphere changes, never by a per-frame traversal.
 const FIELDS := {
+ "crazy_gadget": [
+  ["Lower deck", "gadget_deck"], ["Upper deck", "gadget_upper"],
+  ["Floor sill", "gadget_sill"], ["Raised ledge", "gadget_ledge"],
+  ["Wall panels", "gadget_bulkhead"], ["Structural inserts", "gadget_inserts"],
+  ["Ramp and loop deck", "gadget_tread"], ["Ramp guards and loop trim", "gadget_guard"],
+  ["Mechanical housing tint", "gadget_shell"], ["Gravity machinery", "gadget_gravity"],
+  ["Field energy", "gadget_field"], ["Field emission color", "gadget_field_light"],
+  ["Emitter and well core", "gadget_cell"], ["Core emission color", "gadget_cell_light"],
+  ["Station hull", "gadget_station"], ["Module emission", "gadget_block_glow", "number", 0.0, 1.0, 0.01],
+  ["Red enamel", "gadget_red"], ["Yellow enamel", "gadget_yellow"], ["Blue enamel", "gadget_blue"],
+  ["Green enamel", "gadget_green"], ["Purple enamel", "gadget_purple"],
+  ["Orbital haze", "gadget_haze"], ["Planet limb", "gadget_limb"],
+ ],
  "green_hill": [
   ["Nearby sand", "local_sand"], ["Rock tint", "rock_tint"],
   ["Ocean deep", "ocean_deep"], ["Ocean wave", "ocean_wave"],
@@ -54,6 +67,7 @@ const FIELDS := {
 # the old shader's linear constants; the Lab converts color-picker sRGB once on
 # apply. This avoids changing the authored image when introducing uniforms.
 const SHADERS := {
+ "crazy_gadget_sky": {"orbital_haze":"gadget_haze","limb_color":"gadget_limb"},
  "green_hill_ocean": {"deep_color": "ocean_deep", "wave_color": "ocean_wave", "reflection_color": "ocean_reflection", "sun_color": "ocean_sun", "sun_reflection_strength": "ocean_sun_strength", "sun_reflection_width": "ocean_sun_width", "wave_speed": "ocean_wave_speed"},
  "green_hill_cloud": {"shadow_color": "cloud_shadow", "highlight_color": "cloud_highlight"},
  "rooftop_canal": {"deep_color": "canal_deep", "reflection_color": "canal_reflection"},

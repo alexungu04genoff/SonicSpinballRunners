@@ -71,8 +71,8 @@ func bake(paths: Array) -> void:
  add_child(library)
  library.progress.connect(func(message: String): status.text = message)
  library.prepare(self, paths, false)
- var themes: Array = Registry.IDS.duplicate()
- if "--prototype" in OS.get_cmdline_user_args(): themes = PrototypePlan.Configuration.Profile.theme_ids()
+ var themes: Array = Registry.DEFAULT_IDS.duplicate()
+ if "--prototype" in OS.get_cmdline_user_args(): themes = PrototypePlan.Configuration.Profile.default_themes()
  for argument: String in OS.get_cmdline_user_args():
   if argument.begins_with("--theme="): themes = [argument.trim_prefix("--theme=")]
  progress.max_value = paths.size() * themes.size()

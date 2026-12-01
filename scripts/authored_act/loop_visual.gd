@@ -130,13 +130,17 @@ static func build(table: TablePresentation, parent: Node3D, item: Dictionary) ->
       uv.append(Vector2(length / width, tread_station))
       route_uv.append(Vector2(width_fraction, tread_station / width))
      else:
-      uv.append(Vector2(width_fraction * width, station))
-      route_uv.append(Vector2(width_fraction, station))
+      var tread_station := tread_lengths[i - 1 if j < 2 else i] if material.get_meta("surface_distance_uv", false) else station
+      uv.append(Vector2(width_fraction * width, tread_station))
+      route_uv.append(Vector2(width_fraction, tread_station))
     else:
      var elevation := Vector2(-points[j].z, points[j].y)
      var depths: PackedFloat32Array = previous.depths if j < 2 else current.depths
      var depth := depths[next if j in [1, 2] else side]
-     uv.append(elevation if profile == &"cliff" else Vector2(station, depth))
+     if material.get_meta("loop_strip_uv", false):
+      uv.append(Vector2(station / .48, width_fraction))
+     else:
+      uv.append(elevation if profile == &"cliff" else Vector2(station, depth))
      route_uv.append(elevation)
    quad(surfaces[material], points, normals[side], uv, route_uv)
  var mesh := ArrayMesh.new()
