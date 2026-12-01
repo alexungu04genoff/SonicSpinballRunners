@@ -24,7 +24,8 @@ if ($DefaultSettings) { $DefaultSettings = (Resolve-Path -LiteralPath $DefaultSe
 if ($ReadmePath) { $ReadmePath = (Resolve-Path -LiteralPath $ReadmePath).Path }
 New-Item -ItemType Directory $build, $output | Out-Null
 foreach ($folder in @('assets', 'data', 'scenes', 'scripts', 'experiments', 'tests', 'third_party')) {
-    & robocopy (Join-Path $repo $folder) (Join-Path $build $folder) /E /XD '*.bake' (Join-Path $repo 'experiments\visual_lab\local') /NFL /NDL /NJH /NJS /NP | Out-Null
+    # A PCK has no empty directories. Exclude empty local study folders before baking.
+    & robocopy (Join-Path $repo $folder) (Join-Path $build $folder) /S /XD '*.bake' (Join-Path $repo 'experiments\visual_lab\local') /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Could not snapshot $folder" }
 }
 $project = Get-Content (Join-Path $repo 'project.godot') -Raw

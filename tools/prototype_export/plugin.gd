@@ -17,6 +17,19 @@ class SourceAssets extends EditorExportPlugin:
     if filename.get_extension() in ["glb", "png"]:
      var source := directory.path_join(filename)
      add_file(source, FileAccess.get_file_as_bytes(source), false)
+  preserve_texture_directories("res://assets/textures")
+
+ func preserve_texture_directories(directory: String) -> void:
+  # A bake fingerprints texture directory names, even when only import metadata
+  # remains. The PCK derives its directories from files. Keep the existing sidecars
+  # for removed textures so those directories survive export too.
+  for filename in DirAccess.get_files_at(directory):
+   if filename.ends_with(".import"):
+    var path := directory.path_join(filename)
+    if not FileAccess.file_exists(path.trim_suffix(".import")):
+     add_file(path, FileAccess.get_file_as_bytes(path), false)
+  for child in DirAccess.get_directories_at(directory):
+   preserve_texture_directories(directory.path_join(child))
 
  func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
   # Godot exports imported textures, but bake validation hashes original PNGs.
