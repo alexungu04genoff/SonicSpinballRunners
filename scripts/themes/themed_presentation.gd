@@ -397,7 +397,7 @@ func _paddle(length: float, radius: float, height: float, base: float, mat: Mate
 
 func _prism(points: PackedVector2Array, height: float, side_mat: Material, top_mat: Material) -> ArrayMesh:
  var mesh := super._prism(points, height, side_mat, top_mat)
- if (theme_definition is GreenHillTheme or theme_definition.theme_id in ["casino_night", "aquarium_park", "ice_cap"]) and side_mat == theme_definition.side_material:
+ if (theme_definition is GreenHillTheme or theme_definition.theme_id in ["casino_night", "aquarium_park", "ice_cap", "crisis_city"]) and side_mat == theme_definition.side_material:
   mesh = theme_definition.wrap_wall_mesh(mesh, points)
  # Authored terrain adds its own bands after unioning outlines. Generated wall
  # flipper housings bypass that path and need a cap band on their existing mesh.

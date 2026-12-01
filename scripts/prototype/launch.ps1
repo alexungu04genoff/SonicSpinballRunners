@@ -1,7 +1,8 @@
 [CmdletBinding()]
-param([string]$GodotPath = 'C:\Program Files\Godot\Godot.exe', [switch]$Bake, [string]$Atmosphere = '', [string]$ActPath = '', [string]$Theme = 'green_hill', [string]$RenderingDriver = 'auto', [string]$Renderer = 'auto', [string]$GraphicsProfile = 'auto')
+param([string]$GodotPath = 'C:\Program Files\Godot\Godot.exe', [switch]$Bake, [string]$Atmosphere = '', [string]$ActPath = '', [string]$Theme = 'green_hill', [string]$RenderingDriver = 'auto', [string]$Renderer = 'auto', [string]$GraphicsProfile = 'auto', [int]$Screen = -1)
 $ErrorActionPreference = 'Stop'
 $graphics = & (Join-Path $PSScriptRoot '..\rendering\launch_options.ps1') -Renderer $Renderer -Driver $RenderingDriver -Profile $GraphicsProfile
+if ($Screen -ge 0) { $graphics.Engine = @('--screen', $Screen.ToString()) + $graphics.Engine }
 if ($Atmosphere -and $Atmosphere -notmatch '^[a-z_][a-z0-9_]*:[a-z_][a-z0-9_]*$') { throw 'Atmosphere must be theme_id:variant_id.' }
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 if (-not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) { throw 'Godot 4 was not found. Pass -GodotPath with its executable path.' }
@@ -25,6 +26,8 @@ if ($ActPath) {
     if ($process.ExitCode -ne 0) { throw "Act test exited with code $($process.ExitCode)." }
     return
 }
+$defaultIds = [regex]::Match($registry, '(?m)^const DEFAULT_IDS := \[(.+)\]').Groups[1].Value
+$themes = @([regex]::Matches($defaultIds, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
 if ($acts.Count -lt 3) { throw 'The prototype requires at least three Acts in data\acts\Authored.' }
 $missing = @(foreach ($act in $acts) {
     foreach ($theme in $themes) {

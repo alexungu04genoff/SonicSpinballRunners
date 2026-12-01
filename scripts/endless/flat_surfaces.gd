@@ -7,6 +7,7 @@ var shaders := {}
 var error := ""
 
 func material(source: Material) -> Material:
+ if source.get_meta("preserve_baked_relief", false): return source
  if source is BaseMaterial3D:
   if not source.normal_enabled and not source.heightmap_enabled: return source
   var result: BaseMaterial3D = source.duplicate()

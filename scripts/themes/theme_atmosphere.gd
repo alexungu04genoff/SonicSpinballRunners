@@ -2,6 +2,13 @@ extends RefCounted
 ## Deliberate art-direction vocabulary. This is not a material/property inspector.
 ## Bindings are consumed on atmosphere changes, never by a per-frame traversal.
 const FIELDS := {
+ "crisis_city": [
+  ["Concrete and paint tint", "architecture_tint"], ["Exposed steel tint", "metal_tint"],
+  ["Glass and sign tint", "glass_tint"], ["Fire color", "fire_tint"], ["Skyline and smoke tint", "skyline_tint"],
+  ["Fire intensity", "fire_energy", "number", 0.0, 3.0, 0.01],
+  ["Lower asphalt tint", "asphalt_tint"], ["Upper road tint", "roof_tint"],
+  ["Road paint tint", "marking_tint"], ["Facade tint", "facade_tint"], ["Wreckage tint", "wreck_tint"],
+ ],
  "green_hill": [
   ["Nearby sand", "local_sand"], ["Rock tint", "rock_tint"],
   ["Ocean deep", "ocean_deep"], ["Ocean wave", "ocean_wave"],

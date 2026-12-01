@@ -3,7 +3,7 @@ extends RefCounted
 const VERSION := 1
 const MAX_SEED := 2147483647
 const MAX_DENSITY := 10.0
-const THEMES := ["green_hill", "rooftop_run", "casino_night", "ice_cap"]
+const THEMES := ["green_hill", "rooftop_run", "casino_night", "ice_cap", "crisis_city"]
 const DEFAULTS := {"seed": 0, "density": 2.5}
 
 static func path_for(act_path: String) -> String:
