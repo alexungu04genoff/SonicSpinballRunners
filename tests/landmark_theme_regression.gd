@@ -30,6 +30,7 @@ func collect_bounds(node: Node3D, boxes: Array[AABB], parent := Transform3D.IDEN
 func run() -> void:
  var expected := {"green_hill": ["turf_loop", "rope_bridge", "palm_island"], "rooftop_run": ["clock_tower", "aqueduct", "festival_balloons"], "casino_night": ["jackpot_palace", "star_gateway", "roulette_pavilion"]}
  expected["ice_cap"] = ["glacier_crown", "frozen_bridge", "aurora_basin"]
+ expected["chaos_island"] = ["red_eye_vault", "fractured_gateway", "hot_spring_terrace"]
  expected["aquarium_park"] = ["lantern_palace", "moon_bridge", "jellyfish_rotunda"]
  for id: String in Themes.IDS:
   var p := Presentation.new()

@@ -84,6 +84,8 @@ func run() -> void:
   fixture.game.run_configuration.single_act_use_bakes = true
   check(not FileAccess.file_exists(fixture.session.settings_path), "No player preferences written")
   await fixture.close()
- check(Fixture.Registry.IDS.size() == 5, "Registry retains all five production themes")
+ check(Fixture.Registry.DEFAULT_IDS == ["green_hill", "casino_night", "ice_cap", "rooftop_run", "aquarium_park"], "Default run retains the five base-game themes in order")
+ check(Fixture.Registry.DEFAULT_IDS.all(func(id): return id in Fixture.Registry.IDS), "All five base-game themes remain registered")
+ check("chaos_island" in Fixture.Registry.IDS, "Chaos Island is available for explicit theme selection")
  print("RESULT | Prototype appearance regression | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)

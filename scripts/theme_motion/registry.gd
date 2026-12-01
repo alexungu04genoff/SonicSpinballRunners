@@ -1,6 +1,6 @@
 extends RefCounted
 ## One promotion decision per theme. Diagnostic selection never writes preferences.
-const IDS := preload("res://scripts/themes/theme_roster.gd").IDS
+const IDS := preload("res://scripts/themes/theme_roster.gd").DEFAULT_IDS
 const THEMES := IDS
 const PRODUCTION := {"green_hill":"C", "casino_night":"B", "ice_cap":"C", "rooftop_run":"C", "aquarium_park":"C"}
 const TIERS := ["NATIVE", "STATIC", "SIGNATURE", "FULL"]

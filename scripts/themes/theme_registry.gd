@@ -17,6 +17,8 @@ static func create(theme_id: String) -> RefCounted:
  return theme
 
 static func _create(theme_id: String) -> RefCounted:
+ if theme_id == "chaos_island":
+  return load("res://scripts/themes/chaos_island_theme.gd").new()
  if theme_id == "cryptic_castle":
   return load("res://scripts/themes/cryptic_castle_theme.gd").new()
  if theme_id == "tapestry_heights":
