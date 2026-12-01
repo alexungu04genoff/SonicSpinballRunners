@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENDLESS_PREPARE_SLICE | environment ms=25.855
+ENDLESS_BATCHED | green_hill:0 | Act={ "records_before": 721, "records_after": 660, "source_meshes": 615, "instances": 71, "batches": 13, "removed_nodes": 74 } | theme={ "records_before": 685, "records_after": 525, "source_meshes": 619, "instances": 188, "batches": 35, "removed_nodes": 195 }
+ACT_BAKED | res://data/acts/Authored/RampMania.bake/green_hill.res | jobs=28
+ENDLESS_PREPARED | green_hill:0 | source=offline | ms=11721.149 | GPU warm frames=0 | cached=1 | geometry loaded=0 | geometry generated=28
+ACT_BAKE_COMPLETE | Acts=1 variants=1

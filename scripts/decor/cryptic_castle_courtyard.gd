@@ -117,6 +117,7 @@ func build() -> Node3D:
 	plane.size = Vector2(82,82)
 	var vapor := ShaderMaterial.new()
 	vapor.shader = preload("res://scripts/decor/cryptic_castle_mist.gdshader")
+	vapor.set_meta("atmosphere_hue", "background")
 	plane.material = vapor
 	mist.mesh = plane
 	mist.position = Vector3(0,-7.84,-4)

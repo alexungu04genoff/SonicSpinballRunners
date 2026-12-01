@@ -38,6 +38,16 @@ func _init() -> void:
   mat.albedo_color = Color(entry[1])
   mat.roughness = 0.58 if entry[0] in ["amber","sapphire","tip"] else 0.91
   _finishes[entry[0]] = mat
+ var palette := preload("res://scripts/themes/theme_atmosphere.gd")
+ for id: String in ["bone","lit_bone","11B"]:
+  palette.color(_finishes[id], "fossil_tint", "tint")
+ palette.color(_finishes.sapphire, "exposed_mineral")
+ for id: String in ["stone","rimstone","limestone"]:
+  palette.color(_finishes[id], "archive_stone", "tint")
+ # The painted inclusions and untextured sides share the luminous accent controls.
+ for id: String in ["10A","10B","amber","resin_side"]:
+  _finishes[id].set_meta("atmosphere_hue", "neon")
+  _finishes[id].set_meta("atmosphere_decor_group", "neon")
  for entry: Array in [["strata","3B","b59ba3"],["bench","1A","ac9690"],["sand","1A","a08785"]]:
   var mat: StandardMaterial3D = _finishes[entry[1]].duplicate()
   mat.resource_name = "Amber Archive quarry " + str(entry[0])

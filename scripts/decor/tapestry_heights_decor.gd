@@ -38,6 +38,13 @@ func _init() -> void:
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		finishes[id] = mat
 
+	var palette := preload("res://scripts/themes/theme_atmosphere.gd")
+	for id: String in ["cedar","cut","end","9A","10B"]:
+		palette.color(finishes[id], "workshop_timber", "tint")
+	palette.color(finishes.rope, "workshop_rope", "tint")
+	for id: String in ["teal","violet","rose","gold","linen","5A","11A","12B"]:
+		palette.color(finishes[id], "dyed_cloth", "tint")
+
 func slot_model(_type: String, id: String) -> Node3D:
 	return model(id)
 

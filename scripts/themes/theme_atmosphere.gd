@@ -34,6 +34,22 @@ const FIELDS := {
   ["Sky horizon", "caldera_horizon"], ["Upper sky", "caldera_upper"], ["Cloud banks", "caldera_cloud"],
   ["Eclipse corona", "eclipse", "number", 0.0, 1.0, 0.01],
  ],
+ "cryptic_castle": [
+  ["Masonry tint", "castle_stone"], ["Lantern flame", "castle_lantern"], ["Witchfire", "witchfire"],
+  ["Painted sky ink", "castle_sky_ink"], ["Sky ink strength", "castle_sky_strength", "number", 0.0, 1.0, 0.01],
+ ],
+ "meridian_garden": [
+  ["Clockwork metal tint", "clockwork_tint"], ["Observatory stone tint", "observatory_stone"], ["Flower petals", "flower_petals"],
+ ],
+ "prism_foundry": [
+  ["Cooling glass", "cool_glass"], ["Ribbon glass", "ribbon_glass"], ["Molten glass", "molten_glass"], ["Furnace metal tint", "foundry_metal"],
+ ],
+ "amber_archive": [
+  ["Fossil bone tint", "fossil_tint"], ["Exposed mineral", "exposed_mineral"], ["Archive stone tint", "archive_stone"],
+ ],
+ "tapestry_heights": [
+  ["Workshop timber tint", "workshop_timber"], ["Rope tint", "workshop_rope"], ["Dyed cloth tint", "dyed_cloth"],
+ ],
  "stardust_speedway": [
   ["District window lights", "district_window_light"], ["Viaduct and rooftop trim", "district_trim"],
   ["Lit rooftop grilles", "district_skylights", "number", 0.0, 2.0, 0.05],
@@ -101,6 +117,7 @@ const FIELDS := {
 const SHADERS := {
  "crazy_gadget_sky": {"orbital_haze":"gadget_haze","limb_color":"gadget_limb"},
  "chaos_island_sky": {"horizon_color":"caldera_horizon", "upper_color":"caldera_upper", "cloud_color":"caldera_cloud", "eclipse":"eclipse"},
+ "cryptic_castle_sky": {"ink_color": "castle_sky_ink", "ink_strength": "castle_sky_strength"},
  "green_hill_ocean": {"deep_color": "ocean_deep", "wave_color": "ocean_wave", "reflection_color": "ocean_reflection", "sun_color": "ocean_sun", "sun_reflection_strength": "ocean_sun_strength", "sun_reflection_width": "ocean_sun_width", "wave_speed": "ocean_wave_speed"},
  "green_hill_cloud": {"shadow_color": "cloud_shadow", "highlight_color": "cloud_highlight"},
  "rooftop_canal": {"deep_color": "canal_deep", "reflection_color": "canal_reflection"},

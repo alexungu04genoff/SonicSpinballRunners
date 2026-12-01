@@ -37,6 +37,12 @@ func _init(dial: Texture2D, wood: Texture2D, planting: Texture2D) -> void:
  for key: String in ["fern", "jade", "leaf", "amber","hedge","myrtle","crown_dark","crown_light","flower"]:
   _finishes[key].set_meta("atmosphere_hue", "foliage")
  for key: String in ["park_stone","gravel"]: _finishes[key].set_meta("atmosphere_hue","background")
+ var palette := preload("res://scripts/themes/theme_atmosphere.gd")
+ for id: String in ["bronze","copper","dial"]:
+  palette.color(_finishes[id], "clockwork_tint", "tint")
+ for id: String in ["limestone","ceramic","gravel","park_stone"]:
+  palette.color(_finishes[id], "observatory_stone", "tint")
+ palette.color(_finishes.flower, "flower_petals")
  var pond := ShaderMaterial.new()
  pond.shader = preload("res://scripts/themes/meridian_pond.gdshader")
  pond.set_meta("atmosphere_hue","background")

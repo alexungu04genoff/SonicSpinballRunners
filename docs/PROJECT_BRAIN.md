@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Environment branches consolidated into main — 2026-12-01
+
+The completed Three-Zone integration and Castle/Original Era atmosphere work now share main. The registry has 17 physical Zones and 149 saved appearances, including Defaults. Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park retain the same default rotation. Every saved catalog is retained from its completed source branch, including weights, enabled flags and approved smooth lighting. The shared atmosphere vocabulary keeps both branches' palette and sky bindings. The 25 Castle/Original Era drafts and sixteen Three-Zone alternates remain manual selections pending approval. Existing galleries remain the appearance evidence; this merge does not retune artwork. Authored Acts, their sidecars and the separate Compatibility renderer work are outside this consolidation. [Combined verification and preservation audit](environment-integration-20261201/README.md).
+
 ## Three physical Zones on one integration branch — 2026-12-01
 
 Chaos Island, Crazy Gadget and Crisis City now share `codex/three-zone-integration`, based on the approved smooth-shadow lighting pass. The original branch assets, thirteen-slot decor libraries, scenery, saved appearances and review evidence remain intact. There are 17 registered Zones; the original five still own default rotation. The three new Defaults are enabled, while all sixteen new alternates remain manual selections. Their saved lighting uses smooth cast shadows and native SSAO, retaining the individual light colors, sun directions, palettes and weather. Shared relief metadata and material bindings preserve both the volcanic surfaces and the laboratory/road materials through baking. No Act resources or scenery sidecars were edited. [Integration evidence and verification](zone-integration-20261201/README.md).
@@ -12,6 +16,12 @@ Crazy Gadget is an opt-in orbital test lab from SA2. Green-lit steel, paired red
 ## Smooth shadows on the approved artwork
 
 The December 1 pass tuned 43 looks across 13 Zones on the Atmosphere Review Act. Sunset Hill keeps a long palm shadow, Final Fortress gets weak storm light, and Hydrocity keeps a small contact patch under the gold pillars. The settings live in the individual atmosphere records. The [Zone sheets and settings](lighting-consistency-20261201/README.md) show which looks were reviewed and how their shadows changed.
+
+## Cryptic Castle and Original Era atmosphere drafts
+
+Cryptic Castle, Meridian Garden, Prism Foundry, Amber Archive and Tapestry Heights each have five saved alternates in the Atmosphere Lab and the manual Prototype picker. All 25 are disabled for random rotation pending Alex’s visual review. Each family has 100 proposed weight units, with 40 on the inherited Default. The December 1 completion pass merged main’s standardized lighting Defaults unchanged, authored smooth cast/contact shadows for all 25 drafts, and reduced the brightest floor exposures. The refreshed [comparison gallery](atmosphere-review-original-era/README.md) contains full-resolution review frames, silent motion clips and explicit remaining readability notes. Visual approval is still pending; the proposed weights do not enable rotation.
+
+The castle has separate controls for painted sky ink, masonry, lanterns and witchfire. The Original Zones expose their clockwork and flowers, optical glass and metals, fossil bone and minerals, or timber, rope and cloth. The Neon hue controls also reach the Foundry’s painted glass and the Archive’s fossil-bearing resin, including its cut edges.
 
 ## Cryptic Castle in Play Act
 

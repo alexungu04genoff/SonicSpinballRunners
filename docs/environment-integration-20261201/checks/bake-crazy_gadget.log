@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENDLESS_PREPARE_SLICE | environment ms=40.914
+ENDLESS_BATCHED | crazy_gadget:0 | Act={ "records_before": 586, "records_after": 553, "source_meshes": 487, "instances": 45, "batches": 12, "removed_nodes": 45 } | theme={ "records_before": 96, "records_after": 96, "source_meshes": 0, "instances": 0, "batches": 0, "removed_nodes": 0 }
+ACT_BAKED | res://data/acts/Authored/RampMania.bake/crazy_gadget.res | jobs=19
+ENDLESS_PREPARED | crazy_gadget:0 | source=offline | ms=5905.057 | GPU warm frames=0 | cached=1 | geometry loaded=0 | geometry generated=19
+ACT_BAKE_COMPLETE | Acts=1 variants=1

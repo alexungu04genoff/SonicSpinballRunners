@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENDLESS_PREPARE_SLICE | shared objects ms=22.543
+ENDLESS_PREPARE_SLICE | environment ms=47.437
+ENDLESS_PREPARE_SLICE | background ms=26.272
+ENDLESS_BATCHED | crisis_city:0 | Act={ "records_before": 502, "records_after": 502, "source_meshes": 398, "instances": 0, "batches": 0, "removed_nodes": 0 } | theme={ "records_before": 23, "records_after": 23, "source_meshes": 0, "instances": 0, "batches": 0, "removed_nodes": 0 }
+ACT_BAKED | res://data/acts/Authored/RampMania.bake/crisis_city.res | jobs=19
+ENDLESS_PREPARED | crisis_city:0 | source=offline | ms=4764.916 | GPU warm frames=0 | cached=1 | geometry loaded=0 | geometry generated=19
+ACT_BAKE_COMPLETE | Acts=1 variants=1

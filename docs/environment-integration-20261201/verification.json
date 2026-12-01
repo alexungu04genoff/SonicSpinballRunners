@@ -1,0 +1,260 @@
+{
+  "baseline": "fda213d",
+  "branches": {
+    "codex/three-zone-integration": "606e0f5",
+    "codex/castle-original-era-atmospheres": "c031422"
+  },
+  "godot": "4.7.2",
+  "rendered_regression": "Forward+/D3D12, NVIDIA RTX 4060",
+  "display": {
+    "selected_non_primary": 0,
+    "position": [
+      0,
+      0
+    ],
+    "primary": 1
+  },
+  "isolated_preferences": true,
+  "zones": [
+    {
+      "id": "green_hill",
+      "appearances": 9,
+      "immutable_material_sources": 1124
+    },
+    {
+      "id": "casino_night",
+      "appearances": 11,
+      "immutable_material_sources": 246
+    },
+    {
+      "id": "ice_cap",
+      "appearances": 9,
+      "immutable_material_sources": 143
+    },
+    {
+      "id": "rooftop_run",
+      "appearances": 10,
+      "immutable_material_sources": 173
+    },
+    {
+      "id": "aquarium_park",
+      "appearances": 10,
+      "immutable_material_sources": 154
+    },
+    {
+      "id": "egg_fleet",
+      "appearances": 9,
+      "immutable_material_sources": 149
+    },
+    {
+      "id": "emerald_coast",
+      "appearances": 19,
+      "immutable_material_sources": 191
+    },
+    {
+      "id": "space_colony_ark",
+      "appearances": 17,
+      "immutable_material_sources": 122
+    },
+    {
+      "id": "stardust_speedway",
+      "appearances": 6,
+      "immutable_material_sources": 147
+    },
+    {
+      "id": "meridian_garden",
+      "appearances": 6,
+      "immutable_material_sources": 157
+    },
+    {
+      "id": "prism_foundry",
+      "appearances": 6,
+      "immutable_material_sources": 158
+    },
+    {
+      "id": "amber_archive",
+      "appearances": 6,
+      "immutable_material_sources": 172
+    },
+    {
+      "id": "tapestry_heights",
+      "appearances": 6,
+      "immutable_material_sources": 172
+    },
+    {
+      "id": "cryptic_castle",
+      "appearances": 6,
+      "immutable_material_sources": 175
+    },
+    {
+      "id": "chaos_island",
+      "appearances": 6,
+      "immutable_material_sources": 165
+    },
+    {
+      "id": "crazy_gadget",
+      "appearances": 6,
+      "immutable_material_sources": 149
+    },
+    {
+      "id": "crisis_city",
+      "appearances": 7,
+      "immutable_material_sources": 155
+    }
+  ],
+  "appearances": 149,
+  "screenshots_recaptured": 0,
+  "regressions": [
+    {
+      "name": "atmosphere_variants",
+      "exit_code": 0,
+      "seconds": 10.0,
+      "errors": [],
+      "results": [
+        "ATMOSPHERE_VARIANTS | checks=451 failures=0"
+      ]
+    },
+    {
+      "name": "atmosphere_color_ranges",
+      "exit_code": 0,
+      "seconds": 0.7,
+      "errors": [],
+      "results": [
+        "ATMOSPHERE_COLOR_RANGES | checks=24 failures=0"
+      ]
+    },
+    {
+      "name": "prototype_plan",
+      "exit_code": 0,
+      "seconds": 170.4,
+      "errors": [],
+      "results": [
+        "RESULT | Prototype plan | 77 checks | 0 failures"
+      ]
+    },
+    {
+      "name": "geometry_bake",
+      "exit_code": 0,
+      "seconds": 40.0,
+      "errors": [],
+      "results": [
+        "GEOMETRY_BAKE_REGRESSION | checks=2842 failures=0"
+      ]
+    },
+    {
+      "name": "flat_surfaces",
+      "exit_code": 0,
+      "seconds": 0.7,
+      "errors": [],
+      "results": [
+        "FLAT_SURFACES_REGRESSION | checks=29 failures=0"
+      ]
+    },
+    {
+      "name": "stream_material",
+      "exit_code": 0,
+      "seconds": 38.9,
+      "errors": [],
+      "results": [
+        "RESULT | Stream material staging | 94 checks | 0 failures"
+      ]
+    },
+    {
+      "name": "prototype_disk",
+      "exit_code": 0,
+      "seconds": 36.4,
+      "errors": [],
+      "results": [
+        "RESULT | Prototype appearance regression | 50 checks | 0 failures"
+      ]
+    },
+    {
+      "name": "zone_integration",
+      "exit_code": 0,
+      "seconds": 491.5,
+      "errors": [],
+      "results": [
+        "RESULT | Zone integration | 35413 checks | 0 failures"
+      ]
+    },
+    {
+      "name": "display",
+      "exit_code": 0,
+      "seconds": 6.3,
+      "errors": [],
+      "results": [
+        "INTEGRATION_DISPLAY | 0 | primary=false | position=(0, 0) | size=(1920, 1200)",
+        "INTEGRATION_DISPLAY | 1 | primary=true | position=(1920, 0) | size=(1920, 1200)",
+        "INTEGRATION_WINDOW | 0"
+      ]
+    }
+  ],
+  "fresh_bakes": [
+    {
+      "name": "bake-green_hill",
+      "exit_code": 0,
+      "seconds": 14.9,
+      "errors": [],
+      "results": [
+        "ACT_BAKE_COMPLETE | Acts=1 variants=1"
+      ]
+    },
+    {
+      "name": "bake-crisis_city",
+      "exit_code": 0,
+      "seconds": 7.7,
+      "errors": [],
+      "results": [
+        "ACT_BAKE_COMPLETE | Acts=1 variants=1"
+      ]
+    },
+    {
+      "name": "bake-crazy_gadget",
+      "exit_code": 0,
+      "seconds": 8.8,
+      "errors": [],
+      "results": [
+        "ACT_BAKE_COMPLETE | Acts=1 variants=1"
+      ]
+    },
+    {
+      "name": "bake-cryptic_castle",
+      "exit_code": 0,
+      "seconds": 10.5,
+      "errors": [],
+      "results": [
+        "ACT_BAKE_COMPLETE | Acts=1 variants=1"
+      ]
+    },
+    {
+      "name": "bake-prism_foundry",
+      "exit_code": 0,
+      "seconds": 8.6,
+      "errors": [],
+      "results": [
+        "ACT_BAKE_COMPLETE | Acts=1 variants=1"
+      ]
+    }
+  ],
+  "initial_vulkan_failure": {
+    "name": "zone_integration",
+    "exit_code": 3221225477,
+    "seconds": 24.6,
+    "errors": [
+      "ERROR: Printing last known breadcrumbs in reverse order (last executed first).",
+      "ERROR: Searching last breadcrumb. We've sent up to ID: 0",
+      "ERROR: Last breadcrumb ID found: 0",
+      "ERROR: Last known breadcrumb: BLIT_PASS",
+      "ERROR: Last known breadcrumb: UNKNOWN_BREADCRUMB(0)",
+      "ERROR: Last known breadcrumb: UNKNOWN_BREADCRUMB(0)",
+      "ERROR: Last known breadcrumb: UNKNOWN_BREADCRUMB(0)",
+      "ERROR: Last known breadcrumb: UNKNOWN_BREADCRUMB(0)",
+      "ERROR: Last known breadcrumb: UNKNOWN_BREADCRUMB(0)",
+      "ERROR: Last known breadcrumb: UNKNOWN_BREADCRUMB(0)",
+      "ERROR: Last known breadcrumb: UNKNOWN_BREADCRUMB(0)"
+    ],
+    "results": []
+  },
+  "initial_assertion_correction": "The first new palette assertion stripped the stored palette/ prefix; it was corrected before the final successful run.",
+  "final_failures": 0
+}
