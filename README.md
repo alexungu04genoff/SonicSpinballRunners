@@ -60,7 +60,7 @@ Eight production themes share authored geometry: Green Hill, Chemical Plant, Roo
 
 Use Godot **4.7.2**. Windows launchers, the Godot project and new exports default to Forward+ / Vulkan. Keep authored sources and current art in Git; `.bake` sidecars and `test-results/` are ignored. Re-bake after source, art or pipeline changes. Normal streaming validates existing bakes instead of silently rebuilding them during play.
 
-`tools/export_prototype.ps1 -WindowsTemplate <matching-local-Windows-release-template>` snapshots the working source, imports and bakes it, exports a standalone embedded EXE, verifies packaged resources and creates a ZIP under `test-results/prototype-build/`. It does not download assets or publish a release.
+`tools/export_prototype.ps1 -WindowsTemplate <matching-local-Windows-release-template>` snapshots the source, imports and bakes it, verifies the packaged resources, and creates a Windows ZIP under `test-results/prototype-build/`. Extract the ZIP and open **Sonic Spinball Runners.exe**. **Play Compatibility.cmd** starts the same game with OpenGL and Low power. Keep the executable and its companion PCK together.
 
 Run focused checks with `godot --headless --path . --script res://tests/<test>.gd` after importing the project. Useful checks include profiles/physics, `scorecraft_regression`, `buddy_scoring_regression`, `enemy_regression`, `authored_main_game_regression`, `geometry_bake_regression`, `prototype_plan_regression`, `prototype_setup_regression`, `prototype_archive_regression` and `endless_regression`. Rendered `endless_scene_smoke.gd -- --require-bakes` and `endless_stream_profile.gd` exercise actual graphics and transitions; use the default Forward+ / Vulkan without `--headless`.
 

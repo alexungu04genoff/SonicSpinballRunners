@@ -90,7 +90,17 @@ try {
     $env:APPDATA = $profile
     $env:LOCALAPPDATA = $profile
     $common = @('--headless', '--path', ('"{0}"' -f $build))
-    Invoke-BuildStep 'import' ($common + @('--import'))
+    # Godot loads the project theme before its first import has created the
+    # theme's texture cache. Import with the built-in theme, then load the real
+    # project for the bake, export and package checks.
+    $snapshotProject = Join-Path $build 'project.godot'
+    $importProject = $project -replace '(?m)^theme/custom=[^\r\n]*(?:\r?\n|$)', ''
+    try {
+        [IO.File]::WriteAllText($snapshotProject, $importProject)
+        Invoke-BuildStep 'import' ($common + @('--import'))
+    } finally {
+        [IO.File]::WriteAllText($snapshotProject, $project)
+    }
     # Bake the snapshot itself so artwork and pipeline fingerprints cannot race edits in the checkout.
     $bake = $common + @('res://scenes/act_baker.tscn', '--', '--prototype')
     Invoke-BuildStep 'bake' $bake
@@ -98,6 +108,7 @@ try {
     Invoke-BuildStep 'export' ($common + @('--export-release', 'Prototype', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.exe'))))
     Invoke-BuildStep 'verify-package' @('--headless', '--main-pack', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.pck')), '--script', 'res://tests/prototype_package_regression.gd')
 } finally { $env:APPDATA = $previousAppData; $env:LOCALAPPDATA = $previousLocalAppData }
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'prototype_compatibility.cmd') -Destination (Join-Path $output 'Play Compatibility.cmd')
 if (-not $NoReadme) {
     if (-not $ReadmePath) { $ReadmePath = Join-Path $repo 'docs\PLAYABLE_PROTOTYPE.md' }
     Copy-Item -LiteralPath $ReadmePath -Destination (Join-Path $output 'Read me.md')
