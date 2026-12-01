@@ -26,8 +26,10 @@ uniform sampler2D border_texture : source_color, filter_linear_mipmap_anisotropi
 uniform sampler2D height_texture : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float shell_height=0.01;
 uniform float shell_fraction=0.1;
+uniform bool paved_borders=false;
 %s
 void fragment() {
+ if (paved_borders) discard;
  vec2 uv=vec2(UV.x*1.5,UV.y*0.375);
  float height=clamp((texture(height_texture,uv).r-0.15)/0.65,0.0,1.0);
  ALPHA=step(shell_fraction,height);
@@ -42,6 +44,8 @@ void fragment() {
   material.set_shader_parameter("shell_height",grass_height*fraction)
   material.set_shader_parameter("shell_fraction",fraction)
   material=apply(material,"floor-border","border_texture")
+  preload("res://scripts/themes/theme_atmosphere.gd").tag(material,"paved_borders","paved_borders","direct",{"shader":true})
+  material.set_shader_parameter("paved_borders",false)
   material.set_meta("grass_shell_fraction",fraction)
   shells.append(material)
  special_materials.grass_shells=shells
@@ -125,6 +129,7 @@ func solid_stone(original: StandardMaterial3D, size: Vector3, amount: float) -> 
 render_mode cull_disabled;
 #include "res://scripts/themes/rooftop_normal.gdshaderinc"
 uniform vec4 base_color : source_color = vec4(1.0);
+uniform sampler2D stone_art : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 box_size = vec3(1.0);
 uniform float detail_mix = 1.0;
 uniform float cavity_strength = 0.45;
@@ -135,7 +140,7 @@ void vertex() {
  face_uv=(n.x>0.5 ? p.zy : (n.y>0.5 ? p.xz : p.xy))+vec2(0.5);
 }
 void fragment() {
- ALBEDO=base_color.rgb;
+ ALBEDO=base_color.rgb*texture(stone_art,face_uv).rgb;
  ROUGHNESS=0.88;
  SPECULAR=0.22;
  NORMAL=relief(VERTEX,NORMAL,face_uv,clamp(face_uv,vec2(0.002),vec2(0.998)));
@@ -143,6 +148,7 @@ void fragment() {
 """
  material.shader=shader
  material.set_shader_parameter("base_color",original.albedo_color)
+ material.set_shader_parameter("stone_art",preload("res://scripts/themes/dreamcast_textures.gd").texture("res://assets/textures/shared/stone.png"))
  preload("res://scripts/themes/theme_atmosphere.gd").tag(material, "base_color", "architecture_tint", "tint", {"shader": true})
  material.set_shader_parameter("box_size",size)
  if not textures.has("solid_block"):
@@ -156,12 +162,8 @@ void fragment() {
 
 func texture(id: String, suffix: String) -> Texture2D:
  var key := id + ("_" + suffix if not suffix.is_empty() else "")
- if not OS.has_feature("editor"):
-  return load(ROOT + key + ".png")
  if not textures.has(key):
-  var image := Image.load_from_file(ProjectSettings.globalize_path(ROOT + key + ".png"))
-  image.generate_mipmaps()
-  textures[key] = ImageTexture.create_from_image(image)
+  textures[key] = preload("res://scripts/themes/dreamcast_textures.gd").texture(ROOT + key + ".png")
  return textures[key]
 
 func apply(material: ShaderMaterial, role: String, mapping: String) -> ShaderMaterial:
@@ -209,6 +211,11 @@ vec3 material_properties(vec2 uv, vec2 sample_uv) {
  AO_LIGHT_AFFECT=0.0;
  METALLIC=properties.z*detail_mix;
 """
+ if role == "floor-border" and mapping == "border_texture" and not material.has_meta("grass_shell_fraction") and not code.contains("shell_fraction"):
+  # The existing paving texture replaces only this private variant's grass base.
+  code=code.replace("shader_type spatial;", "shader_type spatial;\nuniform bool paved_borders=false;\nuniform sampler2D paving_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;")
+  code=code.replace("void fragment() {", "void fragment() {\n vec3 border_normal=NORMAL;")
+  assignment+="\n if (paved_borders) { ALBEDO=atmosphere_shift(texture(paving_texture,vec2(UV.x*1.5,UV.y*0.375)).rgb); NORMAL=border_normal; ROUGHNESS=0.88; AO=1.0; METALLIC=0.0; }\n"
  code=code.insert(code.rfind("}"),assignment)
  var shader:=Shader.new()
  shader.code=code
@@ -222,6 +229,10 @@ vec3 material_properties(vec2 uv, vec2 sample_uv) {
  material.set_shader_parameter("roughness_map",texture(IDS[role],"roughness"))
  material.set_shader_parameter("cavity_map",texture(IDS[role],"ao"))
  material.set_shader_parameter("metallic_map",texture(IDS[role],"metallic"))
+ if code.contains("uniform bool paved_borders"):
+  material.set_shader_parameter("paved_borders",false)
+  preload("res://scripts/themes/theme_atmosphere.gd").tag(material,"paved_borders","paved_borders","direct",{"shader":true})
+  if code.contains("uniform sampler2D paving_texture"): material.set_shader_parameter("paving_texture",texture("1A",""))
  material.set_meta("normal_strength",STRENGTH[role])
  material.set_meta("approved_rooftop",true)
  materials.append(material)

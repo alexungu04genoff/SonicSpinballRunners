@@ -223,7 +223,7 @@ func _terrain_ramp(item: Dictionary, path: Dictionary, width: float, peak: float
 func _rail_strip(parent: Node3D, path: Dictionary, width: float, peak: float, edges: Vector2, offsets: Vector2, material: Material, label: String, contour_texture := false) -> void:
  contour_texture = contour_texture or bool(material.get_meta("route_strip_uv",false))
  var tread_stations := PackedFloat32Array()
- if label in ["Deck", "TunnelRoof"] and material.has_meta("playing_card_lane"):
+ if label in ["Deck", "TunnelRoof"] and (material.has_meta("playing_card_lane") or material.get_meta("surface_distance_uv", false)):
   # Printed cards use the length over the crest, including the change in height.
   tread_stations.append(0.0)
   var previous_height := 0.0

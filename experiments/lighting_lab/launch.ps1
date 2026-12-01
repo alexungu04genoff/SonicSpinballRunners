@@ -3,6 +3,9 @@ param(
     [string]$GodotPath,
     [ValidateSet('Forward', 'Mobile', 'Angle')]
     [string]$Renderer = 'Forward',
+    [ValidateSet('auto', 'd3d12', 'vulkan')]
+    [string]$RenderingDriver = 'auto',
+    [int]$Screen = -1,
     # The shared theme registry in the Lab resolves installed stage IDs.
     [ValidatePattern('^[a-z][a-z0-9_]*$')]
     [string]$Theme = 'green_hill',
@@ -28,13 +31,26 @@ if (-not $GodotPath -or -not (Test-Path -LiteralPath $GodotPath -PathType Leaf))
     throw 'Godot was not found. Use -GodotPath with the full path to your Godot 4 executable.'
 }
 $method = @{ Forward = 'forward_plus'; Mobile = 'mobile'; Angle = 'gl_compatibility' }[$Renderer]
-$driver = if ($Renderer -eq 'Angle') { 'opengl3_angle' } else { 'vulkan' }
+$driver = if ($Renderer -eq 'Angle') { 'opengl3_angle' }
+    elseif ($RenderingDriver -ne 'auto') { $RenderingDriver }
+    elseif ($Renderer -eq 'Forward') { 'd3d12' }
+    else { 'vulkan' }
+# Choose the display before Godot creates its first window.
+Add-Type -AssemblyName System.Windows.Forms
+$screens = [System.Windows.Forms.Screen]::AllScreens
+if ($Screen -eq -1) {
+    $Screen = 0
+    for ($index = 0; $index -lt $screens.Count; $index++) {
+        if (-not $screens[$index].Primary) { $Screen = $index; break }
+    }
+}
+if ($Screen -lt 0 -or $Screen -ge $screens.Count) { throw 'Screen must identify an available display.' }
 $logDirectory = Join-Path $repoRoot '.godot'
 New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
-$arguments = @('--path', $repoRoot, '--rendering-method', $method, '--rendering-driver', $driver,
+$arguments = @('--path', $repoRoot, '--screen', [string]$Screen, '--rendering-method', $method, '--rendering-driver', $driver,
     '--log-file', (Join-Path $logDirectory "lighting-lab-$Renderer.log"),
     'res://experiments/lighting_lab/lighting_lab.tscn', '--', "--theme=$Theme", '--act', $Act)
-Write-Host "Lighting Lab - Atmosphere: $Renderer / $Theme. Wheel zoom; middle-drag pan; F6 controls."
+Write-Host "Lighting Lab - Atmosphere: $Renderer / $driver / $Theme. Wheel zoom; middle-drag pan; F6 controls."
 # Keep the Lab window independent of any console window.
 $start = New-Object System.Diagnostics.ProcessStartInfo
 $start.FileName = $GodotPath

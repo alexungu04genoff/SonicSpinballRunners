@@ -1,0 +1,30 @@
+{
+  "phase": 3,
+  "status": "albedos approved and integrated for Act review; subsequent red structural revision awaits live review",
+  "date": "2026-11-28",
+  "previous_vote": "1B 2B 3A 4A 5rework 6A 7rework 8A 9A 10A 11A 12B 13A 14B 15A",
+  "recorded_vote": "1B 2E 3D 4A 5D 6E 7D 8E 9A 10A 11E 12B 13A 14E 15A",
+  "latest_direction": "Alex approved the refined albedos, then requested more red after comparing gameplay references. Patterns stay selected; red structural variants are recorded with the refined assets.",
+  "selected": {
+    "1": {"id": "1B", "albedo": "1B.png"},
+    "2": {"id": "2E", "albedo": "round2/2E.png"},
+    "3": {"id": "3D", "albedo": "round2/3D.png"},
+    "4": {"id": "4A", "albedo": "3A.png"},
+    "5": {"id": "5D", "albedo": "round2/5D.png"},
+    "6": {"id": "6E", "albedo": "round2/6E.png"},
+    "7": {"id": "7D", "albedo": "round2/7D.png"},
+    "8": {"id": "8E", "albedo": "round2/8E.png"},
+    "9": {"id": "9A", "albedo": "9A.png"},
+    "10": {"id": "10A", "albedo": "10A.png"},
+    "11": {"id": "11E", "albedo": "round2/11E.png"},
+    "12": {"id": "12B", "albedo": "12B.png"},
+    "13": {"id": "13A", "albedo": "13A.png"},
+    "14": {"id": "14E", "albedo": "round2/14E.png"},
+    "15": {"id": "15A", "albedo": "15A.png"}
+  },
+  "rework_requested": [],
+  "additional_candidates": "round2/choices.json",
+  "current_production_material": null,
+  "phase_2_started": true,
+  "refined_candidates": "../egg_fleet_texture_refined/materials.json"
+}

@@ -9,12 +9,7 @@ static var textures: Dictionary = {}
 static func texture(id: String) -> Texture2D:
  if id == "1-mixed-floor": return preload("res://assets/textures/dreamcast/aquarium_park/selected/1-mixed-floor.png")
  if not textures.has(id):
-  if OS.has_feature("editor"):
-   var image := Image.load_from_file(DIRECTORY+id+".png")
-   image.generate_mipmaps()
-   textures[id]=ImageTexture.create_from_image(image)
-  else:
-   textures[id]=load(DIRECTORY+id+".png")
+  textures[id] = preload("res://scripts/themes/dreamcast_textures.gd").texture(DIRECTORY + id + ".png")
  return textures[id]
 
 static func surface(id: String, mapping: int, repeat_size: Vector2) -> ShaderMaterial:

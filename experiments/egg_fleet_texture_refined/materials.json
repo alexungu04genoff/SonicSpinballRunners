@@ -1,0 +1,23 @@
+{
+  "phase": 3,
+  "status": "Albedos approved; integrated for Act review. Subsequent red structural variants are recorded in red-structures.json.",
+  "visual_review": "All 15 candidates and repeated previews inspected. No obvious unintended joins in the displayed repeat directions. In-game scale and curved mapping remain pending.",
+  "vote": "1B 2E 3D 4A 5D 6E 7D 8E 9A 10A 11E 12B 13A 14E 15A",
+  "materials": [
+    {"item":1,"id":"1B","role":"Primary playable deck","title":"Interlocking deck modules","size":[512,512],"repeat":[2,2],"note":"Connected tongue joints; low-contrast plate variation. Repeats in both axes."},
+    {"item":2,"id":"2E","role":"Primary deck border","title":"Red clamps on steel trim","size":[512,128],"repeat":[3,1],"note":"Three clamps per tile. Repeat along the strip; clamp across its width."},
+    {"item":3,"id":"3D","role":"Hull walls","title":"Blue armor with safety belt","size":[512,256],"repeat":[2,2],"note":"Three armor bays per tile; deliberate steel crown and horizontal safety belt."},
+    {"item":4,"id":"4A","role":"Hull ledges / transition caps","title":"Original blue armor cap","size":[512,128],"repeat":[3,1],"note":"Keeps first-round 3A armor construction and red lip; separate from the 3D hull belt."},
+    {"item":5,"id":"5D","role":"Upper deck surfaces","title":"Octagonal service hatches","size":[512,512],"repeat":[2,2],"note":"Four complete hatches per tile, with soft gasket joints and restrained hinges."},
+    {"item":6,"id":"6E","role":"Upper deck borders","title":"Red folded channel","size":[512,128],"repeat":[3,1],"note":"Four channel sections per tile; thin steel lip and consistent transverse joints."},
+    {"item":7,"id":"7D","role":"Ramp decks","title":"Chevron expansion plates","size":[256,512],"repeat":[1,2],"note":"Travel runs vertically. V-joints continue across the tile join without diagonal drift."},
+    {"item":8,"id":"8E","role":"Ramp railguards","title":"Solid red bumper rail","size":[512,128],"repeat":[3,1],"note":"Three steel straps per tile. Separate guard artwork, repeating along the route."},
+    {"item":9,"id":"9A","role":"Superstructure / cabin panels","title":"Twin-window command band","size":[512,256],"repeat":[2,1],"note":"Two complete cabin bays per tile; uninterrupted window frames and flat glass color."},
+    {"item":10,"id":"10A","role":"Catwalk / bridge decking","title":"Reinforced solid bridge plates","size":[256,512],"repeat":[1,2],"note":"Travel runs vertically. Three complete plates per tile with continuous red edges."},
+    {"item":11,"id":"11E","role":"Exposed machinery / recesses","title":"Recessed rotor service bay","size":[512,256],"repeat":[2,2],"note":"One six-spoke rotor and one service cassette per module; no baked cavity lighting."},
+    {"item":12,"id":"12B","role":"Turbine / thruster housing","title":"Axial ribbed nozzle sleeve","size":[512,512],"repeat":[2,1],"note":"Four axial ribs per tile; repeats around the housing, with complete red collars."},
+    {"item":13,"id":"13A","role":"Hazard / warning material","title":"Broad diagonal safety bands","size":[512,128],"repeat":[3,1],"note":"Four broad yellow bands per tile. Flat safety paint; horizontal repetition."},
+    {"item":14,"id":"14E","role":"Faction markings","title":"Split fleet roundel","size":[512,512],"repeat":[2,2],"note":"Complete project-authored stencil on hull blue. Repeat shown for edge inspection only."},
+    {"item":15,"id":"15A","role":"Light / emitter housings","title":"Three-lens signal cassette","size":[512,128],"repeat":[3,1],"note":"Three inset lenses inside a complete bezel. Albedo only, without glow or emission."}
+  ]
+}

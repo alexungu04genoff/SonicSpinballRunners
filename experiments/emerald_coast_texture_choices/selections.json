@@ -1,0 +1,24 @@
+{
+  "theme": "emerald_coast",
+  "phase": 2,
+  "status": "Refined albedo candidates ready for visual approval",
+  "selected": {
+    "bottom_floor": "1A",
+    "bottom_floor_border": "2B",
+    "walls": "3A",
+    "wall_caps": "4A",
+    "upper_floor": "5A",
+    "upper_floor_border": "6B",
+    "ramp_deck": "7A",
+    "ramp_railguards": "8A",
+    "facades": "9B",
+    "water": "10A",
+    "vegetation": "11A",
+    "sky": "12A"
+  },
+  "loop": {
+    "outer_top": "5A",
+    "running_surface": "7A",
+    "side_faces": "3A"
+  }
+}

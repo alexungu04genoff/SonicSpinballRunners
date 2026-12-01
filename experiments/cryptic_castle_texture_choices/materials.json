@@ -1,0 +1,15 @@
+[
+  {"id":1, "role":"Lower floor", "a":"Fractured causeway flags", "b":"Coach-yard cobbles", "treatment":"Subtle", "reason":"Shallow joints keep the rolling surface quiet.", "size":[320,320]},
+  {"id":2, "role":"Lower floor border", "a":"Carved wheel frieze", "b":"Iron-cramped kerbstone", "treatment":"Beveled", "reason":"A cut rim or iron cramp catches a thin line of light.", "size":[288,72]},
+  {"id":3, "role":"Wall", "a":"Moss-dark tower ashlar", "b":"Broken plum fieldstone", "treatment":"Hybrid", "reason":"Deep mortar separates broad, flat masonry faces.", "size":[320,224]},
+  {"id":4, "role":"Wall ledge and cap", "a":"Stepped limestone coping", "b":"Sawtooth corbel course", "treatment":"Beveled", "reason":"The projecting stone lip casts a narrow shadow down the wall.", "size":[288,80]},
+  {"id":5, "role":"Upper floor", "a":"Ivory and soot checker", "b":"Spider-seal court", "treatment":"Subtle", "reason":"Polished flags and flush inlay should read as one walking plane.", "size":[320,320]},
+  {"id":6, "role":"Upper floor border", "a":"Pierced diamond gallery", "b":"Ember-slot parapet", "treatment":"Beveled", "reason":"Thick stone frames the small openings under the rim.", "size":[288,72]},
+  {"id":7, "role":"Ramp deck", "a":"Keystone bridge pavers", "b":"Iron-bound drawbridge boards", "treatment":"Hybrid", "reason":"Cross-joints or plank ends reveal the slope at speed.", "size":[224,320]},
+  {"id":8, "role":"Ramp railguard", "a":"Ivory thorn and iron", "b":"Wrought spiderweb panels", "treatment":"Faceted", "reason":"Tapered bars and thorn tips hold their silhouette from above.", "size":[288,112]},
+  {"id":9, "role":"Exterior facade", "a":"Twin arrow-slit gatehouse", "b":"Pointed violet crypt window", "treatment":"Beveled", "reason":"Deep window reveals separate the lit opening from its stone surround.", "size":[256,224]},
+  {"id":10, "role":"Pumpkin gate rind", "a":"Broad burnt-orange ribs", "b":"Iron-bound fluted rind", "treatment":"Faceted", "reason":"Broad changes of plane should carry across the giant pumpkin shell.", "size":[288,160]},
+  {"id":11, "role":"Gravestone relief", "a":"Winged skull tablet", "b":"Spider crest and epitaph", "treatment":"Beveled", "reason":"A shallow relief catches a grazing torchlight on the tablet.", "size":[192,224]},
+  {"id":12, "role":"Spectral flame", "a":"Blue-white wisp", "b":"Split violet witchfire", "treatment":"None", "reason":"The flame reads through its luminous core and uneven silhouette.", "size":[160,192]},
+  {"id":13, "role":"Distant sky", "a":"Firelit crescent over oxblood clouds", "b":"Thin moon above a violet storm", "treatment":"None", "reason":"Layered cloud values give the distant towers a clear silhouette.", "size":[640,256]}
+]

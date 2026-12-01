@@ -19,6 +19,7 @@ func _init() -> void:
  cliff_material.set_shader_parameter("top_height", 0.0)
  floor_border_material = _border_material("floor-border")
  top_border_material = _border_material("top-border")
+ top_border_material.set_meta("atmosphere_city_role", "border_strip")
  floor_border_width = 12.0
  top_border_width = 8.0
  _library = Decor.new(null)
@@ -43,7 +44,7 @@ func _wall_material(name: String) -> ShaderMaterial:
   var shader:=Shader.new()
   shader.code=result.shader.code.replace("vec2(3.4, 1.45)","vec2(1.7, 0.85)")
   result.shader=shader
- result.set_shader_parameter("wall_texture",material_maps.texture("9B", "") if name=="facade" else load(TEXTURES+name+".png"))
+ result.set_shader_parameter("wall_texture",material_maps.texture("9B", "") if name=="facade" else preload("res://scripts/themes/dreamcast_textures.gd").texture(TEXTURES+name+".png"))
  return material_maps.apply(result,name,"wall_texture")
 
 func _border_material(name: String) -> ShaderMaterial:
@@ -52,7 +53,7 @@ func _border_material(name: String) -> ShaderMaterial:
   var shader:=Shader.new()
   shader.code=result.shader.code.replace("fract(UV.x)","fract(UV.x * 1.5)").replace("clamp(UV.y, 0.0, 1.0)","clamp(UV.y, 0.0, 1.0) * 0.375").replace("dFdx(UV)","dFdx(vec2(UV.x * 1.5, UV.y * 0.375))").replace("dFdy(UV)","dFdy(vec2(UV.x * 1.5, UV.y * 0.375))")
   result.shader=shader
- result.set_shader_parameter("border_texture",material_maps.texture("2A", "") if name=="floor-border" else load(TEXTURES+name+".png"))
+ result.set_shader_parameter("border_texture",material_maps.texture("2A", "") if name=="floor-border" else preload("res://scripts/themes/dreamcast_textures.gd").texture(TEXTURES+name+".png"))
  return material_maps.apply(result,name,"border_texture")
 
 func create_decor(_presentation: Node3D) -> RefCounted:
@@ -301,9 +302,10 @@ func terrain_track_style() -> Dictionary:
   preload("res://scripts/atmosphere/surface_controls.gd").prepare(arch)
   _terrain_track = {"profile": &"masonry", "track": tile, "crown": tile,
    "wall": arch, "ramp_wall": side_material,
-   "trim": _library.materials.cream, "support": _library.materials.stone}
+   "trim": _library.city_trim(_library.materials.cream), "support": _library.materials.stone}
  return _terrain_track
 
 func ramp_materials() -> Dictionary:
+ material_maps.guard().set_meta("atmosphere_city_role", "guard_strip")
  return {"deck": _texture_material("ramp", Vector2(1.2, 1.2), false),
   "edge": material_maps.guard(), "support": material(Color("b69b77")), "accent": material(Color("fff0c7")), "fascia": material_maps.guard()}

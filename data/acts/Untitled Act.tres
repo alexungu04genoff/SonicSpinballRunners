@@ -1,36 +1,80 @@
 [gd_resource type="Resource" script_class="ActGeometry" format=3]
 
-[ext_resource type="Script" path="res://scripts/act_editor/act_geometry.gd" id="1_od7do"]
+[ext_resource type="Script" path="res://scripts/act_editor/act_geometry.gd" id="1_bck52"]
 
 [resource]
-script = ExtResource("1_od7do")
-format_version = 17
+script = ExtResource("1_bck52")
+format_version = 19
 library_version = 2
-gameplay_objects = [{
-"object_id": "obj_cd2ae5429216e280e5048f0b",
-"position": Vector2(250, 400),
-"properties": {
-"initial_state": "a",
-"length": PackedByteArray(3, 0, 0, 0, 0, 0, 180, 66),
-"state_a_angle": PackedByteArray(3, 0, 0, 0, 0, 0, 12, 194),
-"state_b_angle": PackedByteArray(3, 0, 0, 0, 0, 0, 12, 66)
-},
-"rotation_degrees": PackedByteArray(3, 0, 0, 0, 0, 0, 0, 0),
-"type": "diverter"
+placements = [{
+"anchor": Vector2i(2, 10),
+"base_size": Vector2i(3, 3),
+"flip_h": false,
+"flip_v": false,
+"offset": PackedByteArray(5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63),
+"quarter_turns": 0,
+"shape_id": "rectangle_3x3",
+"terrain_scale": PackedByteArray(3, 0, 0, 0, 0, 0, 0, 63)
 }, {
-"object_id": "obj_bff199ec934e5ab57af89c8b",
-"position": Vector2(250, 450),
+"anchor": Vector2i(2, 9),
+"base_size": Vector2i(3, 3),
+"flip_h": false,
+"flip_v": false,
+"quarter_turns": 0,
+"shape_id": "rectangle_3x3",
+"terrain_scale": PackedByteArray(3, 0, 0, 0, 0, 0, 0, 63)
+}, {
+"anchor": Vector2i(2, 7),
+"base_size": Vector2i(3, 3),
+"flip_h": false,
+"flip_v": false,
+"offset": PackedByteArray(5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 63),
+"quarter_turns": 0,
+"shape_id": "rectangle_3x3",
+"terrain_scale": PackedByteArray(3, 0, 0, 0, 0, 0, 0, 63)
+}, {
+"anchor": Vector2i(2, 6),
+"base_size": Vector2i(3, 3),
+"flip_h": false,
+"flip_v": false,
+"quarter_turns": 0,
+"shape_id": "rectangle_3x3",
+"terrain_scale": PackedByteArray(3, 0, 0, 0, 0, 0, 0, 63)
+}]
+gameplay_objects = [{
+"object_id": "obj_b4af8fa714c071b93b540175",
+"position": Vector2(137.5, 562.5),
 "properties": {
-"boost_strength": PackedByteArray(3, 0, 0, 0, 0, 0, 175, 67),
-"directional_influence": PackedByteArray(3, 0, 0, 0, 0, 0, 140, 66),
-"speed_cap": PackedByteArray(3, 0, 0, 0, 0, 0, 22, 69),
-"width": PackedByteArray(3, 0, 0, 0, 0, 0, 72, 66)
+"charge_seconds": PackedByteArray(3, 0, 1, 0, 51, 51, 51, 51, 51, 51, 243, 63),
+"feedback_strength": PackedByteArray(3, 0, 0, 0, 0, 0, 128, 63),
+"max_speed": PackedByteArray(3, 0, 0, 0, 0, 0, 205, 67),
+"min_speed": PackedByteArray(3, 0, 0, 0, 0, 0, 160, 66),
+"points": PackedByteArray(35, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 150, 195),
+"presentation": "exposed",
+"resistance": PackedByteArray(3, 0, 0, 0, 0, 0, 92, 66),
+"return_speed": PackedByteArray(3, 0, 0, 0, 0, 0, 150, 67),
+"width": PackedByteArray(3, 0, 0, 0, 0, 0, 32, 66)
 },
 "rotation_degrees": PackedByteArray(3, 0, 0, 0, 0, 0, 0, 0),
-"type": "dash_panel"
+"type": "launch_tube"
+}, {
+"object_id": "obj_7890c3142915d79423bda2d0",
+"position": Vector2(168.22397, 189.6179),
+"properties": {
+"completion_score": PackedByteArray(3, 0, 0, 0, 0, 0, 250, 67),
+"direction": "clockwise",
+"entry_speed": PackedByteArray(3, 0, 0, 0, 0, 0, 112, 67),
+"ring_markers": false,
+"ring_reward": PackedByteArray(3, 0, 0, 0, 0, 0, 64, 64),
+"scale": PackedByteArray(3, 0, 0, 0, 0, 0, 128, 63)
+},
+"rotation_degrees": PackedByteArray(3, 0, 0, 0, 0, 0, 240, 65),
+"type": "sonic_loop"
 }]
-entry_start_x = 4
+entry_start_x = 5
 entry_width = 2
-activation_y = PackedByteArray(3, 0, 0, 0, 0, 128, 9, 68)
-spawn_position = Vector2(250, 450)
-goal_position = Vector2(200, 100)
+exit_start_x = 5
+exit_width = 2
+activation_y = PackedByteArray(3, 0, 0, 0, 0, 192, 15, 68)
+spawn_position = Vector2(137.5, 562.5)
+goal_position = Vector2(312.5, 37.5)

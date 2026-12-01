@@ -6,6 +6,20 @@ Ice Cap uses 1024 × 1024 albedos for its lower snowfield and raised shelf. Brok
 
 These four surfaces showed the greatest magnification in the six-theme floor comparison. Their tile repeats, material response and CRT use the established settings. The artwork is painted offline. Run `experiments/terrain_detail/generate.gd` with Godot’s OpenGL Compatibility renderer after any older texture study that regenerates these four PNGs. The optional `--output=` argument selects a review directory.
 
+## Dreamcast texture direction — 2026-11-28
+
+Alex asked for the Dreamcast look as remembered in play, using Sonic R and Sonic
+Adventure 1/2 as references. Green Hill keeps its original stripes and checks.
+The latest turf trial adds a few folded grass tips at the original 512-pixel
+size. Its checker earth, foliage, ramps and hardware use the original surfaces.
+The other five active environments use the small-texture
+pass, including Ice Cap's white drifts and exposed blue ice, Egg Fleet's panel
+edges and deck treads, and the established masonry and wood motifs.
+
+The original selected/approved images remain available. Their new albedos live in
+`assets/textures/dreamcast/`, authored by the [procedural texture pass](../experiments/dreamcast_texture_pass/README.md).
+This newer direction supersedes earlier decisions to keep the source artwork flat.
+
 ## Current art scope — 2026-11-21
 
 The five base-game stages are Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park. Their [terrain ramps and Loops](LOOP_WORKSHOP.md) carry the local construction into the shot. Casino Night uses printed cards in a pinball cabinet, Ice Cap has an upright crystal face, Rooftop Run has a cut-stone arch, and Aquarium Park has a timber bridge. Earlier comparison sheets below preserve their original roster.

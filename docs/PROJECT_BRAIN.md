@@ -1,5 +1,43 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Cryptic Castle in Play Act
+
+Cryptic Castle is an opt-in *Shadow the Hedgehog* Zone. Its thirteen decor models use the shared Small, Medium, Big and Landmark slots. Pale flags cover the lower courts, checkers mark raised surfaces, and narrow orange apertures light the parapets. The shared castle courtyard and graveyard galleries sit below the table. The four-court full-mechanics Act is the [gameplay review](../experiments/cryptic_castle_texture_refined/README.md).
+
+## Tapestry Heights in Play Act
+
+Tapestry Heights (`tapestry_heights`) is the fourth opt-in Original Zone. The lower court uses cream basketweave with large flower panels distributed across clear patches of floor. The raised terraces use full-color interlocking diamonds on indigo. The treadle loom, shaft-driven sail mill and kite-drying loft give the mountain workshops their silhouettes. The thirteen authored props follow the existing three Small, four Medium, three Big and three Landmark slots. The shared Zone backdrop owns the settlement, bridges, clouds and ridges. Each Act owns its near timber terraces and woven floor layout. [Material and gameplay review](../experiments/tapestry_heights_texture_choices/README.md).
+
+## Amber Archive in Play Act
+
+Amber Archive (`amber_archive`) is an opt-in Original Zone. Its exposed mineral is sapphire blue. Honey amber encloses a dragonfly on the main display and a fern in the open specimen crate. The sixteen approved albedos run through the normal terrain, track and decor paths. The ramp maps both russet runners along its length. Folded red strata, stepped excavation benches and pale archive arcades continue below the table. Thirteen authored props use the existing Small, Medium, Big and Landmark slots. The monolith and rib corridor supply the upright and span roles. [Material and gameplay review](../experiments/amber_archive_texture_choices/README.md).
+
+## Meridian Garden scenery
+
+The botanical observatory has thirteen authored props across Small (3), Medium (4), Big (3) and Landmark (3). Small slots hold individual instruments and plantings. Medium slots include the mechanical hourflower and graduated seedpod cup. The petal waterwheel and root-wrapped pillar give Big slots distinct silhouettes. The armillary pavilion and root sighting arch fill the upright and span Landmark roles. A three-tier seedpod water clock is the third Landmark choice and appears on the outer terraces.
+
+Below the courts, a north–south meridian path connects radial hedge gardens and lily pools. The large armillary stands inside a twelve-mark hour dial. Curved herb borders, stands of tree ferns and the staggered eastern terraces carry the garden into the downstream view.
+
+## Prism Foundry in Play Act
+
+Prism Foundry (`prism_foundry`) is an opt-in Original Zone for material review. The fourteen approved albedos live in `assets/textures/prism_foundry/`. Both wall votes have a place. Dressed-stone arches face the raised courts. Banded kiln brick wraps the furnace housings and lines the ramp banks. Cooling basins, molten crucibles, mounted lenses and crossing glass ribbons carry the four glassworks materials. The current review covers color and UV mapping.
+
+The Foundry has thirteen distinct authored props across Small (3), Medium (4), Big (3) and Landmark (3). The glasshouse with side galleries and the stepped cooling aqueduct fill the shared upright and span roles. The three-stack annealing tower is the third Landmark choice and also appears on the skyline.
+
+The cooling canal divides the furnace quay from the glasshouses and drawing mills. Open crucibles receive glass from the melting vessels. Stepped spillways discharge into the canal, and ribbed glass spans land in copper sockets on either bank. The canal uses the approved cooling-water texture with a slow current.
+
+## Stardust Speedway material review
+
+Stardust Speedway (`stardust_speedway`) has thirteen authored props across Small (3), Medium (4), Big (3) and Landmark (3). The organ spire, octave gantry and shell bandstand fill the Landmark tier. Twin amber street lamps mark the playfield. Beyond them, rooftop projectors sweep the organ district and a continuous viaduct winds between two banks of buildings. The streets and roofs sit below the playfield in a darker palette. The prop sheet and in-game views live under `experiments/stardust_speedway_texture_refined`.
+
+The atmosphere picker offers five manual variants alongside Default. Past pairs green rails with old gold, lit temple windows and fireflies. Present has brass rails, violet city lights and cyan searchlights. Good Future uses lavender steel above a dark emerald city with small green windows. Bad Future uses cool blue steel, red industrial lights and ash. Mania Encore follows Act 2 with green and silver trackwork against bright rose window banks and crimson roofs. The same facade slats and rooftop grilles carry each era's window colors. Each variant uses the same Act geometry.
+
+## Speed Highway blue palette, neon strips and paved borders - 2026-12-01
+
+Alex preferred the earlier blue Speed Highway over the charcoal/warm-city retune. The blue palette is restored with red course walls, warmer yellow window emission and cyan glow on existing upper borders, ramp rails and loop trim. Emission uses narrow UV bands on private material copies; other Rooftop presets remain at zero. No models or textures were added, and searchlight beam/floor balance is preserved.
+
+The Rooftop Palette panel now has a Paved borders material option. Speed Highway enables it to reuse the existing paving texture and discard the grass shells. It defaults off, preserving grass in existing variants and restoring it when switching back. This is a material choice, not a new tint control. The review bake was refreshed. A temporary out-of-range wall saturation rejected the catalog during capture; it is corrected, and the regression now checks the actual project catalog and Speed Highway selection as well as material isolation/reset.
+
 ## Speed Highway neon and lightweight course searchlights — 2026-12-01
 
 Alex requested stronger Speed Highway neon while keeping other presets isolated, off-screen searchlight sources, visible illumination on the playable floor, warm-yellow contrast and distinct landing spots. Existing window/shutter and thin eave/cornice materials now have optional city-emission roles. Private runtime copies expose the Rooftop-only City neon emission control; zero preserves other presets. Speed Highway remains a disabled draft with cyan trim, warm windows, static yellow searchlights and cooler architecture. No models or textures were added. Radical Highway remains parked.
@@ -7,7 +45,6 @@ Alex requested stronger Speed Highway neon while keeping other presets isolated,
 Searchlights reuse the surface-weather depth sample for soft light pools on upward-facing playable surfaces. The separate backdrop camera explicitly excludes these pools. A shared shader layout staggers up to six targets and keeps sources outside the frame; air beams are softer and floor intensity was reduced after Alex's review. Existing hue, saturation, speed, width, reach, sweep and aiming controls remain available. No real-time light nodes, shadow passes, raycasts or per-lamp CPU updates were added. This is simulated screen-space illumination, so beams do not occlude behind walls. Static weather controllers stop processing; White Acropolis retains moving neutral lights.
 
 Native review captures: `speed-balanced-*`, `white-balanced-*`, `rooftop-isolated-*`, `egg-isolated-*`, `ark-isolated-*`. The full-mechanics Rooftop, Ice Cap and Egg Fleet review bakes were refreshed. Searchlight lifecycle/background isolation (20), city-material isolation (17), Rooftop track (12) and variant validation (451) checks pass. Egg Fleet's pre-ARK comparison confirms that only the new ARK section was added; all prior presets are unchanged. Matched ABBA samples with moving lights on an RTX 4060, Forward+/D3D12, 768×480 world rendering and the production retro stack added one draw call and about 0.05 ms measured GPU time; render CPU samples varied with background load and showed no consistent increase. These paused-gameplay measurements are not a low-end hardware guarantee. Report: `test-results/atmosphere-showcase/searchlight-cost.json`.
-
 
 ## Wing Fortress daylight, Final Fortress cloud depth and rounded cloud patches — 2026-11-30
 
@@ -148,6 +185,21 @@ The surface pass uses scene depth. The air pass sits before the CRT. The
 usual variant and Play Prototype snapshot carry the slider values. Thunder
 is a single flash followed by a short original rumble. See [the Lab guide](LIGHTING_LAB.md#weather).
 
+## Dreamcast texture memory — 2026-11-28
+
+Alex wants the game to look like the Dreamcast he remembers, with Sonic R and
+Sonic Adventure 1/2 as the main surface-art references. Bigger images are not the
+goal. Green Hill went back to its original stripes after the first two grass
+studies. Alex asked to retry with less noise. The current trial adds a few
+folded grass tips to the two original turf patterns. Checker earth and prop
+finishes still use the originals. The other five active environments use the
+small-texture pass, with wood grain, varied masonry, fractured ice and stamped
+metal. Their props and hardware also get modest material texture.
+The original selected images, geometry, atmosphere and CRT stay intact. The new
+set is separate and repeatably authored from our own artwork; commercial images
+remain ignored references. Existing baked Acts need an intentional rebake to
+embed the new images. [Source and workflow](../experiments/dreamcast_texture_pass/README.md).
+
 ## Big decor in the Act editor — 2026-11-28
 
 The old Large button is now **Big**. Its palms, signs, trees and architecture have their own silhouettes at table scale. The separate Landmark button still places the zone's upright, span or circular landmark. The editor measures the same models Play Act places, including hand-set scale and yaw.
@@ -157,6 +209,23 @@ The old Large button is now **Big**. Its palms, signs, trees and architecture ha
 The local Sonic Runners atlases now supply the title art, character faces, buttons, Ring counter, Special gauge and pause icon. Prototype shows its three Adventure Buddy choices together and keeps the table visible when paused. Endless, the Act editor and the labs share the control theme. [Screenshots and art sources](runners-ui/README.md).
 
 Run setup now puts the whole playable roster on screen. Picking a face shows the runner's full portrait and equipped type action. The same runner appears on Results. Nine portraits come from the Runners character-selection pack. Sage gets a still from her Frontiers model in the project's flight study. The HUD uses the original Runners score digits and shows the matching Speed, Fly or Power badge beside the Special gauge.
+
+## Egg Fleet albedo review — 2026-11-28
+
+Alex approved the 15 selected albedos, then asked for more red after seeing the
+first live pass. Egg Fleet now uses the real theme registry and Prototype Act
+player, with gray main decks, blue lower hulls and red raised structures. Its
+patterns are original procedural artwork inspired by Sonic Heroes. Relief stays
+off; the five canonical default pools remain unchanged. Alex approved the prop
+concept sheet, so Egg Fleet now has collisionless engine pods, cannon mounts,
+bridge towers, fins, lamps and mechanical fish-shaped ships. Existing Act slots
+carry the props; the Acts and physics stay untouched. The first live review made
+the side space feel empty, so escorts now flank each Act with larger carriers
+behind them. Alex then asked for a denser background: the distant formation now
+has 30 ships, including staggered supporting rows at two depths. D3D12 runs the visual
+review after Vulkan crashed. The expanded fleet now appears beside the deck in
+the live Wide Pinball review; Alex still judges density and readability in motion.
+[Bindings and current limits](EGG_FLEET_MATERIALS.md).
 
 The five base-game Default atmospheres now have their own light, haze, cast shadows and SSAO. Green Hill gets sun after a coastal shower, Casino gets rose marquees, Ice Cap gets an aurora, Rooftop gets a low apricot sun and Aquarium gets lanterns over jade water. Pick **Default** in Atmosphere Lab to see the same look used by Prototype and Endless. [Lighting directions](ATMOSPHERE_VARIANTS.md#five-base-game-defaults--2026-11-28)
 

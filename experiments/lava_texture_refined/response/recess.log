@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 616.64 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+LAVA_ROCK_MESH | 1C | rocks=64 | triangles=1887
+LAVA_RESPONSE | 1C | structural normal and roughness; albedo unchanged
+LAVA_RESPONSE | 2A | structural normal and roughness; albedo unchanged
+LAVA_RESPONSE | 3B | structural normal and roughness; albedo unchanged
+LAVA_ROCK_MESH | 5B | rocks=7 | triangles=213
+LAVA_RESPONSE | 5B | structural normal and roughness; albedo unchanged
+LAVA_RESPONSE | 6B | structural normal and roughness; albedo unchanged
+LAVA_RESPONSE | 7A | structural normal and roughness; albedo unchanged
+LAVA_RESPONSE | 8B | structural normal and roughness; albedo unchanged
+LAVA_RESPONSE | 9B | structural normal and roughness; albedo unchanged

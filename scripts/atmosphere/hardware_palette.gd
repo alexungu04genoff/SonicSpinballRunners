@@ -10,10 +10,13 @@ const DEFAULTS := {
 
 static func material(p: Node, key: String, color: Color, glow := 0.0, animated := false) -> StandardMaterial3D:
  var cache: Dictionary = p.get_meta("hardware_palette_materials", {})
- var id := str(p.call("_pinball_theme_id")) + "/" + key + "/" + color.to_html() + "/" + str(glow)
+ var theme_id := str(p.call("_pinball_theme_id"))
+ var id := theme_id + "/" + key + "/" + color.to_html() + "/" + str(glow)
  if not animated and cache.has(id): return cache[id]
  var result: StandardMaterial3D = p.call("material", color, glow)
  Palette.color(result, key)
+ if theme_id != "green_hill" and not animated and glow <= 0.0:
+  preload("res://scripts/themes/dreamcast_textures.gd").detail(result, "metal" if "frame" in key or "chassis" in key or "base" in key else "enamel")
  if not animated:
   cache[id] = result
   p.set_meta("hardware_palette_materials", cache)

@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 616.64 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+COPPER_REVIEW | {"maps":["albedo"],"mean_srgb_signal_after":0.391611296647481,"mean_srgb_signal_before":0.404778300774803,"new_albedo":"5B","phase":2,"production_integration":false,"proposal":"Muted reddish-brown timber with a slight plum undertone","restored_wall":"res://experiments/lava_texture_refined/3B.png","retained_facade":"res://experiments/lava_texture_refined/warm_revision/9B.png","retained_floor":"res://experiments/lava_texture_refined/balanced_revision/1C.png","timber_scale":0.96}

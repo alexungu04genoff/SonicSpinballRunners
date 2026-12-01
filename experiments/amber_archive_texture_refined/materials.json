@@ -1,0 +1,18 @@
+[
+    {"id":"1A","name":"Offset sandstone flags","width":512,"height":512,"repeat":"xy"},
+    {"id":"2B","name":"Oxide lozenge curb","width":512,"height":96,"repeat":"x"},
+    {"id":"3B","name":"Folded sediment bands","width":512,"height":256,"repeat":"xy"},
+    {"id":"4B","name":"Pale keys in red coping","width":512,"height":96,"repeat":"x"},
+    {"id":"5B","name":"Clipped flags with clay corners","width":512,"height":512,"repeat":"xy"},
+    {"id":"6B","name":"Oxide band with ivory ties","width":512,"height":96,"repeat":"x"},
+    {"id":"7B","name":"Sandstone with russet runners","width":512,"height":512,"repeat":"y"},
+    {"id":"8A","name":"Bound timber with pale pegs","width":512,"height":112,"repeat":"x"},
+    {"id":"9A","name":"Recessed archive arcade","width":512,"height":288,"repeat":"x"},
+    {"id":"10A","name":"Dragonfly in honey amber","width":512,"height":512,"repeat":"module"},
+    {"id":"10B","name":"Fern in honey amber · alternate","width":512,"height":512,"repeat":"module"},
+    {"id":"11B","name":"Cut fossil ivory","width":256,"height":256,"repeat":"module"},
+    {"id":"12A","name":"Sawn survey beams","width":512,"height":256,"repeat":"xy"},
+    {"id":"13A","name":"Ammonite on madder cloth","width":256,"height":320,"repeat":"module"},
+    {"id":"14A","name":"Low cycad fans","width":512,"height":256,"repeat":"x"},
+    {"id":"15A","name":"Tall split sapphire prisms","width":512,"height":320,"repeat":"x"}
+]

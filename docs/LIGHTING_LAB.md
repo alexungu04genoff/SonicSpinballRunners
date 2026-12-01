@@ -13,6 +13,12 @@ The Scenery tab also offers 5.00 Frequent, 7.50 Very frequent, and 10.00 Maximum
 
 Show the current native in-game screenshot before every visual revision, then show an updated screenshot after the change. For each new theme variant, include an original-game reference screenshot and a native in-game screenshot directly in the review conversation. Include these for Default atmospheres when relevant. Use the full-mechanics review Act and existing editor controls; reuse existing models and textures.
 
+The Windows launcher starts Forward+ with D3D12 and selects the non-primary display.
+This avoids the NVIDIA Vulkan device-loss crash observed during Lab startup.
+Use `Lighting Lab.cmd -RenderingDriver vulkan` for an explicit Vulkan session.
+`-Screen <index>` overrides display selection. Play Prototype carries the active
+D3D12/Vulkan driver and display into its preview process.
+
 ## Weather
 
 Open **Weather** for any theme. Each effect has a strength slider and an expandable settings panel.

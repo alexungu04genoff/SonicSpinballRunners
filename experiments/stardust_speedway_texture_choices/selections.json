@@ -1,0 +1,14 @@
+[
+  {"id":"1A", "name":"Indigo plates with brass keys", "size":[512,512], "repeat":[3,2]},
+  {"id":"2A", "name":"Slotted brass curb", "size":[512,80], "repeat":[3,1]},
+  {"id":"3A", "name":"Brass return pipes", "size":[512,192], "repeat":[2,1]},
+  {"id":"4A", "name":"Saddle-clamped brass coping", "size":[512,80], "repeat":[3,1]},
+  {"id":"5B", "name":"Violet service hatch", "size":[512,512], "repeat":[3,2]},
+  {"id":"6A", "name":"Ivory keys under a brass lip", "size":[512,80], "repeat":[3,1]},
+  {"id":"7B", "name":"Green cross-tread plates", "size":[512,512], "repeat":[3,1]},
+  {"id":"8A", "name":"Brass tube with silver sleeves", "size":[512,80], "repeat":[3,1]},
+  {"id":"9B", "name":"Stacked lilac ribbon windows", "size":[512,224], "repeat":[2,1]},
+  {"id":"10B", "name":"Twin ribbed amber lanterns", "size":[256,64], "repeat":[2,1]},
+  {"id":"11A", "name":"Stepped organ pipes", "size":[512,192], "repeat":[2,1]},
+  {"id":"12A", "name":"Stars above an indigo viaduct", "size":[768,256], "repeat":[2,1]}
+]

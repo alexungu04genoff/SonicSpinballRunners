@@ -1,0 +1,16 @@
+[
+  {"id":"1A","name":"Flax basketweave and loom flower","size":[512,512],"repeat":"floor"},
+  {"id":"2A","name":"Crimson stepped-diamond band","size":[512,96],"repeat":"x"},
+  {"id":"3A","name":"Cedar bays with hanging cloth","size":[512,256],"repeat":"x"},
+  {"id":"4B","name":"Crimson cross hitch on split timber","size":[512,96],"repeat":"x"},
+  {"id":"5A","name":"Full-color diamonds on heather indigo","size":[512,512],"repeat":"xy"},
+  {"id":"6B","name":"Paired shuttles on indigo","size":[512,96],"repeat":"x"},
+  {"id":"7A","name":"Violet medallion runner","size":[384,512],"repeat":"y"},
+  {"id":"8A","name":"Timber with braided handrope","size":[512,128],"repeat":"x"},
+  {"id":"9A","name":"Open loom bay with warp and roller","size":[512,320],"repeat":"x"},
+  {"id":"10B","name":"Pegged scarf joints","size":[512,256],"repeat":"xy"},
+  {"id":"11A","name":"Cross-wound madder yarn","size":[512,256],"repeat":"xy"},
+  {"id":"12B","name":"Kite diamond on cream sailcloth","size":[384,384],"repeat":"module"},
+  {"id":"13A","name":"Tilted slate shelves","size":[512,256],"repeat":"xy"},
+  {"id":"14A","name":"Alpine saxifrage on moss cushions","size":[512,256],"repeat":"xy"}
+]

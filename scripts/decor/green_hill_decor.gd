@@ -115,6 +115,11 @@ func _turf_loop(root: Node3D, apron_reach := 1.52) -> void:
  var turf := SurfaceTool.new()
  soil.begin(Mesh.PRIMITIVE_TRIANGLES)
  turf.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var skin := loop_materials()
+ var crown := turf
+ if skin.has("upper_crown"):
+  crown = SurfaceTool.new()
+  crown.begin(Mesh.PRIMITIVE_TRIANGLES)
  var inner := PackedVector3Array()
  var outer := PackedVector3Array()
  var distances := PackedFloat32Array([0.0])
@@ -149,7 +154,7 @@ func _turf_loop(root: Node3D, apron_reach := 1.52) -> void:
   # Coarse upper chords can be almost horizontal even at a 45-degree radial
   # sample; the vertical cliff projection is undefined on those faces.
   var exterior_normal := Vector3(0, 0, -1).cross(c - d).normalized()
-  var top: SurfaceTool = turf if exterior_normal.y > 0.72 else soil
+  var top: SurfaceTool = crown if exterior_normal.y > 0.72 else soil
   _quad(top, d + across, c + across, c - across, d - across)
  # Tangent entry and exit aprons taper into the ground, without a raised end
  # cap or a vertical grass sliver at the island surface.
@@ -171,9 +176,10 @@ func _turf_loop(root: Node3D, apron_reach := 1.52) -> void:
     soil.set_uv(Vector2(vertex.x, vertex.y))
     soil.add_vertex(vertex)
   _quad(soil, at - across + down, tip - across, tip + across, at + across + down, end > 0)
- var skin := loop_materials()
  presentation.mesh_node(soil.commit(), skin.wall, Vector3.ZERO, root).name = "CheckerCliff"
  presentation.mesh_node(turf.commit(), skin.track, Vector3.ZERO, root).name = "ContinuousTurfTrack"
+ if crown != turf:
+  presentation.mesh_node(crown.commit(), skin.upper_crown, Vector3.ZERO, root).name = "LoopCrown"
 
 func loop_materials() -> Dictionary:
  if _loop_soil == null:

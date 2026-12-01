@@ -118,10 +118,16 @@ func build_authored(runtime: Dictionary, bounds: Rect2, cell_size: float) -> voi
    _add_border(ribbon, [], minf(theme_definition.top_border_width, cell_size * 0.01), RAIL_HEIGHT + RAIL_CAP_HEIGHT, theme_definition.top_border_material, rail, "TopSurfaceBorder")
  _add_border(authored_floor_outline, floor_obstacles, theme_definition.floor_border_width, 0.0, theme_definition.floor_border_material, floor_root, "FloorPathBorder")
  preload("res://scripts/authored_act/terrain_clearance.gd").apply(terrain_root, runtime.mechanics.items, preload("res://scripts/act_dimensions.gd").BALL_RADIUS_CELLS * cell_size, SCALE)
- TerrainFacade.consolidate(floor_root, terrain_root, authored_floor_outline, wall_side)
+ _consolidate_facade(floor_root, wall_side)
  preload("res://scripts/rendering/terrain_faces.gd").prepare(self, scenery_root)
  _finish_terrain_skin()
  _build_authored_decor(runtime, cell_size)
+
+func _consolidate_facade(floor_root: Node3D, wall_side: Material) -> void:
+ TerrainFacade.consolidate(floor_root, terrain_root, authored_floor_outline, wall_side)
+ if theme_definition.has_method("wrap_facade_mesh"):
+  var facade: MeshInstance3D = floor_root.get_node("CheckerCliff")
+  facade.mesh = theme_definition.wrap_facade_mesh(facade.mesh, authored_floor_outline)
 
 func _build_authored_decor(runtime: Dictionary, cell_size: float) -> void:
  if decor_skin == null: decor_skin = theme_definition.create_decor(self)
@@ -278,7 +284,7 @@ func _make_land(outline: PackedVector2Array, depth: float, parent: Node3D, top_h
  surface.set_material(_cliff)
  var distance := 0.0
  var green_hill_distances := PackedFloat32Array()
- if theme_definition is GreenHillTheme or theme_definition.theme_id == "casino_night":
+ if theme_definition.has_method("wall_distances"):
   green_hill_distances = theme_definition.wall_distances(points)
  for i: int in points.size():
   var a := map_point(points[i], top_height)
@@ -366,7 +372,7 @@ func loop_materials() -> Dictionary:
 func terrain_ramp_materials() -> Dictionary:
  if decor_skin != null and decor_skin.has_method("loop_materials"): return super.terrain_ramp_materials()
  var style: Dictionary = theme_definition.terrain_track_style()
- return {"profile": style.profile, "deck": style.track, "trim": style.trim,
+ return {"profile": style.profile, "deck": style.track, "trim": style.get("ramp_trim", style.trim),
   "wall": style.get("ramp_wall", style.wall), "support": style.get("support", style.wall)}
 
 func ramp_materials() -> Dictionary:
@@ -397,7 +403,7 @@ func _paddle(length: float, radius: float, height: float, base: float, mat: Mate
 
 func _prism(points: PackedVector2Array, height: float, side_mat: Material, top_mat: Material) -> ArrayMesh:
  var mesh := super._prism(points, height, side_mat, top_mat)
- if (theme_definition is GreenHillTheme or theme_definition.theme_id in ["casino_night", "aquarium_park", "ice_cap"]) and side_mat == theme_definition.side_material:
+ if theme_definition.has_method("wrap_wall_mesh") and side_mat == theme_definition.side_material:
   mesh = theme_definition.wrap_wall_mesh(mesh, points)
  # Authored terrain adds its own bands after unioning outlines. Generated wall
  # flipper housings bypass that path and need a cap band on their existing mesh.

@@ -6,9 +6,7 @@ static var textures: Dictionary = {}
 
 static func texture(id: String) -> Texture2D:
  if not textures.has(id):
-  var image := Image.load_from_file(DIRECTORY + id + ".png")
-  image.generate_mipmaps()
-  textures[id] = ImageTexture.create_from_image(image)
+  textures[id] = preload("res://scripts/themes/dreamcast_textures.gd").texture(DIRECTORY + id + ".png")
  return textures[id]
 
 static func surface(id: String, mapping: int, repeat_size: Vector2) -> ShaderMaterial:

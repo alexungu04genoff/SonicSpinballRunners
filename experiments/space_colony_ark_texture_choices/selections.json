@@ -1,0 +1,22 @@
+{
+  "theme": "space_colony_ark",
+  "phase": 2,
+  "status": "Refined albedos and atmosphere studies ready for visual approval",
+  "albedos": "../space_colony_ark_texture_refined/albedos",
+  "atmosphere_presets": "../../data/atmospheres/space_colony_ark.cfg",
+  "date": "2026-11-28",
+  "selected": {
+    "bottom_floor": "1A",
+    "bottom_floor_border": "2A",
+    "walls": "3A",
+    "wall_caps": "4A",
+    "upper_floor": "5A",
+    "upper_floor_border": "6A",
+    "ramp_deck": "7B",
+    "ramp_railguards": "8B",
+    "facades": "9A",
+    "asteroid_rock": "10B",
+    "earth_and_starfield": "11B"
+  },
+  "vote_note": "The upper-floor entry was written as 5A9 and recorded as 5A. The separate facade entry was 9A."
+}

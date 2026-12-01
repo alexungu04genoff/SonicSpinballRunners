@@ -1,0 +1,14 @@
+[
+    {"id": "1B", "name": "Fan-cut limestone", "width": 512, "height": 512, "repeat": "xy"},
+    {"id": "2B", "name": "Glazed irrigation curb", "width": 512, "height": 96, "repeat": "x"},
+    {"id": "3A", "name": "Hour stones IX–XII", "width": 512, "height": 192, "repeat": "x"},
+    {"id": "4A", "name": "Patinated copper drip lip", "width": 512, "height": 80, "repeat": "x"},
+    {"id": "5A", "name": "Sage terrace with leaf inlays", "width": 512, "height": 512, "repeat": "xy"},
+    {"id": "6A", "name": "Linked bronze leaf hands", "width": 512, "height": 96, "repeat": "x"},
+    {"id": "7A", "name": "Celadon deck with copper runners", "width": 512, "height": 256, "repeat": "x"},
+    {"id": "8B", "name": "Strapped verdigris railguard", "width": 512, "height": 96, "repeat": "x"},
+    {"id": "9A", "name": "Armillary arcade", "width": 512, "height": 256, "repeat": "x"},
+    {"id": "10A", "name": "Calibrated leaf-hand dial", "width": 256, "height": 256, "repeat": "xy"},
+    {"id": "11B", "name": "Russet bark with branch eyes", "width": 512, "height": 512, "repeat": "xy"},
+    {"id": "12B", "name": "Amber spires over fern fans", "width": 512, "height": 512, "repeat": "xy"}
+]

@@ -1,0 +1,16 @@
+[
+  {"id":"1B",  "name":"Octagonal kiln pavers",             "width":512, "height":512, "repeat":"xy"},
+  {"id":"2A",  "name":"Aqua enamel with copper clasps",    "width":512, "height":96,  "repeat":"x"},
+  {"id":"3A",  "name":"Dressed-stone arches",              "width":512, "height":240, "repeat":"x"},
+  {"id":"3B",  "name":"Banded kiln brick",                 "width":512, "height":240, "repeat":"x"},
+  {"id":"4A",  "name":"Rolled copper nosing",              "width":512, "height":80,  "repeat":"x"},
+  {"id":"5A",  "name":"Frosted lozenge glass",             "width":512, "height":512, "repeat":"xy"},
+  {"id":"6B",  "name":"Amber and amethyst lozenges",       "width":512, "height":96,  "repeat":"x"},
+  {"id":"7A",  "name":"Violet glass with brass runners",   "width":512, "height":320, "repeat":"x"},
+  {"id":"8B",  "name":"Blue conduit with saddle clamps",   "width":512, "height":112, "repeat":"x"},
+  {"id":"9A",  "name":"Leaded glasshouse lancets",         "width":512, "height":256, "repeat":"x"},
+  {"id":"10B", "name":"Caustics in a still pool",          "width":512, "height":512, "repeat":"xy"},
+  {"id":"11A", "name":"Crown-glass bull’s-eye",            "width":384, "height":256, "repeat":"x"},
+  {"id":"12A", "name":"Crossing drawn-glass ribbons",      "width":512, "height":176, "repeat":"x"},
+  {"id":"13A", "name":"Furnace draw with hot threads",     "width":512, "height":512, "repeat":"xy"}
+]

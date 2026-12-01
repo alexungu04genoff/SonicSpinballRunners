@@ -10,6 +10,7 @@ static func material(source: Material, top_height: float, trim: Material = null)
  var code: String = source.shader.code
  if code.contains("uniform float top_height"):
   result.set_shader_parameter("top_height", top_height)
+ if source.get_meta("contour_facade", false): return result
  if code.contains("uniform int mapping") and code.contains("varying vec3 world_normal"):
   # Facades cannot use a private contour chart, even when an art variant does.
   result.set_shader_parameter("mapping", 1)

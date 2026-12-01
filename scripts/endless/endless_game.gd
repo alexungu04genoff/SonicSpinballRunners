@@ -524,10 +524,10 @@ func _ensure_background(entry: Dictionary) -> void:
  _composite_view.add_child(backdrop)
  _composite_view.move_child(backdrop, _foreground_container.get_index())
  backdrop.configure(self, entry, library)
- var backdrop_nodes: Array[Node] = []
+ var nodes: Array[Node] = []
  backgrounds[entry.zone] = {"root": backdrop.scenery, "layer": backdrop, "theme": entry.theme,
   "entrance_y": float(entry.offset.y) + library.documents[entry.id].terrain_bounds().size.y,
-  "recipe": library.backgrounds[entry.theme], "nodes": backdrop_nodes, "index": 0, "warm_until": -1, "ready": false}
+  "recipe": library.backgrounds[entry.theme], "nodes": nodes, "index": 0, "warm_until": -1, "ready": false}
 
 func _step_background() -> bool:
  var started_at := Time.get_ticks_usec()

@@ -8,16 +8,20 @@ const ICE_EDGE := [Vector2(-1.18, -1.1), Vector2(-1.26, -0.51), Vector2(-1.10, 0
  Vector2(-0.80, 1.00), Vector2(-0.31, 1.22), Vector2(0.38, 1.14), Vector2(0.77, 1.09),
  Vector2(1.17, 0.56), Vector2(1.22, -0.42), Vector2(1.32, -1.10)]
 const TIES := [PI * 0.375, PI, TAU - PI * 0.375]
+const COAST_EDGE := [Vector2(-1.53,-1.16),Vector2(-1.44,-.58),Vector2(-1.22,.22),
+ Vector2(-1.07,.79),Vector2(-.85,1.15),Vector2(-.34,1.33),Vector2(.28,1.38),
+ Vector2(.76,1.18),Vector2(1.09,.69),Vector2(1.20,-.07),Vector2(1.54,-1.16)]
 
 static func thickness_ratio(profile: StringName, angle: float) -> float:
  match profile:
   &"cabinet": return 0.12
   &"bridge": return 0.10
   &"masonry": return 0.22
-  &"glacier":
+  &"glacier", &"sea_arch":
+   var outline := COAST_EDGE if profile == &"sea_arch" else ICE_EDGE
    var direction := Vector2(sin(angle), -cos(angle))
-   for edge in ICE_EDGE.size():
-    var intersection: Variant = Geometry2D.segment_intersects_segment(Vector2.ZERO, direction * 2.0, ICE_EDGE[edge], ICE_EDGE[(edge + 1) % ICE_EDGE.size()])
+   for edge in outline.size():
+    var intersection: Variant = Geometry2D.segment_intersects_segment(Vector2.ZERO, direction * 2.0, outline[edge], outline[(edge + 1) % outline.size()])
     if intersection != null: return Vector2(intersection).length() - 1.0
  # The turf landmark has a nearly square outside and a circular bore.
  var outer_radius := pow((absf(sin(angle)) / 1.07) ** 6 + absf(cos(angle)) ** 6, -1.0 / 6.0)
@@ -40,7 +44,7 @@ static func section(distance: float, clockwise: bool, size: float, ball_radius: 
  outer_right.y = maxf(-0.45, outer_right.y)
  var points := PackedVector3Array([inner_left, inner_right, outer_right, outer_left])
  var depths := PackedFloat32Array([0, 0, 1, 1])
- if profile != &"cliff":
+ if profile not in [&"cliff",&"sea_arch"]:
   # The slim lip sits alongside the tread; its width does not grow with the cliff.
   var lip := minf(0.42, (2.4 if profile == &"glacier" else 1.7) * size / thickness)
   points = PackedVector3Array([inner_left, inner_right, inner_right.lerp(outer_right, lip), outer_right, outer_left, inner_left.lerp(outer_left, lip)])
@@ -104,9 +108,11 @@ static func build(table: TablePresentation, parent: Node3D, item: Dictionary) ->
    if absf(a - mid_angle) < half_angle:
     wall = skin.get("accent", skin.trim) if profile == &"bridge" else skin.trim
     crown = wall
+  if -inward.y > 0.7:
+   crown = skin.get("upper_crown", crown)
   var materials := [skin.track, wall, crown if -inward.y > 0.7 else wall, wall]
   var normals := [inward, across, -inward, -across]
-  if profile != &"cliff":
+  if profile not in [&"cliff",&"sea_arch"]:
    materials = [skin.track, skin.trim, wall, crown, wall, skin.trim]
    normals = [inward, across, across, -inward, -across, -across]
   for side in materials.size():
@@ -130,13 +136,14 @@ static func build(table: TablePresentation, parent: Node3D, item: Dictionary) ->
       uv.append(Vector2(length / width, tread_station))
       route_uv.append(Vector2(width_fraction, tread_station / width))
      else:
-      uv.append(Vector2(width_fraction * width, station))
-      route_uv.append(Vector2(width_fraction, station))
+      var tread_station := tread_lengths[i - 1 if j < 2 else i] if material.get_meta("surface_distance_uv", false) else station
+      uv.append(Vector2(width_fraction * width, tread_station))
+      route_uv.append(Vector2(width_fraction, tread_station))
     else:
      var elevation := Vector2(-points[j].z, points[j].y)
      var depths: PackedFloat32Array = previous.depths if j < 2 else current.depths
      var depth := depths[next if j in [1, 2] else side]
-     uv.append(elevation if profile == &"cliff" else Vector2(station, depth))
+     uv.append(Vector2(station, width_fraction) if material.get_meta("full_width_strip_uv", false) else (elevation if profile == &"cliff" else Vector2(station, depth)))
      route_uv.append(elevation)
    quad(surfaces[material], points, normals[side], uv, route_uv)
  var mesh := ArrayMesh.new()

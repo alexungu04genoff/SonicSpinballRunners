@@ -1,0 +1,74 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060
+
+ENDLESS_PREPARE_SLICE | shared objects ms=24.186
+ENDLESS_PREPARE_SLICE | shared objects ms=21.571
+ENDLESS_PREPARE_SLICE | shared objects ms=21.435
+ENDLESS_PREPARE_SLICE | shared objects ms=24.302
+ENDLESS_PREPARE_SLICE | shared objects ms=25.739
+ENDLESS_PREPARE_SLICE | shared objects ms=41.412
+ENDLESS_PREPARE_SLICE | shared objects ms=22.303
+ENDLESS_PREPARE_SLICE | shared objects ms=24.752
+ENDLESS_PREPARE_SLICE | shared objects ms=24.082
+ENDLESS_PREPARE_SLICE | shared objects ms=21.957
+ENDLESS_PREPARE_SLICE | decor ms=32.585
+ENDLESS_PREPARE_SLICE | environment ms=80.259
+ENDLESS_PREPARE_SLICE | background ms=28.891
+ENDLESS_BATCHED | lava_reef:0 | Act={ "records_before": 647, "records_after": 498, "source_meshes": 539, "instances": 173, "batches": 24, "removed_nodes": 173 } | theme={ "records_before": 26, "records_after": 26, "source_meshes": 3, "instances": 0, "batches": 0, "removed_nodes": 0 }
+ACT_BAKED | res://data/acts/Authored/First Try Smooth Decor.bake/lava_reef.res | jobs=11
+ENDLESS_PREPARED | lava_reef:0 | source=offline | ms=8141.741 | GPU warm frames=0 | cached=1 | geometry loaded=0 | geometry generated=11
+ENDLESS_PREPARE_SLICE | shared objects ms=55.122
+ENDLESS_PREPARE_SLICE | shared objects ms=22.065
+ENDLESS_PREPARE_SLICE | shared objects ms=21.846
+ENDLESS_PREPARE_SLICE | shared objects ms=22.305
+ENDLESS_PREPARE_SLICE | shared objects ms=23.264
+ENDLESS_PREPARE_SLICE | shared objects ms=26.66
+ENDLESS_PREPARE_SLICE | shared objects ms=49.286
+ENDLESS_PREPARE_SLICE | shared objects ms=51.96
+ENDLESS_PREPARE_SLICE | shared objects ms=21.132
+ENDLESS_PREPARE_SLICE | shared objects ms=20.647
+ENDLESS_PREPARE_SLICE | shared objects ms=28.165
+ENDLESS_PREPARE_SLICE | environment ms=40.07
+ENDLESS_BATCHED | lava_reef:1 | Act={ "records_before": 487, "records_after": 487, "source_meshes": 403, "instances": 0, "batches": 0, "removed_nodes": 0 } | theme={ "records_before": 26, "records_after": 26, "source_meshes": 3, "instances": 0, "batches": 0, "removed_nodes": 0 }
+ACT_BAKED | res://data/acts/Authored/RampMania.bake/lava_reef.res | jobs=19
+ENDLESS_PREPARED | lava_reef:1 | source=offline | ms=5758.129 | GPU warm frames=0 | cached=2 | geometry loaded=0 | geometry generated=19
+ENDLESS_PREPARE_SLICE | shared objects ms=38.388
+ENDLESS_PREPARE_SLICE | shared objects ms=21.798
+ENDLESS_PREPARE_SLICE | shared objects ms=21.874
+ENDLESS_PREPARE_SLICE | shared objects ms=24.824
+ENDLESS_PREPARE_SLICE | shared objects ms=23.028
+ENDLESS_PREPARE_SLICE | shared objects ms=32.951
+ENDLESS_PREPARE_SLICE | shared objects ms=38.151
+ENDLESS_PREPARE_SLICE | shared objects ms=25.997
+ENDLESS_PREPARE_SLICE | decor ms=32.546
+ENDLESS_PREPARE_SLICE | environment ms=126.858
+ENDLESS_BATCHED | lava_reef:2 | Act={ "records_before": 956, "records_after": 624, "source_meshes": 797, "instances": 370, "batches": 38, "removed_nodes": 370 } | theme={ "records_before": 26, "records_after": 26, "source_meshes": 3, "instances": 0, "batches": 0, "removed_nodes": 0 }
+ACT_BAKED | res://data/acts/Authored/Reverse C Spring.bake/lava_reef.res | jobs=7
+ENDLESS_PREPARED | lava_reef:2 | source=offline | ms=7632.563 | GPU warm frames=0 | cached=3 | geometry loaded=0 | geometry generated=7
+ENDLESS_PREPARE_SLICE | shared objects ms=52.54
+ENDLESS_PREPARE_SLICE | shared objects ms=25.805
+ENDLESS_PREPARE_SLICE | shared objects ms=22.513
+ENDLESS_PREPARE_SLICE | shared objects ms=24.991
+ENDLESS_PREPARE_SLICE | shared objects ms=25.813
+ENDLESS_PREPARE_SLICE | shared objects ms=49.731
+ENDLESS_PREPARE_SLICE | shared objects ms=51.313
+ENDLESS_PREPARE_SLICE | shared objects ms=23.453
+ENDLESS_PREPARE_SLICE | shared objects ms=37.84
+ENDLESS_PREPARE_SLICE | environment ms=137.237
+ENDLESS_BATCHED | lava_reef:3 | Act={ "records_before": 1252, "records_after": 883, "source_meshes": 1047, "instances": 411, "batches": 42, "removed_nodes": 411 } | theme={ "records_before": 26, "records_after": 26, "source_meshes": 3, "instances": 0, "batches": 0, "removed_nodes": 0 }
+ACT_BAKED | res://data/acts/Authored/Secret Entry.bake/lava_reef.res | jobs=11
+ENDLESS_PREPARED | lava_reef:3 | source=offline | ms=11549.854 | GPU warm frames=0 | cached=4 | geometry loaded=0 | geometry generated=11
+ENDLESS_PREPARE_SLICE | shared objects ms=53.132
+ENDLESS_PREPARE_SLICE | shared objects ms=23.601
+ENDLESS_PREPARE_SLICE | shared objects ms=24.418
+ENDLESS_PREPARE_SLICE | shared objects ms=25.409
+ENDLESS_PREPARE_SLICE | shared objects ms=28.988
+ENDLESS_PREPARE_SLICE | shared objects ms=23.981
+ENDLESS_PREPARE_SLICE | shared objects ms=20.719
+ENDLESS_PREPARE_SLICE | shared objects ms=56.522
+ENDLESS_PREPARE_SLICE | shared objects ms=21.816
+ENDLESS_PREPARE_SLICE | environment ms=130.042
+ENDLESS_BATCHED | lava_reef:4 | Act={ "records_before": 931, "records_after": 631, "source_meshes": 777, "instances": 339, "batches": 39, "removed_nodes": 339 } | theme={ "records_before": 26, "records_after": 26, "source_meshes": 3, "instances": 0, "batches": 0, "removed_nodes": 0 }
+ACT_BAKED | res://data/acts/Authored/SpringUp.bake/lava_reef.res | jobs=9
+ENDLESS_PREPARED | lava_reef:4 | source=offline | ms=8729.339 | GPU warm frames=0 | cached=5 | geometry loaded=0 | geometry generated=9
+ACT_BAKE_COMPLETE | Acts=5 variants=5

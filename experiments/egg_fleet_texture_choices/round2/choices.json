@@ -1,0 +1,152 @@
+{
+  "phase": 1,
+  "round": 2,
+  "status": "awaiting additional selections",
+  "generation_passes": {
+    "9E": 2,
+    "13D": 2,
+    "14D": 2,
+    "14E": 2,
+    "all_other_candidates": 1
+  },
+  "recorded_selections": "../selections.json",
+  "current_material": "N/A",
+  "production_integration": false,
+  "items": [
+    {
+      "id": 1,
+      "role": "Primary playable deck",
+      "D": "Paired plates + center spine",
+      "E": "Broad checker deck panels",
+      "future_treatment": "Beveled",
+      "physical_reason": "Shallow structural seams keep the broad running faces calm.",
+      "reference_vocabulary": "Path / plate / checktile: long deck bands or large alternating steel panels."
+    },
+    {
+      "id": 2,
+      "role": "Primary deck border",
+      "D": "Orange toothed fascia",
+      "E": "Red clamps on steel trim",
+      "future_treatment": "Beveled",
+      "physical_reason": "Folded fascia teeth and clamp edges describe a substantial deck rim.",
+      "reference_vocabulary": "Orangerim / redrim / belt: shared rim-and-clamp construction."
+    },
+    {
+      "id": 3,
+      "role": "Hull walls",
+      "D": "Blue armor + safety belt",
+      "E": "Red fin-root armor",
+      "future_treatment": "Hybrid",
+      "physical_reason": "Large armor joints and shallow gill recesses give the hull readable mass.",
+      "reference_vocabulary": "Bluemetal / yellowstripe / redmetal: broad ship belts versus segmented fin-root plates."
+    },
+    {
+      "id": 4,
+      "role": "Hull ledges / transition caps",
+      "D": "Steel shoulder collars",
+      "E": "Rounded blue knuckle plates",
+      "future_treatment": "Subtle",
+      "physical_reason": "Cap joints should wrap structural shoulders without deep cuts across the bevel.",
+      "reference_vocabulary": "Bluerim / steeltube: steel collars or linked armor shoulders, distinct from upper trim."
+    },
+    {
+      "id": 5,
+      "role": "Upper deck surfaces",
+      "D": "Octagonal service hatches",
+      "E": "Broad-grate service panels",
+      "future_treatment": "Beveled",
+      "physical_reason": "Large hatch lips or broad grate bars identify constructed elevated platforms.",
+      "reference_vocabulary": "Plate / cannonspot / bigbridgebars: access panels or coarse service grates."
+    },
+    {
+      "id": 6,
+      "role": "Upper deck borders",
+      "D": "Steel comb-edge trim",
+      "E": "Red folded channel",
+      "future_treatment": "Subtle",
+      "physical_reason": "Small folded edges need less relief than full hull shoulders or guard rails.",
+      "reference_vocabulary": "Bluerim / redrim: linked steel tabs or a continuous folded metal channel."
+    },
+    {
+      "id": 7,
+      "role": "Ramp decks",
+      "D": "Chevron expansion plates",
+      "E": "Linked crosswise treads",
+      "future_treatment": "Subtle",
+      "physical_reason": "Shallow V-joints or broad tread seams should follow the ramp's travel direction.",
+      "reference_vocabulary": "Path / bigbridgebars: chevron joints versus linked transverse panels; travel is vertical."
+    },
+    {
+      "id": 8,
+      "role": "Ramp railguards",
+      "D": "Orange louver guard",
+      "E": "Solid red bumper rail",
+      "future_treatment": "Faceted",
+      "physical_reason": "Wide louvers or thick bumper rails need clear structural edges, not fine noise.",
+      "reference_vocabulary": "Orangerim / redrim: slotted fascia or a closed, clamped guard; separate from the ramp deck."
+    },
+    {
+      "id": 9,
+      "role": "Superstructure / cabin panels",
+      "D": "Continuous bridge glazing",
+      "E": "Red shuttered cabin",
+      "future_treatment": "Hybrid",
+      "physical_reason": "Smooth glazing or broad shutters sit within a few solid housing modules.",
+      "reference_vocabulary": "Bigwindow / cabinwall / shutter1: long command glazing versus ventilated red panels."
+    },
+    {
+      "id": 10,
+      "role": "Catwalk / bridge decking",
+      "D": "Center walk + side grates",
+      "E": "Cross-braced solid plates",
+      "future_treatment": "Beveled",
+      "physical_reason": "Broad bars or plate braces establish walkway construction without a tiny grid.",
+      "reference_vocabulary": "Bigbridgebars / bridge: a calm central lane or large cross-braced modules; travel is vertical."
+    },
+    {
+      "id": 11,
+      "role": "Exposed machinery / recesses",
+      "D": "Twin conduits + saddles",
+      "E": "Recessed rotor service bay",
+      "future_treatment": "Faceted",
+      "physical_reason": "Large pipe saddles or one broad rotor provide depth inside machinery recesses.",
+      "reference_vocabulary": "Innermech / steeltube / enginewheel: a few large components, without miniature greebles."
+    },
+    {
+      "id": 12,
+      "role": "Turbine / thruster housing",
+      "D": "Vented painted shroud",
+      "E": "Ringed nozzle barrel",
+      "future_treatment": "Faceted",
+      "physical_reason": "Painted shroud segments and exposed barrel collars need different relief directions.",
+      "reference_vocabulary": "Bluemetal / redrim / steeltube: vented casing versus broad circumferential rings."
+    },
+    {
+      "id": 13,
+      "role": "Hazard / warning material",
+      "D": "Triangle warning stations",
+      "E": "Broken safety-lane bands",
+      "future_treatment": "None",
+      "physical_reason": "Warning symbols and lane bands are flat paint on the structural material.",
+      "reference_vocabulary": "Belt / yellowstripe: discrete caution symbols or segmented edge markings, used selectively."
+    },
+    {
+      "id": 14,
+      "role": "Faction markings",
+      "D": "Angular manta crest",
+      "E": "Split fleet roundel",
+      "future_treatment": "None",
+      "physical_reason": "Faction symbols are large flat stencils, independent of hull surface relief.",
+      "reference_vocabulary": "Emblem / discemblem: original aquatic-mechanical insignia, not copies of either bitmap."
+    },
+    {
+      "id": 15,
+      "role": "Light / emitter housings",
+      "D": "Single amber capsule",
+      "E": "Stacked signal pods",
+      "future_treatment": "Hybrid",
+      "physical_reason": "Solid bezels surround smooth lenses; later emission should remain localized.",
+      "reference_vocabulary": "Light / orangerim vocabulary: one recessed lamp or three stacked signals; albedo only."
+    }
+  ]
+}

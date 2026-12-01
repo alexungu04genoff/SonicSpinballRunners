@@ -14,7 +14,8 @@ static func material(theme: String, surface: String) -> ShaderMaterial:
  var folder := "res://assets/textures/" + theme + "/" + surface
  for map: String in ["albedo", "emission", "surface"]:
   var suffix := "" if map == "albedo" else "-" + map
-  result.set_shader_parameter(map + "_texture", load(folder + suffix + ".png"))
+  var path := folder + suffix + ".png"
+  result.set_shader_parameter(map + "_texture", preload("res://scripts/themes/dreamcast_textures.gd").texture(path) if map == "albedo" else load(path))
  var mode := 0
  var repeat_size: Vector2 = layout.floor
  if surface in ["wall", "facade"]:

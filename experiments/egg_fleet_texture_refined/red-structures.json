@@ -1,0 +1,9 @@
+{
+  "status": "Requested color revision implemented; live visual review pending",
+  "direction": "More red structural areas, following Sonic Heroes Egg Fleet gameplay references. Retain the gray main deck and blue lower hull.",
+  "materials": [
+    {"id":"3D-red","role":"Raised walls and ramp banks","title":"Red armor with safety belt","repeat":[2,2],"note":"Red structural variant of 3D. The large lower hull keeps the approved blue 3D artwork.","footer":"Selected pattern retained · original blue artwork preserved · albedo only"},
+    {"id":"4A-red","role":"Hull caps and loop shoulders","title":"Red armor cap","repeat":[3,1],"note":"Broad red cap faces replace blue cap faces; the selected panel shapes remain unchanged.","footer":"Selected pattern retained · original blue artwork preserved · albedo only"},
+    {"id":"5D-red","role":"Upper deck surfaces","title":"Gray service hatches in red surrounds","repeat":[2,2],"note":"Neutral gray hatch faces remain readable, with red painted metal between the modules.","footer":"Selected pattern retained · original gray artwork preserved · albedo only"}
+  ]
+}

@@ -1,0 +1,669 @@
+[
+  {
+    "theme": "green_hill",
+    "source": "green_hill/selected/10A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 9
+  },
+  {
+    "theme": "green_hill",
+    "source": "green_hill/selected/11B.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 2
+  },
+  {
+    "theme": "green_hill",
+    "source": "green_hill/selected/1A.png",
+    "size": [
+      512,
+      512
+    ],
+    "kind": 15
+  },
+  {
+    "theme": "green_hill",
+    "source": "green_hill/selected/2B.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 0,
+    "variant": 1
+  },
+  {
+    "theme": "green_hill",
+    "source": "green_hill/selected/3A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 1
+  },
+  {
+    "theme": "green_hill",
+    "source": "green_hill/selected/4B.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 0,
+    "variant": 1
+  },
+  {
+    "theme": "green_hill",
+    "source": "green_hill/selected/5B.png",
+    "size": [
+      512,
+      512
+    ],
+    "kind": 15
+  },
+  {
+    "theme": "green_hill",
+    "source": "green_hill/selected/6B.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 0,
+    "variant": 1
+  },
+  {
+    "theme": "green_hill",
+    "source": "green_hill/selected/8B.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 3
+  },
+  {
+    "theme": "green_hill",
+    "source": "green_hill/ramp.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 3
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/floor.png",
+    "size": [
+      512,
+      512
+    ],
+    "kind": 5
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/selected/10B.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 5
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/selected/2A.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/selected/3A.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 5
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/selected/4B.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/selected/5A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 5
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/selected/6B.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/selected/8B.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/selected/9A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "casino_night",
+    "source": "casino_night/selected/FourAces.png",
+    "size": [
+      512,
+      180
+    ],
+    "kind": 12
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/11A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 9
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/12B.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 8
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/1A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 6
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/2B.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 7
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/3A.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 7
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/5A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 6
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/6A.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 7
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/7B.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 7
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/8A.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 7
+  },
+  {
+    "theme": "ice_cap",
+    "source": "ice_cap/selected/9A.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 7
+  },
+  {
+    "theme": "rooftop_run",
+    "source": "rooftop_run/approved/1A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 2
+  },
+  {
+    "theme": "rooftop_run",
+    "source": "rooftop_run/approved/2A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 0,
+    "variant": 1
+  },
+  {
+    "theme": "rooftop_run",
+    "source": "rooftop_run/approved/5A.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 10
+  },
+  {
+    "theme": "rooftop_run",
+    "source": "rooftop_run/approved/7B.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 10
+  },
+  {
+    "theme": "rooftop_run",
+    "source": "rooftop_run/approved/8B.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 2
+  },
+  {
+    "theme": "rooftop_run",
+    "source": "rooftop_run/approved/9B.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 11
+  },
+  {
+    "theme": "rooftop_run",
+    "source": "rooftop_run/approved/foliage.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 9
+  },
+  {
+    "theme": "rooftop_run",
+    "source": "rooftop_run/wall.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 2
+  },
+  {
+    "theme": "rooftop_run",
+    "source": "rooftop_run/top-border.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 2
+  },
+  {
+    "theme": "aquarium_park",
+    "source": "aquarium_park/selected/1-mixed-floor.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 2
+  },
+  {
+    "theme": "aquarium_park",
+    "source": "aquarium_park/selected/2A-red-gold-studs.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 5
+  },
+  {
+    "theme": "aquarium_park",
+    "source": "aquarium_park/selected/3B.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 3
+  },
+  {
+    "theme": "aquarium_park",
+    "source": "aquarium_park/selected/4B.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 3
+  },
+  {
+    "theme": "aquarium_park",
+    "source": "aquarium_park/selected/5A-red.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 10
+  },
+  {
+    "theme": "aquarium_park",
+    "source": "aquarium_park/selected/6A-red.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 10
+  },
+  {
+    "theme": "aquarium_park",
+    "source": "aquarium_park/selected/7B.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 2
+  },
+  {
+    "theme": "aquarium_park",
+    "source": "aquarium_park/selected/8A.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 5
+  },
+  {
+    "theme": "aquarium_park",
+    "source": "aquarium_park/selected/9A.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 13
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/10A.png",
+    "size": [
+      128,
+      256
+    ],
+    "kind": 4,
+    "variant": 1
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/11E.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/12B.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/13A.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/14E.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/15A.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/1B.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 4,
+    "variant": 1
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/2E.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/3D-red.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/3D.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/4A-red.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/4A.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/5D-red.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/5D.png",
+    "size": [
+      256,
+      256
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/6E.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/7D.png",
+    "size": [
+      128,
+      256
+    ],
+    "kind": 4,
+    "variant": 1
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/8E.png",
+    "size": [
+      256,
+      64
+    ],
+    "kind": 4
+  },
+  {
+    "theme": "egg_fleet",
+    "source": "egg_fleet/selected/9A.png",
+    "size": [
+      256,
+      128
+    ],
+    "kind": 11
+  },
+  {
+    "theme": "shared",
+    "source": "green_hill/selected/1A.png",
+    "output": "shared/stone.png",
+    "size": [
+      128,
+      128
+    ],
+    "kind": 2,
+    "neutral": true
+  },
+  {
+    "theme": "shared",
+    "source": "green_hill/selected/1A.png",
+    "output": "shared/wood.png",
+    "size": [
+      128,
+      128
+    ],
+    "kind": 3,
+    "neutral": true
+  },
+  {
+    "theme": "shared",
+    "source": "green_hill/selected/1A.png",
+    "output": "shared/metal.png",
+    "size": [
+      128,
+      128
+    ],
+    "kind": 4,
+    "neutral": true
+  },
+  {
+    "theme": "shared",
+    "source": "green_hill/selected/1A.png",
+    "output": "shared/enamel.png",
+    "size": [
+      128,
+      128
+    ],
+    "kind": 5,
+    "neutral": true
+  },
+  {
+    "theme": "shared",
+    "source": "green_hill/selected/1A.png",
+    "output": "shared/frost.png",
+    "size": [
+      128,
+      128
+    ],
+    "kind": 7,
+    "neutral": true
+  },
+  {
+    "theme": "shared",
+    "source": "green_hill/selected/1A.png",
+    "output": "shared/foliage.png",
+    "size": [
+      128,
+      128
+    ],
+    "kind": 9,
+    "neutral": true
+  }
+]

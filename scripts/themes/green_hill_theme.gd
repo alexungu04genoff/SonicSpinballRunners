@@ -27,6 +27,8 @@ func _init() -> void:
  top_border_width = 3.0
 
 func _selected_texture(id: String) -> Texture2D:
+ if id in ["1A", "5B"]:
+  return preload("res://scripts/themes/dreamcast_textures.gd").texture(SELECTED + id + ".png")
  if _selected_textures.has(id): return _selected_textures[id]
  var texture: Texture2D
  if OS.has_feature("editor"):

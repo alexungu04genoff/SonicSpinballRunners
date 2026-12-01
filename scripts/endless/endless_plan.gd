@@ -30,7 +30,7 @@ func shuffled(values: Array) -> Array:
 
 func next_zone(documents: Array) -> Array[Dictionary]:
  if themes.is_empty():
-  themes = shuffled(Registry.IDS)
+  themes = shuffled(Registry.DEFAULT_IDS)
   if themes.back() == previous_theme:
    var swap: Variant = themes[0]
    themes[0] = themes[-1]

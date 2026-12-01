@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060
+
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | lava_reef | nodes=40 | instantiate_ms=99.79 | graphics_ms=4185.267 | retire_ms=2.8
+ENDLESS_DISK_WARM | lava_reef | nodes=26 | instantiate_ms=7.952 | graphics_ms=24.653 | retire_ms=0.914
+ENDLESS_DISK_WARM | lava_reef | nodes=487 | instantiate_ms=254.048 | graphics_ms=151.24 | retire_ms=31.683
+ENDLESS_PREPARED | lava_reef:0 | source=disk | ms=5927.35 | GPU warm frames=19 | cached=1 | geometry loaded=19 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=Switch Court — Open the Sky Lane
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ENDLESS_SLOW_FRAME | zone=1 ms=591.511 build_ms=0.023 | theme prefetch=
+ENDLESS_SLOW_FRAME | zone=1 ms=1305.949 build_ms=0.017 | theme prefetch=
+LAVA_CANONICAL | loaded textures=24 | bound materials=26 | controls/defaults verified | disk only

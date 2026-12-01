@@ -1,0 +1,162 @@
+{
+  "phase": 1,
+  "status": "awaiting selections",
+  "generation_passes": {
+    "1B": 2,
+    "all_other_source_swatches": 1
+  },
+  "current_egg_fleet_materials": false,
+  "production_integration": false,
+  "items": [
+    {
+      "id": 1,
+      "role": "Primary playable deck",
+      "source_family": 1,
+      "A": "Staggered armor plates",
+      "B": "Interlocking deck modules",
+      "future_treatment": "Beveled",
+      "physical_reason": "Shallow plate joints define construction while broad faces stay calm.",
+      "note": "Shared deck family; travel runs vertically on this sheet."
+    },
+    {
+      "id": 2,
+      "role": "Primary deck border",
+      "source_family": 2,
+      "A": "Red beam + sparse yellow tabs",
+      "B": "Orange socketed coupling",
+      "future_treatment": "Beveled",
+      "physical_reason": "Solid rail edges need restrained relief; safety paint remains flat.",
+      "note": "Length runs horizontally; warning accents remain sparse."
+    },
+    {
+      "id": 3,
+      "role": "Hull walls",
+      "source_family": 3,
+      "A": "Broad cobalt armor panels",
+      "B": "Ribbed hull + dark gills",
+      "future_treatment": "Hybrid",
+      "physical_reason": "Panel bevels and faceted ribs suggest the mass of a substantial hull.",
+      "note": "Large vertical faces; stronger contrast is kept away from the playable floor."
+    },
+    {
+      "id": 4,
+      "role": "Hull ledges / transition caps",
+      "source_family": 3,
+      "A": "Wrap the 3A armor family",
+      "B": "Wrap the 3B rib family",
+      "future_treatment": "Subtle",
+      "physical_reason": "Restrained hull joints can continue across sloped, beveled and curved caps.",
+      "note": "Reuse item 3 artwork; no separate cap texture. This is a flat material sample."
+    },
+    {
+      "id": 5,
+      "role": "Upper deck surfaces",
+      "source_family": 1,
+      "A": "Reuse 1A broad plate decking",
+      "B": "Reuse 1B interlocking decking",
+      "future_treatment": "Beveled",
+      "physical_reason": "The same structural deck family can serve elevated platforms at a coarser repeat.",
+      "note": "Reuse item 1 artwork; no separate upper-deck texture."
+    },
+    {
+      "id": 6,
+      "role": "Upper deck borders",
+      "source_family": 2,
+      "A": "Reuse 2A narrow red beam",
+      "B": "Reuse 2B socketed trim",
+      "future_treatment": "Subtle",
+      "physical_reason": "Narrow upper-edge strips need gentler relief than the primary deck boundary.",
+      "note": "Reuse item 2 artwork; narrower physical strip, not a hull transition cap."
+    },
+    {
+      "id": 7,
+      "role": "Ramp decks",
+      "source_family": 1,
+      "A": "Continuous plate-lane decking",
+      "B": "Interlocking ramp modules",
+      "future_treatment": "Subtle",
+      "physical_reason": "Shallow joints should follow the ramp route without competing with traversal.",
+      "note": "Reuse item 1 artwork; route mapping and physical repeat scale come after selection."
+    },
+    {
+      "id": 8,
+      "role": "Ramp railguards",
+      "source_family": 8,
+      "A": "Open red bar-and-post guard",
+      "B": "Blue armor + recessed pockets",
+      "future_treatment": "Faceted",
+      "physical_reason": "Thick guard bars and armor shoulders need clear, chunky structural faces.",
+      "note": "Separate from ramp decks; dark regions describe mechanical recesses."
+    },
+    {
+      "id": 9,
+      "role": "Superstructure / cabin panels",
+      "source_family": 9,
+      "A": "Twin-window command band",
+      "B": "Octagonal port module",
+      "future_treatment": "Hybrid",
+      "physical_reason": "Housing bevels should frame smooth window inserts without adding glass bumps.",
+      "note": "Complete exterior modules; dark inserts are albedo, without baked reflections."
+    },
+    {
+      "id": 10,
+      "role": "Catwalk / bridge decking",
+      "source_family": 10,
+      "A": "Reinforced solid bridge plates",
+      "B": "Broad open-rung grating",
+      "future_treatment": "Beveled",
+      "physical_reason": "Plate edges or wide grate bars can give narrow walkways readable thickness.",
+      "note": "Travel runs vertically; these are two constructions, not two paint colors."
+    },
+    {
+      "id": 11,
+      "role": "Exposed machinery / recesses",
+      "source_family": 11,
+      "A": "Layered service cassettes",
+      "B": "Large repeating rib bays",
+      "future_treatment": "Faceted",
+      "physical_reason": "A few large ribs and recesses give mechanical depth without tiny greebles.",
+      "note": "Shared under-deck / engine-cavity family; reserved for non-playable recesses."
+    },
+    {
+      "id": 12,
+      "role": "Turbine / thruster housing",
+      "source_family": 12,
+      "A": "Radial segmented collar",
+      "B": "Axial ribbed nozzle sleeve",
+      "future_treatment": "Faceted",
+      "physical_reason": "Radial collar segments or axial ribs should carry the propulsion structure.",
+      "note": "Front-face versus side-sleeve construction; no engine geometry or effects created."
+    },
+    {
+      "id": 13,
+      "role": "Hazard / warning material",
+      "source_family": 13,
+      "A": "Broad diagonal safety bands",
+      "B": "Directional chevron blocks",
+      "future_treatment": "None",
+      "physical_reason": "Warning markings are flat paint on a structural support, not raised stripes.",
+      "note": "Use only at selected hazards; never blanket the playable deck."
+    },
+    {
+      "id": 14,
+      "role": "Faction markings",
+      "source_family": 14,
+      "A": "Twin-fin reactor badge",
+      "B": "Fleet pennant + unit bars",
+      "future_treatment": "None",
+      "physical_reason": "Large insignia and ship identifiers are flat paint, independent of hull relief.",
+      "note": "Original project-authored symbols; no original game bitmap is reused."
+    },
+    {
+      "id": 15,
+      "role": "Light / emitter housings",
+      "source_family": 15,
+      "A": "Three-lens signal cassette",
+      "B": "Split diffuser light bar",
+      "future_treatment": "Hybrid",
+      "physical_reason": "Beveled housings frame smooth lenses and keep any later light treatment local.",
+      "note": "Albedo only: lens colors show placement, with no glow or emission map."
+    }
+  ]
+}

@@ -1,4 +1,34 @@
 extends RefCounted
+## Approved albedos shared by ordinary Act play and the existing theme baker.
+const DIRECTORY := "res://assets/textures/egg_fleet/selected/"
+const SHADER = preload("res://scripts/themes/egg_fleet_selected.gdshader")
+const IDS := ["1B", "2E", "3D", "4A", "5D", "6E", "7D", "8E", "9A", "10A", "11E", "12B", "13A", "14E", "15A"]
+const WALL_REPEAT := 0.78
+const HULL_REPEAT := 3.12
+static var textures: Dictionary = {}
+
+static func texture(id: String) -> Texture2D:
+ if not textures.has(id):
+  textures[id] = preload("res://scripts/themes/dreamcast_textures.gd").texture(DIRECTORY + id + ".png")
+ return textures[id]
+
+static func surface(id: String, mapping: int, repeat_size: Vector2, role := "terrain_walls", red_structure := false) -> ShaderMaterial:
+ var result := ShaderMaterial.new()
+ result.resource_name = "Egg Fleet " + id + " albedo"
+ result.shader = SHADER
+ result.set_shader_parameter("albedo_texture", texture(id + "-red" if red_structure else id))
+ result.set_shader_parameter("cap_texture", texture("4A-red"))
+ result.set_shader_parameter("mapping", mapping)
+ result.set_shader_parameter("repeat_size", repeat_size)
+ result.set_meta("egg_fleet_selected", true)
+ result.set_meta("egg_fleet_material_id", id)
+ result.set_meta("egg_fleet_colorway", "red structure" if red_structure else "original")
+ result.set_meta("atmosphere_hue", role)
+ if mapping == 5: result.set_meta("contour_facade", true)
+ if mapping == 6: result.set_meta("route_strip_uv", true)
+ if mapping == 3: result.set_meta("surface_distance_uv", true)
+ preload("res://scripts/atmosphere/surface_controls.gd").prepare(result)
+ return result
 
 static func wrap_contour(mesh: ArrayMesh, outline: PackedVector2Array, surface_index: int, period: float) -> ArrayMesh:
  # Rechart existing triangles, including consolidated hull faces and clearance cuts.

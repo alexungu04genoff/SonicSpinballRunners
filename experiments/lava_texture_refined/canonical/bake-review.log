@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060
+
+ENDLESS_PREPARE_SLICE | shared objects ms=33.586
+ENDLESS_PREPARE_SLICE | shared objects ms=27.962
+ENDLESS_PREPARE_SLICE | shared objects ms=25.03
+ENDLESS_PREPARE_SLICE | shared objects ms=26.142
+ENDLESS_PREPARE_SLICE | shared objects ms=28.371
+ENDLESS_PREPARE_SLICE | shared objects ms=29.421
+ENDLESS_PREPARE_SLICE | shared objects ms=53.188
+ENDLESS_PREPARE_SLICE | shared objects ms=33.026
+ENDLESS_PREPARE_SLICE | shared objects ms=55.974
+ENDLESS_PREPARE_SLICE | shared objects ms=22.85
+ENDLESS_PREPARE_SLICE | shared objects ms=22.161
+ENDLESS_PREPARE_SLICE | shared objects ms=23.817
+ENDLESS_PREPARE_SLICE | shared objects ms=46.844
+ENDLESS_PREPARE_SLICE | environment ms=43.497
+ENDLESS_PREPARE_SLICE | background ms=36.69
+ENDLESS_BATCHED | lava_reef:0 | Act={ "records_before": 487, "records_after": 487, "source_meshes": 403, "instances": 0, "batches": 0, "removed_nodes": 0 } | theme={ "records_before": 26, "records_after": 26, "source_meshes": 3, "instances": 0, "batches": 0, "removed_nodes": 0 }
+ACT_BAKED | res://data/acts/Authored/RampMania.bake/lava_reef.res | jobs=19
+ENDLESS_PREPARED | lava_reef:0 | source=offline | ms=10301.951 | GPU warm frames=0 | cached=1 | geometry loaded=0 | geometry generated=19
+ACT_BAKE_COMPLETE | Acts=1 variants=1

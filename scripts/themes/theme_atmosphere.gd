@@ -2,6 +2,18 @@ extends RefCounted
 ## Deliberate art-direction vocabulary. This is not a material/property inspector.
 ## Bindings are consumed on atmosphere changes, never by a per-frame traversal.
 const FIELDS := {
+ "stardust_speedway": [
+  ["District window lights", "district_window_light"], ["Viaduct and rooftop trim", "district_trim"],
+  ["Lit rooftop grilles", "district_skylights", "number", 0.0, 2.0, 0.05],
+ ],
+ "emerald_coast": [
+  ["Ocean tint", "coast_water"], ["Sky panorama tint", "coast_sky"],
+  ["Sand tint", "coast_sand"], ["Coastal structures tint", "coast_structures"],
+ ],
+ "space_colony_ark": [
+  ["Earth and starfield tint", "orbital_sky"], ["Deck alloy tint", "deck_alloy"],
+  ["Guide light color", "guide_light"], ["Warning light color", "warning_light"],
+ ],
  "green_hill": [
   ["Nearby sand", "local_sand"], ["Rock tint", "rock_tint"],
   ["Ocean deep", "ocean_deep"], ["Ocean wave", "ocean_wave"],
@@ -15,6 +27,7 @@ const FIELDS := {
  "rooftop_run": [
   ["Roof tint", "roof_tint"],
   ["City neon emission", "city_glow", "number", 0.0, 3.0, 0.05],
+  ["Paved borders", "paved_borders", "bool"],
   ["Canal deep", "canal_deep"], ["Canal reflection", "canal_reflection"],
   ["Distant haze", "distant_haze"], ["Architecture tint", "architecture_tint"],
   ["Vegetation tint", "vegetation_tint"],

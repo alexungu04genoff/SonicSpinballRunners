@@ -107,7 +107,7 @@ func prepare_act(runtime: Dictionary, bounds: Rect2, cell_size: float) -> void:
   await stream_checkpoint()
  await _finish_borders(floor_bounds.end.y)
  preload("res://scripts/authored_act/terrain_clearance.gd").apply(terrain_root, runtime.mechanics.items, preload("res://scripts/act_dimensions.gd").BALL_RADIUS_CELLS * cell_size, SCALE)
- TerrainFacade.consolidate(floor_root, terrain_root, authored_floor_outline, wall_side)
+ _consolidate_facade(floor_root, wall_side)
  preload("res://scripts/rendering/terrain_faces.gd").prepare(self, scenery_root)
 
 func _moving_objects(runtime: Dictionary) -> void:

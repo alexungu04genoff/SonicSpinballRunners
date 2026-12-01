@@ -1,0 +1,16 @@
+[
+  {"id":1, "role":"Lower playable floor", "a":"Basketweave with an occasional loom flower", "b":"Broken twill with a stepped shuttle diamond", "size":[320,320], "treatment":"Subtle", "reason":"The inlay lies flush with the cloth. Use one on a broad apron and leave clear cloth around it."},
+  {"id":2, "role":"Lower floor border", "a":"Crimson stepped diamonds", "b":"Turquoise three-strand braid", "size":[384,72], "treatment":"Hybrid", "reason":"Dyed motifs sit flat while the bound edge has a rounded section."},
+  {"id":3, "role":"Vertical wall", "a":"Cedar bays with hanging cloth", "b":"Braced frame with swallowtail pennants", "size":[384,192], "treatment":"Hybrid", "reason":"Project the timber frame and recess the fabric between its posts."},
+  {"id":4, "role":"Ledge and transition cap", "a":"Pale square lash on cedar", "b":"Crimson cross hitch on split timber", "size":[384,72], "treatment":"Beveled", "reason":"The timber arris and the rope turns give the cap its profile."},
+  {"id":5, "role":"Upper playable surface", "a":"Heather-indigo diamond field", "b":"Teal corner rosettes", "size":[320,320], "treatment":"Subtle", "reason":"The dyed motif sits level with the rest of the woven terrace."},
+  {"id":6, "role":"Upper floor border", "a":"Madder sawtooth band", "b":"Paired shuttles on indigo", "size":[384,72], "treatment":"Subtle", "reason":"Flat stepped figures keep this narrow strip legible from above."},
+  {"id":7, "role":"Ramp deck", "a":"Violet medallion runner", "b":"Split chevrons on cream", "size":[256,320], "treatment":"Subtle", "reason":"The selvages run along travel and keep a continuous edge through a turn."},
+  {"id":8, "role":"Ramp railguard", "a":"Timber with a braided handrope", "b":"Teal cloth inset between stanchions", "size":[384,96], "treatment":"Hybrid", "reason":"The wooden frame carries either a raised braid or a recessed panel."},
+  {"id":9, "role":"Workshop facade", "a":"Open loom bay with warp and roller", "b":"Kite loft with folding shutters", "size":[320,224], "treatment":"Hybrid", "reason":"Recess the working bay, with a timber frame around the opening."},
+  {"id":10, "role":"Structural wood", "a":"Split larch with branch eyes", "b":"Pegged scarf joints", "size":[384,160], "treatment":"Beveled", "reason":"The visible relief comes from the joint and cut edge of the beam."},
+  {"id":11, "role":"Thread, rope and spools", "a":"Cross-wound madder yarn", "b":"Twisted teal and flax cord", "size":[320,160], "treatment":"Subtle", "reason":"Broad winding or ply follows the carrier without individual thread geometry."},
+  {"id":12, "role":"Tapestries, banners and sails", "a":"Eight-point loom flower", "b":"Kite diamond on cream sailcloth", "size":[256,256], "treatment":"Subtle", "reason":"Dyed shapes share one cloth plane and the reinforced hem defines its edge."},
+  {"id":13, "role":"Mountain rock", "a":"Tilted slate shelves", "b":"Fractured blue-grey granite", "size":[384,192], "treatment":"Faceted", "reason":"Broad beds or fracture planes carry the cliff at a distance."},
+  {"id":14, "role":"Alpine planting · optional", "a":"Saxifrage on moss cushions", "b":"Wind-bent seed grass", "size":[320,160], "treatment":"Faceted", "reason":"A handful of leaf or flower shapes can mark the scale of a cliff lip."}
+]
