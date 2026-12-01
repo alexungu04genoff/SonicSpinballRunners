@@ -25,6 +25,12 @@ func _initialize() -> void:
   var selected: String = offers[0].id
   check(build.choose(selected) and same.choose(selected), "Offered acquisition advances matching draft state")
  var fresh := Buddies.new()
+ fresh.choose("hero_chaos")
+ check(fresh.score_example("knuckles_omochao") == {"kind": "bumper", "before": 102, "after": 127}, "Draft example includes the current squad's score bonuses")
+ fresh.choose("knuckles_omochao")
+ check(fresh.score_example("knuckles_omochao").after == 152 and fresh.levels.knuckles_omochao == 1, "Upgrade example replaces the current level without applying the pick")
+ check(fresh.score_example("wizard_chao").before == 102 and fresh.score_example("rc_tornado").is_empty(), "Draft examples respect award types and one-shot effects")
+ fresh = Buddies.new()
  check(fresh.offers().size() == 3 and not fresh.choose("unknown"), "Fresh run offers exactly three valid entries")
  check(Buddies.CATALOG.size() == 11 and not Buddies.CATALOG.has("ring_scout"), "Only the eleven Adventure Buddies form the gameplay catalogue")
  for id: String in Buddies.CATALOG:

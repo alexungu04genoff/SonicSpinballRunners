@@ -1,5 +1,11 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Buddy drafts on small screens — 2026-12-01
+
+After clearing an Act, the draft shows how many points came from play and from equipped Buddies, the occupied persistent slots, and the next Act's target. Scoring cards compare a 100-point play with the current build and with the offered Buddy. An upgrade replaces its previous level in the preview. One-shot cards show their effect and slot cost. The draft reflows to one, two or three columns as the window changes size.
+
+Open **Your Buddies** in the draft or pause menu to inspect each acquisition's current level and effect. Scoring Buddies show their actual bonus points for this run. Ring producers show their virtual Rings, and rescue and one-shot rewards show their availability.
+
 ## Gameplay sound effects — 2026-11-28
 
 **Confirmed and implemented:** Prototype and editor Play Act use original Sonic Runners sound effects for Rings, enemy destruction, bumper impacts, scoring ticks, feature completion, Goal readiness, Ball retries, Act entry and victory. The existing Scoring sounds option controls playback. Per-cue cooldowns and a bounded voice pool limit bursts; run-state cues have a separate voice. Audio only observes scoring and run state. Mixing remains provisional pending listening in normal play. [Clip sources, mapping and reproduction](RUNNERS_AUDIO.md).

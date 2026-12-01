@@ -156,6 +156,11 @@ func run() -> void:
    game._observe_authored_motion(at + Vector2.DOWN * 2, at - Vector2.DOWN * 2)
    check(game.drafting and session.state == "draft" and paused and game.active_sequence == index, "Physical Act clear pauses for a mandatory Buddy choice")
    await frames()
+   var roster_button: Button = session.overlay_root.find_child("BuddySlots", true, false)
+   var roster: Control = session.overlay_root.find_child("BuddyRoster", true, false)
+   if roster_button != null: roster_button.button_pressed = true
+   check(roster != null and roster.visible and roster.get_child_count() == maxi(1, game.buddies.levels.size() * 2) and game.drafting, "The build inspector lists every acquisition during a mandatory draft")
+   if roster_button != null: roster_button.button_pressed = false
    check(backstop.unlocked and backstop.collision_layer == 0 and not backstop.marker.visible, "The cleared rail opens for the receiving Act")
    check(not game.combo_celebration.visible, "Draft immediately dismisses the previous Act's celebration")
    check(not game.buddies.offers().is_empty() and not game.choose_buddy("unknown"), "Draft offers available upgrades and rejects an invalid ID")

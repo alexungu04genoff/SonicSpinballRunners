@@ -17,6 +17,7 @@ var target_progress := 0.0
 var special_name: Label
 var action_badge: TextureRect
 var plate_width := 250.0
+var displayed_character := ""
 
 func _ready() -> void:
  mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -76,9 +77,13 @@ func _icon(texture: Texture2D, at: Vector2, dimensions: Vector2) -> TextureRect:
 
 func update_values(character: String, balls: String, amount: float, target_fraction: float) -> void:
  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[character]
- portrait.texture = Art.face(character)
- portrait_letter.text = "" if portrait.texture else definition.display_name.left(1)
- portrait_letter.add_theme_color_override("font_color", definition.color)
+ if character != displayed_character:
+  displayed_character = character
+  portrait.texture = Art.face(character)
+  portrait_letter.text = "" if portrait.texture else definition.display_name.left(1)
+  portrait_letter.add_theme_color_override("font_color", definition.color)
+  special_name.text = definition.type_action.action_name.to_upper()
+  action_badge.texture = Art.TYPE_BADGES[definition.character_type]
  portrait.position.x = maxf(154, rings.position.x + rings.get_minimum_size().x + 12)
  portrait_letter.position.x = portrait.position.x + 9
  lives.position.x = portrait.position.x + 44
@@ -92,10 +97,8 @@ func update_values(character: String, balls: String, amount: float, target_fract
   plate_width = width
   target_progress = target_fraction
   queue_redraw()
- special_name.text = definition.type_action.action_name.to_upper()
  ready_label.offset_left = special_name.offset_left + special_name.get_minimum_size().x + 12
  ready_label.text = "READY · SPACE / A" if amount >= definition.meter_cost else ""
- action_badge.texture = Art.TYPE_BADGES[definition.character_type]
 
 func _draw() -> void:
  # Short angled plates leave the middle of the table free for play.
