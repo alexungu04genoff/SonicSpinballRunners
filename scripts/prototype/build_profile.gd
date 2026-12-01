@@ -10,4 +10,4 @@ static func character_ids() -> Array:
  return Array(ProjectSettings.get_setting("playtest/characters", CharacterSpecials.CHARACTERS.keys()))
 
 static func default_themes() -> Array:
- return theme_ids()
+ return theme_ids().filter(func(id): return id in Registry.DEFAULT_IDS)

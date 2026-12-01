@@ -2,6 +2,11 @@ extends RefCounted
 ## Deliberate art-direction vocabulary. This is not a material/property inspector.
 ## Bindings are consumed on atmosphere changes, never by a per-frame traversal.
 const FIELDS := {
+ "chaos_island": [
+  ["Basalt and ash", "basalt_tint"], ["Ancient masonry", "masonry_tint"],
+  ["Geothermal deposits", "sulfur_tint"], ["Hot spring water", "spring_tint"],
+  ["Vault light", "vault_tint"], ["Lava flows", "magma_tint"],
+ ],
  "green_hill": [
   ["Nearby sand", "local_sand"], ["Rock tint", "rock_tint"],
   ["Ocean deep", "ocean_deep"], ["Ocean wave", "ocean_wave"],

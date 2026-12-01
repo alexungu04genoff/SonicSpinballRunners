@@ -1,6 +1,7 @@
 extends RefCounted
 ## The only list of available production themes; Acts never store these IDs.
 const IDS := preload("res://scripts/themes/theme_roster.gd").IDS
+const DEFAULT_IDS := preload("res://scripts/themes/theme_roster.gd").DEFAULT_IDS
 const NAMES := preload("res://scripts/themes/theme_roster.gd").NAMES
 const GreenHill = preload("res://scripts/themes/green_hill_theme.gd")
 
@@ -16,6 +17,8 @@ static func create(theme_id: String) -> RefCounted:
  return theme
 
 static func _create(theme_id: String) -> RefCounted:
+ if theme_id == "chaos_island":
+  return load("res://scripts/themes/chaos_island_theme.gd").new()
  if theme_id == "aquarium_park":
   return load("res://scripts/themes/aquarium_park_theme.gd").new()
  if theme_id == "ice_cap":
