@@ -143,7 +143,14 @@ static func build(table: TablePresentation, parent: Node3D, item: Dictionary) ->
      var elevation := Vector2(-points[j].z, points[j].y)
      var depths: PackedFloat32Array = previous.depths if j < 2 else current.depths
      var depth := depths[next if j in [1, 2] else side]
+<<<<<<< HEAD
      uv.append(Vector2(station, width_fraction) if material.get_meta("full_width_strip_uv", false) else (elevation if profile == &"cliff" else Vector2(station, depth)))
+=======
+     if material.get_meta("loop_strip_uv", false):
+      uv.append(Vector2(station / .48, width_fraction))
+     else:
+      uv.append(elevation if profile == &"cliff" else Vector2(station, depth))
+>>>>>>> origin/codex/crazy-gadget
      route_uv.append(elevation)
    quad(surfaces[material], points, normals[side], uv, route_uv)
  var mesh := ArrayMesh.new()

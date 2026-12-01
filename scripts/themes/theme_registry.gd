@@ -17,6 +17,7 @@ static func create(theme_id: String) -> RefCounted:
  return theme
 
 static func _create(theme_id: String) -> RefCounted:
+<<<<<<< HEAD
  if theme_id == "chaos_island":
   return load("res://scripts/themes/chaos_island_theme.gd").new()
  if theme_id == "cryptic_castle":
@@ -37,6 +38,10 @@ static func _create(theme_id: String) -> RefCounted:
   return load("res://scripts/themes/emerald_coast_theme.gd").new()
  if theme_id == "egg_fleet":
   return load("res://scripts/themes/egg_fleet_theme.gd").new()
+=======
+ if theme_id == "crazy_gadget":
+  return load("res://scripts/themes/crazy_gadget_theme.gd").new()
+>>>>>>> origin/codex/crazy-gadget
  if theme_id == "aquarium_park":
   return load("res://scripts/themes/aquarium_park_theme.gd").new()
  if theme_id == "ice_cap":

@@ -1,5 +1,6 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+<<<<<<< HEAD
 ## Smooth shadows on the approved artwork
 
 The December 1 pass tuned 43 looks across 13 Zones on the Atmosphere Review Act. Sunset Hill keeps a long palm shadow, Final Fortress gets weak storm light, and Hydrocity keeps a small contact patch under the gold pillars. The settings live in the individual atmosphere records. The [Zone sheets and settings](lighting-consistency-20261201/README.md) show which looks were reviewed and how their shadows changed.
@@ -41,6 +42,11 @@ The atmosphere picker offers five manual variants alongside Default. Past pairs 
 Alex preferred the earlier blue Speed Highway over the charcoal/warm-city retune. The blue palette is restored with red course walls, warmer yellow window emission and cyan glow on existing upper borders, ramp rails and loop trim. Emission uses narrow UV bands on private material copies; other Rooftop presets remain at zero. No models or textures were added, and searchlight beam/floor balance is preserved.
 
 The Rooftop Palette panel now has a Paved borders material option. Speed Highway enables it to reuse the existing paving texture and discard the grass shells. It defaults off, preserving grass in existing variants and restoring it when switching back. This is a material choice, not a new tint control. The review bake was refreshed. A temporary out-of-range wall saturation rejected the catalog during capture; it is corrected, and the regression now checks the actual project catalog and Speed Highway selection as well as material isolation/reset.
+=======
+## Crazy Gadget in the isolated Play Act worktree
+
+Crazy Gadget is an opt-in orbital test lab from SA2. Green-lit steel, paired red ramp inserts and red gravity hardware carry Default. Purple shows up on occasional test blocks outside the hull. The authored slots use the same 3 Small, 4 Medium, 3 Big and 3 Landmark pattern as Ice Cap and Aquarium Park. Five alternate atmospheres are selectable by hand. Default alone is enabled for random selection inside the Zone. Crazy Gadget stays outside the five-Zone rotation. [Frames, catalog and Play Act command](crazy-gadget-review/README.md) · [Six-appearance comparison](crazy-gadget-review/atmospheres/README.md)
+>>>>>>> origin/codex/crazy-gadget
 
 ## Speed Highway neon and lightweight course searchlights — 2026-12-01
 

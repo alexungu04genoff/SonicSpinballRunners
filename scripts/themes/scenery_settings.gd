@@ -3,7 +3,11 @@ extends RefCounted
 const VERSION := 1
 const MAX_SEED := 2147483647
 const MAX_DENSITY := 10.0
+<<<<<<< HEAD
 const THEMES := ["green_hill", "rooftop_run", "casino_night", "ice_cap", "chaos_island"]
+=======
+const THEMES := ["green_hill", "rooftop_run", "casino_night", "ice_cap", "crazy_gadget"]
+>>>>>>> origin/codex/crazy-gadget
 const DEFAULTS := {"seed": 0, "density": 2.5}
 
 static func path_for(act_path: String) -> String:
