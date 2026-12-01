@@ -246,6 +246,7 @@ func run() -> void:
  recipe.created_ids.clear()
  await library._warm_recipe(recipe, "fixture", "act", "fixture:2")
  var unclaimed_ids := recipe.created_ids.duplicate()
+ check_background_steps(library, recipe)
  library.free()
  for id: int in unclaimed_ids:
   check(not is_instance_id_valid(id), "Library shutdown frees unclaimed prepared node")
@@ -257,3 +258,16 @@ func run() -> void:
 
 func restored_can_process(nodes: Array[Node]) -> bool:
  return nodes.any(func(node: Node): return node.can_process())
+
+func check_background_steps(library: Library, recipe: Recipe) -> void:
+ var game := preload("res://scripts/endless/endless_game.gd").new()
+ game.add_child(game.terrain_shadows)
+ game.library = library
+ game.backgrounds[0] = {"ready": false, "recipe": Recipe.new(), "index": 0, "warm_until": Engine.get_process_frames() + 3}
+ check(not game._step_background(), "A backdrop waiting for rendered frames consumes no more build steps")
+ var target := Node3D.new()
+ var nodes: Array[Node] = []
+ game.backgrounds[1] = {"ready": false, "recipe": recipe, "index": 0, "warm_until": -1, "nodes": nodes, "root": target}
+ check(game._step_background() and game._step_background() and nodes.size() == 2, "Another backdrop can append two records to the same node array while the first warms")
+ target.free()
+ game.free()

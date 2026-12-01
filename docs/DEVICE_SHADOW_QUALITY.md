@@ -8,17 +8,44 @@ Open **Atmosphere Lab → Shadows**. The **Device Quality** controls save immedi
 
 | Key | Values | Desktop default |
 | --- | --- | --- |
-| `directional_shadow_resolution` | 2048, 4096, 8192 | 4096 |
+| `directional_shadow_resolution` | 1024, 2048, 4096, 8192 | 4096 |
 | `directional_shadow_cascades` | 1, 2, 4 | 4 |
 | `ultra_filter` | Off / on | Project filter, currently Medium |
 | `fxaa` | Off / on | On |
 | `msaa` | 0, 2, 4 samples | 2 |
 | `scale_percent` | 75, 85, 100 | 100 |
+| `low_ssao` | Off / on (Forward+) | Off |
 | `authored_faces` | Off / on | On |
 | `clean_eight_shadows` | Off / on (Forward+) | Off, native gradient |
 | `shadow_treatment` | Use atmosphere / smooth cast + native SSAO / four cast tones + native SSAO | Use atmosphere |
 
-**Graphics profile** is available in **Play Prototype → Customize** and **Atmosphere Lab → Shadows → Device Quality**. Desktop uses the values above. **Laptop · 85%** uses a 2048 shadow atlas, one cascade, 2× MSAA, FXAA, authored terrain faces, smooth cast shadows and native SSAO. **Laptop · 75%** lowers the world’s 3D scale further. Both retain full Retro and the 480-line CRT presentation. On a detected Intel UHD Graphics 620 the initial profile is Laptop · 85%. Saved preferences take precedence. A custom shadow treatment can enable four cast tones while keeping contact shading native.
+## Graphics profiles
+
+Choose **Graphics profile** in **Play Prototype → Customize** or **Atmosphere Lab → Shadows → Device Quality**.
+
+| Profile | Native 3D scale | Shadow atlas | Cascades | MSAA | Forward+ SSAO sampling |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Desktop | 100% | 4096 | 4 | 2× | Project quality |
+| Laptop · 85% | 85% | 2048 | 1 | 2× | Project quality |
+| Laptop · 75% | 75% | 2048 | 1 | 2× | Project quality |
+| Low power · 75% | 75% | 1024 | 1 | Off | Low |
+
+Integrated GPUs start on Laptop · 85%. Mobile, Compatibility and software renderers start on Low power. A discrete desktop GPU starts on Desktop. Existing local preferences win. The laptop and low-power profiles use smooth cast shadows and keep the authored terrain and Retro presentation. The HUD uses the window resolution.
+
+For one launch, pass `-GraphicsProfile desktop`, `laptop-85`, `laptop-75` or `low` to **Play Prototype.cmd**, **Play Act.cmd** or **Play Endless.cmd**. Select a backend with `-Renderer desktop`, `mobile` or `compatibility`. Without a switch, Godot selects its configured renderer. The Act editor and Atmosphere Lab carry the active renderer into playtests. On Mobile the game omits the two widest native glow levels to fit the smaller playfield and shader warm-up buffers.
+
+Run `.\tools\profile_graphics_presets.ps1 -Bake` from PowerShell. It bakes the benchmark Act, opens that same seeded Act on each profile, records three steady-state samples, and writes frame times, draw counts and screenshots under `test-results/graphics-presets`. The report also records startup time. Omit `-Bake` to reuse current Act data. Use `-Renderer compatibility` to measure an OpenGL PC. Hardware GPU timing is available on Forward+ and Mobile.
+
+On December 1, 2026, the Windows RTX 4060 ran Green Hill's baked *First Try Smooth Decor* at 1280×900, seed 18, on Forward+/Vulkan. Each entry below is the median of three 180-frame block medians with the Ball served and the normal HUD visible.
+
+| Profile | Draw calls per frame | Measured viewport GPU time |
+| --- | ---: | ---: |
+| Desktop | 681 | 0.90 ms |
+| Laptop · 85% | 371 | 0.64 ms |
+| Laptop · 75% | 365 | 0.58 ms |
+| Low power · 75% | 365 | 0.52 ms |
+
+These are steady-state measurements on a discrete GPU. Startup ranged from 8 to 33 seconds across those four processes. Integrated-GPU frame pacing still needs a physical laptop run.
 
 **Authored terrain faces** gives risers, sidewalls and undersides a little more depth. **Clean 8 shadow gradient** rounds the filtered directional shadow to eight attenuation levels on eligible terrain. Both switches work with the full Retro stack. [Matched Prototype screenshots and verification](TERRAIN_FACE_SHADING.md)
 

@@ -92,6 +92,7 @@ func _uses_authoring_builder() -> bool:
  return "--no-bakes" in OS.get_cmdline_user_args()
 
 func _ready() -> void:
+ if get_parent() == get_tree().root: preload("res://scripts/rendering/play_window.gd").fit_to_display(get_window())
  process_mode = Node.PROCESS_MODE_ALWAYS
  preload("res://scripts/rendering_options.gd").install_profile_controls(self)
  add_child(terrain_shadows)
@@ -518,19 +519,17 @@ func _ensure_background(entry: Dictionary) -> void:
  _composite_view.add_child(backdrop)
  _composite_view.move_child(backdrop, _foreground_container.get_index())
  backdrop.configure(self, entry, library)
+ var backdrop_nodes: Array[Node] = []
  backgrounds[entry.zone] = {"root": backdrop.scenery, "layer": backdrop, "theme": entry.theme,
   "entrance_y": float(entry.offset.y) + library.documents[entry.id].terrain_bounds().size.y,
-  "recipe": library.backgrounds[entry.theme], "nodes": [], "index": 0, "warm_until": -1, "ready": false}
+  "recipe": library.backgrounds[entry.theme], "nodes": backdrop_nodes, "index": 0, "warm_until": -1, "ready": false}
 
 func _step_background() -> bool:
  var started_at := Time.get_ticks_usec()
  for background: Dictionary in backgrounds.values():
   if background.ready: continue
   if background.index < background.recipe.records.size():
-   var nodes: Array[Node] = []
-   nodes.assign(background.nodes)
-   background.recipe.instantiate_one(background.index, nodes, background.root)
-   background.nodes = nodes
+   background.recipe.instantiate_one(background.index, background.nodes, background.root)
    background.index += 1
   elif background.warm_until < 0:
    background.recipe.bind_animations(background.nodes, presentation)
@@ -543,6 +542,9 @@ func _step_background() -> bool:
   elif Engine.get_process_frames() >= background.warm_until:
    background.ready = true
    background.layer.view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+  else:
+   # Rendering advances the warm-up. Leave this frame's budget for other work.
+   continue
   if library.profile_enabled: library._record_cpu("live.background", started_at)
   return true
  return false

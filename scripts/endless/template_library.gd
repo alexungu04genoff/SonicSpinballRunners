@@ -393,6 +393,11 @@ func take_prepared_visuals(variant: String) -> Array[Node]:
 func _warm(p: Node3D, world_environment: WorldEnvironment = null, warm_foreground := true, known_features: Dictionary = {}, baked_signatures: Dictionary = {}, overlay: Node = null) -> void:
  var renderables: Array[Node] = p.find_children("*", "GeometryInstance3D", true, false)
  var render_state := _begin_warm_visibility(renderables, overlay)
+ if RenderingServer.get_current_rendering_method() == "mobile":
+  # Source-built presenters can share their original environment with the cache.
+  var warm_environment: Environment = world_environment.environment.duplicate()
+  preload("res://scripts/atmosphere/runtime.gd").limit_mobile_glow(warm_environment)
+  world_environment.environment = warm_environment
  _view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
  # Render the sky on its own before introducing geometry/shader permutations.
  # Foreground recipes use a clear-color environment; waiting for an absent sky

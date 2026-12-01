@@ -33,6 +33,7 @@ const Review = preload("res://scripts/diagnostics/shadow_review.gd")
 var review := "--shadow-review" in OS.get_cmdline_user_args()
 var review_rings: CheckButton
 var ultra_filter: CheckButton
+var low_ssao: CheckButton
 var authored_faces: CheckButton
 var clean_eight: CheckButton
 var fxaa: CheckButton
@@ -305,6 +306,7 @@ func _build_device_shadow_controls(controls: VBoxContainer) -> void:
  clean_eight = _device_toggle(controls, "Clean 8 shadow gradient", "clean_eight_shadows", RenderingServer.get_current_rendering_method() == "forward_plus")
  ultra_filter = _device_toggle(controls, "Ultra shadow filter", "ultra_filter", RenderingOptions.smooth_filter_supported())
  fxaa = _device_toggle(controls, "FXAA", "fxaa", RenderingOptions.smooth_filter_supported())
+ low_ssao = _device_toggle(controls, "Low SSAO sampling", "low_ssao", renderer == "forward_plus")
  msaa = _device_choice(controls, "MSAA samples", RenderingOptions.PROFILE_MSAA, "msaa")
  native_scale = _device_choice(controls, "Native 3D scale (%)", RenderingOptions.PROFILE_SCALES, "scale_percent")
  shadow_quality_status = Label.new()
@@ -372,6 +374,7 @@ func _sync_device_shadow_controls() -> void:
  clean_eight.set_pressed_no_signal(settings.clean_eight_shadows)
  ultra_filter.set_pressed_no_signal(settings.ultra_filter)
  fxaa.set_pressed_no_signal(settings.fxaa)
+ low_ssao.set_pressed_no_signal(settings.low_ssao)
  msaa.select(msaa.get_item_index(settings.msaa))
  native_scale.select(native_scale.get_item_index(settings.scale_percent))
  var view: Viewport = game.view
@@ -749,6 +752,7 @@ func _apply(source: Dictionary) -> void:
   else:
    var target: Object = game.presentation._world_environment.environment if key.begins_with("env/") else game.presentation._key_light
    target.set(key.substr(key.find("/") + 1), source[key])
+ preload("res://scripts/atmosphere/runtime.gd").limit_mobile_glow(game.presentation._world_environment.environment)
  var changed_sun: bool = source.get("sun_pitch") != originals.get("sun_pitch") or source.get("sun_yaw") != originals.get("sun_yaw")
  emission.apply_palette(source, game.presentation._key_light, changed_sun)
  game.terrain_shadows.refresh_preview_materials()

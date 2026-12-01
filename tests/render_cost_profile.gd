@@ -212,6 +212,8 @@ func run() -> void:
   "engine": Engine.get_version_info().string, "device": RenderingServer.get_video_adapter_name(),
   "node_count": Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
   "inventory": inventory, "phases": phases,
+  "device_quality": preload("res://scripts/rendering_options.gd").quality(),
+  "actual_scale": game.view.scaling_3d_scale,
   "msaa_3d": game.view.msaa_3d, "contribution_trial": contribution_trial,
   "visual_pairs": visual_pairs,
   "shadow_resolution": preload("res://scripts/rendering_options.gd").shadow_resolution(),
@@ -223,6 +225,7 @@ func run() -> void:
   "course": game.course_snapshot() if mode == "prototype" else [],
   "note": "Served ball; no input. Preparation settled before sampling. VSync disabled; 120 Hz physics unchanged. Inventory includes hidden/offscreen stored geometry; rendered counters are in phases. Ablation savings overlap and are not additive."}
  report.merge(Report.metadata(), true)
+ if mode != "act": report["fallback_builds"] = game.library.fallback_builds
  report["pipelines"] = Report.pipelines()
  if overview:
   game.presentation.set_camera_follow(false)

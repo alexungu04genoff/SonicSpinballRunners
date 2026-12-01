@@ -3377,8 +3377,7 @@ func _play_current(with_bro := false) -> void:
 	if current_path.is_empty() or is_dirty():
 		_set_status("Save your Act before playing, then click %s again." % ("Watch Bro" if with_bro else "Play"))
 		return
-	var arguments := PackedStringArray(["--rendering-method", "forward_plus",
-		"--rendering-driver", "vulkan"])
+	var arguments := preload("res://scripts/rendering/play_window.gd").renderer_arguments()
 	var window_position := get_window().position
 	var screen := get_window().current_screen
 	if with_bro and screen == DisplayServer.get_primary_screen():
@@ -3394,6 +3393,7 @@ func _play_current(with_bro := false) -> void:
 	else:
 		arguments.append_array(["--", "--portable-bro" if with_bro else "--portable-play"])
 	arguments.append_array(["--act", ProjectSettings.globalize_path(current_path), "--theme=" + Themes.IDS[decor_theme_field.selected]])
+	arguments.append_array(preload("res://scripts/rendering/play_window.gd").profile_arguments())
 	var process := OS.create_process(OS.get_executable_path(), arguments)
 	if process < 0:
 		_set_status("Could not open the Act player.")

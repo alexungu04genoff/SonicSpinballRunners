@@ -39,6 +39,8 @@ func run() -> void:
  for effect: Array in weather.FIELDS:
   var key: String = effect[1]
   var suffixes := ["speed","fade_seconds"] if key in ["weather/waves","weather/color_pulse"] else ["frequency","size","variation","hue","sparseness","opacity","falloff","fade_seconds","speed"]
+  if key == "weather/searchlights":
+   suffixes = ["count","beam_width","beam_length","sweep_angle","aim_angle","source_height","edge_inset","source_glow","hue","saturation","opacity","falloff","fade_seconds","speed"]
   for suffix: String in suffixes:
    var widget: SpinBox = controls.widgets.get(key+"/"+suffix)
    check(widget != null and widget.has_meta("slider") and is_equal_approx(widget.value,weather.default_value(key+"/"+suffix)),key+"/"+suffix+" has a bounded slider with its default value")
@@ -152,6 +154,11 @@ func run() -> void:
  var loaded := Snapshot.read_preview(request.path)
  check(loaded.error.is_empty() and loaded.preview.values == controls.values, "Snapshot preserves every current lighting and palette value")
  var args: PackedStringArray = request.arguments
+ if DisplayServer.get_name() == "headless":
+  check(not args.has("--rendering-driver"), "A headless parent allows the graphical child to select its driver")
+ else:
+  check(args[args.find("--rendering-driver") + 1] == RenderingServer.get_current_rendering_driver_name() and args[args.find("--rendering-method") + 1] == RenderingServer.get_current_rendering_method(), "Play carries the active renderer and driver into Prototype")
+ check(args[args.find("--screen") + 1] == str(lab.get_window().current_screen), "Play opens on the Lab's display")
  check("res://scenes/prototype_run.tscn" in args and args[args.find("--act") + 1] == ProjectSettings.globalize_path(ACT) and "--theme=green_hill" in args and ("--atmosphere-preview=" + request.path) in args, "Play passes the current Act, theme and snapshot to Prototype")
  check(lab.play_buttons.get_child(0).text == "Play Prototype", "Main Lab Play button uses Prototype")
  if DisplayServer.get_name() != "headless":

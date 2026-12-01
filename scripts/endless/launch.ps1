@@ -4,9 +4,13 @@ param(
     [int]$Seed = 18,
     [switch]$Tour,
     [switch]$Bake,
-    [switch]$FrameTiming
+    [switch]$FrameTiming,
+    [string]$Renderer = 'auto',
+    [string]$RenderingDriver = 'auto',
+    [string]$GraphicsProfile = 'auto'
 )
 $ErrorActionPreference = 'Stop'
+$graphics = & (Join-Path $PSScriptRoot '..\rendering\launch_options.ps1') -Renderer $Renderer -Driver $RenderingDriver -Profile $GraphicsProfile
 $projectRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 if (-not $GodotPath) {
     $candidates = @(
@@ -18,8 +22,7 @@ if (-not $GodotPath) {
 if (-not $GodotPath -or -not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) {
     throw 'Godot 4 was not found. Pass -GodotPath with its executable path.'
 }
-$arguments = @('--path', ('"{0}"' -f $projectRoot), '--rendering-method', 'forward_plus',
-    '--rendering-driver', 'vulkan', 'res://scenes/endless_runner.tscn', '--', "--seed=$Seed")
+$arguments = @('--path', ('"{0}"' -f $projectRoot)) + $graphics.Engine + @('res://scenes/endless_runner.tscn', '--', "--seed=$Seed") + $graphics.Game
 if ($Bake) {
     $arguments = @('--path', ('"{0}"' -f $projectRoot), 'res://scenes/act_baker.tscn', '--', '--pool')
 }
