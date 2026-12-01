@@ -40,6 +40,7 @@ var active: RefCounted
 var character: Node3D
 var character_pose: Node3D
 var active_sequence := 0
+var opening_act_count := 2
 var next_zone_to_plan := 0
 var library_ready := false
 var started := false
@@ -91,6 +92,9 @@ func _pool_error(documents: Array) -> String:
 func _uses_authoring_builder() -> bool:
  return "--no-bakes" in OS.get_cmdline_user_args()
 
+func _stream_limit() -> int:
+ return active_sequence + 5 if started else opening_act_count - 1
+
 func _ready() -> void:
  if get_parent() == get_tree().root: preload("res://scripts/rendering/play_window.gd").fit_to_display(get_window())
  process_mode = Node.PROCESS_MODE_ALWAYS
@@ -116,7 +120,7 @@ func _ready() -> void:
   return
  planner = Plan.new(run_seed)
  pending.assign(_next_planned_zone(documents))
- var opening_act_count := mini(2, pending.size())
+ opening_act_count = mini(opening_act_count, pending.size())
  next_zone_to_plan = 1
  authored_act_path = _source_paths()[pending[0].id]
  _opening_document = documents[pending[0].id]
@@ -277,8 +281,7 @@ func _process(delta: float) -> void:
    pass
   elif not pending.is_empty():
    var entry: Dictionary = pending[0]
-   # Startup prepares at most two Acts. During play prepare the rest of this Zone and the next Zone.
-   if entry.sequence > active_sequence + (5 if started else 1): break
+   if entry.sequence > _stream_limit(): break
    if not library.has_variant(entry.theme, entry.id):
     _request_variant(entry)
     break
@@ -399,12 +402,14 @@ func _prefetch_pending_variant() -> void:
  # can prepare the immediate next variant. Keep the same lookahead and limits.
  if not started or building == null or not building.preparing_materials() or pending.is_empty(): return
  var entry: Dictionary = pending[0]
- if entry.sequence > active_sequence + 5 or library.has_variant(entry.theme, entry.id): return
+ if entry.sequence > _stream_limit() or library.has_variant(entry.theme, entry.id): return
  _request_variant(entry)
 
 func _prefetch_next_theme() -> void:
  if not started or active == null: return
+ var limit := _stream_limit()
  for entry: Dictionary in pending:
+  if entry.sequence > limit: return
   if entry.zone == active.plan.zone + 1:
    library.prime_theme(entry.theme)
    break

@@ -32,6 +32,8 @@ Choose **Graphics profile** in **Play Prototype → Customize** or **Atmosphere 
 
 Integrated GPUs start on Laptop · 85%. Mobile, Compatibility and software renderers start on Low power. A discrete desktop GPU starts on Desktop. Existing local preferences win. The laptop and low-power profiles use smooth cast shadows and keep the authored terrain and Retro presentation. The HUD uses the window resolution.
 
+On Low power, a normal Prototype run prepares all three Acts of its opening Zone before the first launch. Preparation of the next Zone begins when the first Buddy draft opens. This trades a longer loading screen for fewer stalls while the first Ball is in play. Single-Act authoring previews and the Endless stress test retain their opening budgets.
+
 For one launch, pass `-GraphicsProfile desktop`, `laptop-85`, `laptop-75` or `low` to **Play Prototype.cmd**, **Play Act.cmd** or **Play Endless.cmd**. Select a backend with `-Renderer desktop`, `mobile` or `compatibility`. Without a switch, Godot selects its configured renderer. The Act editor and Atmosphere Lab carry the active renderer into playtests. On Mobile the game omits the two widest native glow levels to fit the smaller playfield and shader warm-up buffers.
 
 Run `.\tools\profile_graphics_presets.ps1 -Bake` from PowerShell. It bakes the benchmark Act, opens that same seeded Act on each profile, records three steady-state samples, and writes frame times, draw counts and screenshots under `test-results/graphics-presets`. The report also records startup time. Omit `-Bake` to reuse current Act data. Use `-Renderer compatibility` to measure an OpenGL PC. Hardware GPU timing is available on Forward+ and Mobile.
@@ -46,6 +48,8 @@ On December 1, 2026, the Windows RTX 4060 ran Green Hill's baked *First Try Smoo
 | Low power · 75% | 365 | 0.52 ms |
 
 These are steady-state measurements on a discrete GPU. Startup ranged from 8 to 33 seconds across those four processes. Integrated-GPU frame pacing still needs a physical laptop run.
+
+A separate 20-second Challenge replay used Low power at 1024×768 with the Windows game process limited to two logical processors. Before the opening-buffer change, 29 of its 30 frames over 100 ms occurred while the third Act was being prepared. With the whole opening Zone ready, the repeat recorded eight frames over 100 ms. Both runs scored 540 with controller inputs, a 120 Hz physics clock and zero boundary waiting. Shader caches and background load can affect the timing.
 
 **Authored terrain faces** gives risers, sidewalls and undersides a little more depth. **Clean 8 shadow gradient** rounds the filtered directional shadow to eight attenuation levels on eligible terrain. Both switches work with the full Retro stack. [Matched Prototype screenshots and verification](TERRAIN_FACE_SHADING.md)
 

@@ -53,6 +53,9 @@ func course_snapshot() -> Array:
  return course
 
 func _ready() -> void:
+ var graphics := preload("res://scripts/rendering_options.gd")
+ if not effective_configuration().single_act_test and not _uses_authoring_builder() and graphics.quality() == graphics.preset("low"):
+  opening_act_count = RunPlan.ACTS_PER_ZONE
  buddies.virtual_rings_awarded.connect(func(amount: int, _id: String): award_virtual_rings(amount))
  scorecraft_config = scorecraft_config.duplicate()
  scorecraft_config.multiplier_cap = 4
@@ -134,6 +137,13 @@ func _next_planned_zone(documents: Array) -> Array[Dictionary]:
  _planned = true
  run_plan = RunPlan.build(documents, run_seed, effective_configuration())
  return run_plan.duplicate(true)
+
+func _stream_limit() -> int:
+ # On Low power the opening Zone is ready before the first launch. Give the
+ # player that first Act free of streaming, then resume lookahead in the draft.
+ if opening_act_count == RunPlan.ACTS_PER_ZONE and started and active_sequence == 0 and not drafting:
+  return opening_act_count - 1
+ return super._stream_limit()
 
 func _has_next_act() -> bool:
  return active_sequence + 1 < run_plan.size()
