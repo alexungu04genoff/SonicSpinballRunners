@@ -10,6 +10,7 @@ var character_picker: OptionButton
 var preview: SpinPreview
 var preview_states := {}
 var previous_tab := 0
+var _theme_switch_pending := false
 
 func _init() -> void:
  authored_act_path = "res://data/acts/Experiments/atmosphere_review.tres"
@@ -43,7 +44,25 @@ func _ready() -> void:
   presentation.overview_zoom = maxf(1.0, bounds.size.y / bounds.size.x)
   presentation.overview_focus = Vector2(bounds.get_center().x, bounds.end.y - bounds.size.x * 0.5)
   presentation.reset_camera()
- print("LIGHTING_LAB_READY | ", RenderingServer.get_current_rendering_method(), " | VSync ", DisplayServer.window_get_vsync_mode(), " | FPS cap ", Engine.max_fps, " | F6 controls | wheel zoom | middle-drag pan | O follow/overview")
+ print("LIGHTING_LAB_READY | ", RenderingServer.get_current_rendering_method(), " | ", theme_id, " | VSync ", DisplayServer.window_get_vsync_mode(), " | FPS cap ", Engine.max_fps, " | F6 controls | wheel zoom | middle-drag pan | O follow/overview")
+
+func _select_theme(index: int) -> void:
+ var requested := str(theme_selector.get_item_metadata(index))
+ if _theme_switch_pending or requested == theme_id: return
+ _theme_switch_pending = true
+ var title := theme_selector.get_item_text(index)
+ theme_label.text = "Loading %s…" % title
+ DisplayServer.window_set_title("Loading " + title + "…")
+ print("LIGHTING_LAB_THEME_LOADING | ", theme_id, " -> ", requested)
+ # Show the selected theme before rebuilding the review Act on the main thread.
+ if DisplayServer.get_name() != "headless":
+  await RenderingServer.frame_post_draw
+  await get_tree().process_frame
+ var started := Time.get_ticks_msec()
+ super._select_theme(index)
+ _theme_switch_pending = false
+ if theme_id == requested:
+  print("LIGHTING_LAB_THEME_READY | ", theme_id, " | ", Time.get_ticks_msec() - started, " ms")
 
 func prototype_playtest_request() -> Dictionary:
  if loading_act or not is_instance_valid(lighting_controls): return {"error": "Wait for the Act to finish loading."}

@@ -13,6 +13,7 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 if (-not $GodotPath) {
     $candidates = @(
+        (Join-Path $env:USERPROFILE 'Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe'),
         (Join-Path $env:USERPROFILE 'Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe'),
         (Join-Path $env:ProgramFiles 'Godot\Godot.exe'),
         (Join-Path $repoRoot 'test-results\performance-pass2\engine\Godot_console.exe')
@@ -34,7 +35,21 @@ $arguments = @('--path', $repoRoot, '--rendering-method', $method, '--rendering-
     '--log-file', (Join-Path $logDirectory "lighting-lab-$Renderer.log"),
     'res://experiments/lighting_lab/lighting_lab.tscn', '--', "--theme=$Theme", '--act', $Act)
 Write-Host "Lighting Lab - Atmosphere: $Renderer / $Theme. Wheel zoom; middle-drag pan; F6 controls."
-# Interactive window requested by the user; wait for GUI and console executables alike.
-$quoted = $arguments | ForEach-Object { '"{0}"' -f $_ }
-$process = Start-Process -FilePath $GodotPath -ArgumentList $quoted -Wait -PassThru
-if ($process.ExitCode -ne 0) { throw "Lighting Lab exited with code $($process.ExitCode). See .godot\lighting-lab-$Renderer.log." }
+# Keep the Lab window independent of any console window.
+$start = New-Object System.Diagnostics.ProcessStartInfo
+$start.FileName = $GodotPath
+$start.Arguments = ($arguments | ForEach-Object { '"{0}"' -f $_ }) -join ' '
+$start.UseShellExecute = $false
+$start.CreateNoWindow = $true
+$process = [System.Diagnostics.Process]::Start($start)
+try {
+    $process.WaitForExit()
+    $exitCode = $process.ExitCode
+} finally {
+    $process.Dispose()
+}
+if ($exitCode -eq -1073741510) {
+    Write-Host 'Lighting Lab was interrupted by Windows console control.'
+    return
+}
+if ($exitCode -ne 0) { throw "Lighting Lab exited with code $exitCode. See .godot\lighting-lab-$Renderer.log." }
