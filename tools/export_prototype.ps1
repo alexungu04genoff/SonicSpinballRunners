@@ -24,7 +24,8 @@ if ($DefaultSettings) { $DefaultSettings = (Resolve-Path -LiteralPath $DefaultSe
 if ($ReadmePath) { $ReadmePath = (Resolve-Path -LiteralPath $ReadmePath).Path }
 New-Item -ItemType Directory $build, $output | Out-Null
 foreach ($folder in @('assets', 'data', 'scenes', 'scripts', 'experiments', 'tests', 'third_party')) {
-    & robocopy (Join-Path $repo $folder) (Join-Path $build $folder) /E /XD '*.bake' /NFL /NDL /NJH /NJS /NP | Out-Null
+    # A PCK has no empty directories. Exclude empty local study folders before baking.
+    & robocopy (Join-Path $repo $folder) (Join-Path $build $folder) /S /XD '*.bake' (Join-Path $repo 'experiments\visual_lab\local') /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Could not snapshot $folder" }
 }
 $project = Get-Content (Join-Path $repo 'project.godot') -Raw
@@ -107,6 +108,7 @@ try {
     Invoke-BuildStep 'import-bakes' ($common + @('--import'))
     Invoke-BuildStep 'export' ($common + @('--export-release', 'Prototype', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.exe'))))
     Invoke-BuildStep 'verify-package' @('--headless', '--main-pack', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.pck')), '--script', 'res://tests/prototype_package_regression.gd')
+    Invoke-BuildStep 'verify-models' @('--headless', '--main-pack', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.pck')), '--script', 'res://tests/runtime_models_regression.gd')
 } finally { $env:APPDATA = $previousAppData; $env:LOCALAPPDATA = $previousLocalAppData }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'prototype_compatibility.cmd') -Destination (Join-Path $output 'Play Compatibility.cmd')
 if (-not $NoReadme) {

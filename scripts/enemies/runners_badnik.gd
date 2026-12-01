@@ -1,5 +1,5 @@
 extends RefCounted
-## Original Runners rigs are local assets. All patrol and contact state stays in 2D.
+## Animated Badnik rigs follow patrol and contact state owned by the 2D simulation.
 const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
 const STYLES := {
  "beeton": {"prefix": "bee", "move": "move", "scale": 0.40},

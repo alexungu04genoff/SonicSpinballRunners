@@ -17,9 +17,13 @@ Every theme offers **Default**, fourteen common starting looks and three signatu
 
 Choose a baseline in **Atmosphere Lab → Try an atmosphere…** or **Prototype → Customize → Themes and atmospheres**. The recipes start from the source art, including the character and hardware colors. Saved edits to Default and user-local drafts cannot change a starting look. Random Zones use saved variant weights. All presets share the baked Act and theme geometry.
 
-## Five base-game Defaults — 2026-11-28
+## Smooth shadows on approved appearances — 2026-12-01
 
-Select **Default** in Atmosphere Lab to see each look. Prototype and Endless read the same five records. The art directions below describe those records in roster order.
+The 43 reviewed Defaults and named appearances use zero for both `shadow/levels` and `ssao/levels`. With **Use atmosphere** selected, this gives smooth cast shadows and native SSAO on Forward+. Strength, radius, contrast and sun settings vary by appearance. The [lighting review](lighting-consistency-20261201/README.md) records the current values, the two matched court views and the Space Colony ARK Zone exclusion.
+
+## Five base-game Defaults as authored on 2026-11-28
+
+The art directions below describe the November 28 records in roster order.
 
 | Zone | Light and palette | Shadow and fog treatment |
 | --- | --- | --- |

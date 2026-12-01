@@ -2,7 +2,7 @@ extends Node3D
 ## Runners wildlife uses its own animation clock. The ball never drives the pose.
 const SPECIES := ["flicky", "picky", "pecky", "pocky", "ricky", "rocky", "cookie"]
 const CLIP := &"ani_cmn_idle_loop"
-const ASSET_PATH := "res://experiments/visual_lab/local/runners-decomp/%s/Runners animal.glb"
+const ASSET_PATH := "res://assets/models/%s/idle.glb"
 var species := "flicky"
 var phase := 0.0
 var animation_time := 0.0
@@ -22,7 +22,7 @@ func _init(presentation: Node3D = null, index: int = 0) -> void:
  pose.name = "Animal"
  add_child(pose)
  scale = Vector3.ONE * 0.55
- # Bake just the perch. Original art is installed locally on the machine playing.
+ # Bake just the perch. Bind the animated animal when the Act becomes live.
  if not presentation.has_method("stream_checkpoint"): bind_model()
 
 func bind_model() -> void:
@@ -37,7 +37,7 @@ func bind_model() -> void:
  if species not in SPECIES or not FileAccess.file_exists(ASSET_PATH % species): return
  var gltf := GLTFDocument.new()
  var state := GLTFState.new()
- if gltf.append_from_file(ProjectSettings.globalize_path(ASSET_PATH % species), state) != OK: return
+ if gltf.append_from_file(ASSET_PATH % species, state) != OK: return
  var gold: ShaderMaterial
  if species == "flicky":
   var env_index: int = state.get_json().materials[0].get("extras", {}).get("runnersEnvironmentImage", -1)

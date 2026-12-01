@@ -38,12 +38,12 @@ var shell_fade := ShellFade.new()
 var action_shell: MeshInstance3D
 var sage: Sage
 
-func prepare(actor: Node3D, fallback: Texture2D, path := Assets.LOCAL_SET) -> void:
+func prepare(actor: Node3D, fallback: Texture2D, path := Assets.SONIC_POSES) -> void:
  presenter = actor
  radius = presenter.ball.radius * TablePresentation.SCALE
  set_process(false)
  set_physics_process(false)
- if path == Assets.LOCAL_SET:
+ if path == Assets.SONIC_POSES:
   var legacy := Assets.static_meshes(LEGACY_POSE)
   if legacy.size() == 1: sonic_fallback = legacy.values()[0]
  if sonic_fallback == null:
@@ -57,7 +57,7 @@ func prepare(actor: Node3D, fallback: Texture2D, path := Assets.LOCAL_SET) -> vo
  mesh = sonic_fallback
  cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  hide()
- if path != Assets.LOCAL_SET and not FileAccess.file_exists(path): return
+ if path != Assets.SONIC_POSES and not FileAccess.file_exists(path): return
  action_shell = MeshInstance3D.new()
  action_shell.name = "ActionTransitionShell"
  action_shell.mesh = presenter.rolling_mesh.mesh
@@ -79,7 +79,7 @@ func prepare(actor: Node3D, fallback: Texture2D, path := Assets.LOCAL_SET) -> vo
  presenter.ball.reposition_requested.connect(_stop_motion)
  _select_roll(presenter.character_id, path)
 
-func _select_roll(id: String, sonic_path := Assets.LOCAL_SET) -> void:
+func _select_roll(id: String, sonic_path := Assets.SONIC_POSES) -> void:
  restore_ball()
  if is_instance_valid(runners_roll): runners_roll.hide()
  _stop_motion()
@@ -121,7 +121,7 @@ func _select_roll(id: String, sonic_path := Assets.LOCAL_SET) -> void:
 func _load_character(id: String, sonic_path: String) -> Dictionary:
  var poses := {}
  if Assets.CURLS.has(id):
-  var path := sonic_path if id == "sonic" else "res://experiments/visual_lab/local/runtime/%s_runners_poses.glb" % id
+  var path := sonic_path if id == "sonic" else Assets.POSES_PATH % id
   poses = Assets.load_set(path, presenter.spin_surface, id)
   if poses.is_empty(): return poses
   presenter.rolling_mesh.add_child(poses.roll)

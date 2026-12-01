@@ -1,6 +1,8 @@
 extends RefCounted
-## Local-only Runners assets shared by the Prototype and the spin preview.
-const LOCAL_SET := "res://experiments/visual_lab/local/runtime/sonic_runners_poses.glb"
+## Raw game models retain pose metadata and embedded textures in both source and PCK.
+const SONIC_POSES := "res://assets/models/sonic/poses.glb"
+const POSES_PATH := "res://assets/models/%s/poses.glb"
+const MOTION_PATH := "res://assets/models/%s/motion.glb"
 const CURLS := {"sonic": "sn_ball_loop", "tails": "tl_jump_ball_loop", "knuckles": "kn_jump_ball_loop", "shadow": "sh_jump_ball_loop", "rouge": "ru_jump_ball_loop", "amy": "am_jump_ball_loop", "blaze": "bl_jump_ball_loop", "cream": "cr_jump_ball_loop", "big": "bg_jump_ball_loop"}
 const PREFIX := {"sonic": "sn", "tails": "tl", "knuckles": "kn", "shadow": "sh", "rouge": "ru", "amy": "am", "blaze": "bl", "cream": "cr", "big": "bg"}
 const POWER_DIVE := {"knuckles": "kn_jump_bunk_loop", "blaze": "bl_jump_bunk_loop", "big": "bg_jump_bunk_loop"}
@@ -66,7 +68,7 @@ static func sample_roll_tails(tails: MeshInstance3D, seconds: float) -> void:
   tails.set_blend_shape_value(i, maxf(0.0, 1.0 - absf(frame - (i + 1))))
 
 static func animated_scene(id: String) -> Node3D:
- var path := "res://experiments/visual_lab/local/runners-decomp/%s/%s Runners - original animations.glb" % [id, id.capitalize()]
+ var path := MOTION_PATH % id
  var document := GLTFDocument.new()
  # Playable rigs use reduced meshes. Badniks keep their original eyes and appendages.
  var state := read_state(path, document, PREFIX.has(id))
@@ -76,10 +78,10 @@ static func read_state(path: String, document := GLTFDocument.new(), prefer_low_
  var low_poly := path.get_basename() + ".low.glb"
  if prefer_low_poly and FileAccess.file_exists(low_poly) and (not FileAccess.file_exists(path) or FileAccess.get_modified_time(low_poly) >= FileAccess.get_modified_time(path)):
   var reduced := GLTFState.new()
-  if document.append_from_file(ProjectSettings.globalize_path(low_poly), reduced) == OK: return reduced
+  if document.append_from_file(low_poly, reduced) == OK: return reduced
  if not FileAccess.file_exists(path): return null
  var state := GLTFState.new()
- if document.append_from_file(ProjectSettings.globalize_path(path), state) != OK: return null
+ if document.append_from_file(path, state) != OK: return null
  return state
 
 static func static_meshes(path: String) -> Dictionary:
@@ -101,7 +103,7 @@ static func load_set(path: String, painted: ShaderMaterial, id: String) -> Dicti
  if not poses.has_all([CURLS[id]] + tricks_for_character) or not FileAccess.file_exists(color_map): return {}
  if id == "tails" and not poses.has("tl_roll_tails"): return {}
  var image := Image.new()
- if image.load(ProjectSettings.globalize_path(color_map)) != OK: return {}
+ if image.load(color_map) != OK: return {}
  image.generate_mipmaps()
  var shell := ImageTexture.create_from_image(image)
  var roll := MeshInstance3D.new()

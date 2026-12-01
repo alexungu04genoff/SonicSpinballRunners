@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Smooth shadows on the approved artwork
+
+The December 1 pass tuned 43 looks across 13 Zones on the Atmosphere Review Act. Sunset Hill keeps a long palm shadow, Final Fortress gets weak storm light, and Hydrocity keeps a small contact patch under the gold pillars. The settings live in the individual atmosphere records. The [Zone sheets and settings](lighting-consistency-20261201/README.md) show which looks were reviewed and how their shadows changed.
+
 ## Cryptic Castle and Original Era atmosphere drafts
 
 Cryptic Castle, Meridian Garden, Prism Foundry, Amber Archive and Tapestry Heights each have five saved alternates in the Atmosphere Lab and the manual Prototype picker. All 25 are disabled for random rotation pending Alex’s visual review. Each family has 100 proposed weight units, with 40 on the inherited Default.
@@ -241,7 +245,7 @@ When consecutive Acts use the same theme, Prototype and Endless join the floor t
 
 ## Green Hill animation review
 
-Seven Sonic Runners animals can visit the table. Each keeps its original texture and idle animation, stays on its bank when the Ball hits a wall, and loads only when its local model is available. Palm Island uses the same Runners Flicky. [Placement and odds](GAME_DESIGN.md#runners-animal-visitors)
+Seven Sonic Runners animals can visit the table. Each keeps its original texture and idle animation and stays on its bank when the Ball hits a wall. The ten playable characters, three Badniks and seven animals ship from `assets/models` in both source checkouts and Windows packages. Palm Island uses the same Runners Flicky. [Placement and odds](GAME_DESIGN.md#runners-animal-visitors) · [Model sources](../experiments/visual_lab/ASSETS.md)
 
 Nine experiment Acts isolate the plunger, rolls and flippers, spring, dash panel, rails, Loop, specials, tricks and source animations. The fullscreen recorder keeps the character centered in Dramatic Pinball. Trick Garden counts ten separate bumper contacts. Special Arena records the approach, impact or Flight expiry, and the return to ball form. [Capture commands and review notes](combo-celebration/README.md)
 

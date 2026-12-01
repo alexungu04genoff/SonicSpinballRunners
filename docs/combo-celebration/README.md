@@ -4,7 +4,7 @@
 
 The nine standalone review Acts live under `data/acts/Experiments`. Open them in the Act editor to play them individually. Plunger Lane, Spring Meadow and Loop Clearing isolate their trajectories. Trick Garden has ten distinct bumpers. Special Arena has an unobstructed target for Speed, open steering space for Fly and a target inside the Power shockwave.
 
-With the local Runners rig and curl bake installed, the following command records Sonic in the configured Prototype. Supply the Godot screen index of the non-primary monitor. The recorder checks fullscreen and rejects the primary display. It requires Godot 4, Python, FFmpeg and FFprobe.
+The following command records Sonic in the configured Prototype using the rig and curl bake included in the repository. Supply the Godot screen index of the non-primary monitor. The recorder checks fullscreen and rejects the primary display. It requires Godot 4, Python, FFmpeg and FFprobe.
 
 ```powershell
 python experiments/character_reels/record.py sonic --screen 0
@@ -12,7 +12,7 @@ python experiments/character_reels/record.py sonic --screen 0
 
 The same command accepts any playable character ID. Add `--stage "Special Arena"` to record just their special. Add `--resume` to reuse completed Acts after an interrupted run. The full command assembles the chaptered MP4 under `test-results/Green Hill Character Reels/`. Captures and source assets stay local.
 
-For Eggman's local Power preview, use `eggman` as the character ID. Set `EGGMOBILE_ART` to the directory containing the extracted `eggmobile.glb` and `bomb.glb`, or use the existing `test-results/team-eggman-source-review/` directory. The cockpit tracks the ball's velocity, including signed travel on rails and in launch tubes. The original rear booster mounts establish the nose for each pose. Beside a Loop the pod keeps its hull upright and pitches into the climb and descent. It holds its heading during a bomb drop and presents its victory gestures to the camera.
+For Eggman's Power preview, use `eggman` as the character ID. It uses the Eggmobile and bomb in `assets/models/guests`. Set `EGGMOBILE_ART` to preview another local extraction. The cockpit tracks the ball's velocity, including signed travel on rails and in launch tubes. The original rear booster mounts establish the nose for each pose. Beside a Loop the pod keeps its hull upright and pitches into the climb and descent. It holds its heading during a bomb drop and presents its victory gestures to the camera.
 
 Gameplay chapters use the Dramatic Pinball follow camera and the game's retro composite. The recorder centers the active character in the image plane and checks its projection on each frame. The combo sequence cuts between ten physical bumper approaches. Victory poses play at their normal milestone duration and specials play at game speed. Both gameplay and animation inspection use the shared camera-relative victory turn, including Sage's animated poses. The compilation uses the eight gameplay Acts. Animation Green is a separate inspection Act.
 
@@ -20,7 +20,7 @@ Flight uses a fixed reference center for Tails, Rouge and Cream. Their tails, wi
 
 ## Low-poly gameplay models
 
-The character extractor and Blender pose baker generate a sibling `.low.glb` when meshoptimizer is available. To update an existing local installation, run `python tools/optimize_runners_models.py` from the repository root. The command finds the playable characters, rolls, tricks and optional Eggman and Metal Sonic preview assets. The shared loader uses the reduced mesh whenever its bake is current and falls back to the source after an edit. Buzz Bomber, Ganigani and Egg Pawn always load their original Runners meshes, including on installations with an older reduced copy. Generated art stays local.
+The character extractor and Blender pose baker generate a sibling `.low.glb` when meshoptimizer is available. To refresh existing local inputs, run `python tools/optimize_runners_models.py` from the repository root. The command finds the playable characters, rolls, tricks and optional Eggman and Metal Sonic preview assets. Run `python tools/sync_runtime_models.py` to copy the current gameplay meshes and textures into `assets/models`. It selects the reduced character mesh when its bake is current and the full mesh after a newer source edit. Buzz Bomber, Ganigani and Egg Pawn always use their full Runners meshes.
 
 The baker requires NumPy and the meshoptimizer shared library. On Windows it discovers the DLL bundled with Blender 5.2. Blender's bundled Python also includes NumPy. On other installations, set `MESHOPTIMIZER_LIBRARY` to the library path. Pass individual GLB paths to rebake selected models.
 
@@ -66,7 +66,7 @@ Sage's local rig uses the Sonic Team / SEGA model from *Sonic Frontiers*. HiGuys
 
 The local bake samples the skinned GLB at 60 Hz. It stores a center for each animation frame and additional heading samples for Boost and steered Flight. Playback interpolates those centers with the animation clock. Tails’s roll uses just the body to find its center. To reproduce the overhead review, run `tests/atmosphere_character_preview.gd` graphically with `-- --require-runners-set --review-centers`. It checks the deformed meshes against the contact circle and saves one Boost screenshot per character in `test-results/roster-top-down/`.
 
-For the Speed special, Sonic, Shadow and Amy use `sn_boost_loop`, `sh_boost_loop` and `am_boost_loop` from their respective local Runners GLBs. The animated models and their captures stay local.
+For the Speed special, Sonic, Shadow and Amy use `sn_boost_loop`, `sh_boost_loop` and `am_boost_loop` from their respective shipped Runners GLBs.
 
 Press **F8** during any character's run or choose the character's spin preview from Pause. The launchers open the same panel in Clover Scoop. Gameplay pauses at the current Ball position with the table's lighting and Retro settings. Drag outside the panel to orbit, scroll to zoom from 0.5× to 10×, or press C / Shift+C to cycle through the four gameplay cameras. [Sonic Spin Lab](<../../Sonic Spin Lab.cmd>) · [Tails Spin Lab](<../../Tails Spin Lab.cmd>) · [Knuckles Spin Lab](<../../Knuckles Spin Lab.cmd>) · [Shadow Spin Lab](<../../Shadow Spin Lab.cmd>)
 

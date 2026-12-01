@@ -11,7 +11,7 @@ Green Hill represents Sonic 1, Casino Night represents Sonic 2, Ice Cap represen
 
 On a smaller PC, open **Play Prototype.cmd → Customize → Graphics profile → Low power · 75%**. To try it for one session from PowerShell, run `& ".\Play Prototype.cmd" -GraphicsProfile low`. For an older graphics driver, add `-Renderer compatibility`. The same switches work with **Play Act.cmd** and **Play Endless.cmd**. [Graphics profiles and benchmark](docs/DEVICE_SHADOW_QUALITY.md#graphics-profiles)
 
-**Play Prototype.cmd** opens the main game: choose from nine playable characters, Challenge or Practice, 1–7 Zones, and the Act/theme pools. Each Zone has three distinct authored Acts. A seed reproduces the course. Reach each score target, touch its Goal Ring, choose an SRA Buddy and continue. Challenge has finite Balls; Practice has unlimited retries. Soft retries preserve Act objectives and earned score. Results automatically archive telemetry v2 and optional Run feel notes locally, with Copy run data and Open telemetry folder controls. See [Prototype](docs/PLAYABLE_PROTOTYPE.md).
+**Play Prototype.cmd** opens the main game: choose from ten playable characters, Challenge or Practice, 1–7 Zones, and the Act/theme pools. Each Zone has three distinct authored Acts. A seed reproduces the course. Reach each score target, touch its Goal Ring, choose an SRA Buddy and continue. Challenge has finite Balls; Practice has unlimited retries. Soft retries preserve Act objectives and earned score. Results automatically archive telemetry v2 and optional Run feel notes locally, with Copy run data and Open telemetry folder controls. See [Prototype](docs/PLAYABLE_PROTOTYPE.md).
 
 **Act Geometry Editor.cmd** authors terrain, gameplay objects, decor, ring trails, Spawn, Goal and connectors with undo/redo. Save, load and Verify share the runtime geometry rules; Verify does not guarantee reachability. The editor's **Play** button opens that saved Act in **Prototype**, defaulting to single-Act Practice: earn 1,000 points, then touch the Goal Ring to finish. Save edits, then pause and **Restart run** to reload. This authoring preview builds the selected Act and theme without production bakes. Its records and preferences do not overwrite normal runs. **Play Act.cmd** and Godot F5 open the normal Prototype menu; `Play Act.cmd -ActPath "data/acts/Experiments/Lockbox.tres"` directly tests a saved Act.
 
@@ -57,6 +57,8 @@ Characters, Adventure Buddies and temporary abilities use shared physics profile
 Eight production themes share authored geometry: Green Hill, Chemical Plant, Rooftop Run, Casino Night, Sky Sanctuary, Ice Cap, Lava Reef and Aquarium Park. Ball forms, motion trails, Specials, cameras and theme switching require no imported character model. Art changes never own collision.
 
 ## Build and checks
+
+The ten playable characters, three Badniks and seven wildlife species load their models from [assets/models](assets/models). A fresh checkout and the Windows package include their animations and textures. The [model sources and refresh instructions](experiments/visual_lab/ASSETS.md) describe the art workflow.
 
 Use Godot **4.7.2**. Windows launchers, the Godot project and new exports default to Forward+ / Vulkan. Keep authored sources and current art in Git; `.bake` sidecars and `test-results/` are ignored. Re-bake after source, art or pipeline changes. Normal streaming validates existing bakes instead of silently rebuilding them during play.
 
