@@ -1,6 +1,6 @@
 extends Node3D
 ## The review actor is collisionless. Its parent supplies the table position.
-const MODEL := "res://experiments/visual_lab/local/sage-flight-study/game/sage.glb"
+const MODEL := "res://assets/models/sage/motion.glb"
 const CYBER := preload("res://experiments/visual_lab/sage/cyber_ball.gdshader")
 const CORE := preload("res://experiments/visual_lab/sage/cyber_core.gdshader")
 const TRANSITION := preload("res://experiments/visual_lab/sage/data_transition.gdshader")
@@ -43,7 +43,7 @@ var ball_radius := HEIGHT / 2.55
 func prepare(model_path := MODEL) -> bool:
  var doc := GLTFDocument.new()
  var state := GLTFState.new()
- if doc.append_from_file(ProjectSettings.globalize_path(model_path), state) != OK: return false
+ if doc.append_from_file(model_path, state) != OK: return false
  rig = doc.generate_scene(state, 60.0, false, false)
  if not is_instance_valid(rig): return false
  add_child(rig)

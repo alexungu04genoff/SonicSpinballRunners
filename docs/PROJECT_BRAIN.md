@@ -235,7 +235,7 @@ When consecutive Acts use the same theme, Prototype and Endless join the floor t
 
 ## Green Hill animation review
 
-Seven Sonic Runners animals can visit the table. Each keeps its original texture and idle animation, stays on its bank when the Ball hits a wall, and loads only when its local model is available. Palm Island uses the same Runners Flicky. [Placement and odds](GAME_DESIGN.md#runners-animal-visitors)
+Seven Sonic Runners animals can visit the table. Each keeps its original texture and idle animation and stays on its bank when the Ball hits a wall. The ten playable characters, three Badniks and seven animals ship from `assets/models` in both source checkouts and Windows packages. Palm Island uses the same Runners Flicky. [Placement and odds](GAME_DESIGN.md#runners-animal-visitors) · [Model sources](../experiments/visual_lab/ASSETS.md)
 
 Nine experiment Acts isolate the plunger, rolls and flippers, spring, dash panel, rails, Loop, specials, tricks and source animations. The fullscreen recorder keeps the character centered in Dramatic Pinball. Trick Garden counts ten separate bumper contacts. Special Arena records the approach, impact or Flight expiry, and the return to ball form. [Capture commands and review notes](combo-celebration/README.md)
 

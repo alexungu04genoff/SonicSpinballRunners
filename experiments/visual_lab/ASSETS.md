@@ -1,4 +1,16 @@
-# Historical model provenance and local-use boundary
+# Gameplay models and historical source records
+
+The current gameplay files live in [assets/models](../../assets/models). Nine playable characters use animated rigs, baked roll and trick meshes, and a directional spin texture. The three Badniks use their full-detail rigs. The seven animals use their original textured idle animations. These models come from *Sonic Runners* by SEGA / Sonic Team. [Asset bundle source at the reviewed revision](https://github.com/itsmattkc/RunnersAssetBundleDecomp/tree/1ddd372be38dbba7e17f7a53c055a51264693782)
+
+Sage comes from *Sonic Frontiers* by SEGA / Sonic Team. HiGuys920 extracted the model and A b i l ported it to Source Filmmaker. The game uses the flight study's reduced mesh and seven authored animations. [Workshop source](https://steamcommunity.com/sharedfiles/filedetails/?id=2887936823)
+
+The `guests` folder contains the *Sonic Runners* Eggmobile, its bomb and the Metal Sonic preview rig, poses and spin texture used by the laptop kit. The character reel recorder accepts `eggman` for the Eggmobile preview.
+
+Godot reads these GLBs as raw bytes to retain animation data and custom pose metadata. The Windows exporter includes the GLBs and spin textures in the PCK. After editing the local extraction or Blender bake outputs, run `python tools/sync_runtime_models.py` from the repository root to refresh the tracked files. The sync selects current reduced meshes for playable Runners characters and full meshes for enemies. Playing or exporting a checkout requires no extraction tools.
+
+## Historical local studies
+
+The entries below describe earlier local experiments and their source archives. Original art belongs to the credited owners. This project has no documented redistribution license for that art.
 
 The local Amy, Rouge and Blaze scenes supply 16, 17 and 16 controller clips respectively. Cream and Big each supply 17 clips, including their three tricks and their respective Flight and Power attacks. The converter reads the skinned body, original inverse bind matrices, diffuse textures and joint curves from the existing Runners asset bundle checkout. Generated models, Blender scenes and screenshots stay local. [Conversion and bake](../../docs/combo-celebration/README.md)
 

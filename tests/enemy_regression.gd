@@ -68,11 +68,7 @@ func check_enemy_presentations() -> void:
    if tested.has(skin): continue
    tested[skin] = true
    check_patrol_facing(entry)
-   var path := "res://experiments/visual_lab/local/runners-decomp/%s/%s Runners - original animations.glb" % [skin, skin.capitalize()]
-   if not FileAccess.file_exists(path):
-    check(entry.body.find_children("*", "MeshInstance3D", true, false).size() > 0, skin + " has a portable procedural model")
-    continue
-   check(entry.has("player"), skin + " binds its local animation rig")
+   check(entry.has("player"), skin + " binds its shipped animation rig")
    if not entry.has("player"): continue
    var rig: Node3D = entry.body.get_node("Runners" + skin.capitalize())
    var triangles := 0

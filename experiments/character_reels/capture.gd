@@ -94,7 +94,7 @@ func run() -> void:
   eggmobile = preload("res://experiments/character_reels/eggmobile_presenter.gd").new()
   game.presentation.add_child(eggmobile)
   var directory := OS.get_environment("EGGMOBILE_ART")
-  if directory.is_empty(): directory = "res://test-results/team-eggman-source-review"
+  if directory.is_empty(): directory = "res://assets/models/guests"
   if not eggmobile.setup(game, directory):
    push_error("Eggman preview requires the local Eggmobile and bomb with their original rigs")
    quit(2)

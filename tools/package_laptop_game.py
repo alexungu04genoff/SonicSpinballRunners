@@ -9,8 +9,8 @@ from tempfile import NamedTemporaryFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ART = Path("experiments/visual_lab/local")
-GUEST = Path("test-results/team-eggman-source-review")
+MODELS = Path("assets/models")
+GUEST = MODELS / "guests"
 SCENES = {
     "Play": "scenes/prototype_run.tscn",
     "Play Endless": "scenes/endless_runner.tscn",
@@ -26,7 +26,7 @@ IMPORT_TARGET = re.compile(r'res://(\.godot/imported/[^"]+)')
 
 def game_files():
     files = {Path("project.godot"), Path(".godot/global_script_class_cache.cfg"),
-             Path(".godot/uid_cache.bin"), Path(".godot/.gdignore"), ART / ".gdignore"}
+             Path(".godot/uid_cache.bin"), Path(".godot/.gdignore"), MODELS / ".gdignore"}
     files.update(Path(scene) for scene in SCENES.values())
     for folder in ("assets", "data", "scenes", "scripts", "third_party"):
         files.update(path for path in Path(folder).rglob("*") if path.suffix in RESOURCES
@@ -59,27 +59,17 @@ def game_files():
                 if digest.is_file():
                     files.add(digest)
 
-    runtime = ART / "runtime"
-    rigs = ART / "runners-decomp"
     for character in sorted(path.stem for path in Path("data/characters").glob("*.tres")):
-        if character == "sage":
-            files.add(ART / "sage-flight-study/game/sage.glb")
-            files.update((ART / "sage-flight-study/game").glob("*.png"))
-            continue
-        for suffix in (".glb", ".low.glb", ".png"):
-            files.add(runtime / (character + "_runners_poses" + suffix))
-        for suffix in (".glb", ".low.glb"):
-            files.add(rigs / character / (character.capitalize() + " Runners - original animations" + suffix))
-    files.update((runtime / "sonic_sa1_combo.glb", runtime / "shadow_boost_fit.json",
-                  runtime / "sonic.glb", runtime / "tails.glb"))
+        files.add(MODELS / character / "motion.glb")
+        if character != "sage":
+            files.update((MODELS / character / "poses.glb", MODELS / character / "poses.png"))
     for badnik in ("beeton", "eggpawn", "ganigani"):
-        files.add(rigs / badnik / (badnik.capitalize() + " Runners - original animations.glb"))
+        files.add(MODELS / badnik / "motion.glb")
     for species in ("flicky", "picky", "pecky", "pocky", "ricky", "rocky", "cookie"):
-        files.add(rigs / species / "Runners animal.glb")
+        files.add(MODELS / species / "idle.glb")
     # Guest preview models live outside the playable roster.
     for model in ("bomb", "eggmobile", "metal", "metal_runners_poses"):
-        for suffix in (".glb", ".low.glb"):
-            files.add(GUEST / (model + suffix))
+        files.add(GUEST / (model + ".glb"))
     files.add(GUEST / "metal_runners_poses.png")
     return files
 

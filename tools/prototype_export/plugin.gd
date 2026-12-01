@@ -7,6 +7,17 @@ class SourceAssets extends EditorExportPlugin:
  func _get_name() -> String:
   return "PrototypeSourceAssets"
 
+ func _export_begin(_features: PackedStringArray, _is_debug: bool, _path: String, _flags: int) -> void:
+  # GLTFDocument reads the original bytes, including mesh extras and animation tracks.
+  # The .gdignore prevents the editor from converting these to imported scenes.
+  var models := "res://assets/models"
+  for actor in DirAccess.get_directories_at(models):
+   var directory := models.path_join(actor)
+   for filename in DirAccess.get_files_at(directory):
+    if filename.get_extension() in ["glb", "png"]:
+     var source := directory.path_join(filename)
+     add_file(source, FileAccess.get_file_as_bytes(source), false)
+
  func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
   # Godot exports imported textures, but bake validation hashes original PNGs.
   # Keep both representations so the packaged pipeline verifies identically.
