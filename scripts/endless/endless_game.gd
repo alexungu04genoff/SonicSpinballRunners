@@ -637,6 +637,10 @@ func _blend_lighting(from_zone: int, to_zone: int, weight: float) -> void:
    # Density means different things in Exponential and Depth modes. Fade out
    # the old interpretation before switching, then fade in the new one.
    target.fog_density = a * (1.0 - weight * 2.0) if weight < 0.5 else b * (weight * 2.0 - 1.0)
+ # Backdrops use an unshadowed key. Only the gameplay key takes Compatibility's
+ # separately gamma-encoded shadow pass, after all authored values are blended.
+ preload("res://scripts/rendering/compatibility_lighting.gd").apply(target, light,
+  lerp(before.lighting.light_color, after.lighting.light_color, weight))
 
 func _zone_ready(index: int) -> bool:
  return backgrounds.has(index) and backgrounds[index].ready

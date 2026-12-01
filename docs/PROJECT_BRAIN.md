@@ -12,6 +12,9 @@ Chaos Island, Crazy Gadget and Crisis City now share `codex/three-zone-integrati
 
 Crazy Gadget is an opt-in orbital test lab from SA2. Green-lit steel, paired red ramp inserts and red gravity hardware carry Default. Purple shows up on occasional test blocks outside the hull. The authored slots use the same 3 Small, 4 Medium, 3 Big and 3 Landmark pattern as Ice Cap and Aquarium Park. Five alternate atmospheres are selectable by hand. Default alone is enabled for random selection inside the Zone. Crazy Gadget stays outside the five-Zone rotation. [Frames, catalog and Play Act command](crazy-gadget-review/README.md) · [Six-appearance comparison](crazy-gadget-review/atmospheres/README.md)
 
+## Compatibility needs its own rendering response, not another palette
+
+The December 1 backend investigation reproduced the bright VIP/Ice/Aquarium floors and dark Final Fortress in matched baked Prototype captures. Bro found three causes: Compatibility adds gamma-encoded shadow-light contributions, the shared atmosphere transforms received sRGB instead of linear inputs, and spatial weather/haze blended their linear paint in an sRGB framebuffer. The [investigation and comparison](backend-lighting-20261201/README.md) keep the evidence and limits. Shared Compatibility helpers correct the transfer/overlay response and normalize only the gameplay's shadowed key after atmosphere interpolation. Forward+ keeps its existing picture. No Acts, atmosphere catalogs, palettes, Retro presets or quality defaults changed; normal source-hash rules require rebuilding derived bakes. This is a cheap readability correction, not an HDR, bloom or SSAO recreation.
 
 ## Smooth shadows on the approved artwork
 
