@@ -53,7 +53,7 @@ func _initialize() -> void:
  water.shader = Shader.new()
  water.shader.code = "shader_type spatial; void fragment() { NORMAL=normalize(NORMAL+vec3(sin(TIME)*0.1,0,0)); }"
  check(assets.share(water) == water, "Unrelated animated normal shaders remain untouched")
- for tag: String in ["sky_selected", "ice_selected", "lava_selected", "aquarium_selected"]:
+ for tag: String in ["ice_selected", "aquarium_selected", "preserve_baked_relief", "preserve_baked_normal"]:
   var selected: ShaderMaterial = source.duplicate()
   selected.set_meta(tag, true)
   var retained: ShaderMaterial = assets.share(selected)

@@ -86,6 +86,7 @@ func run() -> void:
   await fixture.close()
  check(Fixture.Registry.DEFAULT_IDS == ["green_hill", "casino_night", "ice_cap", "rooftop_run", "aquarium_park"], "Default run retains the five base-game themes in order")
  check(Fixture.Registry.DEFAULT_IDS.all(func(id): return id in Fixture.Registry.IDS), "All five base-game themes remain registered")
- check("chaos_island" in Fixture.Registry.IDS, "Chaos Island is available for explicit theme selection")
+ for theme: String in ["chaos_island", "crazy_gadget", "crisis_city"]:
+  check(theme in Fixture.Registry.IDS, "New Zone is available for explicit theme selection: " + theme)
  print("RESULT | Prototype appearance regression | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)

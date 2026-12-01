@@ -57,7 +57,7 @@ static func set_detail(root: Node, enabled: bool, strength: float = 1.0) -> int:
    material.set_shader_parameter("detail_mix",1.0 if enabled else 0.0)
  return seen.size()
 
-static func wrap_wall_mesh(mesh: ArrayMesh, outline: PackedVector2Array) -> ArrayMesh:
+static func wrap_wall_mesh(mesh: ArrayMesh, outline: PackedVector2Array, repeat_length := WALL_REPEAT) -> ArrayMesh:
  var points := outline.duplicate()
  if Geometry2D.is_polygon_clockwise(points): points.reverse()
  var arrays := mesh.surface_get_arrays(1)
@@ -66,7 +66,7 @@ static func wrap_wall_mesh(mesh: ArrayMesh, outline: PackedVector2Array) -> Arra
  var perimeter := 0.0
  for i in points.size(): perimeter+=points[i].distance_to(points[(i+1)%points.size()])*.01
  # Keep complete panel modules at the closure, following the existing contour.
- var fit := maxf(1.0,roundf(perimeter/WALL_REPEAT))*WALL_REPEAT/maxf(perimeter,.001)
+ var fit := maxf(1.0,roundf(perimeter/repeat_length))*repeat_length/maxf(perimeter,.001)
  var distance := 0.0
  for i in points.size():
   var end := distance+points[i].distance_to(points[(i+1)%points.size()])*.01

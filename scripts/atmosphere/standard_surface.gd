@@ -77,11 +77,12 @@ static func copy(source: BaseMaterial3D, force := false) -> Material:
  var parameters := {"surface_color": source.albedo_color, "surface_texture": source.albedo_texture, "roughness": source.roughness, "metallic": source.metallic, "specular": source.metallic_specular, "emission_color": source.emission, "emission_energy": source.emission_energy_multiplier, "emission_texture": source.emission_texture, "uv_scale": source.uv1_scale, "uv_offset": source.uv1_offset, "triplanar_sharpness": source.uv1_triplanar_sharpness}
  for key: String in parameters: result.set_shader_parameter(key, parameters[key])
  var bindings: Dictionary = source.get_meta("atmosphere_bindings", {}).duplicate(true)
- for property: String in ["albedo_color", "emission"]:
+ var uniforms := {"albedo_color":"surface_color", "emission":"emission_color", "emission_energy_multiplier":"emission_energy"}
+ for property: String in uniforms:
   if not bindings.has(property): continue
   var binding: Dictionary = bindings[property]
   binding.shader = true
-  bindings["surface_color" if property == "albedo_color" else "emission_color"] = binding
+  bindings[uniforms[property]] = binding
   bindings.erase(property)
  if not bindings.is_empty(): result.set_meta("atmosphere_bindings", bindings)
  return result

@@ -211,7 +211,9 @@ func apply_palette(values: Dictionary, sun: DirectionalLight3D, use_sun_directio
   var value = values.get(key, palette_originals[key])
   # Values are applied only on load/change, including hue changes.
   var actual = value
-  if value == palette_originals[key]: actual = entry.base
+  if entry.mode == "emission_scale":
+   actual = float(entry.base) * float(value) * float(values.get("emission", 1.0))
+  elif value == palette_originals[key]: actual = entry.base
   elif entry.mode == "tint": actual = entry.base * value
   elif entry.mode == "haze": actual = entry.unhazed.lerp(value, entry.amount)
   elif entry.base is Vector3:

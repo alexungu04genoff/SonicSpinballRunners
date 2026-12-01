@@ -8,6 +8,13 @@ uniform sampler2D response_texture : filter_linear_mipmap_anisotropic, repeat_en
 uniform sampler2D cap_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D cap_response : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float relief_strength : hint_range(0.0,2.0)=.65;
+// Optional blue-channel emissive mask in the packed material response.
+uniform vec4 damage_glow : source_color = vec4(0.0);
+uniform float damage_energy = 1.0;
+uniform vec4 surface_tint : source_color = vec4(1.0);
+uniform vec4 marking_tint : source_color = vec4(1.0);
+uniform float unpainted_roughness = 0.0;
+uniform float metallic_scale : hint_range(0.0,1.0)=.25;
 uniform float cap_strength : hint_range(0.0,2.0)=.60;
 uniform float detail_mix : hint_range(0.0,1.0)=1.0;
 // Alpha sets the glaze coverage of the causeway's ceramic running surface.
@@ -60,7 +67,7 @@ void fragment(){
  if(mapping==5)uv=vec2(UV.x/repeat_size.x,(top_height-cap_height-world_position.y)/(top_height-cap_height));
  if(mapping==6)uv=strip_uv;
  vec3 color;
- vec2 response;
+ vec3 response;
  vec3 geometric=NORMAL;
  if(mapping==1){
   float depth=top_height-world_position.y;
@@ -70,24 +77,28 @@ void fragment(){
   vec2 sa=sample_coordinates(a,true),sb=sample_coordinates(b,true);
   color=sample_surface(a,true)*weights.x+sample_surface(b,true)*weights.y;
   NORMAL=normalize(mapped_normal(relief_normal,VERTEX,geometric,a,sa,relief_strength)*weights.x+mapped_normal(relief_normal,VERTEX,geometric,b,sb,relief_strength)*weights.y);
-  response=textureGrad(response_texture,sa,dFdx(a),dFdy(a)).rg*weights.x+textureGrad(response_texture,sb,dFdx(b),dFdy(b)).rg*weights.y;
+  response=textureGrad(response_texture,sa,dFdx(a),dFdy(a)).rgb*weights.x+textureGrad(response_texture,sb,dFdx(b),dFdy(b)).rgb*weights.y;
  }else{
   bool clamped=mapping==2||mapping==5||mapping==6;
   vec2 sample_uv=sample_coordinates(uv,clamped);
   color=sample_surface(uv,clamped);
   NORMAL=mapped_normal(relief_normal,VERTEX,geometric,uv,sample_uv,relief_strength);
-  response=textureGrad(response_texture,sample_uv,dFdx(uv),dFdy(uv)).rg;
+  response=textureGrad(response_texture,sample_uv,dFdx(uv),dFdy(uv)).rgb;
  }
  if(mapping==5&&world_position.y>top_height-cap_height){
   vec2 cap_uv=vec2(UV.x/repeat_size.x,(top_height-world_position.y)/cap_height);
   vec2 sample_uv=sample_coordinates(cap_uv,true);
   color=textureGrad(cap_texture,sample_uv,dFdx(cap_uv),dFdy(cap_uv)).rgb;
   NORMAL=mapped_normal(cap_normal,VERTEX,geometric,cap_uv,sample_uv,cap_strength);
-  response=textureGrad(cap_response,sample_uv,dFdx(cap_uv),dFdy(cap_uv)).rg;
+  response=textureGrad(cap_response,sample_uv,dFdx(cap_uv),dFdy(cap_uv)).rgb;
  }
+ // The road tiles encode flat lane paint in the roughness channel.
+ float paint=clamp((unpainted_roughness-response.r)*10.,0.,1.);
+ color*=mix(surface_tint.rgb,marking_tint.rgb,paint);
  ALBEDO=atmosphere_shift(mix(color,color*ceramic_glaze.rgb,ceramic_glaze.a));
  ROUGHNESS=mix(mix(.68,response.r,detail_mix),.35,ceramic_glaze.a);
  // Restrained metallic response keeps brass readable under the approved lighting.
- METALLIC=response.g*.25*detail_mix;
+ METALLIC=response.g*metallic_scale*detail_mix;
+ EMISSION=damage_glow.rgb*damage_glow.a*response.b*damage_energy;
  SPECULAR=.25;
 }

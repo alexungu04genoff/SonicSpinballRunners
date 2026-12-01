@@ -61,6 +61,11 @@ func run() -> void:
   check(fixture.error.is_empty(), fixture.error)
   check(not receipt.current_texture_matches.is_empty(), "No current source pixels found in loaded bake: " + theme)
   receipt["state"] = before
+  var environment: Environment = fixture.game.presentation._world_environment.environment
+  receipt["lighting"] = {"native_ssao": environment.ssao_enabled, "ssao_radius": environment.ssao_radius,
+   "ssao_power": environment.ssao_power, "ssao_intensity": environment.ssao_intensity,
+   "cast_levels": fixture.game.terrain_shadows.cast_levels,
+   "contact_levels": fixture.game.terrain_shadows.contact_levels}
   receipt["graphics"] = {"window_size": str(root.size), "world_size": str(fixture.game.view.size),
    "msaa_3d": fixture.game.view.msaa_3d, "scale_3d": fixture.game.view.scaling_3d_scale,
    "fxaa": fixture.game.view.screen_space_aa, "retro": fixture.game.retro_filter.selected_effects.duplicate(),

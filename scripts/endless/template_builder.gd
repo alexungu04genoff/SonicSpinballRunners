@@ -138,12 +138,8 @@ func _build(theme_id: String, id: int) -> void:
   baked.scenery_fingerprint = Bake.ScenerySettings.signature_for(scenery) if theme_id in Bake.ScenerySettings.THEMES else "fixed"
   baked.pipeline_fingerprint = fingerprint
   baked.theme_id = theme_id
-<<<<<<< HEAD
-  baked.surface_detail = "selected_relief" if theme_id in ["aquarium_park","ice_cap","chaos_island"] else "flat"
-=======
-  var selected_relief: bool = theme_id in ["aquarium_park","ice_cap"] or theme.floor_material.get_meta("preserve_baked_normal",false)
+  var selected_relief: bool = theme_id in ["aquarium_park","ice_cap","crisis_city"] or theme.floor_material.get_meta("preserve_baked_normal",false) or theme.floor_material.get_meta("preserve_baked_relief",false)
   baked.surface_detail = "selected_relief" if selected_relief else "flat"
->>>>>>> origin/codex/crazy-gadget
   # Full recipes already contain their meshes. The old raw-geometry dictionary
   # was never used by disk-only play and duplicated data in every sidecar.
   baked.geometry_job_count = p.computed_jobs

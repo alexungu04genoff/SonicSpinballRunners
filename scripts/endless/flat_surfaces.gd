@@ -16,13 +16,8 @@ func material(source: Material) -> Material:
   result.heightmap_texture = null
   return result
  if not source is ShaderMaterial or source.shader == null: return source
-<<<<<<< HEAD
- # Preserve authored relief for selected theme surfaces.
- if source.get_meta("preserve_baked_relief",false) or source.get_meta("aquarium_selected",false) or source.get_meta("ice_selected",false): return source
-=======
- # Selected terrain finishes retain their authored structural normal maps.
- if source.get_meta("aquarium_selected",false) or source.get_meta("ice_selected",false) or source.get_meta("preserve_baked_normal",false): return source
->>>>>>> origin/codex/crazy-gadget
+ # Selected surfaces retain both branches' authored structural relief metadata.
+ if source.get_meta("preserve_baked_relief",false) or source.get_meta("preserve_baked_normal",false) or source.get_meta("aquarium_selected",false) or source.get_meta("ice_selected",false): return source
  var code: String = source.shader.code
  var flat := code.replace(RELIEF_INCLUDE, FLAT_RELIEF)
  var original_path: String = source.shader.get_meta("atmosphere_source_path", source.shader.resource_path)

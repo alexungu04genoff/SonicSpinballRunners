@@ -2,31 +2,13 @@ extends RefCounted
 ## Deliberate art-direction vocabulary. This is not a material/property inspector.
 ## Bindings are consumed on atmosphere changes, never by a per-frame traversal.
 const FIELDS := {
-<<<<<<< HEAD
- "stardust_speedway": [
-  ["District window lights", "district_window_light"], ["Viaduct and rooftop trim", "district_trim"],
-  ["Lit rooftop grilles", "district_skylights", "number", 0.0, 2.0, 0.05],
+ "crisis_city": [
+  ["Concrete and paint tint", "architecture_tint"], ["Exposed steel tint", "metal_tint"],
+  ["Glass and sign tint", "glass_tint"], ["Fire color", "fire_tint"], ["Skyline and smoke tint", "skyline_tint"],
+  ["Fire intensity", "fire_energy", "number", 0.0, 3.0, 0.01],
+  ["Lower asphalt tint", "asphalt_tint"], ["Upper road tint", "roof_tint"],
+  ["Road paint tint", "marking_tint"], ["Facade tint", "facade_tint"], ["Wreckage tint", "wreck_tint"],
  ],
- "emerald_coast": [
-  ["Ocean tint", "coast_water"], ["Sky panorama tint", "coast_sky"],
-  ["Sand tint", "coast_sand"], ["Coastal structures tint", "coast_structures"],
- ],
- "space_colony_ark": [
-  ["Earth and starfield tint", "orbital_sky"], ["Deck alloy tint", "deck_alloy"],
-  ["Guide light color", "guide_light"], ["Warning light color", "warning_light"],
- ],
- "chaos_island": [
-  ["Lower volcanic ground", "ground_color"], ["Upper vault paving", "upper_color"],
-  ["Basalt and ash", "basalt_tint"], ["Ancient masonry", "masonry_tint"],
-  ["Geothermal deposits", "sulfur_tint"], ["Mineral chimney tips", "mineral_tip"], ["Hot spring water", "spring_tint"],
-  ["Vault light", "vault_tint"], ["Vault hot center", "vault_core"], ["Technology contacts", "circuit_color"],
-  ["Lava flows", "magma_tint"], ["Lava hot center", "magma_core"],
-  ["Distant mountains", "range_color"], ["Volcano slopes", "cone_tint"],
-  ["Ash sea shadow", "sea_shadow"], ["Ash sea highlight", "sea_highlight"],
-  ["Plume shadow", "plume_shadow"], ["Plume highlight", "plume_light"],
-  ["Sky horizon", "caldera_horizon"], ["Upper sky", "caldera_upper"], ["Cloud banks", "caldera_cloud"],
-  ["Eclipse corona", "eclipse", "number", 0.0, 1.0, 0.01],
-=======
  "crazy_gadget": [
   ["Lower deck", "gadget_deck"], ["Upper deck", "gadget_upper"],
   ["Floor sill", "gadget_sill"], ["Raised ledge", "gadget_ledge"],
@@ -39,7 +21,30 @@ const FIELDS := {
   ["Red enamel", "gadget_red"], ["Yellow enamel", "gadget_yellow"], ["Blue enamel", "gadget_blue"],
   ["Green enamel", "gadget_green"], ["Purple enamel", "gadget_purple"],
   ["Orbital haze", "gadget_haze"], ["Planet limb", "gadget_limb"],
->>>>>>> origin/codex/crazy-gadget
+ ],
+ "chaos_island": [
+  ["Lower volcanic ground", "ground_color"], ["Upper vault paving", "upper_color"],
+  ["Basalt and ash", "basalt_tint"], ["Ancient masonry", "masonry_tint"],
+  ["Geothermal deposits", "sulfur_tint"], ["Mineral chimney tips", "mineral_tip"], ["Hot spring water", "spring_tint"],
+  ["Vault light", "vault_tint"], ["Vault hot center", "vault_core"], ["Technology contacts", "circuit_color"],
+  ["Lava flows", "magma_tint"], ["Lava hot center", "magma_core"],
+  ["Distant mountains", "range_color"], ["Volcano slopes", "cone_tint"],
+  ["Ash sea shadow", "sea_shadow"], ["Ash sea highlight", "sea_highlight"],
+  ["Plume shadow", "plume_shadow"], ["Plume highlight", "plume_light"],
+  ["Sky horizon", "caldera_horizon"], ["Upper sky", "caldera_upper"], ["Cloud banks", "caldera_cloud"],
+  ["Eclipse corona", "eclipse", "number", 0.0, 1.0, 0.01],
+ ],
+ "stardust_speedway": [
+  ["District window lights", "district_window_light"], ["Viaduct and rooftop trim", "district_trim"],
+  ["Lit rooftop grilles", "district_skylights", "number", 0.0, 2.0, 0.05],
+ ],
+ "emerald_coast": [
+  ["Ocean tint", "coast_water"], ["Sky panorama tint", "coast_sky"],
+  ["Sand tint", "coast_sand"], ["Coastal structures tint", "coast_structures"],
+ ],
+ "space_colony_ark": [
+  ["Earth and starfield tint", "orbital_sky"], ["Deck alloy tint", "deck_alloy"],
+  ["Guide light color", "guide_light"], ["Warning light color", "warning_light"],
  ],
  "green_hill": [
   ["Nearby sand", "local_sand"], ["Rock tint", "rock_tint"],
@@ -94,11 +99,8 @@ const FIELDS := {
 # the old shader's linear constants; the Lab converts color-picker sRGB once on
 # apply. This avoids changing the authored image when introducing uniforms.
 const SHADERS := {
-<<<<<<< HEAD
- "chaos_island_sky": {"horizon_color":"caldera_horizon", "upper_color":"caldera_upper", "cloud_color":"caldera_cloud", "eclipse":"eclipse"},
-=======
  "crazy_gadget_sky": {"orbital_haze":"gadget_haze","limb_color":"gadget_limb"},
->>>>>>> origin/codex/crazy-gadget
+ "chaos_island_sky": {"horizon_color":"caldera_horizon", "upper_color":"caldera_upper", "cloud_color":"caldera_cloud", "eclipse":"eclipse"},
  "green_hill_ocean": {"deep_color": "ocean_deep", "wave_color": "ocean_wave", "reflection_color": "ocean_reflection", "sun_color": "ocean_sun", "sun_reflection_strength": "ocean_sun_strength", "sun_reflection_width": "ocean_sun_width", "wave_speed": "ocean_wave_speed"},
  "green_hill_cloud": {"shadow_color": "cloud_shadow", "highlight_color": "cloud_highlight"},
  "rooftop_canal": {"deep_color": "canal_deep", "reflection_color": "canal_reflection"},

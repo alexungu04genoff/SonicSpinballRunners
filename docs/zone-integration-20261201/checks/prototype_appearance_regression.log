@@ -1,0 +1,122 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | green_hill | nodes=62 | instantiate_ms=14.022 | graphics_ms=89.726 | retire_ms=0.683
+ENDLESS_DISK_WARM | green_hill | nodes=525 | instantiate_ms=175.894 | graphics_ms=77.358 | retire_ms=66.752
+ENDLESS_DISK_WARM | green_hill | nodes=1972 | instantiate_ms=486.612 | graphics_ms=193.069 | retire_ms=32.073
+ENDLESS_PREPARED | green_hill:0 | source=disk | ms=2305.042 | GPU warm frames=51 | cached=1 | geometry loaded=48 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | casino_night | nodes=54 | instantiate_ms=2.208 | graphics_ms=80.854 | retire_ms=0.507
+ENDLESS_DISK_WARM | casino_night | nodes=108 | instantiate_ms=9.598 | graphics_ms=33.861 | retire_ms=0.847
+ENDLESS_DISK_WARM | casino_night | nodes=2264 | instantiate_ms=250.922 | graphics_ms=217.904 | retire_ms=30.844
+ENDLESS_PREPARED | casino_night:0 | source=disk | ms=1446.32 | GPU warm frames=48 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | ice_cap | nodes=78 | instantiate_ms=21.281 | graphics_ms=117.215 | retire_ms=6.716
+ENDLESS_DISK_WARM | ice_cap | nodes=64 | instantiate_ms=2.265 | graphics_ms=20.559 | retire_ms=0.94
+ENDLESS_DISK_WARM | ice_cap | nodes=1657 | instantiate_ms=268.49 | graphics_ms=152.971 | retire_ms=37.645
+ENDLESS_PREPARED | ice_cap:0 | source=disk | ms=1636.116 | GPU warm frames=42 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | rooftop_run | nodes=76 | instantiate_ms=4.842 | graphics_ms=108.005 | retire_ms=1.1
+ENDLESS_DISK_WARM | rooftop_run | nodes=71 | instantiate_ms=3.72 | graphics_ms=33.975 | retire_ms=6.194
+ENDLESS_DISK_WARM | rooftop_run | nodes=2089 | instantiate_ms=596.991 | graphics_ms=215.989 | retire_ms=68.738
+ENDLESS_PREPARED | rooftop_run:0 | source=disk | ms=3226.042 | GPU warm frames=50 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | aquarium_park | nodes=68 | instantiate_ms=6.414 | graphics_ms=103.486 | retire_ms=0.88
+ENDLESS_DISK_WARM | aquarium_park | nodes=214 | instantiate_ms=16.111 | graphics_ms=48.238 | retire_ms=6.776
+ENDLESS_DISK_WARM | aquarium_park | nodes=2996 | instantiate_ms=458.516 | graphics_ms=306.932 | retire_ms=75.706
+ENDLESS_PREPARED | aquarium_park:0 | source=disk | ms=2065.784 | GPU warm frames=64 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | egg_fleet | nodes=74 | instantiate_ms=2.068 | graphics_ms=84.252 | retire_ms=0.667
+ENDLESS_DISK_WARM | egg_fleet | nodes=2944 | instantiate_ms=307.132 | graphics_ms=300.691 | retire_ms=155.825
+ENDLESS_DISK_WARM | egg_fleet | nodes=2232 | instantiate_ms=271.952 | graphics_ms=212.935 | retire_ms=62.347
+ENDLESS_PREPARED | egg_fleet:0 | source=disk | ms=2531.748 | GPU warm frames=85 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | emerald_coast | nodes=66 | instantiate_ms=30.142 | graphics_ms=92.131 | retire_ms=17.189
+ENDLESS_DISK_WARM | emerald_coast | nodes=220 | instantiate_ms=57.849 | graphics_ms=44.795 | retire_ms=24.031
+ENDLESS_DISK_WARM | emerald_coast | nodes=1646 | instantiate_ms=405.024 | graphics_ms=177.831 | retire_ms=49.017
+ENDLESS_PREPARED | emerald_coast:0 | source=disk | ms=2621.383 | GPU warm frames=42 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | space_colony_ark | nodes=50 | instantiate_ms=2.129 | graphics_ms=74.525 | retire_ms=0.504
+ENDLESS_DISK_WARM | space_colony_ark | nodes=0 | instantiate_ms=0.306 | graphics_ms=0.662 | retire_ms=0.076
+ENDLESS_DISK_WARM | space_colony_ark | nodes=756 | instantiate_ms=135.141 | graphics_ms=90.484 | retire_ms=20.111
+ENDLESS_PREPARED | space_colony_ark:0 | source=disk | ms=1560.267 | GPU warm frames=26 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | stardust_speedway | nodes=72 | instantiate_ms=2.43 | graphics_ms=102.514 | retire_ms=6.671
+ENDLESS_DISK_WARM | stardust_speedway | nodes=92 | instantiate_ms=3.689 | graphics_ms=33.19 | retire_ms=6.832
+ENDLESS_DISK_WARM | stardust_speedway | nodes=1164 | instantiate_ms=203.54 | graphics_ms=104.478 | retire_ms=19.222
+ENDLESS_PREPARED | stardust_speedway:0 | source=disk | ms=1546.937 | GPU warm frames=35 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | meridian_garden | nodes=66 | instantiate_ms=2.548 | graphics_ms=95.368 | retire_ms=1.103
+ENDLESS_DISK_WARM | meridian_garden | nodes=83 | instantiate_ms=2.31 | graphics_ms=27.496 | retire_ms=0.616
+ENDLESS_DISK_WARM | meridian_garden | nodes=1120 | instantiate_ms=113.255 | graphics_ms=111.19 | retire_ms=13.09
+ENDLESS_PREPARED | meridian_garden:0 | source=disk | ms=1234.007 | GPU warm frames=35 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | prism_foundry | nodes=78 | instantiate_ms=2.641 | graphics_ms=102.952 | retire_ms=0.664
+ENDLESS_DISK_WARM | prism_foundry | nodes=58 | instantiate_ms=1.186 | graphics_ms=21.535 | retire_ms=0.481
+ENDLESS_DISK_WARM | prism_foundry | nodes=1119 | instantiate_ms=147.969 | graphics_ms=112.711 | retire_ms=18.369
+ENDLESS_PREPARED | prism_foundry:0 | source=disk | ms=1397.357 | GPU warm frames=36 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | amber_archive | nodes=76 | instantiate_ms=5.185 | graphics_ms=96.241 | retire_ms=1.705
+ENDLESS_DISK_WARM | amber_archive | nodes=68 | instantiate_ms=1.362 | graphics_ms=21.915 | retire_ms=0.586
+ENDLESS_DISK_WARM | amber_archive | nodes=1119 | instantiate_ms=383.678 | graphics_ms=114.895 | retire_ms=36.352
+ENDLESS_PREPARED | amber_archive:0 | source=disk | ms=1921.363 | GPU warm frames=35 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | tapestry_heights | nodes=80 | instantiate_ms=14.944 | graphics_ms=96.334 | retire_ms=6.891
+ENDLESS_DISK_WARM | tapestry_heights | nodes=2 | instantiate_ms=0.463 | graphics_ms=7.451 | retire_ms=0.17
+ENDLESS_DISK_WARM | tapestry_heights | nodes=1009 | instantiate_ms=147.08 | graphics_ms=106.311 | retire_ms=12.178
+ENDLESS_PREPARED | tapestry_heights:0 | source=disk | ms=1579.608 | GPU warm frames=32 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | cryptic_castle | nodes=82 | instantiate_ms=8.063 | graphics_ms=102.726 | retire_ms=0.845
+ENDLESS_DISK_WARM | cryptic_castle | nodes=39 | instantiate_ms=2.236 | graphics_ms=20.616 | retire_ms=0.463
+ENDLESS_DISK_WARM | cryptic_castle | nodes=1004 | instantiate_ms=126.561 | graphics_ms=105.337 | retire_ms=18.84
+ENDLESS_PREPARED | cryptic_castle:0 | source=disk | ms=1463.438 | GPU warm frames=34 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | chaos_island | nodes=60 | instantiate_ms=1.773 | graphics_ms=95.742 | retire_ms=0.64
+ENDLESS_DISK_WARM | chaos_island | nodes=19 | instantiate_ms=0.579 | graphics_ms=14.443 | retire_ms=0.389
+ENDLESS_DISK_WARM | chaos_island | nodes=1000 | instantiate_ms=112.328 | graphics_ms=105.5 | retire_ms=12.301
+ENDLESS_PREPARED | chaos_island:0 | source=disk | ms=1323.117 | GPU warm frames=33 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | crazy_gadget | nodes=56 | instantiate_ms=1.624 | graphics_ms=81.962 | retire_ms=0.591
+ENDLESS_DISK_WARM | crazy_gadget | nodes=96 | instantiate_ms=2.437 | graphics_ms=20.312 | retire_ms=0.776
+ENDLESS_DISK_WARM | crazy_gadget | nodes=1921 | instantiate_ms=250.689 | graphics_ms=184.664 | retire_ms=37.354
+ENDLESS_PREPARED | crazy_gadget:0 | source=disk | ms=1491.997 | GPU warm frames=42 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | crisis_city | nodes=60 | instantiate_ms=6.373 | graphics_ms=96.631 | retire_ms=0.887
+ENDLESS_DISK_WARM | crisis_city | nodes=23 | instantiate_ms=2.339 | graphics_ms=27.514 | retire_ms=0.277
+ENDLESS_DISK_WARM | crisis_city | nodes=1709 | instantiate_ms=278.725 | graphics_ms=161.456 | retire_ms=30.909
+ENDLESS_PREPARED | crisis_city:0 | source=disk | ms=1787.909 | GPU warm frames=42 | cached=1 | geometry loaded=39 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=First Try Smooth Decor — Full Mechanics Review
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+RESULT | Prototype appearance regression | 146 checks | 0 failures

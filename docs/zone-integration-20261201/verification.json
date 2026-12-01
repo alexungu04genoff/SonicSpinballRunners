@@ -1,0 +1,282 @@
+{
+  "base": "fda213d",
+  "godot": "4.7.2",
+  "renderer": "Forward+/Vulkan",
+  "screen": {
+    "non_primary": 0,
+    "position": [
+      0,
+      0
+    ],
+    "primary": 1
+  },
+  "zones": [
+    {
+      "id": "green_hill",
+      "appearances": 9,
+      "immutable_material_sources": 1124
+    },
+    {
+      "id": "casino_night",
+      "appearances": 11,
+      "immutable_material_sources": 246
+    },
+    {
+      "id": "ice_cap",
+      "appearances": 9,
+      "immutable_material_sources": 143
+    },
+    {
+      "id": "rooftop_run",
+      "appearances": 10,
+      "immutable_material_sources": 173
+    },
+    {
+      "id": "aquarium_park",
+      "appearances": 10,
+      "immutable_material_sources": 154
+    },
+    {
+      "id": "egg_fleet",
+      "appearances": 9,
+      "immutable_material_sources": 149
+    },
+    {
+      "id": "emerald_coast",
+      "appearances": 19,
+      "immutable_material_sources": 191
+    },
+    {
+      "id": "space_colony_ark",
+      "appearances": 17,
+      "immutable_material_sources": 122
+    },
+    {
+      "id": "stardust_speedway",
+      "appearances": 6,
+      "immutable_material_sources": 147
+    },
+    {
+      "id": "meridian_garden",
+      "appearances": 1,
+      "immutable_material_sources": 157
+    },
+    {
+      "id": "prism_foundry",
+      "appearances": 1,
+      "immutable_material_sources": 158
+    },
+    {
+      "id": "amber_archive",
+      "appearances": 1,
+      "immutable_material_sources": 172
+    },
+    {
+      "id": "tapestry_heights",
+      "appearances": 1,
+      "immutable_material_sources": 172
+    },
+    {
+      "id": "cryptic_castle",
+      "appearances": 1,
+      "immutable_material_sources": 175
+    },
+    {
+      "id": "chaos_island",
+      "appearances": 6,
+      "immutable_material_sources": 165
+    },
+    {
+      "id": "crazy_gadget",
+      "appearances": 6,
+      "immutable_material_sources": 149
+    },
+    {
+      "id": "crisis_city",
+      "appearances": 7,
+      "immutable_material_sources": 155
+    }
+  ],
+  "bakes": [
+    {
+      "theme": "green_hill",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "casino_night",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "ice_cap",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "rooftop_run",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "aquarium_park",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "egg_fleet",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "emerald_coast",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "space_colony_ark",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "stardust_speedway",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "meridian_garden",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "prism_foundry",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "amber_archive",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "tapestry_heights",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "cryptic_castle",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "chaos_island",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "crazy_gadget",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    },
+    {
+      "theme": "crisis_city",
+      "acts": [
+        "data/acts/Experiments/atmosphere_review.tres",
+        "data/acts/Authored/RampMania.tres"
+      ],
+      "variants": 2,
+      "shared_background": true
+    }
+  ],
+  "checks": {
+    "zone_integration": 29849,
+    "atmosphere_variants": 451,
+    "prototype_plan": 77,
+    "geometry_bake": 2842,
+    "flat_surfaces": 29,
+    "stream_materials": 249,
+    "prototype_disk_authority": 146
+  },
+  "failures": 0,
+  "captures": {
+    "views": [
+      "serve",
+      "traversal"
+    ],
+    "frames": 6,
+    "receipt_checks_per_view": 68,
+    "process_exit_codes": [
+      0,
+      0
+    ],
+    "source_hashes_unchanged": true,
+    "native_ssao": true,
+    "cast_levels": 0,
+    "contact_levels": 0
+  },
+  "initial_capture_shutdown": "The first completed serve capture stalled during Vulkan teardown and was terminated. Complete retry and traversal exited normally; only their evidence is published."
+}

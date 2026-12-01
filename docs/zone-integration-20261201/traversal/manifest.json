@@ -1,0 +1,790 @@
+{
+  "authority": "Prototype",
+  "captures": [
+    {
+      "act": "E:\\SSR-Zone-Integration\\data\\acts\\Experiments\\atmosphere_review.tres",
+      "act_bake": "E:\\SSR-Zone-Integration\\data\\acts\\Experiments\\atmosphere_review.bake/chaos_island.res",
+      "act_bake_sha256": "f17089242bc59479c4d247bac39bfa145a21c5b9b2a1a54907d5bb05c7f6d7fc",
+      "act_fingerprint": "ab44f5c912ab0a4a961974efe3ff622ba7986451bb22c78895ff250a2c646bde",
+      "atmosphere": {
+        "enabled": true,
+        "id": "default",
+        "name": "Default",
+        "values": {
+          "palette/hardware_base": "(0.23, 0.21, 0.28, 1.0)",
+          "palette/hardware_face": "(0.68, 0.38, 0.41, 1.0)",
+          "palette/hardware_mark": "(0.92, 0.85, 0.69, 1.0)",
+          "palette/hardware_paddle": "(0.78, 0.76, 0.69, 1.0)",
+          "palette/hardware_rubber": "(0.42, 0.19, 0.27, 1.0)",
+          "palette/hardware_trim": "(0.54, 0.59, 0.62, 1.0)",
+          "palette/rail_accent": "(0.38, 0.77, 0.8, 1.0)",
+          "palette/spinner_accent": "(0.25, 0.22, 0.35, 1.0)",
+          "palette/spinner_paddle": "(0.65, 0.79, 0.78, 1.0)",
+          "shadow/levels": 0,
+          "ssao/contrast": 1.2,
+          "ssao/levels": 0,
+          "ssao/radius": 0.34,
+          "ssao/strength": 8.5,
+          "sun/shadow_blur": 3.2,
+          "sun/shadow_opacity": 0.76,
+          "weather/embers": 0.13
+        },
+        "weight": 40.0
+      },
+      "authority": "Prototype",
+      "current_texture_matches": [
+        {
+          "rgba8_sha256": "1081c10f28465126cae1ba746b16d5b4527f407a7aefe61f02b348dd523a0ca3",
+          "runtime_texture": "res://assets/textures/chaos_island/ash_binding.png",
+          "source": "res://assets/textures/chaos_island/ash_binding.png",
+          "source_sha256": "bf6e4e66a44a241c0131596cd5cb1646f2b832885afe214225f9429eb7264e6b"
+        },
+        {
+          "rgba8_sha256": "561adddca2dda0f3b3e10b516e43ec7447be6e84df44edbf472a11d977a00d7a",
+          "runtime_texture": "res://assets/textures/chaos_island/contact_guard_normal.png",
+          "source": "res://assets/textures/chaos_island/ash_binding_normal.png",
+          "source_sha256": "8300fdfda46fa13aa39264ee54cf3e7dbd9061e16dab943526037a0cb19c7968"
+        },
+        {
+          "rgba8_sha256": "a1d9e9f3386a5b9d84e9f5bc49743146f47cdcf09c6a1b2a50da51aca00323d7",
+          "runtime_texture": "res://assets/textures/chaos_island/column_face.png",
+          "source": "res://assets/textures/chaos_island/column_face.png",
+          "source_sha256": "620df378ceb3e1efddcc4ab9f7821d3d5118b0ff95d253c398bd34398020a478"
+        },
+        {
+          "rgba8_sha256": "22cf78c75016b39bd760f3c81ce9c9916c0605efc7e0eb6159342accf2d0be0d",
+          "runtime_texture": "res://assets/textures/chaos_island/column_face_normal.png",
+          "source": "res://assets/textures/chaos_island/column_face_normal.png",
+          "source_sha256": "dfea1edcc38b5c45a0e9257287a808a924bb816444b413dba2e1e7eb85eca64c"
+        },
+        {
+          "rgba8_sha256": "9df69aae6660c7c6aba4e73e7e988df6ad860ff0ce778458ab0c61950baf6b2d",
+          "runtime_texture": "res://assets/textures/chaos_island/contact_guard.png",
+          "source": "res://assets/textures/chaos_island/contact_guard.png",
+          "source_sha256": "eb617de4276ff7248432aab0687be96af3dc4b035397943f834272e5e653fd7c"
+        },
+        {
+          "rgba8_sha256": "561adddca2dda0f3b3e10b516e43ec7447be6e84df44edbf472a11d977a00d7a",
+          "runtime_texture": "res://assets/textures/chaos_island/contact_guard_normal.png",
+          "source": "res://assets/textures/chaos_island/contact_guard_normal.png",
+          "source_sha256": "8300fdfda46fa13aa39264ee54cf3e7dbd9061e16dab943526037a0cb19c7968"
+        },
+        {
+          "rgba8_sha256": "f0734b7e60f5f542350b12e00cb8849af3d49bae603b31bdc93693935020dce4",
+          "runtime_texture": "res://assets/textures/chaos_island/contact_guard_response.png",
+          "source": "res://assets/textures/chaos_island/contact_guard_response.png",
+          "source_sha256": "987f45de571b2ca926c5f7c6effb1bddd625d2eca6b0d3c594f688f60a0aefd7"
+        },
+        {
+          "rgba8_sha256": "9bc029801d537ad1a34d10eebed8e633723a97fd8c7565504034182ea600bccc",
+          "runtime_texture": "res://assets/textures/chaos_island/cut_masonry.png",
+          "source": "res://assets/textures/chaos_island/cut_masonry.png",
+          "source_sha256": "3293346b58b018dba5cad2d2c83542dedd0ae44c10da25396811c47ad93748cc"
+        },
+        {
+          "rgba8_sha256": "52b0831cc5826a8d867c05710a4fd39e20d52822d47ccf6aa51cea142d4067b0",
+          "runtime_texture": "res://assets/textures/chaos_island/cut_masonry_normal.png",
+          "source": "res://assets/textures/chaos_island/cut_masonry_normal.png",
+          "source_sha256": "1adeb8871b37fc34d8fba7e73cf0219d4bab3072a359fee9ff6282c1f6db9390"
+        },
+        {
+          "rgba8_sha256": "1ae34f8e6ad47ae5215c7ef861d50d137496f44e63577f04911412bcad44c07b",
+          "runtime_texture": "res://assets/textures/chaos_island/ledge_coping.png",
+          "source": "res://assets/textures/chaos_island/ledge_coping.png",
+          "source_sha256": "f6a521cc3ec4c3e33f90d07dd00a7721a6780f37bcd723cdb62847f1fa204b2a"
+        },
+        {
+          "rgba8_sha256": "561adddca2dda0f3b3e10b516e43ec7447be6e84df44edbf472a11d977a00d7a",
+          "runtime_texture": "res://assets/textures/chaos_island/contact_guard_normal.png",
+          "source": "res://assets/textures/chaos_island/ledge_coping_normal.png",
+          "source_sha256": "8300fdfda46fa13aa39264ee54cf3e7dbd9061e16dab943526037a0cb19c7968"
+        },
+        {
+          "rgba8_sha256": "0c4044c38cd33e5fe643395b595728f30cbec00d4f7c2ba0e09814e2ae58a429",
+          "runtime_texture": "res://assets/textures/chaos_island/rail_ceramic.png",
+          "source": "res://assets/textures/chaos_island/rail_ceramic.png",
+          "source_sha256": "53623fdb4f38e82e00e16bf835d52fa51f8654567c60c537a7f9f7caa26901c6"
+        },
+        {
+          "rgba8_sha256": "fced11c169e27f3912b6a5ae4d5769e5d740ce1609b4d6e21e7e44b98a7ffb3a",
+          "runtime_texture": "res://assets/textures/chaos_island/rail_ceramic_normal.png",
+          "source": "res://assets/textures/chaos_island/rail_ceramic_normal.png",
+          "source_sha256": "2b04328f5132dfb9e3459cd140c3ba3dcdb4ec6e7e8f269168a6e06192acab5b"
+        },
+        {
+          "rgba8_sha256": "b1946885db54153903df96e8b8920b07c321e1e4400c90e5cfa44f9cda8ab60a",
+          "runtime_texture": "res://assets/textures/chaos_island/rail_ceramic_response.png",
+          "source": "res://assets/textures/chaos_island/rail_ceramic_response.png",
+          "source_sha256": "9ae36ca2d9610eefdfef9d4b5506a36a9127f20b141c6a4d2719e8f75df1f00b"
+        },
+        {
+          "rgba8_sha256": "7994cf747e487e022bda145272a85ab8f55bf08ab465989834b3daa17e28d7cd",
+          "runtime_texture": "res://assets/textures/chaos_island/rope_basalt.png",
+          "source": "res://assets/textures/chaos_island/rope_basalt.png",
+          "source_sha256": "82c1e6e0ba772583870365541d4945db5d330a5d2f00c236ef9522fa0319e641"
+        },
+        {
+          "rgba8_sha256": "5169d22704a27df01446d27094cdebceda9ec8dfd3f8f80ad26c3cf54ea7800e",
+          "runtime_texture": "res://assets/textures/chaos_island/rope_basalt_normal.png",
+          "source": "res://assets/textures/chaos_island/rope_basalt_normal.png",
+          "source_sha256": "28b945784fb56a36570b753ce63123f2d7a22bb4114fe1092f9e66c59c80dbdb"
+        },
+        {
+          "rgba8_sha256": "15bacda68d52c915c1bc79c93f0f12fd3dea21c46c5e6ef342df3bdba26580be",
+          "runtime_texture": "res://assets/textures/chaos_island/vault_paving.png",
+          "source": "res://assets/textures/chaos_island/vault_paving.png",
+          "source_sha256": "3974c7ea4ff721eaa458cacb2132ae031fc30ff49afe413a09d746b932688f8d"
+        },
+        {
+          "rgba8_sha256": "a5b9ae5c44931c7021c2797776dd6eb66f1d462d9b868080bdf81e733bdce3eb",
+          "runtime_texture": "res://assets/textures/chaos_island/vault_paving_normal.png",
+          "source": "res://assets/textures/chaos_island/vault_paving_normal.png",
+          "source_sha256": "4b01925cfb1e378c445341eaa3375697045b92bcc6127313fd05cee3f16a78e5"
+        },
+        {
+          "rgba8_sha256": "44351e43088f4fe2ce4835b982cec416d5ac3fee31ff85d95fccc6a9e5740cff",
+          "runtime_texture": "res://assets/textures/chaos_island/weathered_stone.png",
+          "source": "res://assets/textures/chaos_island/weathered_stone.png",
+          "source_sha256": "facbf169751b57c73ac3be00bca2b96590e0b8f3e23f5736fa1c2b16048f7867"
+        }
+      ],
+      "disk_acts": 1,
+      "disk_themes": 1,
+      "fallback_builds": 0,
+      "fps_counter_hidden": true,
+      "graphics": {
+        "fxaa": 1,
+        "msaa_3d": 2,
+        "project_shadow_filter": 3,
+        "retro": [
+          2,
+          4,
+          3
+        ],
+        "scale_3d": 1.0,
+        "shadow_atlas": 4096,
+        "shadow_cascades": 4,
+        "ultra_filter": false,
+        "window_size": "(1440, 1000)",
+        "world_size": "(692, 480)"
+      },
+      "image": "chaos_island.png",
+      "library": "res://scripts/endless/template_library.gd",
+      "lighting": {
+        "cast_levels": 0,
+        "contact_levels": 0,
+        "native_ssao": true,
+        "ssao_intensity": 8.16849994659424,
+        "ssao_power": 1.20000004768372,
+        "ssao_radius": 0.340000003576279
+      },
+      "pipeline_fingerprint": "f8bf322190d53ac359801bc9f099ab29c052d9f59f4f48365ac78351d80d4928",
+      "renderer": {
+        "api": "1.4.351",
+        "command_line": [
+          "--script",
+          "res://tests/prototype_appearance_capture.gd"
+        ],
+        "device": "NVIDIA GeForce RTX 4060",
+        "driver": "vulkan",
+        "engine": "4.7.2-stable (official)",
+        "renderer": "forward_plus",
+        "user_arguments": [
+          "--seed=18",
+          "--act=E:\\SSR-Zone-Integration\\data\\acts\\Experiments\\atmosphere_review.tres",
+          "--output=E:\\SSR-Zone-Integration\\test-results\\zone-integration\\traversal-verified",
+          "--retro=production",
+          "--themes=chaos_island,crazy_gadget,crisis_city",
+          "--camera-target=340,280"
+        ]
+      },
+      "retro_effects": [
+        2,
+        4,
+        3
+      ],
+      "retro_mode": "production",
+      "retro_settings_sha256": "57de587d69f1fc342f810fba23ea2b436302b268e3e79dc3717854792bdb2715",
+      "scene": "res://scenes/prototype_run.tscn",
+      "scenery_fingerprint": "4f98871f697bec4209c9ab04777ae1bbdf37928512cb85e2cffbf894f10aca27",
+      "seed": 18,
+      "source_sha256": "8790e2cbd611634330cd1117d2971cc64001eeb954b8c5831ed953204f98e18a",
+      "state": {
+        "act_score": 0,
+        "ball": "(460.0, 2360.0)",
+        "camera_fov": 52.0,
+        "camera_projection": 0,
+        "camera_settings": {
+          "dead_zone_x": 18.0,
+          "dead_zone_y": 12.0,
+          "horizontal_response": 2.0,
+          "look_ahead": 0.0,
+          "max_speed": 4000.0,
+          "screen_margin_y": 0.22,
+          "screen_target_y": 0.55,
+          "vertical_response": 28.0,
+          "zoom": 1.3
+        },
+        "camera_size": 1.0,
+        "camera_transform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.642788, -0.766044), Z: (0.0, 0.766044, 0.642788), O: (3.4, 2.115734, 4.345638)]",
+        "document": "ab44f5c912ab0a4a961974efe3ff622ba7986451bb22c78895ff250a2c646bde",
+        "goal_unlocked": false,
+        "rings": 0,
+        "score": 0,
+        "serve_pending": true,
+        "velocity": "(0.0, 0.0)"
+      },
+      "surface_detail": "selected_relief",
+      "theme": "chaos_island",
+      "theme_bake": "res://data/endless/themes.bake/chaos_island.res",
+      "theme_bake_sha256": "fe199908f54e4a6b9493ba9d2a8d6a351d522f08d58c81691003a592f356866e"
+    },
+    {
+      "act": "E:\\SSR-Zone-Integration\\data\\acts\\Experiments\\atmosphere_review.tres",
+      "act_bake": "E:\\SSR-Zone-Integration\\data\\acts\\Experiments\\atmosphere_review.bake/crazy_gadget.res",
+      "act_bake_sha256": "4c4f8c70a1d907b5ac0f729b11a7417ca99a1c1c5d39f470118d53ba498ea4ad",
+      "act_fingerprint": "ab44f5c912ab0a4a961974efe3ff622ba7986451bb22c78895ff250a2c646bde",
+      "atmosphere": {
+        "enabled": true,
+        "id": "default",
+        "name": "Default",
+        "values": {
+          "palette/dash_chassis": "(0.19, 0.27, 0.22, 1.0)",
+          "palette/dash_chevrons": "(0.45, 0.97, 0.65, 1.0)",
+          "palette/hardware_base": "(0.16, 0.23, 0.2, 1.0)",
+          "palette/hardware_face": "(0.92, 0.28, 0.16, 1.0)",
+          "palette/hardware_paddle": "(0.92, 0.91, 0.76, 1.0)",
+          "palette/hardware_trim": "(0.69, 0.78, 0.7, 1.0)",
+          "shadow/levels": 0,
+          "ssao/contrast": 1.22,
+          "ssao/levels": 0,
+          "ssao/radius": 0.31,
+          "ssao/strength": 9.0,
+          "sun/shadow_blur": 2.7,
+          "sun/shadow_opacity": 0.72
+        },
+        "weight": 40.0
+      },
+      "authority": "Prototype",
+      "current_texture_matches": [
+        {
+          "rgba8_sha256": "3b6959264bd6a218b1939011c384bad57a9245e2cb0fd8270d2b1236997b70bd",
+          "runtime_texture": "res://assets/textures/crazy_gadget/bulkhead.png",
+          "source": "res://assets/textures/crazy_gadget/bulkhead.png",
+          "source_sha256": "a307406a3bdd0eb0a96809bce3523b210f6fd600c177eaad4aafd3e343045cf7"
+        },
+        {
+          "rgba8_sha256": "0dd87e169738f4712930662ca9925a6057bb1a0cca088bea83abc1e9da163382",
+          "runtime_texture": "res://assets/textures/crazy_gadget/bulkhead_normal.png",
+          "source": "res://assets/textures/crazy_gadget/bulkhead_normal.png",
+          "source_sha256": "3a36d2b95353b71a309d48323a0c7858be922657c1cc6b8847eaec240c88e151"
+        },
+        {
+          "rgba8_sha256": "02ee5728427075f655bf9bb55a033b208af0aeaf82155eccfcc90b690067c995",
+          "runtime_texture": "res://assets/textures/crazy_gadget/bulkhead_response.png",
+          "source": "res://assets/textures/crazy_gadget/bulkhead_response.png",
+          "source_sha256": "5bec536ce99a045656d8e9325831d90a19fbe2d3bf6e0288af0f52e85ab383bf"
+        },
+        {
+          "rgba8_sha256": "fe3f689f9c079f61db0983491114fddaa62c8e3aa47bda4facf0c5530ae476f6",
+          "runtime_texture": "res://assets/textures/crazy_gadget/deck.png",
+          "source": "res://assets/textures/crazy_gadget/deck.png",
+          "source_sha256": "d8dbbe16fcae48efba5996bf007a585b657fcc3ae16cc4b07034d50ce135ff40"
+        },
+        {
+          "rgba8_sha256": "ca672c0e3a21d11d7acb0a12c7b707f1a6c7532845cdccae0d83eaa60bac8990",
+          "runtime_texture": "res://assets/textures/crazy_gadget/deck_normal.png",
+          "source": "res://assets/textures/crazy_gadget/deck_normal.png",
+          "source_sha256": "43e3fd9826ce8ab47de9ad14bf34550478d471f83cba8f1c6a62d37bf17e2516"
+        },
+        {
+          "rgba8_sha256": "e133f53ed5da753b8c9f4d2cab9cbda42e8e95dd750016e1ab205baddafb2ab1",
+          "runtime_texture": "res://assets/textures/crazy_gadget/deck_response.png",
+          "source": "res://assets/textures/crazy_gadget/deck_response.png",
+          "source_sha256": "4c9430ad8e5b2f4a65d4d1f96086473aa31e91c893da6d806b7a658b2c47d08d"
+        },
+        {
+          "rgba8_sha256": "f9df08331bf235c083c4be7c6e66e165bf4b9f86cfca28940a55123b35398313",
+          "runtime_texture": "res://assets/textures/crazy_gadget/guard.png",
+          "source": "res://assets/textures/crazy_gadget/guard.png",
+          "source_sha256": "f839bbe912eb6deefc1f6ca0ddf2140d91d4d94a0e26a78afd7ff9c8b883d3cd"
+        },
+        {
+          "rgba8_sha256": "265049e32ceeb7fba94a41c0af4d8b687d414ae9404e022c3a7fb4c628ee16be",
+          "runtime_texture": "res://assets/textures/crazy_gadget/guard_normal.png",
+          "source": "res://assets/textures/crazy_gadget/guard_normal.png",
+          "source_sha256": "739d9d84f381b7496487c517c04bf9b2731f9b4c2277ab6ab5909f472c7320c4"
+        },
+        {
+          "rgba8_sha256": "f89a41765a481a61232fddf9b0954f922bae22fd9954e3f886572ef76a9d5103",
+          "runtime_texture": "res://assets/textures/crazy_gadget/guard_response.png",
+          "source": "res://assets/textures/crazy_gadget/guard_response.png",
+          "source_sha256": "17ce3a51cc680b5d727ad41e5b3452a6793ea1d0cc52f80597043f9d831025e7"
+        },
+        {
+          "rgba8_sha256": "8be2ec26025a89d3a833f09d21278180b1aa7ff6c5d4e5ae9794d5e5df4dd5ce",
+          "runtime_texture": "res://assets/textures/crazy_gadget/ledge.png",
+          "source": "res://assets/textures/crazy_gadget/ledge.png",
+          "source_sha256": "7dbb782cb308eff8699d03dfe20b8642957823794601f002cb2cbd1b517836d4"
+        },
+        {
+          "rgba8_sha256": "265049e32ceeb7fba94a41c0af4d8b687d414ae9404e022c3a7fb4c628ee16be",
+          "runtime_texture": "res://assets/textures/crazy_gadget/guard_normal.png",
+          "source": "res://assets/textures/crazy_gadget/ledge_normal.png",
+          "source_sha256": "739d9d84f381b7496487c517c04bf9b2731f9b4c2277ab6ab5909f472c7320c4"
+        },
+        {
+          "rgba8_sha256": "f89a41765a481a61232fddf9b0954f922bae22fd9954e3f886572ef76a9d5103",
+          "runtime_texture": "res://assets/textures/crazy_gadget/guard_response.png",
+          "source": "res://assets/textures/crazy_gadget/ledge_response.png",
+          "source_sha256": "17ce3a51cc680b5d727ad41e5b3452a6793ea1d0cc52f80597043f9d831025e7"
+        },
+        {
+          "rgba8_sha256": "2fe74c08bdc155dca61a0e8c496e78f4d519c9949d3917452cdce2c11e8ff66b",
+          "runtime_texture": "res://assets/textures/crazy_gadget/module.png",
+          "source": "res://assets/textures/crazy_gadget/module.png",
+          "source_sha256": "a4bccf61a1fb17059ea4e1eb3db98a4d230b918f7abc155a82e17ef6ec3627bd"
+        },
+        {
+          "rgba8_sha256": "d360a3b2f0f3ac91280a821bdb169028f0f51853c120f55f92e14d3252605f97",
+          "runtime_texture": "res://assets/textures/crazy_gadget/module_normal.png",
+          "source": "res://assets/textures/crazy_gadget/module_normal.png",
+          "source_sha256": "b60137e7a6e66cd420db522cb4de5ea5008ecadcc9b9ffb43d48497b67e9ed85"
+        },
+        {
+          "rgba8_sha256": "297d24f9b875bec731b7be2e5b84319d13d8e51bec8b9dbdb8dd1ce95f61ec80",
+          "runtime_texture": "res://assets/textures/crazy_gadget/module_response.png",
+          "source": "res://assets/textures/crazy_gadget/module_response.png",
+          "source_sha256": "64369300674c54a4d0e3011cd8b3464bdde22c1c2759a00ec2d485966e6af73c"
+        },
+        {
+          "rgba8_sha256": "221fa2dd65c8a47b774f78538e89bd87f2104e8d82363488016eeef878c102b1",
+          "runtime_texture": "res://assets/textures/crazy_gadget/sill.png",
+          "source": "res://assets/textures/crazy_gadget/sill.png",
+          "source_sha256": "4eb146bf21ffaa5c9b78a5936c8ac14277e23866e75257df7f5285f82f2ea4cf"
+        },
+        {
+          "rgba8_sha256": "265049e32ceeb7fba94a41c0af4d8b687d414ae9404e022c3a7fb4c628ee16be",
+          "runtime_texture": "res://assets/textures/crazy_gadget/guard_normal.png",
+          "source": "res://assets/textures/crazy_gadget/sill_normal.png",
+          "source_sha256": "739d9d84f381b7496487c517c04bf9b2731f9b4c2277ab6ab5909f472c7320c4"
+        },
+        {
+          "rgba8_sha256": "f89a41765a481a61232fddf9b0954f922bae22fd9954e3f886572ef76a9d5103",
+          "runtime_texture": "res://assets/textures/crazy_gadget/guard_response.png",
+          "source": "res://assets/textures/crazy_gadget/sill_response.png",
+          "source_sha256": "17ce3a51cc680b5d727ad41e5b3452a6793ea1d0cc52f80597043f9d831025e7"
+        },
+        {
+          "rgba8_sha256": "34ccc0f45fc84491cfc6b26b2970f8ea8205d47578663d7060d96726c17c3a76",
+          "runtime_texture": "res://assets/textures/crazy_gadget/tread.png",
+          "source": "res://assets/textures/crazy_gadget/tread.png",
+          "source_sha256": "54884e4e042c143849a03cf64c2dbf936352b0fde31879f0ba50f581d814b08c"
+        },
+        {
+          "rgba8_sha256": "a9eab9e7911fe5bbe02dcda38dff2f0a5462e678320f8ce2f5f835f492d6e22b",
+          "runtime_texture": "res://assets/textures/crazy_gadget/tread_normal.png",
+          "source": "res://assets/textures/crazy_gadget/tread_normal.png",
+          "source_sha256": "d4cec9b56201c19084f99ba20cb20dc6810fca21349bb05dfb2b1a872bff2f94"
+        },
+        {
+          "rgba8_sha256": "33174835feaed9a4c8ff692640bf20a15fb738026c496f2e929691e75d2cbe6b",
+          "runtime_texture": "res://assets/textures/crazy_gadget/tread_response.png",
+          "source": "res://assets/textures/crazy_gadget/tread_response.png",
+          "source_sha256": "43838f4872b71bb7b9bdb1e88ed73c7c7ccdd2235e6a36f3e3bd23dbc3e17e0e"
+        },
+        {
+          "rgba8_sha256": "5380fa62d99faca1b6c8d17240f1771d3193422f246e2d42ebaab51ca2a2827f",
+          "runtime_texture": "res://assets/textures/crazy_gadget/upper.png",
+          "source": "res://assets/textures/crazy_gadget/upper.png",
+          "source_sha256": "a2a802984e15937a7f2e2650ab9048c5a22b612a441c7df30f13605868d558c8"
+        },
+        {
+          "rgba8_sha256": "b9c2426d8821a49f57f7e908b8fcd7c7f87cb5a7a79e0ebea92b7dd49db69b25",
+          "runtime_texture": "res://assets/textures/crazy_gadget/upper_normal.png",
+          "source": "res://assets/textures/crazy_gadget/upper_normal.png",
+          "source_sha256": "df1a31060884327d4bcca27de07b57fef75504206c895f7c1147a6e5282f0dd0"
+        },
+        {
+          "rgba8_sha256": "fe6403a442f16053e5ec0beeb7b372d57e3b69852caab98dd85654865a0e2894",
+          "runtime_texture": "res://assets/textures/crazy_gadget/upper_response.png",
+          "source": "res://assets/textures/crazy_gadget/upper_response.png",
+          "source_sha256": "4259d497b45f9fcf4051c10155ff72fdb8439b485a165a968690674b3f4c4e99"
+        }
+      ],
+      "disk_acts": 1,
+      "disk_themes": 1,
+      "fallback_builds": 0,
+      "fps_counter_hidden": true,
+      "graphics": {
+        "fxaa": 1,
+        "msaa_3d": 2,
+        "project_shadow_filter": 3,
+        "retro": [
+          2,
+          4,
+          3
+        ],
+        "scale_3d": 1.0,
+        "shadow_atlas": 4096,
+        "shadow_cascades": 4,
+        "ultra_filter": false,
+        "window_size": "(1440, 1000)",
+        "world_size": "(692, 480)"
+      },
+      "image": "crazy_gadget.png",
+      "library": "res://scripts/endless/template_library.gd",
+      "lighting": {
+        "cast_levels": 0,
+        "contact_levels": 0,
+        "native_ssao": true,
+        "ssao_intensity": 8.64900016784668,
+        "ssao_power": 1.22000002861023,
+        "ssao_radius": 0.310000002384186
+      },
+      "pipeline_fingerprint": "cbeaa86b9031bb02c76fbf8e8557e908d6df5593aab840ee7c413c98aa601902",
+      "renderer": {
+        "api": "1.4.351",
+        "command_line": [
+          "--script",
+          "res://tests/prototype_appearance_capture.gd"
+        ],
+        "device": "NVIDIA GeForce RTX 4060",
+        "driver": "vulkan",
+        "engine": "4.7.2-stable (official)",
+        "renderer": "forward_plus",
+        "user_arguments": [
+          "--seed=18",
+          "--act=E:\\SSR-Zone-Integration\\data\\acts\\Experiments\\atmosphere_review.tres",
+          "--output=E:\\SSR-Zone-Integration\\test-results\\zone-integration\\traversal-verified",
+          "--retro=production",
+          "--themes=chaos_island,crazy_gadget,crisis_city",
+          "--camera-target=340,280"
+        ]
+      },
+      "retro_effects": [
+        2,
+        4,
+        3
+      ],
+      "retro_mode": "production",
+      "retro_settings_sha256": "57de587d69f1fc342f810fba23ea2b436302b268e3e79dc3717854792bdb2715",
+      "scene": "res://scenes/prototype_run.tscn",
+      "scenery_fingerprint": "4f98871f697bec4209c9ab04777ae1bbdf37928512cb85e2cffbf894f10aca27",
+      "seed": 18,
+      "source_sha256": "8790e2cbd611634330cd1117d2971cc64001eeb954b8c5831ed953204f98e18a",
+      "state": {
+        "act_score": 0,
+        "ball": "(460.0, 2360.0)",
+        "camera_fov": 52.0,
+        "camera_projection": 0,
+        "camera_settings": {
+          "dead_zone_x": 18.0,
+          "dead_zone_y": 12.0,
+          "horizontal_response": 2.0,
+          "look_ahead": 0.0,
+          "max_speed": 4000.0,
+          "screen_margin_y": 0.22,
+          "screen_target_y": 0.55,
+          "vertical_response": 28.0,
+          "zoom": 1.3
+        },
+        "camera_size": 1.0,
+        "camera_transform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.642788, -0.766044), Z: (0.0, 0.766044, 0.642788), O: (3.4, 2.115734, 4.345638)]",
+        "document": "ab44f5c912ab0a4a961974efe3ff622ba7986451bb22c78895ff250a2c646bde",
+        "goal_unlocked": false,
+        "rings": 0,
+        "score": 0,
+        "serve_pending": true,
+        "velocity": "(0.0, 0.0)"
+      },
+      "surface_detail": "selected_relief",
+      "theme": "crazy_gadget",
+      "theme_bake": "res://data/endless/themes.bake/crazy_gadget.res",
+      "theme_bake_sha256": "9bb92b8363d5dff4b8ab77bf90623b9bdd3dbec61ceb55515951c396ee5241a2"
+    },
+    {
+      "act": "E:\\SSR-Zone-Integration\\data\\acts\\Experiments\\atmosphere_review.tres",
+      "act_bake": "E:\\SSR-Zone-Integration\\data\\acts\\Experiments\\atmosphere_review.bake/crisis_city.res",
+      "act_bake_sha256": "66f311ed1b56bf814d1fac11ea5f60dcd254a3c92cf29803bdd54e023724d0c7",
+      "act_fingerprint": "ab44f5c912ab0a4a961974efe3ff622ba7986451bb22c78895ff250a2c646bde",
+      "atmosphere": {
+        "enabled": true,
+        "id": "default",
+        "name": "Default · Authored",
+        "values": {
+          "env/adjustment_contrast": 1.04,
+          "env/adjustment_enabled": true,
+          "env/adjustment_saturation": 1.035,
+          "env/ambient_light_color": "(0.73, 0.79, 0.88, 1.0)",
+          "env/ambient_light_energy": 0.79,
+          "env/ambient_light_sky_contribution": 0.0,
+          "env/fog_density": 0.58,
+          "env/fog_depth_begin": 9.0,
+          "env/fog_depth_curve": 1.5,
+          "env/fog_depth_end": 47.0,
+          "env/fog_light_color": "(0.67, 0.22, 0.16, 1.0)",
+          "env/glow_enabled": true,
+          "env/glow_hdr_threshold": 1.08,
+          "env/glow_intensity": 0.38,
+          "shadow/levels": 0,
+          "sky/ground_horizon_color": "(0.72, 0.24, 0.17, 1.0)",
+          "sky/sky_horizon_color": "(0.96, 0.34, 0.16, 1.0)",
+          "sky/sky_top_color": "(0.28, 0.12, 0.17, 1.0)",
+          "ssao/contrast": 1.2,
+          "ssao/levels": 0,
+          "ssao/radius": 0.34,
+          "ssao/strength": 8.75,
+          "sun/light_color": "(1.0, 0.765, 0.6, 1.0)",
+          "sun/light_energy": 1.382,
+          "sun/shadow_blur": 3.1,
+          "sun/shadow_opacity": 0.76,
+          "sun_pitch": -44.0,
+          "sun_yaw": -34.0,
+          "weather/ash": 0.21,
+          "weather/ash/sparseness": 0.65,
+          "weather/ash/speed": 0.48,
+          "weather/embers": 0.29,
+          "weather/embers/opacity": 0.72,
+          "weather/embers/speed": 0.6,
+          "weather/heat": 0.18,
+          "weather/heat/grade": 0.03,
+          "weather/heat/opacity": 0.52
+        },
+        "weight": 40.0
+      },
+      "authority": "Prototype",
+      "current_texture_matches": [
+        {
+          "rgba8_sha256": "eb72296422daaf35072fee66ce6bcc3f9375275addbf8e6fe67df9f94609a069",
+          "runtime_texture": "res://assets/textures/crisis_city/abutment.png",
+          "source": "res://assets/textures/crisis_city/abutment.png",
+          "source_sha256": "b04a43d56514ea0b77a247b62d9aaf3f27636347a981f57bfbaeaf7291273c02"
+        },
+        {
+          "rgba8_sha256": "10b0d80ceb5e00c2d8919dcfcce18ed1b11660dd3d71d9ddab271a82795fbc1c",
+          "runtime_texture": "res://assets/textures/crisis_city/abutment_normal.png",
+          "source": "res://assets/textures/crisis_city/abutment_normal.png",
+          "source_sha256": "74ac87d30ce98bc596c27f4f396dcc81597c40d8661b8a460ab83d763526dda3"
+        },
+        {
+          "rgba8_sha256": "be5e14870636781e682ca7390914cd1a2157dcf780aeae17c1283009d2b33fdf",
+          "runtime_texture": "res://assets/textures/crisis_city/abutment_response.png",
+          "source": "res://assets/textures/crisis_city/abutment_response.png",
+          "source_sha256": "5603fcb935eab3a0da61a59f41e15559686bd267a4340551e6fd6ddb1eac86d8"
+        },
+        {
+          "rgba8_sha256": "396bc3f1e81f7a7be5c035d978e3fcaed530c72c4d2136c950b5966fffdc05dd",
+          "runtime_texture": "res://assets/textures/crisis_city/avenue.png",
+          "source": "res://assets/textures/crisis_city/avenue.png",
+          "source_sha256": "a003ac79c99075c925cf157d4b1667272458b69deb642aba23dbff95473ae535"
+        },
+        {
+          "rgba8_sha256": "99e8143a8c431242db7bbd3ad681134a71af61924d6cf588caddd3acdad62cd4",
+          "runtime_texture": "res://assets/textures/crisis_city/avenue_normal.png",
+          "source": "res://assets/textures/crisis_city/avenue_normal.png",
+          "source_sha256": "3ab30eb978f79878554a1a144be272e33877ee20b57975a4af4d74d546195e52"
+        },
+        {
+          "rgba8_sha256": "c25c927458cfcc489581ec748f50a65e2233882d0562fe75b3dde5cd5e0d93c2",
+          "runtime_texture": "res://assets/textures/crisis_city/avenue_response.png",
+          "source": "res://assets/textures/crisis_city/avenue_response.png",
+          "source_sha256": "6ae2a1c8f4ea5f73fccf66f9aa3132b3aec2fb0ca09d18118d36999360e2153f"
+        },
+        {
+          "rgba8_sha256": "40e0c72345130d6bb660ce882149db4150f8c847634056d0306495ffaf6a1dbe",
+          "runtime_texture": "res://assets/textures/crisis_city/burning_offices.png",
+          "source": "res://assets/textures/crisis_city/burning_offices.png",
+          "source_sha256": "9a79026168190789036686ec8c2b7623d003d187c4e6d8e65c239e7475f30cd5"
+        },
+        {
+          "rgba8_sha256": "056ac3d367b4cfe7c31ee365bee8b3a1d406293455726b329969d4922f9af50e",
+          "runtime_texture": "res://assets/textures/crisis_city/curb.png",
+          "source": "res://assets/textures/crisis_city/curb.png",
+          "source_sha256": "c7146bf9d28b58aebb9d2f2979b9a0c300dd017dd4fdd3c9d9262f3c03ed806f"
+        },
+        {
+          "rgba8_sha256": "7dd5fbee9a8a988e10b5d671eb6dbb81bbf3985c11004bf5a0c2f13d29123800",
+          "runtime_texture": "res://assets/textures/crisis_city/curb_normal.png",
+          "source": "res://assets/textures/crisis_city/curb_normal.png",
+          "source_sha256": "1ebc1ab3d1185f52097dc78e1fa880db924fcd4dc69a502d3aa9ff5e2c88af80"
+        },
+        {
+          "rgba8_sha256": "4328aa57158f5bb61af902904a81fabf6be24c00760cce08f0d2b57ff5a6a331",
+          "runtime_texture": "res://assets/textures/crisis_city/curb_response.png",
+          "source": "res://assets/textures/crisis_city/curb_response.png",
+          "source_sha256": "8ea136977affdd69e4f66525a37d4f60e805b7775a8b9d3b4022ecf4bae48685"
+        },
+        {
+          "rgba8_sha256": "27ef8a36f05b592e65bac17a3545625bdba7a100a46530515a962173809a3d0a",
+          "runtime_texture": "res://assets/textures/crisis_city/curtain_wall.png",
+          "source": "res://assets/textures/crisis_city/curtain_wall.png",
+          "source_sha256": "6cd41ab29dc70dc012ff26da2044117df33d68d32f3ef2ab7bf394eb30c1eae4"
+        },
+        {
+          "rgba8_sha256": "ee0c5dd94a662bb55676d0c345a0ca8679e457a5ce6255121b7e21e594025fd9",
+          "runtime_texture": "res://assets/textures/crisis_city/curtain_wall_response.png",
+          "source": "res://assets/textures/crisis_city/curtain_wall_response.png",
+          "source_sha256": "0fe5a663a9084fb3539228c4ed695fab944546d0fa60d16cb126a533fd7301b4"
+        },
+        {
+          "rgba8_sha256": "b3d8217626554807d0ef6d0ee097f50017ca62220d1ac8221eae1d04ae039eb5",
+          "runtime_texture": "res://assets/textures/crisis_city/expressway_sign.png",
+          "source": "res://assets/textures/crisis_city/expressway_sign.png",
+          "source_sha256": "09876c01c81adcc35bf261b2525683d252a497d5a8966794aeec8e789558760d"
+        },
+        {
+          "rgba8_sha256": "ae66a5743d5fcb2b68ab0479e5e8ab6f901112ba77d8d27b4847179c85359a47",
+          "runtime_texture": "res://assets/textures/crisis_city/guard.png",
+          "source": "res://assets/textures/crisis_city/guard.png",
+          "source_sha256": "52ebbb719bb37f0a2c21742d3965c1d96a13bb26d355f825474f0bb9b618f099"
+        },
+        {
+          "rgba8_sha256": "3b4bdb94184b80a64894707c1abec398ae87a77b90ba1b54cb2974477de1e7c1",
+          "runtime_texture": "res://assets/textures/crisis_city/guard_normal.png",
+          "source": "res://assets/textures/crisis_city/guard_normal.png",
+          "source_sha256": "343f8ac4abf3b33bfd586e5c58fbdf037b994aa9bfe8ffd859055d4bfcf86ff8"
+        },
+        {
+          "rgba8_sha256": "43515e54b33fc83fea3296f7c41265eed1e1d6a9bff363235a79ca8830975d9f",
+          "runtime_texture": "res://assets/textures/crisis_city/guard_response.png",
+          "source": "res://assets/textures/crisis_city/guard_response.png",
+          "source_sha256": "40544ae7a3ce051a4c01f0b6ee137cfb35bbe9e76088c270eeda66675a9ccbbd"
+        },
+        {
+          "rgba8_sha256": "6e37e4dc16339174cefabcb28260556ebb10447985228accf2a72446ff9085f0",
+          "runtime_texture": "res://assets/textures/crisis_city/office_fire.png",
+          "source": "res://assets/textures/crisis_city/office_fire.png",
+          "source_sha256": "3c8cd77b488da42ad10f74637e26acf76c5b66893f584644451dffcd5dae2893"
+        },
+        {
+          "rgba8_sha256": "5de3b3bcd32e4f73f92625b1a25a41d36d92bbedd8f693beecbf38181cc82963",
+          "runtime_texture": "res://assets/textures/crisis_city/roof.png",
+          "source": "res://assets/textures/crisis_city/roof.png",
+          "source_sha256": "4812be1f256684e8c62dbddf68acc00781104a040415e5b3c6c84090020dcf53"
+        },
+        {
+          "rgba8_sha256": "2c940164b6fef7ae354d976cd2ce7855b9b5d5353e37a1dda728e752cfd7bf77",
+          "runtime_texture": "res://assets/textures/crisis_city/roof_normal.png",
+          "source": "res://assets/textures/crisis_city/roof_normal.png",
+          "source_sha256": "4037c0efb0d9dd80ed8108298fffc90590df3d4174242d6be868672ff07c2f12"
+        },
+        {
+          "rgba8_sha256": "cbc59f5f27ca289c60475a846b8539491138e61e637d9e2dc81a3dc3e8043628",
+          "runtime_texture": "res://assets/textures/crisis_city/roof_response.png",
+          "source": "res://assets/textures/crisis_city/roof_response.png",
+          "source_sha256": "1a549445908f08d4fd605018568a33c12f741ef75d9b29d29f7a7c3c3561b2ff"
+        },
+        {
+          "rgba8_sha256": "8f3facd4de7f81c5307f8315c501f460473462f3a5d882813e93f6d27008525a",
+          "runtime_texture": "res://assets/textures/crisis_city/viaduct.png",
+          "source": "res://assets/textures/crisis_city/viaduct.png",
+          "source_sha256": "143f62212496f1094e7661c3d1566cc7f1859586a29b1f78733b32d9b5b557c0"
+        },
+        {
+          "rgba8_sha256": "00ede4df7a8fe4b2edaf478d6402f8c7aca7d7866758368a92efe37f37b142bb",
+          "runtime_texture": "res://assets/textures/crisis_city/viaduct_normal.png",
+          "source": "res://assets/textures/crisis_city/viaduct_normal.png",
+          "source_sha256": "d997e038fecdb9e645c7d2d827ff29fd64238aa3d6f2f6f1cbea46fb318444e8"
+        },
+        {
+          "rgba8_sha256": "36672d9a6be06317333b47d23039d52330b87080e03c88ce18c9b3d377e15ee4",
+          "runtime_texture": "res://assets/textures/crisis_city/viaduct_response.png",
+          "source": "res://assets/textures/crisis_city/viaduct_response.png",
+          "source_sha256": "5f84429d67ac85bba7249208c3b2b631f2e1f7de40777bd24f576309335b5a25"
+        }
+      ],
+      "disk_acts": 1,
+      "disk_themes": 1,
+      "fallback_builds": 0,
+      "fps_counter_hidden": true,
+      "graphics": {
+        "fxaa": 1,
+        "msaa_3d": 2,
+        "project_shadow_filter": 3,
+        "retro": [
+          2,
+          4,
+          3
+        ],
+        "scale_3d": 1.0,
+        "shadow_atlas": 4096,
+        "shadow_cascades": 4,
+        "ultra_filter": false,
+        "window_size": "(1440, 1000)",
+        "world_size": "(692, 480)"
+      },
+      "image": "crisis_city.png",
+      "library": "res://scripts/endless/template_library.gd",
+      "lighting": {
+        "cast_levels": 0,
+        "contact_levels": 0,
+        "native_ssao": true,
+        "ssao_intensity": 8.4087495803833,
+        "ssao_power": 1.20000004768372,
+        "ssao_radius": 0.340000003576279
+      },
+      "pipeline_fingerprint": "9594ae7f51d2f24de67482b8a4746f09f08cd43ede61480e9c4bf91a80bdd5f2",
+      "renderer": {
+        "api": "1.4.351",
+        "command_line": [
+          "--script",
+          "res://tests/prototype_appearance_capture.gd"
+        ],
+        "device": "NVIDIA GeForce RTX 4060",
+        "driver": "vulkan",
+        "engine": "4.7.2-stable (official)",
+        "renderer": "forward_plus",
+        "user_arguments": [
+          "--seed=18",
+          "--act=E:\\SSR-Zone-Integration\\data\\acts\\Experiments\\atmosphere_review.tres",
+          "--output=E:\\SSR-Zone-Integration\\test-results\\zone-integration\\traversal-verified",
+          "--retro=production",
+          "--themes=chaos_island,crazy_gadget,crisis_city",
+          "--camera-target=340,280"
+        ]
+      },
+      "retro_effects": [
+        2,
+        4,
+        3
+      ],
+      "retro_mode": "production",
+      "retro_settings_sha256": "57de587d69f1fc342f810fba23ea2b436302b268e3e79dc3717854792bdb2715",
+      "scene": "res://scenes/prototype_run.tscn",
+      "scenery_fingerprint": "4f98871f697bec4209c9ab04777ae1bbdf37928512cb85e2cffbf894f10aca27",
+      "seed": 18,
+      "source_sha256": "8790e2cbd611634330cd1117d2971cc64001eeb954b8c5831ed953204f98e18a",
+      "state": {
+        "act_score": 0,
+        "ball": "(460.0, 2360.0)",
+        "camera_fov": 52.0,
+        "camera_projection": 0,
+        "camera_settings": {
+          "dead_zone_x": 18.0,
+          "dead_zone_y": 12.0,
+          "horizontal_response": 2.0,
+          "look_ahead": 0.0,
+          "max_speed": 4000.0,
+          "screen_margin_y": 0.22,
+          "screen_target_y": 0.55,
+          "vertical_response": 28.0,
+          "zoom": 1.3
+        },
+        "camera_size": 1.0,
+        "camera_transform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.642788, -0.766044), Z: (0.0, 0.766044, 0.642788), O: (3.4, 2.115734, 4.345638)]",
+        "document": "ab44f5c912ab0a4a961974efe3ff622ba7986451bb22c78895ff250a2c646bde",
+        "goal_unlocked": false,
+        "rings": 0,
+        "score": 0,
+        "serve_pending": true,
+        "velocity": "(0.0, 0.0)"
+      },
+      "surface_detail": "selected_relief",
+      "theme": "crisis_city",
+      "theme_bake": "res://data/endless/themes.bake/crisis_city.res",
+      "theme_bake_sha256": "f8d939a73287c163bfbe7ffe471717d0fd83f96ecaed83898c0eed00efa74634"
+    }
+  ],
+  "complete": true
+}

@@ -1,0 +1,37 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATERIAL_INSPECTIONS | green_hill | uncached=63 cached=17
+MATERIAL_DIRECT_CONVERSIONS | green_hill | avoided_copies=13
+MATERIAL_INSPECTIONS | casino_night | uncached=46 cached=12
+MATERIAL_DIRECT_CONVERSIONS | casino_night | avoided_copies=12
+MATERIAL_INSPECTIONS | ice_cap | uncached=62 cached=16
+MATERIAL_DIRECT_CONVERSIONS | ice_cap | avoided_copies=24
+MATERIAL_INSPECTIONS | rooftop_run | uncached=92 cached=22
+MATERIAL_DIRECT_CONVERSIONS | rooftop_run | avoided_copies=8
+MATERIAL_INSPECTIONS | aquarium_park | uncached=51 cached=10
+MATERIAL_DIRECT_CONVERSIONS | aquarium_park | avoided_copies=9
+MATERIAL_INSPECTIONS | egg_fleet | uncached=77 cached=9
+MATERIAL_DIRECT_CONVERSIONS | egg_fleet | avoided_copies=11
+MATERIAL_INSPECTIONS | emerald_coast | uncached=54 cached=13
+MATERIAL_DIRECT_CONVERSIONS | emerald_coast | avoided_copies=12
+MATERIAL_INSPECTIONS | space_colony_ark | uncached=62 cached=12
+MATERIAL_DIRECT_CONVERSIONS | space_colony_ark | avoided_copies=6
+MATERIAL_INSPECTIONS | stardust_speedway | uncached=63 cached=9
+MATERIAL_DIRECT_CONVERSIONS | stardust_speedway | avoided_copies=9
+MATERIAL_INSPECTIONS | meridian_garden | uncached=63 cached=8
+MATERIAL_DIRECT_CONVERSIONS | meridian_garden | avoided_copies=9
+MATERIAL_INSPECTIONS | prism_foundry | uncached=66 cached=10
+MATERIAL_DIRECT_CONVERSIONS | prism_foundry | avoided_copies=12
+MATERIAL_INSPECTIONS | amber_archive | uncached=66 cached=10
+MATERIAL_DIRECT_CONVERSIONS | amber_archive | avoided_copies=12
+MATERIAL_INSPECTIONS | tapestry_heights | uncached=72 cached=10
+MATERIAL_DIRECT_CONVERSIONS | tapestry_heights | avoided_copies=18
+MATERIAL_INSPECTIONS | cryptic_castle | uncached=66 cached=11
+MATERIAL_DIRECT_CONVERSIONS | cryptic_castle | avoided_copies=12
+MATERIAL_INSPECTIONS | chaos_island | uncached=68 cached=8
+MATERIAL_DIRECT_CONVERSIONS | chaos_island | avoided_copies=14
+MATERIAL_INSPECTIONS | crazy_gadget | uncached=66 cached=11
+MATERIAL_DIRECT_CONVERSIONS | crazy_gadget | avoided_copies=6
+MATERIAL_INSPECTIONS | crisis_city | uncached=62 cached=12
+MATERIAL_DIRECT_CONVERSIONS | crisis_city | avoided_copies=8
+RESULT | Stream material staging | 249 checks | 0 failures
