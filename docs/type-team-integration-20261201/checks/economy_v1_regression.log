@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | Save V1 integration fixture
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+GREEN_HILL_READY | Enter roll in | Q/E flippers | arrows steer | F1 physics tuning | F4 retro filter | O overview | C study
+AUTHORED_MAIN_READY | Load 3.23 ms | Terrain 0.01 ms | Objects 12.21 ms | Rings 0.26 ms | Presentation 319.62 ms | Ready 1239.30 ms
+PASS | V1 fixture loads in the shared game
+PASS | First real bumper award starts visible x1
+PASS | Second builder reaches x2 and preserves Ring Link 2/3
+PASS | Third physical ring reaches x3 exactly and consumes the link
+PASS | Actual ten-tick Spinner Goal pays fixed 300 and builds x4
+PASS | Repeated Spinner Goal pays 10x5x4 + 300 plus Team Sonic without advancing or refreshing
+PASS | Decay to x3 has no stored Ring Link or hidden tier
+PASS | Tiered decay reaches x2
+PASS | Next decay ends the chain
+PASS | Same Spinner Goal becomes a builder after the previous chain ends
+PASS | Switch pays 25x4 and extends the active combo
+PASS | Four switches plus bank pay 900 normal + 45 Team, never multiply fixed completion
+PASS | Rearmed targets and bank pay again with Team bonus without farming support or tiers
+PASS | A standalone switch activation cannot start a combo
+PASS | First physical lane has its own stable source and pays 50x2
+PASS | Second lane supports independently and completes a fixed 500-point builder
+PASS | Repeating the same lanes and set cannot maintain this chain
+PASS | Rack remains fixed and supports without a tier or another Ring Link
+PASS | Rack completion alone cannot start a combo or enable a link
+PASS | Rail completion without genuine entry gives no support
+PASS | Aborted or rolled-back rail exit cannot refresh
+PASS | Enemy destruction builds one visible tier and pays 200x2 plus Team Sonic
+PASS | Enemy destruction is atomic
+PASS | Soft retry preserves the exact enemy countdown
+PASS | Inactive Act cannot advance respawn
+PASS | Serve and protected transfer gating pause enemy timers
+PASS | Expired enemy waits safely while the Ball occupies its spawn region
+PASS | Respawn appearance remains noninteractive
+PASS | Returning Ball cancels an unsafe appearance
+PASS | Safe respawn restores deterministic authored start and hover
+PASS | Same respawned source scores with Team bonus without rebuilding its still-active chain
+PASS | Already-used bumper Homing cashes out 100x4 + 400 plus Team exactly once
+PASS | Enemy Homing destroys once and cashes out 200x4 + 400 plus Team through one score event
+PASS | Virtual-ring lane supports once without physical Ring score, Link progress or meter
+PASS | Explicit zero-bonus Lane Set still builds without inventing score
+PASS | Zero-score lane still acts as an extender
+PASS | Zero-score switch still acts as an extender
+PASS | Homing keeps nearest clear target within the fresh priority class
+PASS | Fresh farther bumper outranks the nearest already-used bumper
+PASS | Inactive neighboring bumper cannot steal Homing priority
+PASS | Fresh clear enemy outranks already-used bumpers
+PASS | Already-used enemy remains preferable to already-used bumpers
+PASS | No valid clear Homing target retains all meter
+RESULT | Economy V1 integration | 44 checks | 0 failures

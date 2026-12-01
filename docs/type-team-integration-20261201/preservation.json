@@ -1,0 +1,143 @@
+{
+  "main_parent": "dcb27f39f10d794c997da2466cb0ae524452b34b",
+  "character_parent": "bf625a81fe5afa0e0ebd77f92c372b459dd1b07d",
+  "authored_files_unchanged": 59,
+  "zones": 17,
+  "appearances": 149,
+  "protected_paths": {
+    "data/acts": {
+      "git_object": "a753d3bc6d25bad1387588b354f0451f7cef6b12",
+      "unchanged": true
+    },
+    "data/atmospheres": {
+      "git_object": "ffc309cdd5c16329d0178481e192fa95f7b9eb54",
+      "unchanged": true
+    },
+    "assets": {
+      "git_object": "e55b10941b59ebe570323050b75c0f95a7a7b21e",
+      "unchanged": true
+    },
+    "scripts/themes": {
+      "git_object": "7145ff1e8ea71d78524b587d07341da565008792",
+      "unchanged": true
+    },
+    "scripts/atmosphere": {
+      "git_object": "e19664cea04c25edb959b417f0754aaa5adbf789",
+      "unchanged": true
+    },
+    "scripts/decor": {
+      "git_object": "39b315ec4f3723bbf12373c2d8b89591735d12e3",
+      "unchanged": true
+    },
+    "scripts/rendering": {
+      "git_object": "541ecdcc1d8af53929a1aae7c6cd2ecc4ace654e",
+      "unchanged": true
+    },
+    "scripts/endless": {
+      "git_object": "e72a262aab643c79d17dc4d0d19dc1417b3a0bee",
+      "unchanged": true
+    },
+    "scripts/act_editor": {
+      "git_object": "928bffb83de341e1c285e20149ac90e1c7c9b496",
+      "unchanged": true
+    },
+    "scripts/enemies": {
+      "git_object": "c7c475e69fd3d5ae5a90a59e54202f9e21d87bd5",
+      "unchanged": true
+    },
+    "scripts/presentation.gd": {
+      "git_object": "07c175531e67f8d70e85db9277961bdc61f9d0cc",
+      "unchanged": true
+    },
+    "scripts/prototype/buddies.gd": {
+      "git_object": "a5289dddeed2fe9e1d2e850d3afdec498d76b0a7",
+      "unchanged": true
+    },
+    "project.godot": {
+      "git_object": "72bcd7588f95b6e0f0969d44388d472ec85c4121",
+      "unchanged": true
+    },
+    "docs/environment-integration-20261201": {
+      "git_object": "23b20f9da1f348b2fad7479d5159fb5761b277ca",
+      "unchanged": true
+    },
+    "docs/backend-lighting-20261201": {
+      "git_object": "07ae7001bb7c5e2c5e97c4abbc3bac76f6375bfe",
+      "unchanged": true
+    }
+  },
+  "catalogs": {
+    "amber_archive": {
+      "appearances": 6,
+      "sha256": "a44468304548dbed9a196cdb02964be049efcd45bb31d7d030768f8b115e60c1"
+    },
+    "aquarium_park": {
+      "appearances": 10,
+      "sha256": "6f99f4eb07a756cde60e8d05ca3bc463da2502ff591df87a7c6030bfe0e82770"
+    },
+    "casino_night": {
+      "appearances": 11,
+      "sha256": "2ecabcb2e5f4e10ede759ad273404a6afb3b70a658a028bbd63404d0b989d36b"
+    },
+    "chaos_island": {
+      "appearances": 6,
+      "sha256": "0b50a3ea041e5b79c9f85a6767a4b61d4caf41dba13f7146479eb9997c6f6eac"
+    },
+    "crazy_gadget": {
+      "appearances": 6,
+      "sha256": "b1dc627ade45e476d6bd503a447fa8bf4589d27cb4ec369730be70870ba30f6e"
+    },
+    "crisis_city": {
+      "appearances": 7,
+      "sha256": "61fcbf9cf95395a11292551eaa3f84a9ce4e26d9846dc0f307cbd47f9630b3b7"
+    },
+    "cryptic_castle": {
+      "appearances": 6,
+      "sha256": "5b599a2415a0d77bb9eb4a5d5c0eb8b7d962f77efdc6d422434c36fe6fb1412e"
+    },
+    "egg_fleet": {
+      "appearances": 9,
+      "sha256": "6e3ff007752d39ac3ad689a9775cea48debdec577ea6da9480c17710e2d5b64d"
+    },
+    "emerald_coast": {
+      "appearances": 19,
+      "sha256": "456a3181e36ce65ae5a60c754e588d8a1ad796ff91d410c05a51651bf4ffb29d"
+    },
+    "green_hill": {
+      "appearances": 9,
+      "sha256": "e2f5042663eae126a51f73d2f1f5357547a56db1ee5e57412d61c4d08fb6469c"
+    },
+    "ice_cap": {
+      "appearances": 9,
+      "sha256": "e8a95d076418452522121a025e2891384eeaabd7449179352cd3f025b59ca1cc"
+    },
+    "meridian_garden": {
+      "appearances": 6,
+      "sha256": "8cec379ebb49147e9bdaa089b476908b8d025da78cc08fc69a75a3d418953b47"
+    },
+    "prism_foundry": {
+      "appearances": 6,
+      "sha256": "1039b0e4cc176f95a1a182f9b067d16901a5ef36c3d199a74e0f1490e3a6b158"
+    },
+    "rooftop_run": {
+      "appearances": 10,
+      "sha256": "5e2b2f6e9c20494f9675d5f07d416bfe1c6f17ae34a96401897513c206363fe0"
+    },
+    "space_colony_ark": {
+      "appearances": 17,
+      "sha256": "5386bd309cbca452e61e878825dd16054285a49d6c7580a4887918e6e3049b64"
+    },
+    "stardust_speedway": {
+      "appearances": 6,
+      "sha256": "0e229ec6f8832c895e0b3a591591e5acd2ab1b423af6987098d83cd3cddf76df"
+    },
+    "tapestry_heights": {
+      "appearances": 6,
+      "sha256": "16fe7669532953bdcfcf3c67aaf2b31e1e7b2641dbb24f0b2a2f9dda8c1a1d7d"
+    }
+  },
+  "brain_nonblank_parent_lines_preserved": [
+    "dcb27f3",
+    "bf625a8"
+  ]
+}

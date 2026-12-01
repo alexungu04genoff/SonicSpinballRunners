@@ -242,7 +242,7 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
   if not button.icon: button.text = definition.display_name.left(1)
   button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
   button.accessibility_name = definition.selection_label
-  button.tooltip_text = definition.selection_label + "\n" + definition.type_action.description
+  button.tooltip_text = definition.selection_label + "\n" + definition.description
   button.toggle_mode = true
   button.button_group = group
   button.button_pressed = id == selected_character
@@ -481,7 +481,7 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
  var next_theme: String = game.library.themes[next.theme].display_name
  var stack := _panel("CHOOSE A BUDDY", "%s · Act %d · Next target %d" % [next_theme, next.act + 1, Run.RunPlan.target(next.sequence)])
  var buddy_points: int = Run.Buddies.total(act_result.buddy_contributions)
- var earned := _label(stack, "Act cleared   %d points + %d from Buddies = %d" % [act_result.normal_score, buddy_points, act_result.score], 17)
+ var earned := _label(stack, "Act cleared   %d points + %d from Team + %d from Buddies = %d" % [act_result.normal_score, act_result.team_contributions.score, buddy_points, act_result.score], 17)
  earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  _add_buddy_roster(stack)
  var cards := GridContainer.new()
@@ -536,6 +536,9 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
   description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var example: Dictionary = game.buddies.score_example(offer.id)
   if not example.is_empty():
+   var team_bonus: int = game.specials.definition.team.score_bonus(Scorecraft.score_category(str(example.kind)), 100)
+   example.before += team_bonus
+   example.after += team_bonus
    var kind := str(example.kind).replace("_", " ")
    var preview := _label(copy, "100-point %s\n%d now  →  %d with Buddy" % [kind, example.before, example.after], 15, Color("ffe07a"))
    preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -609,7 +612,7 @@ func _on_completed(summary: Dictionary) -> void:
   var goal_time := "not reached" if data.time_target_to_goal_seconds == null else "+" + _time_text(data.time_target_to_goal_seconds)
   var act_line := _label(act_rows, "ZONE %d · ACT %d · %s%s\n%d / %d · target %s · goal %s · total %s · Buddies +%d" % [act.zone, act.zone_act, act.title, " · NOT CLEARED" if not act.cleared else "", act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
   act_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
- _label(details, "Scoring: %d base / combo / special + %d from Buddies" % [summary.normal_score, Run.Buddies.total(summary.buddy_contributions)], 17)
+ _label(details, "Scoring: %d base / combo / special + %d from Team + %d from Buddies" % [summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)], 17)
  for id: String in summary.buddies:
   var level := " · One-shot" if not Run.Buddies.CATALOG[id].persistent else " Lv.%d" % summary.buddies[id]
   _label(act_rows, "%s%s: +%d points" % [Run.Buddies.CATALOG[id].name, level, int(summary.buddy_contributions.get(id, 0))], 17, Color("8fe9b1"))

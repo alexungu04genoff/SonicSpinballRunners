@@ -1,8 +1,20 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Type and Team foundation joins the completed environment work — 2026-12-01
+
+The character foundation now shares main with the environment consolidation and Compatibility correction. All 17 Zones, 149 appearances and 59 tracked Act resources/sidecars stay unchanged, as do the renderer and Buddy implementations. The focused integration checks pass; comparing the parent and merge isolates the remaining editor gesture failures and missing local bake/test fixtures as existing issues. [Milestone verification and preservation](type-team-integration-20261201/README.md) keep the details. This closes the integration milestone, not the still-open passive-balance and movement-feel review. All recent development notes below remain intact.
+
 ## Environment branches consolidated into main — 2026-12-01
 
 The completed Three-Zone integration and Castle/Original Era atmosphere work now share main. The registry has 17 physical Zones and 149 saved appearances, including Defaults. Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park retain the same default rotation. Every saved catalog is retained from its completed source branch, including weights, enabled flags and approved smooth lighting. The shared atmosphere vocabulary keeps both branches' palette and sky bindings. The 25 Castle/Original Era drafts and sixteen Three-Zone alternates remain manual selections pending approval. Existing galleries remain the appearance evidence; this merge does not retune artwork. Authored Acts, their sidecars and the separate Compatibility renderer work are outside this consolidation. [Combined verification and preservation audit](environment-integration-20261201/README.md).
+
+## Types own gameplay, Teams own passives — 2026-12-01
+
+Alex confirmed the roguelite foundation. Our ten installed characters now reference shared Types and Teams. Speed really uses Sonic's profile, Fly really uses Tails', and Power really uses Knuckles'; the old per-character movement differences no longer apply to playable definitions. Type also owns Special and meter tuning. Art identity stays individual.
+
+All seven Team resources exist, including unoccupied Chaotix and Ancients. No missing characters imported. Team and each Buddy independently calculate from the same normal award, then round and add. Rose's gimmicks explicitly include switches/banks, spinner ticks/goals, lanes/sets, racks, chutes and Loops. Physical Rings stay separate; virtual Rings still do not score or charge anything. Eggman changes charge gain, Sol/Future changes combo windows, and neither changes the underlying Special. Resets keep their established contracts.
+
+Selection names the Team/passive. Telemetry v6 separates Team points, retained extra charge and assigned combo-window seconds from Buddy contributions. Window seconds are not a claim about extra survival time. See [implementation decisions and open balance questions](CHARACTER_TYPES_AND_TEAMS.md). Percentages are initial knobs, not a balance verdict. The historical character notes below remain history.
 
 ## Three physical Zones on one integration branch — 2026-12-01
 

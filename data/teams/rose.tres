@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="TeamDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/team_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+id = "rose"
+display_name = "Rose"
+score_category = "gimmick"
+score_bonus_percent = 0.15

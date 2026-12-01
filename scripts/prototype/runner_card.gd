@@ -21,6 +21,7 @@ func show_runner(id: String, points := -1) -> void:
  $Details/Ability.visible = points < 0
  $Details/Ability/Badge.texture = Art.TYPE_BADGES[definition.character_type]
  $Details/Ability/Name.text = definition.type_action.label()
+ $Details/Team.text = definition.team_label
  $Details/Score.visible = points >= 0
  $Details/Score/Points.text = str(points) if points >= 0 else ""
 

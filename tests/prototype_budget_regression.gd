@@ -79,7 +79,7 @@ func run() -> void:
  check(game.balls_remaining == 3 and game.active_sequence == 1, "Clearing an Act refreshes the budget to three balls")
  await finish_transfer(game)
  game.active.runtime.mechanics.complete_feature(&"switch_bank", "feature", 100)
- check(game.act_score == 125 and game.buddy_contributions.wizard_chao == 25, "An acquired Buddy feeds both score ledgers and contribution tracking")
+ check(game.act_score == 130 and game.buddy_contributions.wizard_chao == 25, "An acquired Buddy feeds both score ledgers and contribution tracking")
  for lost in 3:
   game.ball.position = Vector2(game.ball.serve_position.x, game.active.document.red_gutter_bounds().end.y + game.active.plan.offset.y)
   game.ball.linear_velocity = Vector2(300, 800)
@@ -92,7 +92,7 @@ func run() -> void:
   if lost < 2:
    check(game.ball.collision_layer == 0 and game.ball.collision_mask == 0 and game.controls.input_blocked, "Drain transfer disables collisions and input")
    game.active.runtime.mechanics.complete_feature(&"switch_bank", "during_transfer", 900)
-   check(game.act_score == 125 and not game.ring_field.scoring_enabled, "Transfer cannot earn feature or ring points")
+   check(game.act_score == 130 and not game.ring_field.scoring_enabled, "Transfer cannot earn feature or ring points")
    if lost == 0:
     while game.transfer.elapsed < 0.18: await process_frame
     check(game.transfer.proxy.scale.x < 1.0 and game.transfer.proxy.scale.x > 0.0 and not game.character.visible, "Drain displays a shrinking ball without a duplicate character")
@@ -106,14 +106,14 @@ func run() -> void:
     while is_instance_valid(game.transfer) and game.transfer.elapsed < 0.95: await process_frame
     await capture("return")
    await finish_transfer(game)
-   check(game.act_score == 125 and game.scorecraft.award_bonuses.has("wizard_chao"), "Checkpoint retains score and the acquired build")
+   check(game.act_score == 130 and game.scorecraft.award_bonuses.has("wizard_chao"), "Checkpoint retains score and the acquired build")
  check(not is_instance_valid(game.transfer), "Final Challenge drain does not start another respawn")
  check(game.finished and session.state == "results" and not session.last_summary.won and paused, "The third lost ball ends Challenge in a failure result")
  check(session.last_summary.acts.size() == 2 and session.last_summary.acts[0].cleared and not session.last_summary.acts[1].cleared, "Failure retains cleared Acts and includes the unfinished Act")
- check(session.last_summary.score == 1125 and session.last_summary.normal_score == 1100 and session.last_summary.buddy_contributions.wizard_chao == 25, "Build-aware results reconcile base scoring plus Buddy contributions")
+ check(session.last_summary.score == 1180 and session.last_summary.team_contributions.score == 55 and session.last_summary.normal_score == 1100 and session.last_summary.buddy_contributions.wizard_chao == 25, "Build-aware results reconcile base scoring plus Buddy contributions")
  var data = JSON.parse_string(session.run_data_json())
  check(not data.won and data.acts.size() == 2 and data.acts[1].target_ready_time_seconds == null and data.acts[1].goal_touched_time_seconds == null, "Failed run exports its partial Act with unavailable target and goal times")
- check(data.acts[1].final_score == 125 and data.acts[1].final_buddy_score == 25 and data.balls_lost == 4, "Failure telemetry keeps actual points, Buddy contribution and lost balls")
+ check(data.acts[1].final_score == 130 and data.acts[1].final_team_score == 5 and data.acts[1].final_buddy_score == 25 and data.balls_lost == 4, "Failure telemetry keeps actual points, Buddy contribution and lost balls")
  session._copy_run_data()
  if DisplayServer.get_name() != "headless": check(JSON.parse_string(DisplayServer.clipboard_get()).won == false, "Failure telemetry copies to the OS clipboard")
  check(session.best_score == previous_best, "A failed run cannot replace completed-run records")
@@ -121,7 +121,7 @@ func run() -> void:
  check(legacy.get_value("challenge_records", "score", 0) == 2468 and legacy.get_value("records", "score", 0) == 9999, "Saving the new course preserves earlier Challenge and Practice records")
  game.controls.reset_requested.emit()
  game.active.runtime.mechanics.complete_feature(&"switch_bank", "late", 500)
- check(game.score == 1125 and game.balls_remaining == 0, "Failure rejects retries and late rewards")
+ check(game.score == 1180 and game.balls_remaining == 0, "Failure rejects retries and late rewards")
  if "--capture" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
   for i in 5: await process_frame
   await RenderingServer.frame_post_draw
@@ -134,7 +134,7 @@ func run() -> void:
  for lost in 4:
   game._on_ball_drained()
   await finish_transfer(game)
- check(not game.finished and game.score == 75 and game.ball_number == 5, "Practice survives more than three drains and keeps its points")
+ check(not game.finished and game.score == 79 and game.ball_number == 5, "Practice survives more than three drains and keeps its points")
  # Exercise the real drain detector and physics integration, not only injected events.
  var gutter := Vector2(game.ball.serve_position.x, game.active.document.red_gutter_bounds().end.y + game.active.plan.offset.y + 2.0)
  game.ball.teleport_to(gutter, Vector2(100, 800), false)

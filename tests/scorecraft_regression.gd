@@ -83,7 +83,7 @@ func run() -> void:
  var second := bumper(Vector2(3200, 2000))
  game.ball.teleport_to(Vector2(2000, 2000), Vector2(800, -70))
  await frames(45)
- check(game.score == 100 and game.scorecraft.chain == 1, "Actual 2D bumper contact starts the shared combo and score")
+ check(game.score == 105 and game.scorecraft.last_award.normal_total == 100 and game.scorecraft.chain == 1, "Actual 2D bumper contact starts shared combo and adds Team Sonic")
  game.ball.teleport_to(Vector2(3000, 2000), Vector2.ZERO)
  await frames(3)
  game.ring_field.previous_ball_position = game.ball.position
@@ -92,7 +92,7 @@ func run() -> void:
   game.ring_field.rings[i].position = game.ring_field.rings[i].home
   game.ring_field.rings[i].active = true
  game.ring_field._physics_process(0.0)
- check(game.score == 160 and game.rings_collected == 3 and game.special_meter == 17 and game.scorecraft.multiplier == 2, "Actual ring pickup gives 15+15+30 while meter remains ordinary +5")
+ check(game.score == 169 and game.rings_collected == 3 and game.special_meter == 17 and game.scorecraft.multiplier == 2, "Actual ring pickups give 15+15+30 plus independently rounded Team bonuses; meter remains +5")
  var preserved_time: float = game.scorecraft.remaining
  paused = true
  await frames(20)
@@ -104,7 +104,7 @@ func run() -> void:
  for tick in 200:
   await frames(1)
   if game.score > before: break
- check(game.score - before == 600 and game.scorecraft.chain == 0 and game.special_meter == 2, "Real Homing contact cashes out x2 once without extra meter multiplication")
+ check(game.score - before == 630 and game.scorecraft.last_award.normal_total == 600 and game.scorecraft.chain == 0 and game.special_meter == 2, "Real Homing cashes out x2 plus Team Sonic once without extra meter multiplication")
  first.free()
  second.free()
  paused = true

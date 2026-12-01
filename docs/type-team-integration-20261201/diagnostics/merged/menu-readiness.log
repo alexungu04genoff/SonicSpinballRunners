@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MENU_READINESS {"acts":["res://data/acts/Authored/Clover Scoop.tres","res://data/acts/Authored/DropTarget-SW-SP-DT.tres","res://data/acts/Authored/First Try Smooth Decor.tres","res://data/acts/Authored/GateDash.tres","res://data/acts/Authored/RampMania.tres","res://data/acts/Authored/Reverse C Spring.tres","res://data/acts/Authored/Secret Entry.tres","res://data/acts/Authored/SpringUp.tres","res://data/acts/Authored/Sunbell Cove.tres"],"arguments":["--no-bakes"],"checking":false,"disabled":true,"reason":"Baked data missing or outdated for Clover Scoop.tres / green hill. Run Bake Prototype.cmd.","state":"menu","themes":["green_hill","casino_night"]}

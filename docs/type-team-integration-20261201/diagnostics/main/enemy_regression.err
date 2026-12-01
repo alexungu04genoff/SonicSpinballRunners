@@ -1,0 +1,30 @@
+ERROR: FAIL | Selected endpoint handle resizes the line without Shift
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/pinball_editor_regression.gd:15)
+       [1] run (res://tests/enemy_regression.gd:120)
+ERROR: FAIL | Redo restores patrol geometry
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/pinball_editor_regression.gd:15)
+       [1] run (res://tests/enemy_regression.gd:124)
+ERROR: FAIL | Ctrl+Shift edits an existing Buzz while its placement brush is active, without stamping another
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/pinball_editor_regression.gd:15)
+       [1] run (res://tests/enemy_regression.gd:129)
+ERROR: FAIL | Pressing Ctrl+Shift after mouse-down extends the left patrol without moving the anchor
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/pinball_editor_regression.gd:15)
+       [1] run (res://tests/enemy_regression.gd:135)
+ERROR: FAIL | Ctrl+Shift-drag anywhere on the selected patrol line extends its endpoint
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/pinball_editor_regression.gd:15)
+       [1] run (res://tests/enemy_regression.gd:141)
+ERROR: FAIL | Duplication preserves patrol but assigns a fresh object ID
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/pinball_editor_regression.gd:15)
+       [1] run (res://tests/enemy_regression.gd:146)

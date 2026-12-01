@@ -8,9 +8,18 @@ signal combo_supported(kind: StringName, object_id: String)
 signal combo_advanced(kind: StringName, object_id: String, tier: int, started: bool)
 ## Presentation receipt for one accepted builder, including a refresh at the cap.
 signal builder_hit_resolved(hits: int, points: int)
+## Extra seconds assigned to a fresh/refreshed/decayed window, not elapsed uptime.
+signal team_combo_window_assigned(extra_seconds: float)
 const BUMPER_POINTS := 100
 const RING_POINTS := 15
 const RACK_POINTS := 500
+## Explicit categories for Team passives. Unknown kinds stay neutral to Rose.
+const SCORE_CATEGORIES := {
+ "ring": "physical_ring", "bumper": "bumper", "enemy": "enemy",
+ "switch": "gimmick", "switch_bank": "gimmick", "spinner_tick": "gimmick",
+ "spinner_goal": "gimmick", "lane": "gimmick", "lane_set": "gimmick",
+ "ring_rack": "gimmick", "score_chute": "gimmick", "loop": "gimmick",
+}
 var config: ScorecraftConfig = preload("res://data/scorecraft.tres")
 var enabled := true
 var chain := 0
@@ -31,6 +40,20 @@ var combo_feedback := ""
 var combo_feedback_remaining := 0.0
 ## Optional run-owned bonuses. Empty for existing standalone and Endless play.
 var award_bonuses: Dictionary = {}
+## Independent permanent passive; combo resets never remove the selected Team.
+var team: TeamDefinition
+
+static func score_category(kind: String) -> String:
+ return SCORE_CATEGORIES.get(kind, "other")
+
+func combo_window() -> float:
+ var normal := maxf(0.5, config.combo_window)
+ return normal * (1.0 + maxf(0.0, team.combo_duration_bonus_percent)) if team != null else normal
+
+func _refresh_window() -> void:
+ remaining = combo_window()
+ var extra := remaining - maxf(0.5, config.combo_window)
+ if extra > 0.0: team_combo_window_assigned.emit(extra)
 
 func _ready() -> void:
  # Green Hill's UI root processes during pause; gameplay timers must not.
@@ -43,7 +66,7 @@ func _advance(kind: StringName, object_id: String) -> void:
  multiplier = 1 if started else mini(multiplier + 1, clampi(config.multiplier_cap, 1, 4))
  # The visible tier is authoritative; there are no queued advances behind it.
  chain = multiplier
- remaining = maxf(0.5, config.combo_window)
+ _refresh_window()
  if multiplier >= clampi(config.multiplier_cap, 1, 4):
   ring_link_available = false
   ring_progress = 0
@@ -150,13 +173,16 @@ func _award(kind: String, base: int, applied: int, bonus: int, eligible: bool, t
  var amount := base * applied + bonus
  if amount <= 0: return 0
  var normal_total := amount
+ var category := score_category(kind)
+ var team_bonus := team.score_bonus(category, normal_total) if team != null else 0
+ amount += team_bonus
  var buddy_bonuses := {}
  for id: String in award_bonuses:
   var extra := buddy_bonus(kind, normal_total, award_bonuses[id])
   if extra <= 0: continue
   buddy_bonuses[id] = extra
   amount += extra
- last_award = {"kind": kind, "base": base, "multiplier": applied, "special_bonus": bonus, "normal_total": normal_total, "buddy_bonuses": buddy_bonuses, "total": amount, "chain": chain, "fresh_bumper": eligible, "target_id": target_id, "object_id": object_id, "act_id": act_context, "ability": ability, "combo_sensitive": combo_sensitive, "combo_score": base * applied if combo_sensitive else 0}
+ last_award = {"kind": kind, "category": category, "base": base, "multiplier": applied, "special_bonus": bonus, "normal_total": normal_total, "team_id": team.id if team != null else "", "team_bonus": team_bonus, "buddy_bonuses": buddy_bonuses, "total": amount, "chain": chain, "fresh_bumper": eligible, "target_id": target_id, "object_id": object_id, "act_id": act_context, "ability": ability, "combo_sensitive": combo_sensitive, "combo_score": base * applied if combo_sensitive else 0}
  feedback_remaining = 2.0
  score_awarded.emit(last_award.duplicate())
  return amount
@@ -183,7 +209,7 @@ func support_combo(kind: StringName, object_id: String, once := true) -> bool:
  var key := String(kind) + ":" + object_id
  if once and _supports_seen.has(key): return false
  if once: _supports_seen[key] = true
- remaining = maxf(0.5, config.combo_window)
+ _refresh_window()
  support_feedback_remaining = 1.5
  combo_supported.emit(kind, object_id)
  return true
@@ -224,7 +250,7 @@ func _physics_process(delta: float) -> void:
    if config.tiered_decay and multiplier > 2:
     multiplier -= 1
     chain = multiplier
-    remaining = maxf(0.5, config.combo_window)
+    _refresh_window()
     combo_changed.emit(chain, multiplier)
    else:
     reset("Expired")

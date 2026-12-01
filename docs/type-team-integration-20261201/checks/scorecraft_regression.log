@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | Rings alone cannot start or grow a combo
+PASS | First bumper starts at x1
+PASS | Repeated bumper pays base and cannot refresh
+PASS | Partial ring sequence does not refresh the window
+PASS | Third ring advances to x2 and refreshes
+PASS | Extra rings pay current multiplier without automatic refresh
+PASS | Ring collection cannot make an old bumper fresh again
+PASS | Different bumper visibly advances to x3
+PASS | Further valid link reaches x4 with no stored link
+PASS | Alternating two already-used bumpers cannot sustain a chain
+PASS | Rack award stays fixed and refreshes without advancing
+PASS | Homing finisher uses pre-hit 100x4 + 400
+PASS | Unchained Homing keeps its original 500 points
+PASS | Repeated-target Homing retains the pre-hit x2 multiplier
+PASS | Expiry clears target history and restarts at x1
+PASS | Each distinct bumper advances exactly one visible tier
+PASS | Mixing three rings into a bumper chain earns the top tier
+PASS | Window, ring threshold and cap are configurable
+PASS | Baseline mode uses V1 base awards without combos
+PASS | Save authored session fixture
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+GREEN_HILL_READY | Enter roll in | Q/E flippers | arrows steer | F1 physics tuning | F4 retro filter | O overview | C study
+AUTHORED_MAIN_READY | Load 2.13 ms | Terrain 0.51 ms | Objects 0.20 ms | Rings 0.11 ms | Presentation 367.58 ms | Ready 1245.90 ms
+PASS | Actual 2D bumper contact starts shared combo and adds Team Sonic
+PASS | Actual ring pickups give 15+15+30 plus independently rounded Team bonuses; meter remains +5
+PASS | Pause freezes the combo even under Green Hill's always-processing UI
+PASS | Homing activates through the normal ability path
+PASS | Real Homing cashes out x2 plus Team Sonic once without extra meter multiplication
+AUTHORED_MAIN_READY | Load 2.21 ms | Terrain 0.34 ms | Objects 0.19 ms | Rings 0.10 ms | Presentation 287.86 ms | Ready 291.88 ms
+PASS | Baseline HUD toggle replays the same Act with clean score
+AUTHORED_MAIN_READY | Load 2.38 ms | Terrain 0.35 ms | Objects 0.19 ms | Rings 0.10 ms | Presentation 332.18 ms | Ready 336.38 ms
+PASS | Re-enabling combos leaves no stale timer or award feedback
+PASS | Authored replay is accepted
+AUTHORED_MAIN_READY | Load 2.40 ms | Terrain 0.35 ms | Objects 0.19 ms | Rings 0.11 ms | Presentation 297.85 ms | Ready 302.17 ms
+PASS | Replay clears totals, target history and combo timer
+RESULT | Scorecraft | 29 checks | 0 failures

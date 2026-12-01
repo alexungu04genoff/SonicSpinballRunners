@@ -1,0 +1,76 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | Seeded draft 0 is reproducible and cannot reroll on refresh
+PASS | Draft has at most three distinct cards
+PASS | Offered acquisition advances matching draft state
+PASS | Seeded draft 1 is reproducible and cannot reroll on refresh
+PASS | Draft has at most three distinct cards
+PASS | Offered acquisition advances matching draft state
+PASS | Seeded draft 2 is reproducible and cannot reroll on refresh
+PASS | Draft has at most three distinct cards
+PASS | Offered acquisition advances matching draft state
+PASS | Seeded draft 3 is reproducible and cannot reroll on refresh
+PASS | Draft has at most three distinct cards
+PASS | Offered acquisition advances matching draft state
+PASS | Seeded draft 4 is reproducible and cannot reroll on refresh
+PASS | Draft has at most three distinct cards
+PASS | Offered acquisition advances matching draft state
+PASS | Seeded draft 5 is reproducible and cannot reroll on refresh
+PASS | Draft has at most three distinct cards
+PASS | Offered acquisition advances matching draft state
+PASS | Seeded draft 6 is reproducible and cannot reroll on refresh
+PASS | Draft has at most three distinct cards
+PASS | Offered acquisition advances matching draft state
+PASS | Seeded draft 7 is reproducible and cannot reroll on refresh
+PASS | Draft has at most three distinct cards
+PASS | Offered acquisition advances matching draft state
+PASS | Draft example includes the current squad's score bonuses
+PASS | Upgrade example replaces the current level without applying the pick
+PASS | Draft examples respect award types and one-shot effects
+PASS | Fresh run offers exactly three valid entries
+PASS | Only the eleven Adventure Buddies form the gameplay catalogue
+PASS | Local Adventure art and source metadata: chip
+PASS | Local Adventure art and source metadata: dark_chao
+PASS | Local Adventure art and source metadata: dark_chaos
+PASS | Local Adventure art and source metadata: hero_chaos
+PASS | Local Adventure art and source metadata: knuckles_omochao
+PASS | Local Adventure art and source metadata: rc_tornado
+PASS | Local Adventure art and source metadata: rc_ufo
+PASS | Local Adventure art and source metadata: sonic_omochao
+PASS | Local Adventure art and source metadata: tails_omochao
+PASS | Local Adventure art and source metadata: wizard_chao
+PASS | Local Adventure art and source metadata: yacker
+PASS | 300 normal + 6 Hero + 24 Dark + 75 Knuckles = 405
+PASS | Every percentage contribution is independently attributable
+PASS | Results reconcile normal and Buddy totals
+PASS | Percentage rewards remain exact for large normal awards
+PASS | Duplicate upgrades stop at max level
+PASS | Dark Chaos level two still costs only one starting Ball; minimum and Practice work
+PASS | Act changes preserve run contributions and reset the Act ledger
+PASS | Wizard applies only to typed completion: ring_rack
+PASS | Wizard applies only to typed completion: switch_bank
+PASS | Wizard applies only to typed completion: spinner_goal
+PASS | Wizard applies only to typed completion: lane_set
+PASS | Wizard excludes ordinary event: spinner_tick
+PASS | Wizard excludes ordinary event: switch
+PASS | Wizard excludes ordinary event: gate
+PASS | Wizard excludes ordinary event: ring
+PASS | Wizard excludes ordinary event: enemy
+PASS | A zero-point source cannot manufacture a Buddy award
+PASS | Dark Chao applies after the normal 200-point enemy builder
+PASS | Dark Chao reacts to generic enemy types and sources
+PASS | Dark Chao level two adds 50% after the enemy reaches x2
+PASS | Dark Chao level two grants two virtual Rings
+PASS | RC UFO carries physical progress across Acts; virtual awards cannot recurse
+PASS | RC UFO upgrade awards two virtual Rings per four real pickups
+PASS | Five unique persistent slots: upgrades use no extra slot
+PASS | RC Tornado is a one-shot acquisition with no slot or upgrade
+PASS | RC Tornado adds exactly one Ball to the upcoming Act only
+PASS | Chip rescues only once
+PASS | Chip stays consumed across Act and Zone boundaries
+PASS | Speed, Float and Magnet use centralized PhysicsModifier resolution
+PASS | Level two replaces the earlier physics contribution
+PASS | Clearing the run modifier restores baseline physics
+PASS | Maxed persistent slots and consumed rewards leave no invalid offers
+PASS | Fewer than three valid entries shows every valid entry
+RESULT | Adventure Buddies | 73 checks | 0 failures

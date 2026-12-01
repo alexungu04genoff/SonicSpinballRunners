@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="TypeAction" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="TypeAction" load_steps=3 format=3]
 [ext_resource type="Script" path="res://scripts/type_action.gd" id="1"]
+[ext_resource type="Resource" path="res://data/tails.tres" id="2"]
 [resource]
 script = ExtResource("1")
+profile = ExtResource("2")
 kind = 1
 action_name = "Flight"
 description = "1.6 seconds of reduced gravity and extra steering, with one bounded rescue lift. Gravity and control restore smoothly."
