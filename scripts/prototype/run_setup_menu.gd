@@ -11,11 +11,12 @@ var paths: Array
 var start_button: Button
 var reason: Label
 var recheck_button: Button
-var zones: SpinBox
+var zones: ZonePicker
 var theme_checks := {}
 var act_checks := {}
 var atmosphere_choices := {}
 var run_length: Label
+var footer: HBoxContainer
 var advanced: VBoxContainer
 var bake_errors := {}
 var theme_fingerprints := {}
@@ -23,6 +24,31 @@ var theme_validity := {}
 var generation := 0
 var checking := false
 var inspect_bakes := OS.has_feature("editor")
+
+class ZonePicker extends HBoxContainer:
+ signal value_changed(count: int)
+ var value: int:
+  get: return group.get_pressed_button().get_index() + 1
+  set(count): get_child(clampi(count, 1, 7) - 1).button_pressed = true
+ var group := ButtonGroup.new()
+
+ func _init(count: int) -> void:
+  size_flags_horizontal = Control.SIZE_EXPAND_FILL
+  for number in range(1, 8):
+   var button := Button.new()
+   button.text = str(number)
+   button.accessibility_name = "1 Zone" if number == 1 else "%d Zones" % number
+   button.toggle_mode = true
+   button.button_group = group
+   button.theme_type_variation = &"RaceChoice"
+   button.add_theme_font_override("font", preload("res://assets/ui/runners/score_digits.fnt"))
+   button.add_theme_font_size_override("font_size", 26)
+   button.custom_minimum_size = Vector2(32, 42)
+   button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+   add_child(button)
+   button.toggled.connect(func(active: bool):
+    if active: value_changed.emit(number))
+  value = count
 
 func _ready() -> void:
  RenderingServer.frame_post_draw.connect(_after_draw)
@@ -39,22 +65,24 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  start_button = start
  add_theme_constant_override("separation", 8)
  var row := HBoxContainer.new()
+ row.add_theme_constant_override("separation", 12)
  add_child(row)
  var title := Label.new()
- title.text = "RUN LENGTH"
- title.add_theme_font_size_override("font_size", 14)
- title.add_theme_color_override("font_color", Color("a8e4ff"))
+ title.text = "ZONES"
+ title.theme_type_variation = &"RaceHeading"
+ title.add_theme_font_size_override("font_size", 18)
  row.add_child(title)
- zones = SpinBox.new()
- zones.min_value = 1
- zones.max_value = 7
- zones.step = 1
- zones.suffix = "Zones"
- zones.value = configuration.zone_count
+ zones = ZonePicker.new(configuration.zone_count)
  row.add_child(zones)
  run_length = Label.new()
+ run_length.custom_minimum_size.x = 67
+ run_length.add_theme_color_override("font_color", Color("a8e4ff"))
+ run_length.add_theme_font_size_override("font_size", 18)
  row.add_child(run_length)
- zones.value_changed.connect(func(count: float): configuration.zone_count = int(count); _changed())
+ zones.value_changed.connect(func(count: int):
+  if configuration.zone_count == count: return
+  configuration.zone_count = count
+  _changed())
  var extras_start := get_child_count()
  _label("Themes and atmospheres")
  _selection_actions(theme_checks)
@@ -109,8 +137,8 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  var reset := Button.new()
  reset.text = "Reset run setup"
  reset.pressed.connect(func():
-  zones.set_value_no_signal(2)
   configuration.zone_count = 2
+  zones.value = configuration.zone_count
   for id: String in theme_checks: theme_checks[id].set_pressed_no_signal(id in Plan.Configuration.Profile.default_themes())
   configuration.atmosphere_overrides.clear()
   for choice: OptionButton in atmosphere_choices.values(): choice.select(0)
@@ -122,20 +150,9 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  for child: Node in get_children().slice(extras_start):
   remove_child(child)
   advanced.add_child(child)
- var customize := Button.new()
- customize.text = "Customize"
- customize.icon = preload("res://assets/ui/runners/settings.png")
- customize.add_theme_constant_override("icon_max_width", 24)
- customize.custom_minimum_size.y = 36
- customize.pressed.connect(func():
-  advanced.visible = not advanced.visible
-  customize.text = "Done" if advanced.visible else "Customize")
- add_child(customize)
- add_child(advanced)
- advanced.hide()
  reason = _label("")
  reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
- reason.custom_minimum_size.x = 480
+ reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  recheck_button = Button.new()
  recheck_button.text = "Recheck Act data"
  recheck_button.pressed.connect(func():
@@ -144,6 +161,20 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
   theme_validity.clear()
   _changed())
  add_child(recheck_button)
+ footer = HBoxContainer.new()
+ add_child(footer)
+ var customize := Button.new()
+ customize.text = "Customize"
+ customize.icon = preload("res://assets/ui/runners/settings.png")
+ customize.add_theme_constant_override("icon_max_width", 24)
+ customize.custom_minimum_size.y = 42
+ customize.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ customize.pressed.connect(func():
+  advanced.visible = not advanced.visible
+  customize.text = "Done" if advanced.visible else "Customize")
+ footer.add_child(customize)
+ add_child(advanced)
+ advanced.hide()
  _changed()
 
 func _label(text: String) -> Label:
@@ -164,8 +195,7 @@ func _selection_actions(checks: Dictionary) -> void:
   row.add_child(button)
 
 func _changed() -> void:
- zones.suffix = "Zone" if configuration.zone_count == 1 else "Zones"
- run_length.text = " · %d Acts" % (configuration.zone_count * Plan.ACTS_PER_ZONE)
+ run_length.text = "%d Acts" % (configuration.zone_count * Plan.ACTS_PER_ZONE)
  for id: String in atmosphere_choices: atmosphere_choices[id].disabled = not theme_checks[id].button_pressed
  configuration.selected_theme_ids = []
  configuration.selected_act_paths = []

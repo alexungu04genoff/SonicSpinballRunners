@@ -28,13 +28,16 @@ func _ready() -> void:
  portrait = _icon(Art.face("sonic"), Vector2(154, 16), Vector2(41, 41))
  portrait_letter = _label(Vector2(163, 21), 20)
  lives = _label(Vector2(198, 20), 23)
- var caption := _label(Vector2(26, 54), 14)
+ var caption := _label(Vector2(25, 52), 17)
+ caption.theme_type_variation = &"RaceHeading"
  caption.text = "SCORE"
  caption.add_theme_color_override("font_color", Color("ffdf47"))
- score = _label(Vector2(91, 53), 22)
+ score = _label(Vector2(104, 51), 25)
  score.add_theme_font_override("font", Art.SCORE_DIGITS)
  score.add_theme_constant_override("outline_size", 0)
- progress = _label(Vector2(25, 83), 14)
+ progress = _label(Vector2(25, 82), 14)
+ progress.theme_type_variation = &"RaceLabel"
+ progress.add_theme_constant_override("outline_size", 0)
  progress.add_theme_color_override("font_color", Color("ddf4ff"))
  message = _label(Vector2(18, 111), 16)
  message.add_theme_color_override("font_color", Color("ffe564"))
@@ -77,9 +80,12 @@ func update_values(character: String, balls: String, amount: float, target_fract
  lives.text = "× " + balls
  var content_right := maxf(lives.position.x + lives.get_minimum_size().x, progress.position.x + progress.get_minimum_size().x)
  content_right = maxf(content_right, score.position.x + score.get_minimum_size().x)
- var width := maxf(250, content_right + 18)
+ # Leave space for four-digit Act scores so pickups don't move the end of the bar.
+ var width := maxf(286, content_right + 20)
  var value := clampf(amount / definition.meter_capacity, 0.0, 1.0)
  var meets_cost := amount >= definition.meter_cost
+ if (target_progress >= 1.0) != (target_fraction >= 1.0):
+  progress.add_theme_color_override("font_color", Color("081e52") if target_fraction >= 1.0 else Color("ddf4ff"))
  if charged != meets_cost or not is_equal_approx(charge, value) or not is_equal_approx(width, plate_width) or not is_equal_approx(target_progress, target_fraction):
   charge = value
   charged = meets_cost
@@ -89,13 +95,15 @@ func update_values(character: String, balls: String, amount: float, target_fract
 
 func _draw() -> void:
  # Short angled plates leave the middle of the table free for play.
- draw_colored_polygon(PackedVector2Array([Vector2(15, 15), Vector2(plate_width, 15), Vector2(plate_width - 8, 78), Vector2(15, 78)]), Color("102e66aa"))
+ draw_colored_polygon(PackedVector2Array([Vector2(15, 15), Vector2(plate_width, 15), Vector2(plate_width - 8, 78), Vector2(15, 78)]), Color("0d2868c4"))
  draw_rect(Rect2(15, 12, plate_width - 15, 4), Color("ffdd39"))
- draw_rect(Rect2(15, 78, plate_width - 23, 26), Color("0b2350ba"))
- var track := Rect2(15, 104, plate_width - 23, 4)
+ draw_colored_polygon(PackedVector2Array([Vector2(15, 11), Vector2(108, 11), Vector2(102, 17), Vector2(15, 17)]), Color("fc3340"))
+ var full := target_progress >= 1.0
+ draw_rect(Rect2(15, 78, plate_width - 23, 26), Color("ffdf47") if full else Color("081e52ed"))
+ var track := Rect2(15, 104, plate_width - 23, 5)
  draw_rect(track, Color("385a82"))
  if target_progress > 0.0:
-  draw_rect(Rect2(track.position, Vector2(track.size.x * target_progress, track.size.y)), Color("ffdf47"))
+  draw_rect(Rect2(track.position, Vector2(track.size.x * target_progress, track.size.y)), Color("ff9212") if full else Color("ffdf47"))
  # Draw behind the original sprite in its native coordinates. Its track and end lamp are transparent.
  var origin := Vector2(68, size.y - 14 - GAUGE.get_height() * GAUGE_SCALE)
  draw_set_transform(origin, 0.0, Vector2.ONE * GAUGE_SCALE)

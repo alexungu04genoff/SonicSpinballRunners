@@ -8,6 +8,10 @@ font_names = PackedStringArray("Arial Black", "Arial", "sans-serif")
 font_italic = true
 font_weight = 900
 
+[sub_resource type="FontVariation" id="RaceSlant"]
+base_font = SubResource("Display")
+variation_transform = Transform2D(1, 0.21, 0, 1, 0, 0)
+
 [sub_resource type="SystemFont" id="Controls"]
 font_names = PackedStringArray("Segoe UI", "Arial", "sans-serif")
 font_weight = 700
@@ -149,8 +153,8 @@ corner_radius_bottom_left = 9
 corner_radius_bottom_right = 9
 
 [sub_resource type="StyleBoxFlat" id="MenuCard"]
-bg_color = Color(0.067, 0.173, 0.384, 1)
-border_color = Color(0.698, 0.898, 1.000, 1)
+bg_color = Color(0.035, 0.112, 0.305, 1)
+border_color = Color(0.79, 0.946, 1, 1)
 content_margin_left = 22.0
 border_width_left = 3
 content_margin_top = 17.0
@@ -159,13 +163,34 @@ content_margin_right = 22.0
 border_width_right = 3
 content_margin_bottom = 20.0
 border_width_bottom = 3
-corner_radius_top_left = 22
-corner_radius_top_right = 22
-corner_radius_bottom_left = 22
-corner_radius_bottom_right = 22
-shadow_color = Color(0.02, 0.055, 0.16, 0.65)
-shadow_size = 7
-shadow_offset = Vector2(0, 5)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+shadow_color = Color(0.01, 0.04, 0.16, 0.85)
+shadow_size = 4
+shadow_offset = Vector2(2, 6)
+
+[sub_resource type="StyleBoxFlat" id="ChoiceOn"]
+bg_color = Color(1, 0.825, 0.13, 1)
+border_color = Color(1, 0.537, 0.055, 1)
+border_width_bottom = 4
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="ChoiceFocus"]
+draw_center = false
+border_color = Color(1, 1, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
 
 [sub_resource type="StyleBoxFlat" id="Field"]
 bg_color = Color(0.082, 0.243, 0.467, 1)
@@ -340,13 +365,19 @@ ProgressBar/styles/background = SubResource("Track")
 ProgressBar/styles/fill = SubResource("Grab")
 PortraitPanel/base_type = &"PanelContainer"
 PortraitPanel/styles/panel = SubResource("PortraitMat")
-RunnerTile/base_type = &"Button"
-RunnerTile/styles/normal = SubResource("Tab")
-RunnerTile/styles/hover = SubResource("TabActive")
-RunnerTile/styles/pressed = SubResource("TabActive")
-RunnerTile/styles/hover_pressed = SubResource("TabActive")
-RunnerTile/styles/focus = SubResource("Focus")
-RunnerTile/constants/icon_max_width = 36
+RaceChoice/base_type = &"Button"
+RaceChoice/styles/normal = SubResource("Tab")
+RaceChoice/styles/hover = SubResource("TabActive")
+RaceChoice/styles/pressed = SubResource("ChoiceOn")
+RaceChoice/styles/hover_pressed = SubResource("ChoiceOn")
+RaceChoice/styles/focus = SubResource("ChoiceFocus")
+RaceChoice/constants/outline_size = 0
+RaceChoice/colors/font_color = Color(1, 1, 1, 1)
+RaceChoice/colors/font_pressed_color = Color(1, 1, 1, 1)
+RaceLabel/base_type = &"Label"
+RaceLabel/fonts/font = SubResource("RaceSlant")
+RunnerTile/base_type = &"RaceChoice"
+RunnerTile/constants/icon_max_width = 46
 RunnerTile/colors/icon_hover_color = Color(1.2, 1.2, 1.2, 1)
 Button/styles/normal = SubResource("BlueNormal")
 Button/styles/hover = SubResource("BlueHover")
@@ -430,5 +461,19 @@ RaceTitle/colors/font_color = Color(1.000, 1.000, 1.000, 1)
 RaceTitle/colors/font_outline_color = Color(0.039, 0.106, 0.267, 1)
 RaceTitle/constants/outline_size = 5
 RaceTitle/font_sizes/font_size = 32
+RaceHeading/base_type = &"RaceTitle"
+RaceHeading/fonts/font = SubResource("RaceSlant")
+RaceHeading/colors/font_shadow_color = Color(0.01, 0.035, 0.15, 1)
+RaceHeading/constants/shadow_offset_x = 2
+RaceHeading/constants/shadow_offset_y = 3
+RaceHeading/constants/shadow_outline_size = 5
+RaceHeading/constants/outline_size = 6
+PlayButton/base_type = &"PrimaryButton"
+PlayButton/fonts/font = SubResource("RaceSlant")
+PlayButton/colors/font_color = Color(1, 1, 1, 1)
+PlayButton/font_sizes/font_size = 28
+PlayButton/constants/outline_size = 6
+PlayButton/constants/h_separation = 10
+PlayButton/constants/icon_max_width = 30
 PopupMenu/constants/v_separation = 8
 OptionButton/constants/h_separation = 8

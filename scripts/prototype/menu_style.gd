@@ -20,8 +20,31 @@ const TYPE_BADGES := {
 }
 const FACES = preload("res://assets/ui/runners/faces.png")
 const FACE_IDS := ["sonic", "tails", "knuckles", "amy", "shadow", "blaze", "rouge", "big", "cream", "sage"]
+const SETUP_WIDTH := 580.0
 static var faces := {}
 var screen := "loading"
+
+# Reserve the same space for the illustration and the menu, even during resize.
+static func setup_left(width: float) -> float:
+ if width < 900.0: return 0.0
+ return minf(width * 0.75 - SETUP_WIDTH * 0.5, width - SETUP_WIDTH - 32.0)
+
+class Heading extends HBoxContainer:
+ func _draw() -> void:
+  # A short finish flag, cut on the same bias as the lettering.
+  var right := size.x - 3.0
+  var tip := minf(size.x - 28, get_minimum_size().x + 12)
+  var columns := clampi(floori((right - tip - 10) / 13), 0, 8)
+  for row in 3:
+   for col in columns:
+    if (col + row) % 2 == 0: continue
+    var p := Vector2(right - col * 13 - row * 3, 5 + row * 13)
+    var across := Vector2(-13, 0)
+    var down := Vector2(-3, 13)
+    draw_colored_polygon(PackedVector2Array([p, p + across, p + across + down, p + down]), Color("2862bf"))
+  draw_rect(Rect2(0, size.y + 2, size.x, 3), Color("ffcf27"))
+  var edge := Vector2(0, size.y)
+  draw_colored_polygon(PackedVector2Array([edge, edge + Vector2(tip, 0), edge + Vector2(tip - 6, 6), edge + Vector2(0, 6)]), Color("fc3340"))
 
 static func face(character: String) -> Texture2D:
  var index := FACE_IDS.find(character)
@@ -56,20 +79,7 @@ func _draw() -> void:
   _draw_buddy_backdrop()
   return
  if screen == "menu":
-  # Keep all three runners to the left of setup, including on a 4:3 canvas.
-  draw_rect(Rect2(Vector2.ZERO, size), Color("123eae"))
-  var art_scale := minf(size.x * 0.51 / 454.0, size.y / TITLE_SCENE.get_height())
-  var extent := TITLE_SCENE.get_size() * art_scale
-  var top := (size.y - extent.y) * 0.68
-  draw_texture_rect(TITLE_SCENE, Rect2(Vector2(0, top), extent), false)
-  var rail := PackedVector2Array([Vector2(size.x * 0.74, 0), Vector2(size.x, 0), size, Vector2(size.x * 0.51, size.y)])
-  draw_colored_polygon(rail, Color("0a2d77"))
-  draw_line(rail[0], rail[3], Color("288fff"), 8, true)
-  var stamp := CORNER.get_size() * minf(1.5, size.y / 650.0)
-  draw_texture_rect(CORNER, Rect2(size - stamp, stamp), false)
-  var logo_width := minf(size.x * 0.40, 565.0)
-  var logo_size := TITLE.get_size() * (logo_width / TITLE.get_width())
-  draw_texture_rect(TITLE, Rect2(Vector2(size.x * 0.036, maxf(12.0, top - logo_size.y * 0.48)), logo_size), false)
+  _draw_title()
   return
  draw_rect(Rect2(Vector2.ZERO, size), Color("1553a4"))
  var sky_size := maxf(size.x * 0.5, size.y * 0.65)
@@ -85,6 +95,38 @@ func _draw() -> void:
  draw_texture_rect(PATTERN, Rect2(0, size.y - pattern_height, size.x, pattern_height), false, Color(1, 1, 1, 0.7))
  var decor_size := CORNER.get_size() * minf(1.35, size.y / 650)
  draw_texture_rect(CORNER, Rect2(size - decor_size, decor_size), false)
+
+func _draw_title() -> void:
+ draw_rect(Rect2(Vector2.ZERO, size), Color("1245bd"))
+ var left := setup_left(size.x)
+ var split := left if left > 0 else size.x * 0.45
+ var tile := maxf(42.0, size.y / 12.0)
+ draw_set_transform(Vector2.ZERO, -0.10)
+ for row in ceili((size.y + split * 0.1) / tile):
+  for col in range(row % 2 - 2, ceili(split / tile) + 4, 2):
+   draw_rect(Rect2(col * tile, row * tile, tile, tile), Color("184dc7"))
+ draw_set_transform(Vector2.ZERO)
+ if left > 0:
+  # The leading runner's shoes end at x = 454 in the source illustration.
+  var art_scale := minf((left - 16) / 454.0, size.y * 0.72 / TITLE_SCENE.get_height())
+  var extent := TITLE_SCENE.get_size() * art_scale
+  var top := (size.y - extent.y) * 0.74
+  # Crop the blue borders on a diagonal without distorting the illustration.
+  var corners := PackedVector2Array([Vector2(0, 0.105), Vector2(1, 0), Vector2(1, 0.895), Vector2(0, 1)])
+  var points := PackedVector2Array()
+  for uv in corners: points.append(Vector2(0, top) + uv * extent)
+  draw_colored_polygon(points, Color.WHITE, corners, TITLE_SCENE)
+  draw_line(points[0], points[1], Color("218cff"), 5, true)
+  draw_line(points[2], points[3], Color("218cff"), 5, true)
+  var logo_width := minf(left * 0.84, size.y * 0.61)
+  var logo_size := TITLE.get_size() * (logo_width / TITLE.get_width())
+  draw_texture_rect(TITLE, Rect2(Vector2((left - logo_width) * 0.5, maxf(18, top - logo_size.y * 0.72)), logo_size), false)
+ var rail_top := Vector2(split + size.y * 0.26, 0)
+ var rail_bottom := Vector2(split - size.y * 0.035, size.y)
+ draw_colored_polygon(PackedVector2Array([rail_top, Vector2(size.x, 0), size, rail_bottom]), Color("092976"))
+ draw_line(rail_top, rail_bottom, Color("248fff"), 9, true)
+ var stamp := CORNER.get_size() * minf(1.5, size.y / 650.0)
+ draw_texture_rect(CORNER, Rect2(size - stamp, stamp), false)
 
 func _draw_buddy_backdrop() -> void:
  draw_rect(Rect2(Vector2.ZERO, size), Color("c5e3fc"))
