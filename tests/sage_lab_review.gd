@@ -73,6 +73,16 @@ func check_sage_poses(actor: Lab.Actor) -> void:
   actor.sample(0.06)
   var wrist := skeleton.get_bone_global_pose(hand).origin
   var boot := skeleton.get_bone_global_pose(foot).origin
+  var right_wrist := skeleton.get_bone_global_pose(skeleton.find_bone("Hand_R")).origin
+  var right_boot := skeleton.get_bone_global_pose(skeleton.find_bone("Foot_R")).origin
+  match clip:
+   "Victory Reach":
+    var shoulder := skeleton.get_bone_global_pose(skeleton.find_bone("UpperArm_L")).origin
+    check(wrist.x > shoulder.x and wrist.z > right_wrist.z and absf(wrist.y - shoulder.y) < 0.05, "Reach extends the left hand at shoulder height")
+   "Victory Guard":
+    check(right_wrist.x > 0 and right_wrist.y > wrist.y and right_boot.z > boot.z, "Guard crosses the right hand in front and brings the right leg forward")
+   "Victory Kick":
+    check(wrist.x < 0 and wrist.y < right_wrist.y and boot.x > 0 and boot.z > right_boot.z, "Kick sweeps the left hand across the body as the left boot leads")
   actor.sample(0.34)
   check(wrist.distance_to(skeleton.get_bone_global_pose(hand).origin) < 0.001 and boot.distance_to(skeleton.get_bone_global_pose(foot).origin) < 0.001, clip + " holds its silhouette through the shared turn")
   for prior in poses:

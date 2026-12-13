@@ -7,11 +7,38 @@ const LIMBS := [
  "HairBack1", "HairSideA1_L", "HairSideA1_R", "SkirtBack2", "SkirtSideC2_L", "SkirtSideC2_R",
 ]
 
-# Keep each brief milestone readable while the shared camera-relative turn plays.
+# Sage tries Metal's three Runners tricks in order. Keep the gesture, but
+# let her open hands, tilted head and pointed boots balance the long dress.
+# These are additive turns in Sage's rest axes under the shared camera turn.
 const TRICKS := {
- "Victory Reach": {"UpperArm_L": Vector3(-18, 0, 26), "ForeArm_L": Vector3(-7, 0, 13), "Spine1": Vector3(-5, 9, 0)},
- "Victory Guard": {"UpperArm_R": Vector3(-26, -15, -16), "ForeArm_R": Vector3(-32, 0, -22), "Spine1": Vector3(8, -12, 0)},
- "Victory Kick": {"Thigh_L": Vector3(24, 0, 19), "Calf_L": Vector3(-10, 0, 8), "UpperArm_R": Vector3(0, 0, -18)},
+ # Reach past the leading boot with an open palm in place of Metal's claw.
+ "Victory Reach": {
+  "Spine1": Vector3(11, 2, -10), "Head": Vector3(-14, 14, 3),
+  "UpperArm_L": Vector3(0, -8, 3), "ForeArm_L": Vector3(0, 3, 11), "Hand_L": Vector3(-6, -2, 47),
+  "UpperArm_R": Vector3(1, -10, 16), "ForeArm_R": Vector3(-2, -14, -20),
+  "Thigh_R": Vector3(-9, 0, 3), "Calf_R": Vector3(25, -2, -8),
+  "SkirtSideA2_R": Vector3(-4, 0, 0),
+  "Foot_R": Vector3(24, 2, 2), "Foot_L": Vector3(3, 24, 17),
+ },
+ # Peek over the raised right hand, knee tucked and opposite leg trailing.
+ "Victory Guard": {
+  "Hips": Vector3(-7, 53, -10), "Spine1": Vector3(4, 33, 6), "Head": Vector3(-7, -59, 4),
+  "UpperArm_R": Vector3(-4, 2, 11), "ForeArm_R": Vector3(44, 17, -2), "Hand_R": Vector3(-53, -5, -32),
+  "UpperArm_L": Vector3(0, 35, 7), "ForeArm_L": Vector3(67, -2, -34), "Hand_L": Vector3(-63, -13, 4),
+  "Thigh_L": Vector3(21, 0, 3), "Calf_L": Vector3(24, 0, 4), "Foot_L": Vector3(12, -4, -2),
+  "Thigh_R": Vector3(-30, -6, 15), "Calf_R": Vector3(22, 5, 10), "Foot_R": Vector3(40, -13, -11),
+  "SkirtFront2": Vector3(-19, 0, 0), "SkirtSideA2_R": Vector3(-11, 0, -5),
+  "SkirtBack2": Vector3(16, 0, 0), "SkirtSideE2_L": Vector3(15, 0, 4),
+ },
+ # Sweep the left sleeve across the kick and throw the other arm back.
+ "Victory Kick": {
+  "Hips": Vector3(-9, -40, -10), "Spine1": Vector3(23, -29, 1), "Head": Vector3(-2, 65, -12),
+  "UpperArm_L": Vector3(-3, -28, -3), "ForeArm_L": Vector3(58, 36, 40), "Hand_L": Vector3(-61, 17, -28),
+  "UpperArm_R": Vector3(0, -8, 2), "ForeArm_R": Vector3(0, -2, -6),
+  "Thigh_L": Vector3(-3, 0, 8), "Calf_L": Vector3(2, 0, 2), "Foot_L": Vector3(12, 3, 3),
+  "Thigh_R": Vector3(14, 0, 3), "Calf_R": Vector3(43, -2, -8), "Foot_R": Vector3(12, 34, 26),
+  "SkirtSideB2_L": Vector3(-4, 0, 8), "SkirtSideC2_L": Vector3(-4, 0, 8),
+ },
 }
 
 # Fold toward one compact pose from any outgoing animation, including a
@@ -40,7 +67,7 @@ static func prepare(player: AnimationPlayer, skeleton: Skeleton3D) -> void:
     for k in anim.track_get_key_count(track):
      if anim.track_get_type(track) == Animation.TYPE_ROTATION_3D: anim.track_set_key_value(track, k, rest.basis.get_rotation_quaternion())
      elif anim.track_get_type(track) == Animation.TYPE_POSITION_3D: anim.track_set_key_value(track, k, rest.origin)
-   elif anim.track_get_type(track) == Animation.TYPE_ROTATION_3D and bone in LIMBS:
+   elif anim.track_get_type(track) == Animation.TYPE_ROTATION_3D:
     if clip in TRICKS:
      if TRICKS[clip].has(bone):
       var axes := skeleton.get_bone_global_rest(index).basis.orthonormalized()
@@ -48,7 +75,7 @@ static func prepare(player: AnimationPlayer, skeleton: Skeleton3D) -> void:
       for key in anim.track_get_key_count(track):
        var base: Quaternion = anim.track_get_key_value(track, key)
        anim.track_set_key_value(track, key, (base * turn).normalized())
-    else:
+    elif bone in LIMBS:
      # Swing from the shoulder or hip in the parent's frame. The imported
      # arms point in very different directions across the study poses.
      var parent := skeleton.get_bone_parent(index)
