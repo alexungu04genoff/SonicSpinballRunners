@@ -404,7 +404,9 @@ func run() -> void:
  scoring.award_bonuses = {"review": {"kinds": ["bumper"], "percent": 0.25}}
  var ledger_before: int = game.score
  scoring.award_bumper(bumper)
- check(card.points == 500 and game.score - ledger_before == card.points, "Card receives the exact bumper award including the Buddy contribution")
+ var team_bonus: int = game.specials.definition.team.score_bonus("bumper", 400)
+ check(scoring.last_award.normal_total == 400 and scoring.last_award.buddy_bonuses == {"review": 100} and scoring.last_award.team_bonus == team_bonus, "The Team and Buddy independently reward the 400-point bumper hit")
+ check(card.points == 500 + team_bonus and game.score - ledger_before == card.points, "Card receives the exact bumper award including Team and Buddy contributions")
  scoring.award_bumper(bumper)
  scoring.award_bonuses = bonuses
  bumper.free()
