@@ -32,7 +32,9 @@ Play Act, Prototype and Endless use the same placement rules. Empty banks stay e
 
 ## Sage Flight experiment
 
-Sage has her own selectable character and animation set. She shares Tails' movement profile and the Flight action with Cream, Rouge and Tails. Her cyber ball forms or dissolves over 0.45 seconds. On the starting ramp Sage plants both feet, faces down the launch lane and braces as charge builds. She curls on release. In Flight her arms and legs counter-swing while her hair and dress follow. Springs use Ring Dash, and dash panels and Loops use Boost Hover. Her combo milestones cycle through a held reach, guard and side kick with the shared victory turn. The procedural cyber ball also works when her local rig is unavailable. [Sage Lab and asset details](combo-celebration/README.md)
+Sage has her own selectable character and animation set. She shares Tails' movement profile and the Flight action with Cream, Rouge and Tails. On the starting ramp Sage plants both feet and keeps her gaze down the launch lane as she braces. She tucks her head, arms and knees as the cyber ball forms and unfolds as it dissolves. Each transition takes 0.45 seconds.
+
+In Hover, Sage glances toward her raised hand. In Flight she banks and counter-swings her arms and legs while her hair and dress follow. Her rise and fall follow the clip's rhythm. Springs use the diagonal reach of Ring Dash. Dash panels and Loops use Boost Hover with both arms swept back. Combo milestones cycle through a held reach, guard and side kick with the shared victory turn. The procedural cyber ball also works when her local rig is unavailable. [Sage Lab and asset details](combo-celebration/README.md)
 
 ## Prototype combo celebrations — 2026-11-22
 

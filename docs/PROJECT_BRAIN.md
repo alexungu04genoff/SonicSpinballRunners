@@ -262,7 +262,7 @@ Nine experiment Acts isolate the plunger, rolls and flippers, spring, dash panel
 
 ## Sage Flight experiment
 
-Sage is the tenth character. She and Cream each have a roster entry, physics profile, animation set and run identity. They share the Flight action. Sage uses a smoky black cyber ball with red circuitry and a local 3,278-triangle rig. The seven study clips and a grounded launch stance derived from Hover also work in the standalone Sage Lab and the playfield inspector. [Sage Lab](combo-celebration/README.md)
+Sage is the tenth character. She and Cream share the Fly profile and Flight action, with separate Teams, animations and run identities. Sage uses a smoky black cyber ball with red circuitry and a 3,278-triangle rig. The seven study clips and grounded launch stance work in the standalone Sage Lab and the playfield inspector. The extra motion lives in `experiments/visual_lab/sage/pose_motion.gd`. Flight banks, Boost trails both arms and Ring Dash reaches diagonally. She folds into the ball from whichever pose she was holding. [Sage Lab](combo-celebration/README.md)
 
 ## Nine playable characters
 

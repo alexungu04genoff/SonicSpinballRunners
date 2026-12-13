@@ -84,6 +84,31 @@ func check_sage_poses(actor: Lab.Actor) -> void:
  var boot := skeleton.get_bone_global_pose(foot).origin
  actor.sample(0.9)
  check(wrist.distance_to(skeleton.get_bone_global_pose(hand).origin) > 0.03 and boot.distance_to(skeleton.get_bone_global_pose(foot).origin) > 0.03, "Flight articulates both the reaching arm and trailing leg")
+ for clip in ["Hover", "Flight", "Boost Hover", "Ring Dash"]:
+  actor.play(clip)
+  actor.pose_on_table(Basis.IDENTITY, 0.0)
+  var start := actor.rig.position
+  var length := actor.player.current_animation_length
+  actor.sample(length, length)
+  actor.pose_on_table(Basis.IDENTITY, length)
+  check(start.distance_to(actor.rig.position) < 0.0001, clip + " loops without a height jump")
+ actor.play(actor.READY)
+ actor.place_ready(Basis.IDENTITY, 0.0)
+ var head := skeleton.find_bone("Head")
+ var gaze := skeleton.get_bone_global_pose(head).basis.get_rotation_quaternion()
+ var planted := skeleton.get_bone_global_pose(foot).origin
+ actor.place_ready(Basis.IDENTITY, 1.0)
+ check(gaze.angle_to(skeleton.get_bone_global_pose(head).basis.get_rotation_quaternion()) < deg_to_rad(10), "Sage looks down the lane at full charge")
+ check(planted.is_equal_approx(skeleton.get_bone_global_pose(foot).origin), "Charging leaves the boot planted")
+ var knee := skeleton.find_bone("Calf_L")
+ var straight := skeleton.get_bone_pose_rotation(knee)
+ actor.play(actor.BALL, true)
+ actor.sample(actor.MORPH_SECONDS * 0.5)
+ var bent := skeleton.get_bone_pose_rotation(knee)
+ check(straight.angle_to(bent) > deg_to_rad(30), "Sage tucks her legs as the cyber ball forms")
+ actor.play("Flight", true)
+ check(bent.is_equal_approx(skeleton.get_bone_pose_rotation(knee)), "Reversing the morph preserves the visible knee bend")
+ actor.sample(actor.MORPH_SECONDS)
 
 func run() -> void:
  var fallback := preload("res://experiments/visual_lab/sage/gameplay_actor.gd").new()
@@ -113,6 +138,13 @@ func run() -> void:
  check(not lab.game and lab.get_node("%Studio").is_visible_in_tree() and lab.get_node("%Sidebar").is_visible_in_tree(), "Open directly into the full-resolution studio")
  check(lab.clips.item_count == 9 and lab.actor.action == "Hover", "Open on Hover with nine choices")
  check_sage_poses(lab.actor)
+ key(KEY_4)
+ lab._process(0.2)
+ check(is_equal_approx(lab.playhead, 0.25), "The studio uses gameplay's 1.25x Boost Hover rate")
+ lab.timeline.value = 0.4
+ lab._set_playing(true)
+ lab._process(0.08)
+ check(is_equal_approx(lab.playhead, 0.5), "Boost Hover resumes from the scrubbed frame")
  for i in lab.clips.item_count:
   click(lab.clips.global_position + lab.clips.get_item_rect(i).get_center())
   check(lab.actor.action == Lab.STATES[i], "Pointer could not select " + Lab.STATES[i])
@@ -180,7 +212,8 @@ func run() -> void:
  check(lab.game.character_id == "sage" and specials.character_id == "sage" and specials.definition.display_name == "Sage" and lab.game.tuning.base == CharacterSpecials.CHARACTERS.sage.profile, "Sage owns her selectable identity and physics profile")
  check(sage.animated and not sage.is_visible_in_tree() and not pose.runners_roll, "The dedicated lab displays one Sage rig")
  specials.select_character("cream")
- check(specials.character_id == "cream" and pose.sage == null and not sage.visible and specials.definition.profile != CharacterSpecials.CHARACTERS.sage.profile, "Selecting Cream removes Sage and selects Cream's profile")
+ check(specials.character_id == "cream" and pose.sage == null and not sage.visible, "Selecting Cream removes Sage")
+ check(specials.definition == CharacterSpecials.CHARACTERS.cream and lab.game.scorecraft.team.id == "rose" and lab.game.tuning.base == CharacterSpecials.CHARACTERS.sage.profile, "Cream switches to Team Rose and keeps the shared Fly profile")
  if pose.runners_roll: check(pose.runners_roll.name == "RunnersCreamRoll", "Cream uses her original Runners curl")
  specials.select_character("sage")
  check(pose.sage == sage and pose.runners_roll == null and specials.action == CharacterSpecials.CHARACTERS.cream.type_action and lab.game.run_summary().character == "sage", "Selecting Sage restores her own art and records Sage in the run summary")
