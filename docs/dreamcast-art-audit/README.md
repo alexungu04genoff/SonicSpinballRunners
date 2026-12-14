@@ -2,6 +2,8 @@
 
 **14 December 2026** · [17 Zone reviews](zones.md) · [9 Prototype Acts and 7 Endless layouts](acts.md) · [Scenery counts by model](assignments.csv)
 
+**Follow-up** · The first two experiments are implemented. [Compare the new art](benchmark.jpg) and see the [production notes](../THEME_IDENTITY.md#egg-fleet-and-ice-cap). The audit and model sheets below retain the original views for reference.
+
 **Start with the back of Egg Fleet’s engines and the snow on Ice Cap.** These are small, testable edits with different payoffs. One restores the identity of a prop when seen from above and behind. The other helps the player see where to go.
 
 Several of the best details already exist. The fans, fossil and arch below are easy to recognise in isolation. From the play camera they turn into red barrels, a gold slab and a grassy block. The insets are the existing front views.

@@ -39,7 +39,9 @@ func primitive(kind: String) -> Mesh:
    result = panel
   "fin": result = _fin_mesh()
   "hull": result = _hull_mesh()
-  "ring": result = _ring_mesh()
+  "ring", "collar": result = _ring_mesh(kind == "collar")
+  "engine_steel": result = _engine_steel_mesh()
+  "engine_trim": result = _engine_trim_mesh()
   _:
    var cylinder := CylinderMesh.new()
    cylinder.top_radius = 0.76 if kind == "taper" else 1.0
@@ -114,23 +116,22 @@ func platform(root: Node3D) -> void:
 
 func engine(root: Node3D) -> void:
  box(root, "red", Vector3(0, 0.14, 0), Vector3(0.76, 0.28, 0.86))
- var shell := piece(root, "cylinder", "red", Vector3(0, 0.64, 0), Vector3(0.52, 1.02, 0.52))
+ var shell := piece(root, "cylinder", "red", Vector3(0, 0.64, 0.055), Vector3(0.52, 0.91, 0.52))
  shell.rotation.x = PI * 0.5
- for z: float in [-0.36, 0.36]:
-  var collar := piece(root, "ring", "steel", Vector3(0, 0.64, z), Vector3(0.55, 0.55, 0.12))
-  collar.rotation.z = PI / 8.0
- piece(root, "ring", "red", Vector3(0, 0.64, 0.53), Vector3(0.56, 0.56, 0.16))
- var cavity := piece(root, "cylinder", "dark", Vector3(0, 0.64, 0.51), Vector3(0.43, 0.025, 0.43))
- cavity.rotation.x = PI * 0.5
- for i in 6:
-  var angle := TAU * i / 6.0
-  var blade := box(root, "steel", Vector3(sin(angle) * 0.25, 0.64 + cos(angle) * 0.25, 0.545), Vector3(0.14, 0.35, 0.035))
-  blade.rotation.z = -angle + 0.24
+ # Turn the octagons half a facet to lay the sleeve and stripe on flat faces.
+ shell.rotate_z(PI / 8.0)
+ piece(root, "engine_steel", "steel", Vector3(0, 0.64, 0), Vector3.ONE)
+ piece(root, "engine_trim", "yellow", Vector3(0, 0.64, 0), Vector3.ONE)
+ piece(root, "collar", "red", Vector3(0, 0.64, 0.53), Vector3(0.56, 0.56, 0.16)).rotation.z = PI / 8.0
+ # One dark liner backs both the vents and the front rotor.
+ var liner := piece(root, "cylinder", "dark", Vector3(0, 0.64, 0.045), Vector3(0.44, 0.95, 0.44))
+ liner.rotation.x = PI * 0.5
+ liner.rotate_z(PI / 8.0)
  var hub := piece(root, "cylinder", "steel", Vector3(0, 0.64, 0.58), Vector3(0.13, 0.1, 0.13))
  hub.rotation.x = PI * 0.5
  # The selected sleeve runs lengthwise on the broad side panel.
- panel(root, "12B", Vector3(-0.49, 0.64, 0), Vector2(0.68, 0.38), -PI * 0.5)
- panel(root, "12B", Vector3(0.49, 0.64, 0), Vector2(0.68, 0.38), PI * 0.5)
+ for side: int in [-1, 1]:
+  panel(root, "12B", Vector3(side * 0.485, 0.64, -0.025), Vector2(0.65, 0.38), side * PI * 0.5)
 
 func cannon(root: Node3D) -> void:
  piece(root, "taper", "blue", Vector3(0, 0.12, 0), Vector3(0.58, 0.24, 0.54))
@@ -208,16 +209,48 @@ func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
   surface.set_uv(uvs[index])
   surface.add_vertex(points[index])
 
-func _ring_mesh() -> ArrayMesh:
+# Bake the two steel collars and six blades as a single shared surface.
+func _engine_steel_mesh() -> ArrayMesh:
+ var surface := SurfaceTool.new()
+ var band := Basis(Vector3.BACK, PI / 8.0).scaled_local(Vector3(0.54, 0.54, 0.10))
+ surface.append_from(primitive("collar"), 0, Transform3D(band, Vector3(0, 0, 0.36)))
+ var rim := Basis(Vector3.UP, PI) * Basis(Vector3.BACK, PI / 8.0)
+ rim = rim.scaled_local(Vector3(0.55, 0.55, 0.15))
+ surface.append_from(primitive("collar"), 0, Transform3D(rim, Vector3(0, 0, -0.435)))
+ for i in 6:
+  var angle := TAU * i / 6.0
+  var center := Vector3(0.25 * sin(angle), 0.25 * cos(angle), 0.545)
+  var basis := Basis(Vector3.BACK, -angle + 0.24).scaled_local(Vector3(0.14, 0.35, 0.035))
+  surface.append_from(primitive("box"), 0, Transform3D(basis, center))
+ return surface.commit()
+
+func _engine_trim_mesh() -> ArrayMesh:
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ # Shorter outer slats trace the octagonal recess.
+ for row in range(-1, 2):
+  var y := row * 0.17
+  var low := 0.30 - maxf(0.0, -y - 0.07)
+  var high := 0.30 - maxf(0.0, y - 0.07)
+  _quad(surface, Vector3(-low, y - 0.05, -0.44), Vector3(low, y - 0.05, -0.44),
+   Vector3(high, y + 0.05, -0.44), Vector3(-high, y + 0.05, -0.44), Vector3.FORWARD)
+ _quad(surface, Vector3(-0.08, 0.485, -0.36), Vector3(0.08, 0.485, -0.36),
+  Vector3(0.08, 0.485, 0.05), Vector3(-0.08, 0.485, 0.13), Vector3.UP)
+ return surface.commit()
+
+func _ring_mesh(close_back: bool) -> ArrayMesh:
  var surface := SurfaceTool.new()
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  for i in 8:
   var a := Vector2(cos(TAU * i / 8.0), sin(TAU * i / 8.0))
   var b := Vector2(cos(TAU * (i + 1) / 8.0), sin(TAU * (i + 1) / 8.0))
   var outside := Vector3(a.x + b.x, a.y + b.y, 0)
+  if close_back:
+   _quad(surface, Vector3(a.x, a.y, -0.5), Vector3(b.x, b.y, -0.5), Vector3(b.x * 0.92, b.y * 0.92, -0.5), Vector3(a.x * 0.92, a.y * 0.92, -0.5), Vector3.FORWARD)
   _quad(surface, Vector3(a.x, a.y, -0.5), Vector3(b.x, b.y, -0.5), Vector3(b.x, b.y, 0.5), Vector3(a.x, a.y, 0.5), outside)
   _quad(surface, Vector3(a.x, a.y, 0.5), Vector3(b.x, b.y, 0.5), Vector3(b.x * 0.72, b.y * 0.72, 0.5), Vector3(a.x * 0.72, a.y * 0.72, 0.5), Vector3.BACK)
   _quad(surface, Vector3(a.x * 0.72, a.y * 0.72, -0.5), Vector3(b.x * 0.72, b.y * 0.72, -0.5), Vector3(b.x * 0.72, b.y * 0.72, 0.5), Vector3(a.x * 0.72, a.y * 0.72, 0.5), -outside)
+ if close_back: surface.index()
  return surface.commit()
 
 func _fin_mesh() -> ArrayMesh:

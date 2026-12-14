@@ -1,5 +1,15 @@
 # Theme identity: one imaginary SEGA game
 
+## Egg Fleet and Ice Cap
+
+These are the first two changes from the [December art audit](dreamcast-art-audit/README.md). Judge the model from above and behind, and the floor with the rings, Ball and HUD visible. The comparison crops use the same review Act, Default lighting, zoom 1.3 and production Retro. The insets show the engines in isolation.
+
+![Egg Fleet engine backs and Ice Cap ring visibility before and after the polish pass](dreamcast-art-audit/benchmark.jpg)
+
+**Egg Fleet** keeps the front fan and gives the rear a recessed grille with three amber slats. A short stripe carries the colour over the top. The [shared pod](../scripts/decor/egg_fleet_decor.gd) uses flat facets for the side panels. The six blades and two collars share one steel mesh. The twin assembly went from 31 to 19 mesh instances before batching. The review Act went from 2,232 to 2,271 baked records and the shared background from 2,944 to 2,961. These counts measure different stages of the bake. Frame time still needs a separate profile.
+
+**Ice Cap** reserves the brightest snow for raised shelves. The [offline painter](../experiments/terrain_detail/paint.gdshader) groups the lower drifts into two tapered clusters that wrap at the tile edges. The original guide still locates the polished patches. The floor keeps its repeat size, relief and reflection maps. Review both the launch lane and the upper court before adjusting the snow coverage.
+
 ## Close-camera playfield textures
 
 Ice Cap uses 1024 × 1024 albedos for its lower snowfield and raised shelf. Broken wind ridges outline the snow, and fine fractures catch light inside the larger ice plates. Egg Fleet’s main deck and Aquarium Park’s garden paving use 512 × 512 albedos. The steel has two-sided stamped treads, fasteners and recessed panel lips. The paving follows the existing grout, cobalt inlays and red trim.
