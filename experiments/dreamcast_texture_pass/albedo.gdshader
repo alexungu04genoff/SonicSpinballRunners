@@ -214,6 +214,19 @@ vec3 ice(vec2 uv,vec3 c) {
  c+=vec3(.08,.12,.17)*smoothstep(.55,.78,ribbon);
  return c+bevel(uv,1.5);
 }
+vec3 glacier_cliff(vec2 uv,vec3 c) {
+ // Two long, fractured layers across the column faces. Leave the snow lip pale.
+ float fold=abs(fract(uv.x*2.0+.12)-.5);
+ float depth=uv.y+.18*fold-.08*abs(fract(uv.x*3.0-.17)-.5);
+ float blue=smoothstep(.35,.37,depth)-smoothstep(.64,.66,depth);
+ float shelf=1.0-smoothstep(.008,.025,abs(depth-.64));
+ float face=grain(uv,vec2(8,2));
+ vec3 ice_blue=pigment(c,1.10,1.08)*vec3(.92,.98,1.04);
+ ice_blue*=.90+.16*face;
+ ice_blue-=vec3(.063,.044,.014)*blue;
+ ice_blue+=vec3(.105,.13,.14)*shelf*smoothstep(.18,.67,face);
+ return mix(ice_blue,c,smoothstep(.68,.92,luminance(c)))+.45*bevel(uv,1.0);
+}
 vec3 water(vec2 uv,vec3 c) {
  float n=grain(uv+vec2(.02*sin(uv.y*TAU*4.0),0),vec2(18,53));
  float wave=grain(uv,vec2(8,29));
@@ -281,6 +294,7 @@ void fragment() {
  else if(material_kind==14) c=meadow(uv,c);
  else if(material_kind==15) c=striped_turf(uv,c);
  else if(material_kind==16) c=paving(uv,c);
+ else if(material_kind==17) c=glacier_cliff(uv,c);
  else c=pigment(c,1.06,1.08);
  COLOR=vec4(clamp(c,vec3(0),vec3(1)),neutral?1.0:original.a);
 }
