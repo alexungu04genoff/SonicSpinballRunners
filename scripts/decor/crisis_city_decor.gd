@@ -193,8 +193,13 @@ func group(root: Node3D, pos: Vector3, size: Vector3 = Vector3.ONE) -> Node3D:
 func street_sign(root: Node3D, height: float) -> void:
  var sign := group(root,Vector3.ZERO)
  sign.rotation.z = -.12
- box(sign,"steel",Vector3(0,height*.5,0),Vector3(.028,height,.032))
+ var bend := Vector3(-.052,height*.37,.018)
+ beam(sign,"steel",Vector3.ZERO,bend,.028,.032)
+ beam(sign,"steel",bend,Vector3(0,height,0),.028,.032)
  box(sign,"ivory",Vector3(0,height,0),Vector3(.32,.147,.024))
+ # The back keeps the municipal mounting rail and a rusted fold.
+ box(sign,"steel",Vector3(0,height,-.022),Vector3(.27,.032,.016))
+ piece(sign,"shard","rebar",Vector3(-.125,height-.072,.022),Vector3(.067,.043,.009))
  box(sign,"petrol",Vector3(0,height,.014),Vector3(.30,.13,.012))
  piece(sign,"arrow","ivory",Vector3(.064,height-.044,.024),Vector3(.12,.086,.009))
  for i in 2:
@@ -281,8 +286,10 @@ func build_variant(id: String) -> Node3D:
    box(h,"steel",Vector3.ZERO,Vector3(.38,.027,.11))
    piece(root,"broken","spall",Vector3(.07,0,.03),Vector3(.22,.13,.20))
   "barrier_end":
-   var end := piece(root,"barrier","concrete",Vector3.ZERO,Vector3(.18,.22,.38))
+   var end := piece(root,"barrier","concrete",Vector3(-.029,0,0),Vector3(.18,.22,.322))
    end.rotation.y = PI*.5
+   piece(root,"broken","spall",Vector3(.156,0,0),Vector3(.068,.218,.088))
+   piece(root,"shard","concrete",Vector3(.151,0,.022),Vector3(.082,.122,.091))
    for x in [-.11,.035]:
     box(root,"taxi",Vector3(x,.163,.055),Vector3(.057,.061,.012)).rotation.z = -.36
   "folded_streetlight":
@@ -297,6 +304,8 @@ func build_variant(id: String) -> Node3D:
    for i in 3:
     var lens := piece(root,"drum","signal" if i==0 else "steel",Vector3(.10-i*.014,.58-i*.104,.088),Vector3(.08,.036,.08))
     lens.rotation.x = PI*.5
+    var visor := piece(root,"hood","char",lens.position+Vector3(0,.036,.012),Vector3(.114,.026,.10))
+    visor.rotation.z = -.15
   "hydrant_and_main":
    piece(root,"drum","steel",Vector3(0,.076,0),Vector3(.16,.51,.16)).rotation.z = PI*.5
    piece(root,"drum","signal",Vector3(.05,.24,0),Vector3(.21,.36,.21))

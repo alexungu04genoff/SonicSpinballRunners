@@ -140,11 +140,14 @@ func _build(parts: Dictionary, id: String) -> void:
    _block(parts,"hull",Vector3(0,.10,0),Vector3(.50,.20,.20))
    _block(parts,"cyan",Vector3(0,.135,0),Vector3(.39,.085,.21))
    _block(parts,"rim",Vector3(-.19,.21,0),Vector3(.13,.12,.23),.38)
+   _block(parts,"joint",Vector3(.045,.201,0),Vector3(.27,.025,.135))
+   _block(parts,"shell",Vector3(.186,.212,0),Vector3(.088,.064,.23),-.30)
   "hooded_beacon":
    _block(parts,"joint",Vector3(0,.06,0),Vector3(.32,.12,.30))
    _block(parts,"rim",Vector3(0,.23,0),Vector3(.13,.23,.13))
    _block(parts,"amber",Vector3(0,.40,0),Vector3(.25,.15,.25))
-   _block(parts,"hull",Vector3(0,.51,0),Vector3(.34,.08,.32))
+   _block(parts,"hull",Vector3(-.026,.509,0),Vector3(.34,.08,.32),.125)
+   _block(parts,"rim",Vector3(-.146,.402,0),Vector3(.052,.185,.31))
   "service_locker":
    _foot(parts,.68,.49)
    _block(parts,"shell",Vector3(0,.34,0),Vector3(.50,.33,.40))
@@ -164,6 +167,10 @@ func _build(parts: Dictionary, id: String) -> void:
    _block(parts,"joint",Vector3(0,.40,0),Vector3(.28,.50,.29))
    for i in 3:
     _block(parts,"rim",Vector3(0,.26+i*.17,0),Vector3(.58-i*.06,.085,.39))
+   # A single bent return line gives the fins a recognizable side profile.
+   _block(parts,"shell",Vector3(-.215,.409,.166),Vector3(.076,.48,.074))
+   _block(parts,"shell",Vector3(-.128,.655,.166),Vector3(.232,.067,.074))
+   _block(parts,"hull",Vector3(-.030,.625,.166),Vector3(.073,.124,.082))
   "tracking_array":
    _foot(parts,.85,.55)
    _block(parts,"joint",Vector3(0,.62,0),Vector3(.25,.89,.24))

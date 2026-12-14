@@ -82,6 +82,10 @@ func emitter(root: Node3D, at: Vector3, scale_factor: float) -> void:
  disc(base,"alloy",Vector3(0,.17,0),Vector3(.33,.10,.33))
  disc(base,"cell",Vector3(0,.25,0),Vector3(.19,.12,.19))
  collar(base,"ceramic",Vector3(0,.23,0),.34)
+ # Insulated clamps split the circular housing into three sectors.
+ for i in 3:
+  var a := TAU*i/3.0
+  slab(base,"graphite",Vector3(.147*cos(a),.228,.147*sin(a)),Vector3(.094,.071,.061),Vector3(0,-a,0))
 
 func tube_mouth(root: Node3D, at: Vector3, size: float) -> void:
  var neck := group(root,at)
@@ -109,7 +113,10 @@ func build_variant(id: String) -> Node3D:
    disc(root,"graphite",Vector3(0,.129,-.018),Vector3(.106,.334,.106),Vector3(0,0,PI*.5))
   "cross_crate":
    slab(root,"shell",Vector3(0,.135,0),Vector3(.30,.27,.29))
+   slab(root,"graphite",Vector3(0,.271,0),Vector3(.186,.018,.104))
+   slab(root,"green",Vector3(0,.286,0),Vector3(.128,.018,.042))
    for side: int in [-1,1]:
+    slab(root,"alloy",Vector3(side*.127,.145,0),Vector3(.035,.268,.303))
     slab(root,"green",Vector3(0,.14,side*.15),Vector3(.245,.035,.02),Vector3(0,0,.70))
     slab(root,"green",Vector3(0,.14,side*.15),Vector3(.245,.035,.02),Vector3(0,0,-.70))
   "field_emitter": emitter(root,Vector3.ZERO,1.0)

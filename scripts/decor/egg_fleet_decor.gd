@@ -111,8 +111,13 @@ func build_variant(variant: String) -> Node3D:
  return root
 
 func platform(root: Node3D) -> void:
- box(root, "blue", Vector3(0, 0.06, 0), Vector3(3.0, 0.12, 1.1))
+ box(root, "blue", Vector3(0, 0.06, 0), Vector3(2.84, 0.12, 1.0))
  box(root, "red", Vector3(0, 0.16, 0), Vector3(3.04, 0.08, 1.12))
+ for side: float in [-1.0,1.0]:
+  box(root,"steel",Vector3(side*1.39,.086,0),Vector3(.17,.17,1.08))
+  box(root,"dark",Vector3(0,.068,side*.506),Vector3(1.86,.066,.028))
+  for x: float in [-.94,.94]:
+   box(root,"yellow",Vector3(x,.076,side*.521),Vector3(.145,.095,.044)).rotation.z = -.29
 
 func engine(root: Node3D) -> void:
  box(root, "red", Vector3(0, 0.14, 0), Vector3(0.76, 0.28, 0.86))
@@ -163,15 +168,24 @@ func mast(root: Node3D) -> void:
  piece(root, "taper", "blue", Vector3(0, 0.07, 0), Vector3(0.28, 0.14, 0.28))
  piece(root, "taper", "red", Vector3(0, 0.66, 0), Vector3(0.12, 1.1, 0.12))
  box(root, "steel", Vector3(0, 1.06, 0), Vector3(0.78, 0.08, 0.13))
+ piece(root,"cylinder","dark",Vector3(0,1.06,0),Vector3(.13,.135,.13)).rotation.x = PI*.5
+ for side: float in [-1.0,1.0]:
+  var receiver := piece(root,"taper","steel",Vector3(side*.31,1.145,0),Vector3(.052,.19,.052))
+  receiver.rotation.z = -side*.29
  piece(root, "cylinder", "yellow", Vector3(0, 1.24, 0), Vector3(0.09, 0.14, 0.09))
 
 func signal_panel(root: Node3D) -> void:
  box(root, "blue", Vector3(0, 0.06, 0), Vector3(0.56, 0.12, 0.27))
  box(root, "red", Vector3(0, 0.23, 0), Vector3(0.68, 0.28, 0.2))
  panel(root, "15A", Vector3(0, 0.23, 0.106), Vector2(0.64, 0.25))
+ box(root,"steel",Vector3(0,.245,-.105),Vector3(.56,.052,.045))
+ box(root,"dark",Vector3(0,.236,-.116),Vector3(.145,.206,.051))
 
 func vent(root: Node3D) -> void:
  box(root, "red", Vector3(0, 0.16, 0), Vector3(0.64, 0.32, 0.48))
+ box(root,"dark",Vector3(0,.32,0),Vector3(.48,.015,.34))
+ for z: float in [-.11,0,.11]:
+  box(root,"steel",Vector3(0,.344,z),Vector3(.44,.03,.075)).rotation.x = -.35
  box(root, "dark", Vector3(0, 0.18, 0.245), Vector3(0.52, 0.23, 0.025))
  for i in 3:
   var slat := box(root, "steel", Vector3(0, 0.1 + i * 0.075, 0.27), Vector3(0.5, 0.035, 0.06))

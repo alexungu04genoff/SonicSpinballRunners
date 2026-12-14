@@ -250,6 +250,10 @@ func _speaker_beacon(parts: Dictionary) -> void:
  _tube(parts,_indigo,front-tilt.z*0.025,front+tilt.z*0.014,0.264,0.264)
  _hoop(parts,_gold,front+tilt.z*0.013,tilt.z,0.224,0.025)
  _tube(parts,_violet,front+tilt.z*0.015,front+tilt.z*0.104,0.175,0.112)
+ # Echo the bell flare on the back of the speaker cabinet.
+ var back := center-tilt.z*.132
+ _tube(parts,_indigo,back,back-tilt.z*.083,.22,.128)
+ _tube(parts,_gold,back-tilt.z*.081,back-tilt.z*.11,.133,.137)
 
 func _valve_wheel(parts: Dictionary) -> void:
  _block(parts,_enamel,Vector3.UP*0.10,Vector3(0.81,0.20,0.52))
@@ -262,6 +266,9 @@ func _valve_wheel(parts: Dictionary) -> void:
   var a := TAU*i/3.0
   var tip := center + tilt*Vector3(cos(a),0,sin(a))*0.37
   _tube(parts,_ivory,center,tip,0.038,0.033)
+  if i == 0:
+   _tube(parts,_brass,tip,tip+normal*.105,.038,.033)
+   _tube(parts,_indigo,tip+normal*.09,tip+normal*.182,.073,.058)
  _tube(parts,_gold,center-normal*0.035,center+normal*0.065,0.096,0.085)
 
 func _semaphore(parts: Dictionary) -> void:

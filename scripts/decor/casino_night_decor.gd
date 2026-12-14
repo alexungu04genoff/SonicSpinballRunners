@@ -148,13 +148,15 @@ func build_variant(variant: String, landmark_layout := true) -> Node3D:
 
 func chips(root: Node3D) -> void:
  for i in 4:
-  piece(root, "cylinder", "red" if i % 2 == 0 else "blue", Vector3(0, 0.035 + i * 0.065, 0), Vector3(0.18, 0.06, 0.18))
+  var slip := Vector3(.023 if i == 2 else -.013*i,0,.021 if i == 1 else 0)
+  piece(root, "cylinder", "red" if i % 2 == 0 else "blue", slip+Vector3(0, 0.035 + i * 0.065, 0), Vector3(0.18, 0.06, 0.18))
   for j in 6:
-   var angle := TAU * j / 6.0
-   var mark := box(root, "ivory", Vector3(cos(angle) * 0.17, 0.035 + i * 0.065, sin(angle) * 0.17), Vector3(0.045, 0.045, 0.028))
+   var angle := TAU * j / 6.0 + i*.29
+   var mark := box(root, "ivory", slip+Vector3(cos(angle) * 0.17, 0.035 + i * 0.065, sin(angle) * 0.17), Vector3(0.045, 0.045, 0.028))
    mark.rotation.y = PI * 0.5 - angle
  # Solid embossed cap avoids resembling a collectible ring.
- piece(root, "cylinder", "gold", Vector3(0, 0.265, 0), Vector3(0.10, 0.012, 0.10))
+ piece(root, "cylinder", "gold", Vector3(-.039, .265, 0), Vector3(.10,.012,.10))
+ box(root,"red",Vector3(-.039,.275,0),Vector3(.093,.012,.093)).rotation.y = PI*.25
 
 func reels(root: Node3D) -> void:
  box(root, "housing", Vector3(0, 0.34, 0), Vector3(0.72, 0.68, 0.48))
@@ -198,7 +200,10 @@ func cards(root: Node3D) -> void:
   root.add_child(card)
   card.position = Vector3((i - 1) * 0.18, 0.33, i * 0.035)
   card.rotation.z = (1 - i) * 0.25
+  card.rotation.y = (i-1)*.10
   box(card, "ivory", Vector3.ZERO, Vector3(0.28, 0.43, 0.025))
+  box(card, "blue", Vector3(0,0,-.015),Vector3(.237,.39,.008))
+  box(card, "gold", Vector3(0,0,-.021),Vector3(.122,.122,.009)).rotation.z = PI*.25
   var diamond := box(card, "red" if i % 2 == 0 else "blue", Vector3(0, 0, 0.02), Vector3(0.10, 0.13, 0.018))
   diamond.rotation.z = PI * 0.25
 

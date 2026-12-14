@@ -388,7 +388,20 @@ func _annealing_tower(parts: Dictionary) -> void:
 func _lens(parts: Dictionary) -> void:
  _drum(parts, "copper", Vector3.UP * 0.07, 0.32, 0.28, 0.14)
  _drum(parts, "brass", Vector3.UP * 0.26, 0.11, 0.07, 0.30)
- _panel(parts, "11A", Vector3.UP * 0.69, Vector2(1.05, 0.70), Basis(Vector3.RIGHT, -0.57))
+ # Project the painted optic onto both convex faces of the brass bezel.
+ var center := Vector3.UP*.69
+ var tilt := Basis(Vector3.RIGHT,-.57)
+ var glass := _surface(parts,"11A")
+ _rod(parts,"brass",center-tilt.z*.045,center+tilt.z*.045,.307,.307,16)
+ _rod(parts,"copper",center-Vector3.RIGHT*.38,center+Vector3.RIGHT*.38,.046,.046)
+ for side: float in [-1.0,1.0]:
+  for i in 16:
+   var a := Vector2.from_angle(side*TAU*i/16.0)
+   var b := Vector2.from_angle(side*TAU*(i+1)/16.0)
+   for v: Vector2 in [Vector2.ZERO,b,a]:
+    glass.set_normal(tilt * Vector3(v.x*.47,v.y*.47,side).normalized())
+    glass.set_uv(Vector2(.5,.5)+v*Vector2(.262,-.393))
+    glass.add_vertex(center+tilt*Vector3(v.x*.277,v.y*.277,side*(.106-.060*v.length())))
 
 func _crucible(parts: Dictionary, foot: Vector3, scale_factor: float, standing := true) -> void:
  if standing:
@@ -405,6 +418,12 @@ func _crucible(parts: Dictionary, foot: Vector3, scale_factor: float, standing :
 
 func _basin(parts: Dictionary) -> void:
  _block(parts, "stone", Vector3.UP * 0.11, Vector3(1.85, 0.22, 0.84))
+ # An angled pour lip and a pair of fluted glass blanks in the cooling bath.
+ _rod(parts,"copper",Vector3(-.79,.26,-.26),Vector3(-.60,.39,-.13),.082,.115)
+ for i in 2:
+  var foot := Vector3(-.31+i*.39,.215,.03)
+  _rod(parts,"teal" if i == 0 else "violet",foot,foot+Vector3.UP*.17,.09,.16)
+  _rod(parts,"opal",foot+Vector3.UP*.17,foot+Vector3.UP*.21,.16,.135)
  _panel(parts, "10B", Vector3.UP * 0.228, Vector2(1.74, 0.73), Basis(Vector3.RIGHT, -PI * 0.5))
  for side: int in [-1, 1]:
   _block(parts, "brass", Vector3(0, 0.25, side * 0.40), Vector3(1.85, 0.07, 0.065))
