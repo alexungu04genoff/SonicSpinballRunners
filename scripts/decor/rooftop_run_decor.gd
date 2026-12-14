@@ -40,6 +40,7 @@ func primitive(kind: String) -> Mesh:
  var result: Mesh
  match kind:
   "box": result = BoxMesh.new()
+  "pennant", "pennant_stripe": result = _cloth(kind == "pennant_stripe")
   "tiny_sphere":
    var density = preload("res://scripts/presentation_density.gd")
    result = density.sphere(1.0, density.Family.TINY)
@@ -158,9 +159,11 @@ func flower_urn(root: Node3D) -> void:
  piece(root, "pot", "roof", Vector3(0, 0.11, 0), Vector3(0.17, 0.22, 0.17))
  piece(root, "cylinder", "cream", Vector3(0, 0.21, 0), Vector3(0.14, 0.04, 0.14))
  piece(root, "sphere", "leaf", Vector3(0, 0.29, 0), Vector3(0.18, 0.10, 0.15))
- for i in 3:
-  var angle := TAU * i / 3.0
-  piece(root, "tiny_sphere", "flower", Vector3(cos(angle) * 0.10, 0.36, sin(angle) * 0.10), Vector3.ONE * 0.055)
+ # The trailing spray breaks the outline of the cream lip.
+ piece(root,"tiny_sphere","leaf_light",Vector3(.096,.235,.12),Vector3(.07,.105,.07)).rotation.z = .34
+ for pos: Vector3 in [Vector3(-.085,.355,-.03),Vector3(.04,.36,.04),
+   Vector3(.118,.303,.113),Vector3(.087,.22,.168)]:
+  piece(root,"tiny_sphere","flower",pos,Vector3(.072,.059,.069))
 
 func chimney(root: Node3D) -> void:
  box(root, "stone", Vector3(0, 0.13, 0), Vector3(0.34, 0.26, 0.23))
@@ -172,8 +175,24 @@ func chimney(root: Node3D) -> void:
 func pennant(root: Node3D) -> void:
  box(root, "stone", Vector3(0, 0.04, 0), Vector3(0.2, 0.08, 0.2))
  bar(root, "dark", Vector3.ZERO, Vector3(0, 0.68, 0), 0.025)
- box(root, "red", Vector3(0.12, 0.51, 0), Vector3(0.23, 0.24, 0.018))
- box(root, "cream", Vector3(0.12, 0.41, 0), Vector3(0.23, 0.025, 0.021))
+ piece(root,"pennant","red",Vector3.UP*.51,Vector3.ONE)
+ piece(root,"pennant_stripe","cream",Vector3.UP*.51,Vector3.ONE)
+
+func _cloth(stripe: bool) -> ArrayMesh:
+ # Both sides of the cloth share the same fold and a bias-cut awning stripe.
+ var points := [Vector3(0,.12,0),Vector3(0,-.12,0),
+  Vector3(.075,.115,.045),Vector3(.045,-.125,.03),
+  Vector3(.125,.108,.053),Vector3(.095,-.132,.038),
+  Vector3(.31,.144,-.028),Vector3(.204,.013,.012),Vector3(.30,-.10,-.038)]
+ var faces := [2,4,5,2,5,3] if stripe else [0,2,3,0,3,1,4,6,7,4,7,5,5,7,8]
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surface.set_smooth_group(-1)
+ for i in range(0,faces.size(),3):
+  for j in [0,1,2,2,1,0]:
+   surface.add_vertex(points[faces[i+j]])
+ surface.generate_normals()
+ return surface.commit()
 
 func bench(root: Node3D) -> void:
  for x: float in [-0.26, 0.26]:

@@ -58,6 +58,7 @@ selected/approved PNGs are unchanged, so the source comparison remains repeatabl
 For local image authoring, launch Godot with `--screen` and `--position` appropriate
 to the current non-primary monitor, then `--script res://experiments/dreamcast_texture_pass/generate.gd`.
 The optional user argument `--only=green_hill,ice_cap` limits authoring to named themes.
+Use `--only=rooftop_run/approved/1A.png` to repaint just the street paving.
 
 The live review uses the actual Prototype Act player with `First Try Smooth Decor`.
 Existing baked resources embed their previous images until deliberately rebaked.
