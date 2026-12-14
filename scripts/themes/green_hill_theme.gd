@@ -285,7 +285,7 @@ func _palm(p: Node3D, base: Vector3, side: int, size: float, target: Node3D = nu
   piece.quaternion = Quaternion(Vector3.UP, (tip - previous).normalized())
   previous = tip
  for leaf: int in 8:
-  var angle = float(leaf) * TAU / 8.0 + 0.16
+  var angle = float(leaf) * TAU / 8.0 + 0.16 + .078*sin(leaf*2.1)
   _palm_frond(p, tip, angle, 1.10 + float(leaf % 3) * 0.09, leaf % 2 == 0, palm)
  var coconut = material(Color("704425"))
  for offset: Vector3 in [Vector3(-0.11, -0.07, 0), Vector3(0.10, -0.09, 0.06), Vector3(0, -0.12, -0.10)]:
@@ -294,20 +294,25 @@ func _palm(p: Node3D, base: Vector3, side: int, size: float, target: Node3D = nu
 func _palm_frond(p: Node3D, base: Vector3, angle: float, length: float, bright: bool, parent: Node3D) -> void:
  var direction = Vector3(cos(angle), 0, sin(angle))
  var sideways = Vector3(-sin(angle), 0, cos(angle))
+ var droop := .36 if bright else .49
  var surface = SurfaceTool.new()
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  for segment: int in 5:
   var a = float(segment) / 5.0
   var b = float(segment + 1) / 5.0
-  var center_a = base + direction * length * a + Vector3.UP * (sin(a * PI) * 0.33 - a * 0.42)
-  var center_b = base + direction * length * b + Vector3.UP * (sin(b * PI) * 0.33 - b * 0.42)
+  var center_a = base + direction * length * a + Vector3.UP * (sin(a * PI) * 0.33 - a * droop)
+  var center_b = base + direction * length * b + Vector3.UP * (sin(b * PI) * 0.33 - b * droop)
   var width_a = sin(a * PI) * 0.24
   var width_b = sin(b * PI) * 0.24
   for sign_value: int in [-1, 1]:
    var outer_a = center_a + sideways * width_a * sign_value - Vector3.UP * width_a * 0.30
    var outer_b = center_b + sideways * width_b * sign_value - Vector3.UP * width_b * 0.30
+   # Leave a narrow V-cut between the two outer leaflets on each side.
+   if segment == (2 if sign_value > 0 else 3):
+    outer_a = center_a.lerp(outer_a,.49) + direction*.088
+   var normal: Vector3 = (Vector3.UP + sideways*sign_value*.30 - direction*(cos((a+b)*PI*.5)*1.04-droop)/length).normalized()
    for vertex: Vector3 in [center_a, outer_a, center_b, center_b, outer_a, outer_b]:
-    surface.set_normal(Vector3.UP)
+    surface.set_normal(normal)
     surface.add_vertex(vertex)
  var leaves = material(Color("62be30") if bright else Color("329a36"))
  Atmosphere.foliage(leaves)

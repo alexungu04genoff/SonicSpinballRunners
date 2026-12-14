@@ -48,6 +48,8 @@ func primitive(kind: String) -> Mesh:
  if meshes.has(kind): return meshes[kind]
  var result: Mesh
  if kind == "box": result = BoxMesh.new()
+ elif kind in ["spire", "cleft", "reed"]:
+  result = _fractured_prism(kind)
  elif kind == "bough":
   # Alternating branch tips and raised notches break the stacked-cone outline.
   # One shared 24-triangle mesh serves foliage and its smaller snow mantle.
@@ -83,6 +85,32 @@ func primitive(kind: String) -> Mesh:
  meshes[kind] = result
  return result
 
+func _fractured_prism(kind: String) -> ArrayMesh:
+ # Slant the fracture through the whole cross-section. The small blunt
+ # crystal and the long blade share the same six broad planes.
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surface.set_smooth_group(-1)
+ var reed := kind == "reed"
+ var sides := 3 if reed else 6
+ var tip := Vector3(.84,1,.20) if reed else Vector3(-.31,1,.13)
+ var foot := PackedVector3Array()
+ var shoulder := PackedVector3Array()
+ for i in sides:
+  var a := TAU * i / sides
+  var axis := Vector3(cos(a),0,sin(a)*.76)
+  foot.append(axis)
+  var cut := .72 + .15 * axis.x - .11 * axis.z
+  if kind == "cleft": cut = .84 - .11 * axis.x + .05 * axis.z
+  shoulder.append(axis * .67 + Vector3.UP * cut if not reed else axis * .56 + Vector3(-.3,.52,0))
+ for i in sides:
+  var j := (i+1) % sides
+  for v: Vector3 in [foot[i],foot[j],shoulder[i],foot[j],shoulder[j],shoulder[i],shoulder[i],shoulder[j],tip]:
+   surface.set_uv(Vector2(.5+v.x*.5,1.0-v.y))
+   surface.add_vertex(v)
+ surface.generate_normals()
+ return surface.commit()
+
 func piece(root: Node3D, kind: String, color: String, at: Vector3, size: Vector3) -> MeshInstance3D:
  var mesh := MeshInstance3D.new()
  mesh.mesh = primitive(kind)
@@ -100,13 +128,9 @@ func bar(root: Node3D, color: String, a: Vector3, b: Vector3, width: float) -> v
  mesh.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
 
 func crystal(root: Node3D, at: Vector3, height: float, radius: float, lean := 0.0, transparent := true) -> void:
- var group := Node3D.new()
- root.add_child(group)
- group.position = at
- group.rotation.z = lean
  var color := "crystal" if transparent else "ice"
- piece(group, "facet", color, Vector3(0, height * 0.35, 0), Vector3(radius, height * 0.7, radius * 0.75))
- piece(group, "cone", color, Vector3(0, height * 0.85, 0), Vector3(radius * 0.65, height * 0.3, radius * 0.49))
+ var prism := piece(root, "cleft" if lean < 0 else "spire", color, at, Vector3(radius,height,radius))
+ prism.rotation = Vector3(0,lean * 1.5,lean)
 
 func pine(root: Node3D, at: Vector3, height: float, radius: float) -> void:
  piece(root, "cylinder", "trunk", at + Vector3.UP * height * 0.23, Vector3(radius * 0.13, height * 0.46, radius * 0.13))
@@ -128,7 +152,8 @@ func arch(root: Node3D, at: Vector3, width: float, height: float, depth: float) 
   var pos := at + Vector3(cos(angle) * width * 0.36, height * 0.57 + sin(angle) * height * 0.32, 0)
   var block := box(root, "ice", pos, Vector3(width * 0.20, height * 0.20, depth))
   block.rotation.z = angle - PI * 0.5
-  piece(root, "sphere", "snow", pos + Vector3(0, height * 0.10, 0), Vector3(width * 0.12, 0.055, depth * 0.52))
+  var drift := piece(root, "sphere", "snow", pos + Vector3(0, height * 0.10, 0), Vector3(width * 0.12, 0.046 + .035 * sin(angle * 2.0), depth * 0.52))
+  drift.rotation.z = block.rotation.z
  for i in 5:
   var tip := piece(root, "cone", "crystal", at + Vector3((i - 2) * width * 0.11, height * 0.57 + (0.14 if i % 2 else 0.0), 0), Vector3(width * 0.025, height * (0.18 + (i % 2) * 0.10), depth * 0.12))
   tip.rotation.z = PI
@@ -144,9 +169,9 @@ func build_variant(variant: String) -> Node3D:
     piece(root, "sphere", "rock", Vector3(i * 0.12 - 0.05, 0.10, 0), Vector3(0.14, 0.12 + i * 0.035, 0.14))
     piece(root, "sphere", "snow", Vector3(i * 0.12 - 0.05, 0.20 + i * 0.03, 0), Vector3(0.13, 0.035, 0.13))
   "frost_grass":
-   for i in 5:
-    var blade := piece(root, "cone", "frost_grass", Vector3((i - 2) * 0.045, 0.11, sin(i * 2.1) * 0.05), Vector3(0.022, 0.22 + (i % 2) * 0.1, 0.02))
-    blade.rotation.z = (i - 2) * -0.18
+   for blade: Vector4 in [Vector4(-.067,-.02,.18,.52),Vector4(-.038,.036,.29,.26),Vector4(.022,-.042,.34,-.16),Vector4(.064,.018,.23,-.52),Vector4(0,.052,.15,-.31)]:
+    var reed := piece(root, "reed", "frost_grass", Vector3(blade.x,0,blade.y), Vector3(.034,blade.z,.02))
+    reed.rotation = Vector3(blade.y*5.0,blade.x*9.0,blade.w)
   "snow_pine": pine(root, Vector3.ZERO, 0.64, 0.24)
   "ice_fan":
    for i in 5: crystal(root, Vector3((i - 2) * 0.09, 0, abs(i - 2) * 0.015), 0.62 - abs(i - 2) * 0.12, 0.085, (2 - i) * 0.22)
@@ -179,8 +204,16 @@ func build_variant(variant: String) -> Node3D:
    for side: int in [-1, 1]:
     crystal(root, Vector3(side * 0.62, 0.20, 0), 1.45, 0.30, side * -0.32, false)
   "frozen_bridge":
-   box(root, "deep", Vector3(0, 0.07, 0), Vector3(3.0, 0.14, 1.0))
-   arch(root, Vector3(0, 0.14, 0), 2.7, 1.22, 0.65)
+   # A flat, wind-scoured span between two shelves keeps the opening wide.
+   for side: float in [-1.0,1.0]:
+    piece(root,"facet","deep",Vector3(side*1.08,.38,0),Vector3(.44,.76,.47))
+    piece(root,"facet","ice",Vector3(side*1.03,.82,0),Vector3(.39,.46,.43)).rotation.z = side*.18
+    piece(root,"sphere","snow",Vector3(side*.99,1.04,0),Vector3(.44,.10,.41))
+   box(root,"ice",Vector3(0,.85,0),Vector3(2.42,.23,.69))
+   box(root,"snow",Vector3(0,.986,0),Vector3(2.40,.065,.72))
+   for shard: Vector3 in [Vector3(-.66,.35,.21),Vector3(-.46,.17,.13),Vector3(.17,.21,-.19),Vector3(.54,.42,.18)]:
+    var icicle := piece(root,"spire","crystal",Vector3(shard.x,.75,shard.z),Vector3(.085,shard.y,.11))
+    icicle.rotation.z = PI + shard.x*.12
   "aurora_basin":
    piece(root, "cylinder", "deep", Vector3(0, 0.09, 0), Vector3(0.80, 0.18, 0.80))
    piece(root, "cylinder", "inset", Vector3(0, 0.19, 0), Vector3(0.66, 0.04, 0.66))

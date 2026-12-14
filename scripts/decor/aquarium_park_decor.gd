@@ -157,7 +157,11 @@ func lantern(root: Node3D, at: Vector3, radius: float) -> void:
  for i in 4:
   var angle := i*PI*0.5
   bar(root,"wood",at+Vector3(cos(angle)*radius*0.91,-radius*0.7,sin(angle)*radius*0.91),at+Vector3(cos(angle)*radius*0.91,radius*0.7,sin(angle)*radius*0.91),radius*0.07)
- bar(root,"gold",at-Vector3.UP*radius*1.2,at-Vector3.UP*radius*1.8,radius*0.12)
+ var knot := at+Vector3(.12,-1.47,0)*radius
+ bar(root,"gold",at-Vector3.UP*radius,knot,radius*.14)
+ piece(root,"orb","gold",knot,Vector3.ONE*radius*.21)
+ for side: float in [-1.0,1.0]:
+  bar(root,"coral",knot,knot+Vector3(.12+side*.175,-.44,-.06)*radius,radius*.13)
 
 func coral(root: Node3D, at: Vector3, height: float) -> void:
  var palette := str(_coral_cluster_index%2)
@@ -302,8 +306,12 @@ func build_variant(variant: String) -> Node3D:
    for i in 6:
     var a := TAU*i/6.0
     var petal := piece(root,"orb","coral",Vector3(cos(a)*0.055,0.11,sin(a)*0.055),Vector3(0.035,0.025,0.08))
-    petal.rotation.y = -a+PI*0.5
-   piece(root,"orb","paper",Vector3(0,0.13,0),Vector3.ONE*0.028)
+    petal.rotation = Vector3(-.19-.26*(i%2),-a+PI*.5,0)
+   for i in 3:
+    var angle := TAU*i/3.0+.45
+    var inner := piece(root,"orb","paper",Vector3(.026*cos(angle),.139,.026*sin(angle)),Vector3(.022,.023,.052))
+    inner.rotation = Vector3(-.81,-angle+PI*.5,0)
+   piece(root,"orb","gold",Vector3(0,.152,0),Vector3.ONE*.025)
   "coral_planter":
    box(root,"stone",Vector3(0,0.035,0),Vector3(0.30,0.07,0.23))
    coral(root,Vector3(-0.05,0.07,0),0.35)

@@ -93,7 +93,13 @@ func build_variant(id: String) -> Node3D:
   "beach_flag":
    spar(root,Vector3.ZERO,Vector3.UP*.67,.021,.014,"wood")
    var flag := artist_surface()
-   triangle(flag,Vector3(0,.62,0),Vector3(.30,.54,.035),Vector3(0,.42,0),Vector3.BACK)
+   var hem := artist_surface()
+   var top := Vector3(.105,.595,.058)
+   var bottom := Vector3(.105,.458,.058)
+   quad(hem,Vector3(0,.42,0),Vector3(.036,.431,.02),Vector3(.036,.612,.02),Vector3(0,.62,0),Vector3.BACK)
+   quad(flag,Vector3(.036,.431,.02),bottom,top,Vector3(.036,.612,.02),Vector3.BACK)
+   triangle(flag,top,bottom,Vector3(.30,.516,-.035),Vector3.BACK)
+   piece(root,hem.commit(),"ivory")
    piece(root,flag.commit(),"coral")
   "orca": orca(root)
  return root
@@ -138,9 +144,18 @@ func sea_arch(root: Node3D) -> void:
  piece(root,turf.commit(),"grass")
 
 func post(root: Node3D, at: Vector3, h: float) -> void:
- spar(root,at,at+Vector3.UP*h,.082,.072,"wood")
- for f: float in [.70,.80,.90]:
-  spar(root,at+Vector3.UP*h*f,at+Vector3.UP*h*(f+.043),.081,.081,"rope")
+ spar(root,at,at+Vector3.UP*(h-.026),.082,.074,"wood")
+ spar(root,at+Vector3.UP*(h-.026),at+Vector3.UP*h,.074,.060,"bark")
+ # Two turns of one rope, with a tucked end facing the viewer.
+ var wrap := artist_surface()
+ for i in 16:
+  var a := TAU*i/8.0
+  var b := TAU*(i+1)/8.0
+  var p := Vector3(.085*cos(a),h-.148+i*.006,.085*sin(a))
+  var q := Vector3(.085*cos(b),h-.148+(i+1)*.006,.085*sin(b))
+  quad(wrap,p,q,q+Vector3.UP*.037,p+Vector3.UP*.037,Vector3(cos(a),0,sin(a)))
+ piece(root,wrap.commit(),"rope",at)
+ spar(root,at+Vector3(.047,h-.104,.067),at+Vector3(-.024,h-.19,.092),.022,.014,"rope")
 
 func jetty(root: Node3D) -> void:
  box(root,Vector3(0,.36,0),Vector3(2.7,.14,.86),"deck")
@@ -175,7 +190,13 @@ func hut(root: Node3D) -> void:
   for z: float in [-.34,.34]: post(root,Vector3(x,0,z),.37)
  box(root,Vector3(0,.30,.08),Vector3(1.56,.12,1.12),"deck")
  box(root,Vector3(0,.72,-.08),Vector3(1.27,.75,.76),"hut")
+ box(root,Vector3(0,.724,.306),Vector3(.93,.31,.024),"ink")
+ box(root,Vector3(0,.555,.38),Vector3(1.04,.055,.22),"wood")
+ # Painted gable battens and a ridge cap stay visible from the back.
+ spar(root,Vector3(-.79,1.30,-.08),Vector3(.79,1.30,-.08),.047,.047,"ivory")
  for side: float in [-1.0,1.0]:
+  box(root,Vector3(side*.488,.722,.326),Vector3(.052,.336,.056),"ivory")
+  box(root,Vector3(side*.64,.714,-.07),Vector3(.035,.076,.78),"ivory")
   var roof := box(root,Vector3(0,1.19,-.08+side*.25),Vector3(1.58,.07,.57),"teal")
   roof.rotation.x = side*.37
  for i in 7:

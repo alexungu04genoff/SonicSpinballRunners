@@ -35,14 +35,16 @@ func _build_prop(variant: String) -> Node3D:
   "shrub":
    for i in 3:
     var mesh := SphereMesh.new()
-    mesh.radius = 0.22
-    mesh.height = 0.36
+    mesh.radius = .21 if i == 1 else .185
+    mesh.height = [.30,.39,.245][i]
     mesh.radial_segments = 7
     mesh.rings = 3
-    var offset := Vector3((i - 1) * 0.18, 0.15 + (0.07 if i == 1 else 0.0), 0.08 if i == 1 else 0.0)
+    var offset := Vector3((i - 1) * 0.18, mesh.height*.46, 0.08 if i == 1 else 0.0)
     var shrub: Material = presentation.material(Color("52ae36") if i == 1 else Color("287e38"))
     preload("res://scripts/themes/theme_atmosphere.gd").foliage(shrub)
-    presentation.mesh_node(mesh, shrub, offset, root)
+    var lobe: MeshInstance3D = presentation.mesh_node(mesh, shrub, offset, root)
+    lobe.rotation = Vector3(.1,i*1.25,(1-i)*.37)
+   _shrub_tips(root)
   "flower_patch":
    for sprig: Vector4 in [Vector4(-.16,.04,.72,.19),Vector4(.17,-.04,.54,-.27),Vector4(.02,.15,.45,-.04)]:
     var stem := Node3D.new()
@@ -86,6 +88,24 @@ func _build_prop(variant: String) -> Node3D:
     flicky.rotation.y = [-.35, .3, .55][i]
     root.add_child(flicky)
  return root
+
+func _shrub_tips(root: Node3D) -> void:
+ # Three folded leaves break the outline above the darker clump.
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var base := Vector3(-.05,.29,.035)
+ for tip: Vector3 in [Vector3(-.28,.39,-.07), Vector3(-.085,.47,.12), Vector3(.19,.405,.04)]:
+  var rib := base.lerp(tip,.48) + Vector3.UP*.057
+  var crosswise := Vector3.UP.cross(tip-base).normalized()*.078
+  for sign_value: float in [-1.0,1.0]:
+   var edge := rib+crosswise*sign_value-Vector3.UP*.044
+   for v: Vector3 in [base,rib,edge,rib,tip,edge]:
+    surface.set_normal((Vector3.UP+crosswise*sign_value*5.0).normalized())
+    surface.add_vertex(v)
+ var foliage: StandardMaterial3D = presentation.material(Color("83bf36"))
+ foliage.cull_mode = BaseMaterial3D.CULL_DISABLED
+ preload("res://scripts/themes/theme_atmosphere.gd").foliage(foliage)
+ presentation.mesh_node(surface.commit(),foliage,Vector3.ZERO,root)
 
 func _grass_tuft(root: Node3D) -> void:
  for i in 7:
@@ -240,9 +260,11 @@ func _rope_bridge(root: Node3D) -> void:
  for i in 13:
   var x := lerpf(-0.87, 0.87, float(i) / 12.0)
   var plank := BoxMesh.new()
-  plank.size = Vector3(0.137, 0.065, 0.64)
+  plank.size = Vector3(0.137, 0.065, 0.64 if i % 4 != 1 else 0.575)
   var board: MeshInstance3D = presentation.mesh_node(plank, light_wood if i % 3 == 0 else wood, Vector3(x, _bridge_height(x), 0), root)
   board.rotation.z = atan(0.38 * x / (0.91 * 0.91))
+  board.rotation.x = .055 * sin(i*2.7)
+  board.position.z = .022 * sin(i*1.45)
  for side: int in [-1, 1]:
   var z := side * 0.34
   for i in 12:
@@ -252,6 +274,7 @@ func _rope_bridge(root: Node3D) -> void:
     _beam(root, Vector3(x0, _bridge_height(x0) + lift, z), Vector3(x1, _bridge_height(x1) + lift, z), 0.016, rope)
    if i % 3 == 0 and i > 0:
     _beam(root, Vector3(x0, _bridge_height(x0), z), Vector3(x0, _bridge_height(x0) + 0.39, z), 0.012, rope)
+    _beam(root, Vector3(x0-.026, _bridge_height(x0)+.39, z), Vector3(x0+.026, _bridge_height(x0)+.39, z), .029, post_material)
 
 func _bridge_height(x: float) -> float:
  return 0.49 + 0.19 * pow(x / 0.91, 2)

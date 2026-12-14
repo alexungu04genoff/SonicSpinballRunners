@@ -169,8 +169,10 @@ func chimney(root: Node3D) -> void:
  box(root, "stone", Vector3(0, 0.13, 0), Vector3(0.34, 0.26, 0.23))
  box(root, "cream", Vector3(0, 0.27, 0), Vector3(0.39, 0.06, 0.28))
  for x: float in [-0.10, 0.10]:
-  piece(root, "cylinder", "roof", Vector3(x, 0.36, 0), Vector3(0.055, 0.15, 0.055))
-  piece(root, "cylinder", "dark", Vector3(x, 0.44, 0), Vector3(0.037, 0.012, 0.037))
+  var rise := .157 if x < 0 else .109
+  piece(root,"cylinder","roof",Vector3(x,.30+rise*.5,0),Vector3(.055,rise,.055))
+  piece(root,"cylinder","ochre",Vector3(x,.29+rise,0),Vector3(.071,.034,.071))
+  piece(root,"cylinder","dark",Vector3(x,.31+rise,0),Vector3(.042,.012,.042))
 
 func pennant(root: Node3D) -> void:
  box(root, "stone", Vector3(0, 0.04, 0), Vector3(0.2, 0.08, 0.2))
@@ -212,6 +214,8 @@ func planter(root: Node3D) -> void:
 func awning(root: Node3D) -> void:
  for x: float in [-0.34, 0.34]:
   bar(root, "dark", Vector3(x, 0, -0.15), Vector3(x, 0.67, -0.15), 0.03)
+  bar(root,"dark",Vector3(x,.385,-.15),Vector3(x,.573,.184),.022)
+  bar(root,"wood",Vector3(x,.20,-.13),Vector3(x,.05,.083),.045)
  for i in 6:
   var canopy := box(root, "red" if i % 2 == 0 else "cream", Vector3((i - 2.5) * 0.13, 0.62, 0), Vector3(0.13, 0.035, 0.51))
   canopy.rotation.x = 0.20
@@ -262,6 +266,8 @@ func clock_tower(root: Node3D) -> void:
   var wall_depth := 0.31 if side % 2 == 0 else 0.325
   var clock_depth := 0.33 if side % 2 == 0 else 0.35
   box(face, "shutter", Vector3(0, 1.12, wall_depth + 0.018), Vector3(0.22, 0.33, 0.018))
+  box(face,"cream",Vector3(0,.966,wall_depth+.026),Vector3(.304,.055,.085))
+  box(face,"dark",Vector3(0,1.126,wall_depth+.030),Vector3(.026,.275,.015))
   var bezel := piece(face, "cylinder", "shutter", Vector3(0, 1.60, clock_depth + 0.012), Vector3(0.215, 0.022, 0.215))
   bezel.rotation.x = PI * 0.5
   var clock := piece(face, "cylinder", "cream", Vector3(0, 1.60, clock_depth + 0.030), Vector3(0.19, 0.018, 0.19))
