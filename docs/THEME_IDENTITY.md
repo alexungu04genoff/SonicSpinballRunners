@@ -22,6 +22,27 @@ These are the remaining three experiments from the [December art audit](dreamcas
 
 **Space Colony ARK** has [13 docking props](dreamcast-art-audit/models/orbital-docks.jpg). The low collar clears the line of rings, while the larger dock frames the edge of Earth. Each [design](../scripts/decor/space_colony_ark_decor.gd) shares a single mesh across instances. Its metal follows the deck alloy tint and its lamps sample the existing guide and warning lenses. All 211 slots across the nine authored Acts now select a design. The count measures selection before terrain checks, independent of how many props appear in a given view.
 
+## Second art pass across the other twelve Zones
+
+These are source changes following the [December review](dreamcast-art-audit/zones.md). The original plates show the earlier art. This pass has no new appearance captures or playtest results.
+
+| Zone | Change |
+|---|---|
+| Rooftop Run | The paving painter softens mortar and bevels on 1A alone. The pennant has a folded swallowtail and one cream stripe. A flower spray overlaps the urn lip. |
+| Aquarium Park | Both tanks and the palace use the same painted koi. The reef pair swim at different heights and angles. The glass, drift system and lantern emission retain their existing settings. |
+| Green Hill | The eight petals cup around an upward-facing bloom. The flower patch has three distinct leans and the tall rock has a cut shoulder. |
+| Casino Night | Amber trim turns onto the sides of the reel cabinets. The palace marquee steps up behind its star. |
+| Stardust Speedway | A flared bell branches from the tallest pipe of the rising brass manifold. |
+| Meridian Garden | Overlapping leaf beds replace the fern plinth. The pillar roots divide around a broken stone corner. |
+| Prism Foundry | A half-turn in the glass ribbon carries a pale edge across the bridge. A smaller version starts on the blowing bench. |
+| Tapestry Heights | The lifted cloth on the master loom shares a two-colour hem with the rack. The floor blends the existing floral inlay with the underlying weave. |
+| Cryptic Castle | The belfry repeats the thorn lantern's cage below the crown, next to a pointed window. |
+| Chaos Island | A sliver of the red recess runs over one cheek. A pale spiral edge leads to a broken landing. |
+| Crazy Gadget | The low pivot has a split dial. The tall indicator keeps its arrow. The stacked blocks share a dark elbow socket. |
+| Crisis City | The torn fascia wraps around the shop awning. The taxi has a raised yellow roof light and a wider door stripe. |
+
+Regenerate only the Rooftop Run paving with `--script res://experiments/dreamcast_texture_pass/generate.gd -- --only=rooftop_run/approved/1A.png`. The current artwork retains the approved guide, UVs and relief maps. Refresh existing disk bakes before judging these changes in Prototype or Endless.
+
 ## Close-camera playfield textures
 
 Ice Cap uses 1024 × 1024 albedos for its lower snowfield and raised shelf. Broken wind ridges outline the snow, and fine fractures catch light inside the larger ice plates. Egg Fleet’s main deck and Aquarium Park’s garden paving use 512 × 512 albedos. The steel has two-sided stamped treads, fasteners and recessed panel lips. The paving follows the existing grout, cobalt inlays and red trim.

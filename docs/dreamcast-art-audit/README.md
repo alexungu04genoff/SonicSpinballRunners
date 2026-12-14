@@ -4,6 +4,8 @@
 
 **Follow-up** · All five experiments below are implemented. Compare [Egg Fleet and Ice Cap](benchmark.jpg) and [Amber Archive, Emerald Coast and Space Colony ARK](landmarks.jpg). See the [ARK prop sheet](models/orbital-docks.jpg) and [production notes](../THEME_IDENTITY.md#amber-archive-emerald-coast-and-space-colony-ark). The audit, counts and original model sheets retain the pre-polish state for reference.
 
+The [second art pass](../THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) covers the other twelve Zones. Those changes await visual review. The suggestions below describe the original audit.
+
 **Start with the back of Egg Fleet’s engines and the snow on Ice Cap.** These are small, testable edits with different payoffs. One restores the identity of a prop when seen from above and behind. The other helps the player see where to go.
 
 Several of the best details already exist. The fans, fossil and arch below are easy to recognise in isolation. From the play camera they turn into red barrels, a gold slab and a grassy block. The insets are the existing front views.

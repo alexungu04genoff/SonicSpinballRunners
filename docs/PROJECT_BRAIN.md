@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## The other twelve Zones got their art pass — 2026-12-14
+
+The [second pass](THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) carries the audit through all 17 Zones. Look for the pale mortar on Rooftop Run, the vermilion koi and the way each landmark reads from the side. The original audit is still our before set. Alex asked to skip checks for this batch, so the twelve updates still need fresh bakes and a gameplay look.
+
 ## The first five art audit picks are in — 2026-12-14
 
 The [17-Zone audit](dreamcast-art-audit/README.md) keeps the original cameras and counts. We changed Egg Fleet’s engine backs, Ice Cap’s snow, the amber shard and log in Amber Archive, and Emerald Coast’s limestone and arch. ARK now has 13 docking props in the existing slots. Its empty column in the audit is historical. Check the [launch and upper views](dreamcast-art-audit/landmarks.jpg) before adjusting the collars. The tall one needs room for Earth and the low one sits close to the rings. No Act edits, physics changes or new atmosphere settings.
