@@ -1,8 +1,12 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## The outer shelves and ramp supports — 2026-12-14
+
+The [Act follow-up](dreamcast-art-audit/acts.md#placement-follow-up) brings the nine Prototype Acts to 214 scenery slots. GateDash has one small accent and DropTarget has two. RampMania still gets its character from the bend itself. Look for the broader joints under the deck, the cooler feet on Green Hill’s rocks and the long blue layers on Ice Cap’s cliff. Each checkout needs its own Prototype and Endless bakes. The new placements still need a gameplay look.
+
 ## The other twelve Zones got their art pass — 2026-12-14
 
-The [second pass](THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) carries the audit through all 17 Zones. Look for the pale mortar on Rooftop Run, the vermilion koi and the way each landmark reads from the side. The original audit is still our before set. Alex asked to skip checks for this batch, so the twelve updates still need fresh bakes and a gameplay look.
+The [second pass](THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) carries the audit through all 17 Zones. Look for the pale mortar on Rooftop Run, the vermilion koi and the way each landmark reads from the side. The original audit is still our before set. Alex asked to skip checks for this batch, so the twelve updates still need a gameplay look.
 
 ## The first five art audit picks are in — 2026-12-14
 

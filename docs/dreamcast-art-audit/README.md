@@ -4,7 +4,7 @@
 
 **Follow-up** · All five experiments below are implemented. Compare [Egg Fleet and Ice Cap](benchmark.jpg) and [Amber Archive, Emerald Coast and Space Colony ARK](landmarks.jpg). See the [ARK prop sheet](models/orbital-docks.jpg) and [production notes](../THEME_IDENTITY.md#amber-archive-emerald-coast-and-space-colony-ark). The audit, counts and original model sheets retain the pre-polish state for reference.
 
-The [second art pass](../THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) covers the other twelve Zones. Those changes await visual review. The suggestions below describe the original audit.
+The [second art pass](../THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) covers the other twelve Zones. The [placement follow-up](acts.md#placement-follow-up) brings the nine Prototype Acts to 214 saved slots and refines the shared ramp supports. These changes and Ice Cap’s new cliff layers await visual review. The suggestions below describe the original audit.
 
 **Start with the back of Egg Fleet’s engines and the snow on Ice Cap.** These are small, testable edits with different payoffs. One restores the identity of a prop when seen from above and behind. The other helps the player see where to go.
 

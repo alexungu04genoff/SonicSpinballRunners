@@ -372,7 +372,7 @@ decor_slots = [{
 "variant_mode": "auto"
 }, {
 "placement_hint": "either",
-"position": Vector2(28.393927, 366.14236),
+"position": Vector2(24, 356),
 "rotation_degrees": PackedByteArray("AwAAAAAAAAA="),
 "scale": PackedByteArray("AwAAAAAAgD8="),
 "slot_id": "0312fa81870630bfeb01de63f2ef9796",
@@ -576,7 +576,7 @@ decor_slots = [{
 }, {
 "placement_hint": "surface",
 "placement_source": "scatter",
-"position": Vector2(36.58959, 326.60745),
+"position": Vector2(31, 334),
 "rotation_degrees": PackedByteArray("AwAAAGaNhkM="),
 "scale": PackedByteArray("AwAAAOjfiT8="),
 "slot_id": "scatter-000000005553bc6e-6704b5f4",
@@ -594,7 +594,7 @@ decor_slots = [{
 }, {
 "placement_hint": "surface",
 "placement_source": "scatter",
-"position": Vector2(14.766256, 129.72879),
+"position": Vector2(18, 141),
 "rotation_degrees": PackedByteArray("AwAAANBDq0E="),
 "scale": PackedByteArray("AwAAAMiIfz8="),
 "slot_id": "scatter-000000005553bc6e-11815553",

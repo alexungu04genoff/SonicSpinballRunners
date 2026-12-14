@@ -4,9 +4,23 @@
 
 Green Hill is held constant to show how the layout changes the shot. Each image shows the serve, with published default lighting and production Retro. The notes describe potential art edits. Leave traversal, physics and gameplay placement intact.
 
+## Placement follow-up
+
+The current nine Acts have **214 scenery slots**, including **70 fixed choices**. The images, table and [model assignments](assignments.csv) below record the original 211-slot audit.
+
+| Layout | Scenery changes |
+|---|---|
+| GateDash and DropTarget-SW-SP-DT | One low accent on the right step of GateDash and a pair on the outer bank of DropTarget. The three new slots use fixed small variants. |
+| First Try Smooth Decor and Secret Entry | In both source sets, the two close accents below the loop leave a gap before the pebble. The left shelf in Secret Entry now has two groups with a longer break between them. |
+| Third Complex | Two pairs of stones on the far edge of the Endless layout frame the gap at the bridge. |
+| RampMania | Paired posts have broader caps that follow the pitch of the deck. Both layouts keep the space below the bend clear of scenery slots. |
+| Reverse C Spring and Clover Scoop | Green Hill’s rocks shade into a cooler foot and its sunflowers face up. Both use the existing placements. |
+
+SpringUp keeps its original tuft size and clearance. Sunbell Cove keeps all 23 fixed choices. Second Simple remains open. The follow-up changes only presentation and has no new gameplay captures.
+
 ## Prototype
 
-The nine [authored Acts](../../data/acts/Authored) have **211** saved scenery slots. Three have none, and two account for just over half of the total. These counts describe authored placement opportunities. A slot can be outside the camera, be skipped or resolve differently by Zone.
+At the time of the audit, the nine [authored Acts](../../data/acts/Authored) had **211** saved scenery slots. Three had none, and two accounted for just over half of the total. These counts describe authored placement opportunities. A slot can be outside the camera, be skipped or resolve differently by Zone.
 
 | Act | Small | Medium | Big | Landmark | Total | Fixed |
 |---|---:|---:|---:|---:|---:|---:|

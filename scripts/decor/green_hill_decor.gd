@@ -273,6 +273,7 @@ func _rock(root: Node3D, base: Vector3, size: Vector3, broken := false) -> void:
   var surface := SurfaceTool.new()
   surface.begin(Mesh.PRIMITIVE_TRIANGLES)
   surface.set_smooth_group(-1)
+  var foot := Color(0.62, 0.66, 0.70)
   var rings: Array[PackedVector3Array] = []
   for row in 3:
    var ring := PackedVector3Array()
@@ -291,12 +292,16 @@ func _rock(root: Node3D, base: Vector3, size: Vector3, broken := false) -> void:
    var next := (i + 1) % 6
    for row in 2:
     for point: Vector3 in [rings[row][i], rings[row][next], rings[row + 1][i], rings[row][next], rings[row + 1][next], rings[row + 1][i]]:
+     surface.set_color(foot if point.y == -0.5 else Color.WHITE)
      surface.add_vertex(point)
    for point: Vector3 in [rings[2][i], rings[2][next], Vector3(0.06, 0.5, 0), rings[0][next], rings[0][i], Vector3(0, -0.5, 0)]:
+    surface.set_color(foot if point.y == -0.5 else Color.WHITE)
     surface.add_vertex(point)
   surface.generate_normals()
   _rock_geometry[broken] = surface.commit()
- var rock: MeshInstance3D = presentation.mesh_node(_rock_geometry[broken], presentation.material(Color("b9b497")), base + Vector3.UP * size.y * 0.5, root)
+ var stone: StandardMaterial3D = presentation.material(Color("b9b497"))
+ stone.vertex_color_use_as_albedo = true
+ var rock: MeshInstance3D = presentation.mesh_node(_rock_geometry[broken], stone, base + Vector3.UP * size.y * 0.5, root)
  rock.scale = size
  rock.rotation.y = 0.35
 

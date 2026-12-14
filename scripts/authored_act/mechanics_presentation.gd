@@ -166,13 +166,13 @@ func _rail(item: Dictionary) -> void:
    var across := Vector2(-tangent.y, tangent.x)
    var edge_index := clampi(path.lengths.bsearch(distance), 0, path.points.size() - 1)
    var edge_scale: float = path.inside_edge_scale[edge_index]
+   var post := _capped_post(path, distance, peak, height, 0.045)
    for side: float in [-1.0, 1.0]:
     if table.has_method("stream_checkpoint"): await table.stream_checkpoint()
     var post_offset := side * float(item.properties.width) * 0.46
     if side * edge_scale > 0.0: post_offset *= absf(edge_scale)
-    var post := BoxMesh.new()
-    post.size = Vector3(0.045, height, 0.045)
-    table.mesh_node(post, style.support, table.map_point(RailPath.sample(path, distance) + across * post_offset, height / 2.0), root)
+    var support := table.mesh_node(post, style.support, table.map_point(RailPath.sample(path, distance) + across * post_offset, height / 2.0), root)
+    support.rotation.y = -tangent.angle()
   distance += 80.0
  # A small inlaid arrow replaces the oversized bright circular entry pad.
  var marker := SurfaceTool.new()
@@ -189,6 +189,24 @@ func _rail(item: Dictionary) -> void:
  # Keep the sloped marker's original normals; small rigid posts share local cells.
  if not "--profile-original-rail-shadows" in OS.get_cmdline_user_args():
   preload("res://scripts/authored_act/gimmick_shadows.gd").combine(root, table.has_method("stream_checkpoint"), [arrow], 2.0)
+
+func _capped_post(path: Dictionary, distance: float, peak: float, height: float, stem: float) -> ArrayMesh:
+ # Share one mesh across the pair. The cap follows the slope along the deck,
+ # while the narrow shaft stays upright and leaves the lower lane visible.
+ var depth := minf(stem * 0.8, height * 0.25)
+ var span := maxf(stem, minf(stem * 3.2, height * 1.5))
+ var reach := span * 0.5 / table.SCALE
+ var rise := RailPath.height(path, distance + reach, peak) - RailPath.height(path, distance - reach, peak)
+ var pitch := Basis(Vector3.BACK, atan2(rise * table.SCALE, span))
+ var shaft := BoxMesh.new()
+ shaft.size = Vector3(stem, height - depth * 0.5, stem)
+ var cap := BoxMesh.new()
+ cap.size = Vector3(span, depth, stem * 1.4)
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surface.append_from(shaft, 0, Transform3D(Basis.IDENTITY, Vector3.DOWN * depth * 0.25))
+ surface.append_from(cap, 0, Transform3D(pitch, Vector3.UP * height * 0.5 - pitch.y * depth * 0.5))
+ return surface.commit()
 
 func _terrain_ramp(item: Dictionary, path: Dictionary, width: float, peak: float) -> void:
  var root := Node3D.new()
@@ -214,9 +232,8 @@ func _terrain_ramp(item: Dictionary, path: Dictionary, width: float, peak: float
    var shoulder := Vector2(-tangent.y, tangent.x) * float(item.properties.width) * 0.42
    var height := RailPath.height(path, distance, peak) * table.SCALE - float(path.stringer_depth)
    if height <= 0.0: continue
+   var post := _capped_post(path, distance, peak, height, width * 0.13)
    for side: float in [-1.0, 1.0]:
-    var post := BoxMesh.new()
-    post.size = Vector3(width * 0.13, height, width * 0.13)
     var support := table.mesh_node(post, style.support, table.map_point(point + shoulder * side, height * 0.5), root)
     support.rotation.y = -tangent.angle()
 

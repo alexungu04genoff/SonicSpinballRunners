@@ -171,7 +171,7 @@ decor_slots = [{
 "variant_mode": "auto"
 }, {
 "placement_hint": "either",
-"position": Vector2(438.44534, 582.09827),
+"position": Vector2(448, 577),
 "rotation_degrees": PackedByteArray("AwAAAAAAtEM="),
 "scale": PackedByteArray("AwAAAAAAgD8="),
 "slot_id": "ff23fed64c17f1df5d6819e916d26613",
@@ -180,7 +180,7 @@ decor_slots = [{
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(468.2319, 560.69836),
+"position": Vector2(468, 564),
 "rotation_degrees": PackedByteArray("AwAAAAAAJUM="),
 "scale": PackedByteArray("AwAAAAAAgD8="),
 "slot_id": "a1c58e248309ffbd847a45e17c6e57bd",

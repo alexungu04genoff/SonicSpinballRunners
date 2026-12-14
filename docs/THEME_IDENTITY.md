@@ -41,7 +41,15 @@ These are source changes following the [December review](dreamcast-art-audit/zon
 | Crazy Gadget | The low pivot has a split dial. The tall indicator keeps its arrow. The stacked blocks share a dark elbow socket. |
 | Crisis City | The torn fascia wraps around the shop awning. The taxi has a raised yellow roof light and a wider door stripe. |
 
-Regenerate only the Rooftop Run paving with `--script res://experiments/dreamcast_texture_pass/generate.gd -- --only=rooftop_run/approved/1A.png`. The current artwork retains the approved guide, UVs and relief maps. Refresh existing disk bakes before judging these changes in Prototype or Endless.
+Regenerate only the Rooftop Run paving with `--script res://experiments/dreamcast_texture_pass/generate.gd -- --only=rooftop_run/approved/1A.png`. The current artwork retains the approved guide, UVs and relief maps.
+
+## Cliff layers and Act composition
+
+Ice Cap’s [9A cliff](../assets/textures/dreamcast/ice_cap/selected/9A.png) uses two long, angular blue layers below the snow rim. The [offline shader](../experiments/dreamcast_texture_pass/albedo.gdshader) preserves the columns from the original guide. To repaint this tile alone, use the same generator with `--only=ice_cap/selected/9A.png`. The normal and response maps still describe the original relief.
+
+The [Act follow-up](dreamcast-art-audit/acts.md#placement-follow-up) groups small props along the outer edges. Green Hill’s stone texture picks up a cooler tint at the base of each rock. Rail and bridge posts have a wider joint under the deck, aligned with the route and pitched along its slope. The deck, path and collision geometry are unchanged.
+
+Prototype and Endless store local bakes in each checkout. Rebuild them after pulling the art changes. The audit images predate this follow-up.
 
 ## Close-camera playfield textures
 
