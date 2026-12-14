@@ -167,7 +167,6 @@ func organ(b: Stone, at: Vector3, size: float) -> void:
    b.beam("lava",foot+Vector3(0,.04*size,radius*.87),foot+Vector3(.015*size,c.y*.55*size,radius*.77),.032*size,.019*size)
 
 func _screw(b: Stone) -> void:
- var flat := Basis(Vector3.RIGHT,PI*.5)
  b.cylinder("basalt",Vector3.ZERO,Vector3.UP*.20,.40,.24,8,.80)
  b.cylinder("metal",Vector3.UP*.18,Vector3.UP*1.04,.066,.072,6)
  for i in 18:
@@ -176,9 +175,20 @@ func _screw(b: Stone) -> void:
    var t := float(j)/18.
    var a := TAU*1.55*t
    ends.append(Vector3(cos(a)*(.085+.33*t),.23+.82*t,sin(a)*(.085+.33*t)))
-  b.beam("silver",ends[0],ends[1],.066,.084)
- b.band("ceramic",Vector3.UP*1.06,.46,.32,.09,flat)
- b.band("metal",Vector3.UP*1.115,.45,.37,.025,flat)
+  b.beam("metal",ends[0],ends[1],.076,.096)
+  var lip := PackedVector3Array()
+  for p: Vector3 in ends:
+   lip.append(p+Vector3(p.x,0,p.z).normalized()*.029+Vector3.UP*.031)
+  b.beam("light_stone",lip[0],lip[1],.033,.036)
+ # The last turn levels off into a broken landing with a gap at the front.
+ var last := Vector3(-.395,1.05,-.128)
+ for i in range(1,11):
+  var a := TAU*(1.55+i/16.0)
+  var end := Vector3(.394*cos(a),1.05+i*.009,.394*sin(a))
+  b.beam("ceramic",last,end,.117,.127)
+  b.beam("silver",last+Vector3.UP*.059,end+Vector3.UP*.059,.044,.040)
+  last = end
+ b.block("light_stone",last,Vector3(.155,.14,.12),Basis(Vector3.UP,-.48),.61)
 
 func ribs(b: Stone, at: Vector3, size: float) -> void:
  b.block("weathered",at+Vector3.UP*.08*size,Vector3(1.20,.16,.75)*size)
@@ -206,6 +216,16 @@ func _vault(b: Stone) -> void:
  b.band("ceramic",Vector3.UP*1.58,.385,.276,.24)
  b.band("signal",Vector3.UP*1.58,.301,.270,.252)
  b.cylinder("core",Vector3(0,1.58,-.045),Vector3(0,1.58,.045),.069,.069,12)
+ # Wrap the recess over the broken left cheek. A narrow, discontinuous
+ # arc shows at the side without adding another eye to the vault.
+ var arc := [Vector3(-.31,1.75,.137),Vector3(-.49,1.67,.184),Vector3(-.512,1.56,.082),
+  Vector3(-.506,1.43,-.055),Vector3(-.445,1.35,-.17),Vector3(-.30,1.39,-.14)]
+ for i in arc.size()-1:
+  var a: Vector3 = arc[i]
+  var c: Vector3 = arc[i+1]
+  var offset := Vector3(-.05,0,.03 if i<2 else -.03)
+  b.beam("ceramic",a,c,.095,.105)
+  b.beam("signal",a+offset,c+offset,.031,.042)
  for s: int in [-1,1]:
   b.beam("signal",Vector3(.01,1.03,s*.155),Vector3(.16,1.23,s*.155),.038,.017)
   b.band("signal",Vector3(0,.96,s*.155),.086,.060,.022,Basis.IDENTITY,10)

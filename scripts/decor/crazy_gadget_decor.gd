@@ -98,8 +98,15 @@ func build_variant(id: String) -> Node3D:
  match id:
   "vector_switch":
    disc(root,"alloy",Vector3(0,.035,0),Vector3(.34,.07,.29))
-   beam(root,"gravity",Vector3(0,.05,0),Vector3(0,.22,-.045),.065,.08)
-   arrow(root,Vector3(0,.29,-.06),.28)
+   # A recessed split dial distinguishes the low pivot from the raised arrow.
+   var pivot := group(root,Vector3(0,.174,-.015))
+   pivot.rotation.x = .55
+   disc(pivot,"gravity",Vector3.ZERO,Vector3(.278,.153,.278))
+   disc(pivot,"graphite",Vector3.UP*.077,Vector3(.232,.02,.232))
+   disc(pivot,"alloy",Vector3.UP*.091,Vector3(.181,.018,.181))
+   slab(pivot,"graphite",Vector3.UP*.101,Vector3(.041,.012,.188),Vector3(0,.43,0))
+   disc(pivot,"cell",Vector3.UP*.113,Vector3(.061,.019,.061))
+   disc(root,"graphite",Vector3(0,.129,-.018),Vector3(.106,.334,.106),Vector3(0,0,PI*.5))
   "cross_crate":
    slab(root,"shell",Vector3(0,.135,0),Vector3(.30,.27,.29))
    for side: int in [-1,1]:
@@ -140,6 +147,10 @@ func build_variant(id: String) -> Node3D:
    cell(root,"yellow",Vector3(.39,.98,0),.39)
    cell(root,"green",Vector3(-.39,.59,0),.39)
    cell(root,"red",Vector3(-.39,.20,-.39),.39)
+   var end_face := Vector3(PI*.5,0,0)
+   disc(root,"graphite",Vector3(.39,.20,.20),Vector3(.303,.056,.303),end_face)
+   disc(root,"alloy",Vector3(.39,.20,.232),Vector3(.19,.018,.19),end_face)
+   disc(root,"graphite",Vector3(.39,.20,.244),Vector3(.112,.014,.112),end_face)
   "barrier_gate":
    for x: int in [-1,1]:
     slab(root,"graphite",Vector3(x*.54,.10,0),Vector3(.32,.20,.69))
