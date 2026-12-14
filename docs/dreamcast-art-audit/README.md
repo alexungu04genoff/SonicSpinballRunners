@@ -2,6 +2,8 @@
 
 **14 December 2026** · [17 Zone reviews](zones.md) · [9 Prototype Acts and 7 Endless layouts](acts.md) · [Scenery counts by model](assignments.csv)
 
+The [model pass](models.md) lists 63 scenery variants across all 17 Zones and the shared pinball hardware. The original images and counts below remain the baseline.
+
 **Follow-up** · All five experiments below are implemented. Compare [Egg Fleet and Ice Cap](benchmark.jpg) and [Amber Archive, Emerald Coast and Space Colony ARK](landmarks.jpg). See the [ARK prop sheet](models/orbital-docks.jpg) and [production notes](../THEME_IDENTITY.md#amber-archive-emerald-coast-and-space-colony-ark). The audit, counts and original model sheets retain the pre-polish state for reference.
 
 The [second art pass](../THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) covers the other twelve Zones. The [placement follow-up](acts.md#placement-follow-up) brings the nine Prototype Acts to 214 saved slots and refines the shared ramp supports. These changes and Ice Cap’s new cliff layers await visual review. The suggestions below describe the original audit.

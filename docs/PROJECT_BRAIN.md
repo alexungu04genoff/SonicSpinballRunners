@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Model details at play height — 2026-12-14
+
+The [model inventory](dreamcast-art-audit/models.md) covers 63 named scenery variants across the 17 Zones, including models that share parts. The ice bridge finally has a flat span of its own. Look for loose yarn, a book on the garden bench and a crank on the brass valve. The hardware pass keeps the rubber outlines and moving parents intact. The four pairs of marks at a free serve disappear on launch. Tube starts use their own dock. The goal clasps follow the existing lock state. No new gameplay captures for this pass.
+
 ## The outer shelves and ramp supports — 2026-12-14
 
 The [Act follow-up](dreamcast-art-audit/acts.md#placement-follow-up) brings the nine Prototype Acts to 214 scenery slots. GateDash has one small accent and DropTarget has two. RampMania still gets its character from the bend itself. Look for the broader joints under the deck, the cooler feet on Green Hill’s rocks and the long blue layers on Ice Cap’s cliff. Each checkout needs its own Prototype and Endless bakes. The new placements still need a gameplay look.

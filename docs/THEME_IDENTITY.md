@@ -51,6 +51,12 @@ The [Act follow-up](dreamcast-art-audit/acts.md#placement-follow-up) groups smal
 
 Prototype and Endless store local bakes in each checkout. Rebuild them after pulling the art changes. The audit images predate this follow-up.
 
+## Scenery and pinball models
+
+The [model inventory](dreamcast-art-audit/models.md) traces the next pass through all 17 Zone sets. Small props should have a distinct profile when viewed from above or behind. The return pipe on ARK’s coolant stack, the folded beach pennant and the hand crank on Stardust’s valve wheel each show a way to do that with the existing palette.
+
+Keep the outer rubber of each flipper and bumper aligned with contact. Put taper, corner cuts and stamped marks on the inset faces. At a serve, split brackets frame the Ball until launch. The goal has a continuous hoop with four single clasps. The lock state controls their colour.
+
 ## Close-camera playfield textures
 
 Ice Cap uses 1024 × 1024 albedos for its lower snowfield and raised shelf. Broken wind ridges outline the snow, and fine fractures catch light inside the larger ice plates. Egg Fleet’s main deck and Aquarium Park’s garden paving use 512 × 512 albedos. The steel has two-sided stamped treads, fasteners and recessed panel lips. The paving follows the existing grout, cobalt inlays and red trim.
