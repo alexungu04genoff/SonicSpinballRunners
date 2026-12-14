@@ -308,7 +308,7 @@ func _return_manifold(parts: Dictionary) -> void:
  _block(parts,_indigo,Vector3.UP*0.13,Vector3(1.94,0.26,0.87))
  for i in 3:
   var x := (i-1)*0.61
-  var height := 1.04 + i*0.33
+  var height: float = [.78,1.22,1.78][i]
   var center := Vector3(x,height,-0.12)
   var r := 0.19
   # CD's pipe returns have flat shoulders and short clipped corners.
@@ -320,6 +320,13 @@ func _return_manifold(parts: Dictionary) -> void:
    Vector3(0.12,0.19,0),Vector3(r,0.12,0),Vector3(r,0,0)])
   for j in range(1,path.size()):
    _tube(parts,_gold,center+path[j-1],center+path[j],0.107,0.107)
+ # A short bell tees off the highest return, facing up across the manifold.
+ var axis := Vector3(-.57,.70,.43).normalized()
+ var neck := Vector3(.61,1.97,-.12)
+ var mouth := neck+axis*.38
+ _tube(parts,_brass,neck,mouth,.095,.224)
+ _tube(parts,_gold,mouth-axis*.032,mouth+axis*.035,.237,.237)
+ _tube(parts,_indigo,mouth+axis*.035,mouth+axis*.039,.179,.179)
  _block(parts,_enamel,Vector3(0,0.58,0.025),Vector3(1.78,0.11,0.11))
 
 func _bass_horn(parts: Dictionary) -> void:

@@ -2,7 +2,7 @@ extends "res://scripts/decor/decor_skin.gd"
 ## Lightweight, collisionless props in cell units. Reuses the presentation's
 ## existing palm and sunflower silhouettes; all assets are constructed locally.
 var presentation: Node3D
-static var _rock_geometry: ArrayMesh
+static var _rock_geometry := {}
 var _loop_soil: ShaderMaterial
 var _loop_turf: ShaderMaterial
 const IslandFlicky = preload("res://scripts/decor/island_flicky.gd")
@@ -29,7 +29,7 @@ func _build_prop(variant: String) -> Node3D:
    _rock(root, Vector3.ZERO, Vector3(0.48, 0.46, 0.38))
    _rock(root, Vector3(0.20, 0, 0.12), Vector3(0.22, 0.23, 0.20))
   "tall_rock":
-   _rock(root, Vector3(-0.13, 0, -0.05), Vector3(0.63, 1.14, 0.53))
+   _rock(root, Vector3(-0.13, 0, -0.05), Vector3(0.63, 1.14, 0.53), true)
    _rock(root, Vector3(0.25, 0, 0.12), Vector3(0.48, 0.60, 0.45))
    _rock(root, Vector3(-0.27, 0, 0.20), Vector3(0.43, 0.29, 0.40))
   "shrub":
@@ -44,9 +44,12 @@ func _build_prop(variant: String) -> Node3D:
     preload("res://scripts/themes/theme_atmosphere.gd").foliage(shrub)
     presentation.mesh_node(mesh, shrub, offset, root)
   "flower_patch":
-   presentation._flower(Vector3(-0.16, 0, 0.04), 0.72, root)
-   presentation._flower(Vector3(0.17, 0, -0.04), 0.54, root)
-   presentation._flower(Vector3(0.02, 0, 0.15), 0.45, root)
+   for sprig: Vector4 in [Vector4(-.16,.04,.72,.19),Vector4(.17,-.04,.54,-.27),Vector4(.02,.15,.45,-.04)]:
+    var stem := Node3D.new()
+    stem.position = Vector3(sprig.x,0,sprig.y)
+    stem.rotation = Vector3(0,-sprig.w*1.6,sprig.w)
+    root.add_child(stem)
+    presentation._flower(Vector3.ZERO,sprig.z,stem)
   "palm", "palm_left": presentation._palm(Vector3.ZERO, -1 if variant == "palm_left" else 1, 0.82, root)
   "checker_pedestal":
    _checker_box(root, Vector3(0, 0.18, 0), Vector3(1.04, 0.36, 0.81))
@@ -263,8 +266,8 @@ func _beam(root: Node3D, a: Vector3, b: Vector3, radius: float, material: Materi
  var beam: MeshInstance3D = presentation.mesh_node(mesh, material, (a + b) * 0.5, root)
  beam.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
 
-func _rock(root: Node3D, base: Vector3, size: Vector3) -> void:
- if _rock_geometry == null:
+func _rock(root: Node3D, base: Vector3, size: Vector3, broken := false) -> void:
+ if not _rock_geometry.has(broken):
   # Three irregular rings give the existing rocks broad shoulders and chipped
   # crowns. Thirty-six triangles, flat normals, and the original unit envelope.
   var surface := SurfaceTool.new()
@@ -277,6 +280,11 @@ func _rock(root: Node3D, base: Vector3, size: Vector3) -> void:
     var angle := TAU * i / 6.0
     var radius: float = [0.43, 0.50, 0.29][row] * (0.88 if i % 3 == 1 else 1.0)
     var height: float = [-0.5, 0.18, 0.46][row] + (0.04 * sin(i * 2.0) if row > 0 else 0.0)
+    if broken and i in [0,1]:
+     if row == 1: height -= .22
+     if row == 2:
+      radius *= .58
+      height -= .13
     ring.append(Vector3(cos(angle) * radius + (0.06 if row == 2 else 0.0), height, sin(angle) * radius))
    rings.append(ring)
   for i in 6:
@@ -287,8 +295,8 @@ func _rock(root: Node3D, base: Vector3, size: Vector3) -> void:
    for point: Vector3 in [rings[2][i], rings[2][next], Vector3(0.06, 0.5, 0), rings[0][next], rings[0][i], Vector3(0, -0.5, 0)]:
     surface.add_vertex(point)
   surface.generate_normals()
-  _rock_geometry = surface.commit()
- var rock: MeshInstance3D = presentation.mesh_node(_rock_geometry, presentation.material(Color("b9b497")), base + Vector3.UP * size.y * 0.5, root)
+  _rock_geometry[broken] = surface.commit()
+ var rock: MeshInstance3D = presentation.mesh_node(_rock_geometry[broken], presentation.material(Color("b9b497")), base + Vector3.UP * size.y * 0.5, root)
  rock.scale = size
  rock.rotation.y = 0.35
 

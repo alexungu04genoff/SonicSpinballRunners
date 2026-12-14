@@ -325,12 +325,17 @@ func _flower(p: Node3D, base: Vector3, size: float, target: Node3D = null) -> vo
  var parts = preload("res://scripts/decor/sunflower_meshes.gd")
  p.mesh_node(parts.get_part("stem"), green, Vector3(0, 0.185, 0), flower)
  p.mesh_node(parts.get_part("leaf"), green, Vector3(0.08, 0.15, 0), flower)
+ # Pitch the whole bloom up from the stem so side-on flowers still show a face.
+ var head := Node3D.new()
+ head.position = Vector3.UP * .42
+ head.rotation.x = -.52
+ flower.add_child(head)
  var petals = material(Color("ffcf24"))
  for i: int in 8:
   var angle = float(i) * TAU / 8.0
-  var petal = p.mesh_node(parts.get_part("petal"), petals, Vector3(cos(angle) * 0.115, 0.42 + sin(angle) * 0.115, 0), flower)
-  petal.rotation.z = angle - PI * 0.5
- var heart = p.mesh_node(parts.get_part("center"), material(Color("6f3c25")), Vector3(0, 0.42, 0.02), flower)
+  var petal = p.mesh_node(parts.get_part("petal"), petals, Vector3(cos(angle) * .115, sin(angle) * .115, .014), head)
+  petal.basis = Basis(Vector3.BACK, angle - PI * .5) * Basis(Vector3.RIGHT, .27)
+ var heart = p.mesh_node(parts.get_part("center"), material(Color("6f3c25")), Vector3(0, 0, .02), head)
  heart.rotation.x = PI * 0.5
 
 func _rock(p: Node3D, base: Vector3, size: float) -> void:

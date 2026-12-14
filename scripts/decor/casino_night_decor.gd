@@ -167,6 +167,10 @@ func reels(root: Node3D) -> void:
   reel.rotation.z = PI * 0.5
   star(root, Vector3(x, 0.40, 0.423), 0.13, "pink" if i == 1 else "aqua")
  box(root, "blue", Vector3(0, 0.64, 0.015), Vector3(0.78, 0.09, 0.52))
+ # The two amber returns meet the front bezel, then step down the cabinet side.
+ for side: int in [-1,1]:
+  box(root,"amber",Vector3(.34*side,.585,.064),Vector3(.065,.027,.45))
+  box(root,"gold_light",Vector3(.36*side,.405,-.15),Vector3(.035,.34,.06))
 
 func palm(root: Node3D) -> void:
  piece(root, "cylinder", "gold", Vector3(0, 0.04, 0), Vector3(0.23, 0.08, 0.23))
@@ -244,7 +248,12 @@ func palace(root: Node3D, wide: bool) -> void:
  reels(cabinet)
  box(root, "blue", Vector3(0, 1.68, 0), Vector3(1.32, 0.28, 0.85))
  frame(root, Vector3(0, 1.68, 0.44), Vector2(1.28, 0.25), "pink")
- star(root, Vector3(0, 2.00, 0), 0.52, "amber", true)
+ box(root,"purple",Vector3(0,1.874,0),Vector3(.96,.108,.73))
+ box(root,"gold_light",Vector3(0,1.965,0),Vector3(.64,.074,.60))
+ star(root, Vector3(0, 2.00, .326), 0.52, "amber", true)
+ for side: int in [-1,1]:
+  box(root,"pink",Vector3(.657*side,1.793,.08),Vector3(.035,.038,.72))
+  box(root,"amber",Vector3(.581*side,1.215,.06),Vector3(.038,.05,.69))
  for side: int in [-1, 1]:
   box(root, "red", Vector3(side * (1.02 if wide else 0.55), 0.45, 0), Vector3(0.72 if wide else 0.25, 0.70, 0.70))
   box(root, "gold_light", Vector3(side * (1.02 if wide else 0.55), 0.84, 0), Vector3(0.77 if wide else 0.30, 0.08, 0.77))
