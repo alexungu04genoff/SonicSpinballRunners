@@ -67,9 +67,14 @@ func _init(textures: Dictionary) -> void:
 
 func slot_model(tier: String, id: String) -> Node3D:
 	var node := model(id)
-	if node:
-		node.scale *= float({"medium":1.08,"landmark":1.12}.get(tier,1.0))
-	return node
+	if not node or tier not in ["medium", "landmark"]: return node
+	# Play Act sets the slot transform on the root. Keep the model's own
+	# proportions on a child, just as in the other scaled decor skins.
+	var anchor := Node3D.new()
+	anchor.name = node.name
+	node.scale *= 1.08 if tier == "medium" else 1.12
+	anchor.add_child(node)
+	return anchor
 
 func model(id: String) -> MeshInstance3D:
 	if not meshes.has(id):
