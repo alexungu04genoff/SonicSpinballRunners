@@ -174,15 +174,20 @@ func _rail(item: Dictionary) -> void:
     var support := table.mesh_node(post, style.support, table.map_point(RailPath.sample(path, distance) + across * post_offset, height / 2.0), root)
     support.rotation.y = -tangent.angle()
   distance += 80.0
- # A small inlaid arrow replaces the oversized bright circular entry pad.
+ # Match the flipper chevron. Both shoulders follow the rise and bend,
+ # including short approaches where clamping the tip flattens the emblem.
  var marker := SurfaceTool.new()
  marker.begin(Mesh.PRIMITIVE_TRIANGLES)
- for vertex: Vector2 in [Vector2(-0.18, 6.0), Vector2(0.18, 6.0), Vector2(0.0, 16.0)]:
+ var reach := minf(16.0,float(path.length)*.15)
+ var outline := PackedVector3Array()
+ for vertex: Vector2 in [Vector2(-.21,.30),Vector2(0,.61),Vector2(.21,.30),Vector2(.21,.61),Vector2(0,1),Vector2(-.21,.61)]:
   if table.has_method("stream_checkpoint"): await table.stream_checkpoint()
-  var d := minf(vertex.y, float(path.length) * 0.15)
+  var d := reach*vertex.y
   var tangent := RailPath.tangent(path, d)
   var point := RailPath.sample(path, d) + Vector2(-tangent.y, tangent.x) * vertex.x * float(item.properties.width)
-  marker.add_vertex(table.map_point(point, RailPath.height(path, d, peak) * table.SCALE + 0.014))
+  outline.append(table.map_point(point, RailPath.height(path, d, peak)*table.SCALE+TablePresentation.ROUTE_DECK_HEIGHT+.004))
+ for index: int in [0,5,1,1,5,4,1,4,3,1,3,2]:
+  marker.add_vertex(outline[index])
  marker.generate_normals()
  var arrow := table.mesh_node(marker.commit(), style.accent, Vector3.ZERO, root)
  arrow.name = "EntryArrow"
@@ -206,6 +211,10 @@ func _capped_post(path: Dictionary, distance: float, peak: float, height: float,
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  surface.append_from(shaft, 0, Transform3D(Basis.IDENTITY, Vector3.DOWN * depth * 0.25))
  surface.append_from(cap, 0, Transform3D(pitch, Vector3.UP * height * 0.5 - pitch.y * depth * 0.5))
+ if height > stem*3.0:
+  var foot := BoxMesh.new()
+  foot.size = Vector3(stem*1.65,stem*.72,stem*1.45)
+  surface.append_from(foot,0,Transform3D(Basis.IDENTITY,Vector3.DOWN*(height-foot.size.y)*.5))
  return surface.commit()
 
 func _terrain_ramp(item: Dictionary, path: Dictionary, width: float, peak: float) -> void:

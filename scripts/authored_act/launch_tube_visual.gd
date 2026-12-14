@@ -31,7 +31,7 @@ static func build(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
  coil.name = "CompressionSpring"
  seat.add_child(coil)
  _axial_part(p, coil, width * 0.032, length, length * 0.5, gunmetal)
- p.mesh_node(_coil_mesh(width, length), steel, Vector3.ZERO, coil)
+ p.mesh_node(coil_mesh(width*.093, length, width*.017), steel, Vector3.ZERO, coil)
  var head := Node3D.new()
  head.name = "PlungerHead"
  seat.add_child(head)
@@ -43,8 +43,11 @@ static func build(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
  strip.size = Vector3(width * 0.061, width * 0.025, width * 0.61)
  var lens := BoxMesh.new()
  lens.size = Vector3(width * 0.044, width * 0.014, width * 0.093)
+ var shoe: CylinderMesh = p.cylinder(width*.061,width*.053)
+ shoe.radial_segments = 8
  for side: float in [-1.0, 1.0]:
   p.mesh_node(strip, gunmetal, Vector3(side * width * 0.34, strip.size.y * 0.5, -width * 0.38), mount)
+  p.mesh_node(shoe,frame,Vector3(side*width*.34,width*.027,-width*.735),mount)
  for row in 4:
   for side: float in [-1.0, 1.0]:
    var light := Node3D.new()
@@ -71,7 +74,7 @@ static func _axial_part(p, parent: Node3D, radius: float, depth: float, z: float
  var part: MeshInstance3D = p.mesh_node(p.cylinder(radius, depth), material, Vector3.BACK * z, parent)
  part.rotation.x = PI * 0.5
 
-static func _coil_mesh(width: float, length: float) -> ArrayMesh:
+static func coil_mesh(radius: float, length: float, wire_radius: float) -> ArrayMesh:
  var mesh := SurfaceTool.new()
  mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
  const SIDES := 6
@@ -80,7 +83,6 @@ static func _coil_mesh(width: float, length: float) -> ArrayMesh:
   var fraction := float(i) / STEPS
   var angle := fraction * 3.5 * TAU
   var radial := Vector3(cos(angle), sin(angle), 0)
-  var radius := width * 0.093
   var center := radial * radius + Vector3.BACK * length * fraction
   var tangent := Vector3(-radial.y, radial.x, length / (radius * 3.5 * TAU)).normalized()
   var across := radial.cross(tangent)
@@ -88,7 +90,7 @@ static func _coil_mesh(width: float, length: float) -> ArrayMesh:
    var around := TAU * j / SIDES
    var normal := radial * cos(around) + across * sin(around)
    mesh.set_normal(normal)
-   mesh.add_vertex(center + normal * width * 0.017)
+   mesh.add_vertex(center + normal * wire_radius)
    if i < STEPS:
     var a := i * SIDES + j
     var b := i * SIDES + (j + 1) % SIDES

@@ -4,6 +4,7 @@ var center := Vector2.ZERO
 var radius := 25.0
 var unlocked := false
 var material := StandardMaterial3D.new()
+var clasps := StandardMaterial3D.new()
 
 func configure(document: Resource, offset: Vector2) -> void:
  center = document.goal_center() + offset
@@ -21,11 +22,17 @@ func configure(document: Resource, offset: Vector2) -> void:
  material.emission_enabled = true
  hoop.material_override = material
  add_child(hoop)
+ clasps.metallic = .33
+ clasps.roughness = .45
+ var marks := preload("res://scripts/pinball_models.gd").index_marks(mesh.outer_radius,mesh.outer_radius*.098,clasps,false)
+ marks.name = "GoalClasps"
+ add_child(marks)
  set_unlocked(false)
 
 func set_unlocked(value: bool) -> void:
  unlocked = value
  material.albedo_color = Color("ffd447") if value else Color("70757e")
+ clasps.albedo_color = Color("fff3bc") if value else Color("343f57")
  material.emission = material.albedo_color * (0.6 if value else 0.03)
 
 func crossed(start: Vector2, finish: Vector2, ball_radius: float) -> bool:
