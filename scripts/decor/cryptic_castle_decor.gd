@@ -115,6 +115,8 @@ func _candles(b: Builder) -> void:
 	for candle: Vector3 in [Vector3(-.065,.19,.015),Vector3(.028,.29,-.042),Vector3(.085,.14,.037)]:
 		var foot := Vector3(candle.x,0,candle.z)
 		disc(b,"wax",foot,.043,candle.y,.036,.034,7)
+		var wax := foot+Vector3(.013,candle.y,.028)
+		b.rod("wax",wax,wax+Vector3(.006,-candle.y*.30,.005),.014,.009,5)
 		b.rod("amber",foot+Vector3.UP*candle.y,foot+Vector3(.011,candle.y+.055,0),.018,.001,5)
 
 func _marker(b: Builder) -> void:
@@ -122,6 +124,12 @@ func _marker(b: Builder) -> void:
 	b.box("stone",Vector3.UP*.17,Vector3(.29,.26,.115))
 	b.rod("stone",Vector3(0,.27,-.057),Vector3(0,.27,.057),.145,.145,10)
 	face(b,"11A",Vector3(0,.061,.059),.265,.28)
+	# Raised wing tips and a spine carry the carved motif onto the back.
+	b.box("trim",Vector3(0,.20,-.062),Vector3(.041,.312,.031))
+	for side: int in [-1,1]:
+		var shoulder := Vector3(side*.119,.199,0)
+		b.rod("trim",shoulder,Vector3(side*.215,.326,-.039),.053,.009,5)
+		b.rod("stone",shoulder,Vector3(side*.192,.244,-.022),.041,.012,5)
 
 func _bowl(b: Builder) -> void:
 	for i in 3:

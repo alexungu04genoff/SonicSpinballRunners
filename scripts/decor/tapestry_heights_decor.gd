@@ -87,6 +87,8 @@ func _shuttle(b: Builder) -> void:
 		b.rod("cut",a,cheek,.018,.052,6)
 		b.rod("cedar",cheek,z,.052,.016,6)
 	spool(b,Vector3(-.10,.10,0),Vector3(.10,.10,0),.06,"teal")
+	b.rod("teal",Vector3(-.038,.136,.02),Vector3(.045,.139,.092),.012,.012,5)
+	b.rod("teal",Vector3(.045,.139,.092),Vector3(.136,.032,.149),.012,.009,5)
 	b.box("end",Vector3(0,.034,0),Vector3(.34,.068,.12))
 
 func _basket(b: Builder) -> void:
@@ -97,6 +99,10 @@ func _basket(b: Builder) -> void:
 	b.rod("rope",Vector3(-.09,.36,0),Vector3(.09,.36,0),.018,.018)
 	spool(b,Vector3(-.09,.19,-.052),Vector3(.016,.265,.022),.076,"11A")
 	spool(b,Vector3(.036,.19,.075),Vector3(.105,.26,.004),.063,"teal")
+	# A length of yarn hooks over the rim and pools beside the basket.
+	var tail := [Vector3(.067,.239,.053),Vector3(.076,.216,.19),Vector3(.103,.024,.185),Vector3(.196,.014,.134),Vector3(.172,.014,.076)]
+	for i in tail.size()-1:
+		b.rod("teal",tail[i],tail[i+1],.015,.015,5)
 
 func frame(b: Builder, at: Vector3, w: float, h: float, depth: float) -> void:
 	for side: int in [-1,1]:
@@ -183,6 +189,8 @@ func _winder(b: Builder) -> void:
 	for i in 3:
 		var at := Vector3((i-1)*.33,.60,0)
 		spool(b,at+Vector3(0,0,-.24),at+Vector3(0,0,.24),.176,["teal","11A","violet"][i])
+		b.rod("rope",at+Vector3(0,-.044,.149),at+Vector3(.031,-.292,.31),.019,.014,5)
+	b.rod("cut",Vector3(-.49,.309,.31),Vector3(.49,.309,.31),.034,.034,8)
 	b.rod("end",Vector3(.53,.56,0),Vector3(.65,.56,0),.048,.048)
 	b.rod("cut",Vector3(.65,.56,0),Vector3(.65,.73,.11),.033,.033)
 	b.rod("gold",Vector3(.65,.73,.11),Vector3(.74,.73,.11),.044,.044)

@@ -115,6 +115,9 @@ func _vent(b: Stone) -> void:
  b.cylinder("strata",Vector3.UP*.085,Vector3(.024,.18,0),.163,.098,7,.80)
  b.band("lava",Vector3(.024,.18,0),.084,.055,.016,Basis(Vector3.RIGHT,PI*.5),9)
  b.cylinder("obsidian",Vector3(.024,.176,0),Vector3(.024,.181,0),.054,.054,8)
+ # A low basalt lip on the windward side leaves the hot opening exposed.
+ b.cylinder("basalt",Vector3(-.128,0,.048),Vector3(-.103,.122,.042),.075,.055,5,.79)
+ b.cylinder("sulfur",Vector3(-.103,.119,.042),Vector3(-.076,.204,.044),.053,.016,5,.79)
 
 func _shard(b: Stone) -> void:
  b.block("weathered",Vector3.UP*.032,Vector3(.35,.064,.26))
@@ -122,6 +125,10 @@ func _shard(b: Stone) -> void:
  b.block("ceramic",Vector3(0,.17,0),Vector3(.12,.29,.12),tilt)
  b.block("stone",Vector3(-.059,.15,0),Vector3(.055,.20,.14),tilt)
  b.block("circuit",Vector3(.026,.197,.061),Vector3(.025,.12,.012),tilt)
+ b.block("circuit",Vector3(.065,.245,.061),Vector3(.067,.024,.012),tilt)
+ b.block("circuit",Vector3(.087,.238,0),Vector3(.014,.024,.129),tilt)
+ var splinter := Basis(Vector3.BACK,.47)
+ b.block("ceramic",Vector3(-.122,.094,.035),Vector3(.052,.13,.062),splinter)
 
 func chimneys(b: Stone, at: Vector3, size: float) -> void:
  for chimney: Vector3 in [Vector3(-.14,.50,.02),Vector3(.054,.65,-.07),Vector3(.19,.28,.092),Vector3(-.012,.23,.14)]:

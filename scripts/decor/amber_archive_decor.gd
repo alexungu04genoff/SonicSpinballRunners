@@ -190,6 +190,10 @@ func _marker(parts: Dictionary) -> void:
 func _lantern(parts: Dictionary, at: Vector3, s: float) -> void:
  _rod(parts,"wood",at,at+Vector3.UP*0.56*s,0.074*s,0.066*s)
  var lamp := at+Vector3.UP*0.57*s
+ # The bracket and triangular carrying loop share the survey kit's brass.
+ _rod(parts,"brass",lamp-Vector3.UP*.135*s,lamp-Vector3.UP*.068*s,.096*s,.096*s,6)
+ for side: float in [-1.0,1.0]:
+  _rod(parts,"brass",lamp+Vector3(side*.109,.400,0)*s,lamp+Vector3(0,.555,0)*s,.022*s,.022*s,5)
  _rod(parts,"brass",lamp,lamp+Vector3.UP*0.055*s,0.18*s,0.15*s,6)
  _rod(parts,"amber",lamp+Vector3.UP*0.055*s,lamp+Vector3.UP*0.34*s,0.14*s,0.12*s,6)
  _rod(parts,"wood",lamp+Vector3.UP*0.34*s,lamp+Vector3.UP*0.46*s,0.19*s,0.055*s,6)
@@ -226,6 +230,8 @@ func _crate(parts: Dictionary) -> void:
  for side: int in [-1,1]:
   _box(parts,"12A",Vector3(side*0.50,0.25,0),Vector3(0.07,0.34,0.80))
   _box(parts,"wood",Vector3(0,0.20,side*0.37),Vector3(0.98,0.22,0.065))
+  for x: float in [-.366,.366]:
+   _box(parts,"brass",Vector3(x,.175,side*.404),Vector3(.075,.261,.033))
  _specimen(parts,"10B",Vector3(0.05,0.16,-0.02),0.59,0.56,0.18)
  _cut_bone(parts,Vector3(-0.31,0.20,0.05),Vector3(-0.18,0.32,0.23),0.105)
 
@@ -233,6 +239,7 @@ func _tripod(parts: Dictionary) -> void:
  for i in 3:
   var leg := Vector3(cos(i*TAU/3.0)*0.46,0,sin(i*TAU/3.0)*0.46)
   _rod(parts,"wood",leg,Vector3.UP*0.90,0.047,0.040,6)
+  _rod(parts,"brass",leg.lerp(Vector3.UP*.90,.31),Vector3.UP*.385,.025,.018,5)
  _rod(parts,"brass",Vector3.UP*0.85,Vector3.UP*1.03,0.11,0.105)
  _rod(parts,"wood",Vector3(-0.28,1.02,-0.09),Vector3(0.32,1.12,0.08),0.08,0.105)
  _rod(parts,"brass",Vector3(0.26,1.11,0.066),Vector3(0.34,1.123,0.085),0.12,0.12)

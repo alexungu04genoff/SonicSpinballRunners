@@ -146,6 +146,11 @@ func _dial(parts: Dictionary, base: Vector3, size: float) -> void:
  var face := QuadMesh.new()
  face.size = Vector2.ONE*0.505*size
  _primitive(parts, "dial", face, center + tilt.y*0.034*size, tilt * Basis(Vector3.RIGHT,-PI*0.5))
+ # The gnomon needs a profile even when the dial is edge-on.
+ var foot := center + tilt.y*.036*size
+ var tip := foot + tilt*Vector3(0,.20,-.11)*size
+ _rod(parts,"copper",foot,tip,.038*size,.016*size,5)
+ _rod(parts,"bronze",foot+tilt.z*.17*size,tip,.019*size,.011*size,5)
 
 func _leaf(parts: Dictionary, at: Vector3, heading: float, span: float, lift: float, width: float) -> void:
  var dir := Vector3(cos(heading),0,sin(heading))
@@ -481,6 +486,12 @@ func _reading_bench(parts: Dictionary) -> void:
   _rod(parts,"bronze",Vector3(x,0.29,-0.15),Vector3(x,0.66,-0.20),0.044,0.036)
  _block(parts,"limestone",Vector3.UP*0.36,Vector3(1.34,0.11,0.52))
  _block(parts,"patina",Vector3(0,0.60,-0.20),Vector3(1.28,0.16,0.073),Basis(Vector3.RIGHT,-0.14))
+ # An open folio on one end of the reading bench.
+ for page: float in [-1.0,1.0]:
+  var at := Vector3(-.22+page*.099,.443,.022)
+  var hinge := Basis(Vector3.BACK,page*.17)
+  _block(parts,"bronze",at,Vector3(.209,.025,.26),hinge)
+  _block(parts,"limestone",at+hinge.y*.023,Vector3(.184,.032,.235),hinge)
  for side: int in [-1,1]:
   _block(parts,"copper",Vector3(side*0.59,0.48,0),Vector3(0.072,0.085,0.43))
   _rod(parts,"bronze",Vector3(side*0.59,0.39,0.16),Vector3(side*0.59,0.50,0.16),0.033,0.033)
