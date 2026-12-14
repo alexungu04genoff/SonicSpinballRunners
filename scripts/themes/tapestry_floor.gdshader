@@ -19,7 +19,9 @@ void fragment() {
 	// RG stores the chosen centre in sixteenths of one panel, aligned to the basketweave.
 	vec2 motif = panel - vec2(cell) * 2.0 - round(seat.rg * 255.0) / 16.0 + 0.5;
 	bool patterned = inside && seat.b > 0.5 && all(greaterThanEqual(motif, vec2(0.0))) && all(lessThan(motif, vec2(1.0)));
-	vec3 dye = patterned ? textureGrad(flower, motif, dx, dy).rgb : textureGrad(artwork, panel, dx, dy).rgb;
+	// Let the flax show through the coloured inlay at the existing weave scale.
+	vec3 dye = textureGrad(artwork, panel, dx, dy).rgb;
+	if (patterned) dye = mix(dye, textureGrad(flower, motif, dx, dy).rgb, .66);
 	ALBEDO = atmosphere_shift(dye);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.18;

@@ -320,8 +320,11 @@ func _blowing_bench(parts: Dictionary) -> void:
   _block(parts, "brass", Vector3(0.24, 0.72, z), Vector3(0.08, 0.20, 0.10))
   var tip := Vector3(0.48 + 0.07 * side, 0.87, z)
   _rod(parts, "iron", Vector3(-0.23, 0.78, z), tip, 0.025, 0.032)
-  _rod(parts, "teal" if side < 0 else "violet", tip, tip + Vector3(0.15, 0.02, 0), 0.045, 0.145)
-  _rod(parts, "opal", tip + Vector3(0.15, 0.02, 0), tip + Vector3(0.28, 0.04, 0), 0.145, 0.045)
+  if side > 0:
+   _ribbon(parts,tip,.30,.21)
+  else:
+   _rod(parts,"teal",tip,tip+Vector3(.15,.02,0),.045,.145)
+   _rod(parts,"opal",tip+Vector3(.15,.02,0),tip+Vector3(.28,.04,0),.145,.045)
 
 func _crucible_hoist(parts: Dictionary) -> void:
  _block(parts, "stone", Vector3.UP * 0.11, Vector3(2.06, 0.22, 1.00))
@@ -413,7 +416,28 @@ func _bridge(parts: Dictionary) -> void:
   var pier := Vector3(side * 0.84, 0, 0)
   _drum(parts, "stone", pier + Vector3.UP * 0.66, 0.105, 0.085, 0.88)
   _drum(parts, "brass", pier + Vector3.UP * 1.12, 0.13, 0.13, 0.085)
- _panel(parts, "12A", Vector3.UP * 1.16, Vector2(1.70, 0.58), Basis(Vector3.RIGHT, -0.36))
+ _ribbon(parts,Vector3(-.85,1.16,0),1.70,.57)
+
+func _ribbon(parts: Dictionary, start: Vector3, span: float, width: float) -> void:
+ # A continuous half-turn keeps a wide face visible above the basin.
+ var strip := _surface(parts,"12A")
+ strip.set_smooth_group(-1)
+ var top := PackedVector3Array()
+ var bottom := PackedVector3Array()
+ for i in 9:
+  var t := i/8.0
+  var center := start+Vector3(span*t,.30*width*sin(PI*t),0)
+  var axis := Vector3.UP.rotated(Vector3.RIGHT,-.24-t*(PI-.48))
+  top.append(center+axis*width*.5)
+  bottom.append(center-axis*width*.5)
+  if i == 0: continue
+  for corner: Vector2i in [Vector2i(0,0),Vector2i(1,0),Vector2i(1,1),
+    Vector2i(0,0),Vector2i(1,1),Vector2i(0,1)]:
+   var index := i-1+corner.x
+   strip.set_uv(Vector2(index/8.0,corner.y))
+   strip.add_vertex(top[index] if corner.y==0 else bottom[index])
+  _rod(parts,"opal",top[i-1],top[i],width*.031,width*.031,5)
+ strip.generate_normals()
 
 func _furnace(parts: Dictionary) -> void:
  _drum(parts, "stone", Vector3.UP * 0.13, 0.93, 0.92, 0.26)

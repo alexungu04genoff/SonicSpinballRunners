@@ -401,17 +401,23 @@ func _hoop(parts: Dictionary, finish: String, at: Vector3, radius: float, thickn
  _primitive(parts, finish, ring, at, basis)
 
 func _fern_coil(parts: Dictionary) -> void:
- _drum(parts, "limestone", Vector3.UP*0.075, 0.34, 0.28, 0.15, 8)
+ # Uneven fans grow directly from a pair of overlapping mounds.
+ _drum(parts,"jade",Vector3(-.105,.036,-.018),.26,.17,.072,7)
+ _drum(parts,"leaf",Vector3(.126,.027,.077),.195,.12,.054,6)
  var center := Vector3(0, 0.52, 0)
- var last := Vector3(-0.25, 0.13, 0)
+ var last := Vector3(-.25,.04,0)
  for i in 12:
   var a := PI - i*0.47
   var radius := 0.30 - i*0.020
   var tip := center + Vector3(cos(a)*radius, sin(a)*radius, 0)
   _rod(parts, "bronze", last, tip, 0.043, 0.041, 6)
   last = tip
- for i in 3:
-  _leaf(parts, Vector3(0,0.14,0), i*2.15, 0.35, 0.18 + i*0.04, 0.10)
+ for i in 6:
+  _leaf(parts,Vector3(-.075,.062,.015),i*1.05,.31+.06*(i%3),.12+.09*(i%2),.098)
+ var shoot := Vector3(.135,.035,.075)
+ for offset: Vector3 in [Vector3(.27,.20,.10),Vector3(.24,.29,.12),Vector3(.16,.27,.11)]:
+  _rod(parts,"copper",shoot,offset,.027,.023,6)
+  shoot = offset
 
 func _petal(parts: Dictionary, finish: String, at: Vector3, radial: Vector3, reach: float, width: float, depth: float) -> void:
  # A broad pointed blade presents a petal face to the play camera.
@@ -480,7 +486,10 @@ func _reading_bench(parts: Dictionary) -> void:
   _rod(parts,"bronze",Vector3(side*0.59,0.39,0.16),Vector3(side*0.59,0.50,0.16),0.033,0.033)
 
 func _root_pillar(parts: Dictionary) -> void:
- _drum(parts,"limestone",Vector3.UP*0.12,0.54,0.45,0.24,8)
+ # Leave a chipped corner between the two exposed roots.
+ _block(parts,"limestone",Vector3(-.145,.12,0),Vector3(.62,.24,.82))
+ _block(parts,"limestone",Vector3(.31,.105,-.145),Vector3(.29,.21,.53))
+ _block(parts,"limestone",Vector3(.32,.058,.285),Vector3(.21,.116,.195),Basis(Vector3.UP,.31))
  _drum(parts,"limestone",Vector3.UP*0.91,0.31,0.26,1.42,8)
  _drum(parts,"bronze",Vector3.UP*1.62,0.42,0.42,0.10,8)
  _drum(parts,"ceramic",Vector3.UP*1.72,0.40,0.23,0.14,8)
@@ -492,6 +501,10 @@ func _root_pillar(parts: Dictionary) -> void:
   spine.append(Vector3(cos(a)*r,0.14+i*0.17,sin(a)*r))
   widths.append(0.14 - 0.007*i)
  _root(parts,spine,widths)
+ _root(parts,PackedVector3Array([spine[1],Vector3(.246,.198,.32),Vector3(.201,.071,.48),Vector3(.095,.012,.535)]),
+  PackedFloat32Array([.104,.094,.062,.018]))
+ _root(parts,PackedVector3Array([spine[1],Vector3(.43,.209,.179),Vector3(.51,.066,.244),Vector3(.55,.012,.34)]),
+  PackedFloat32Array([.103,.083,.05,.016]))
  for i in 5:
   _leaf(parts,Vector3(0,1.78,0),TAU*i/5.0,0.45,0.18+(i%2)*0.14,0.10)
 

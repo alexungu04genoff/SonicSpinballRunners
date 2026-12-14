@@ -147,7 +147,9 @@ func _lamp(b: Builder) -> void:
 	b.rod("iron_edge",crook,tip,.030,.015,6)
 	b.rod("ivory",knee,knee+Vector3(-.11,.12,.02),.033,.001,5)
 	b.rod("iron",tip,tip+Vector3.DOWN*.072,.012,.012)
-	var foot := Vector3(tip.x,.36,0)
+	_cage(b,Vector3(tip.x,.36,0))
+
+func _cage(b: Builder, foot: Vector3) -> void:
 	disc(b,"brass",foot,0,.040,.050,.095,6)
 	disc(b,"amber",foot,.040,.159,.069,.076,6)
 	disc(b,"iron",foot,.15,.204,.106,.032,6)
@@ -258,6 +260,19 @@ func turret(b: Builder, at: Vector3, radius: float, height: float, crown: bool) 
 
 func _belfry(b: Builder) -> void:
 	turret(b,Vector3.ZERO,.44,1.43,true)
+	# On the launch side, a pointed reveal sits below the high watchfire.
+	var turn := Basis(Vector3.UP,-PI*.5)
+	b.box("iron",Vector3(-.427,.682,0),Vector3(.15,.43,.045),turn)
+	b.box("iron",Vector3(-.426,.889,0),Vector3(.107,.107,.041),turn*Basis(Vector3.BACK,PI*.25))
+	b.box("lilac",Vector3(-.452,.697,0),Vector3(.052,.32,.012),turn)
+	b.box("lilac",Vector3(-.452,.857,0),Vector3(.037,.037,.012),turn*Basis(Vector3.BACK,PI*.25))
+	var knee := Vector3(-.443,.894,.283)
+	var tip := Vector3(-.48,.834,.53)
+	b.rod("iron",Vector3(-.32,.56,.201),knee,.055,.038,6)
+	b.rod("iron_edge",knee,tip,.04,.021,6)
+	b.rod("ivory",knee,knee+Vector3(-.044,.11,.064),.033,.002,5)
+	b.rod("iron",tip,tip+Vector3.DOWN*.118,.015,.015,5)
+	_cage(b,tip+Vector3.DOWN*.32)
 	for i in 4:
 		var axis := Vector3(cos(i*TAU/4),0,sin(i*TAU/4))
 		var elbow := axis*.38+Vector3.UP*1.73

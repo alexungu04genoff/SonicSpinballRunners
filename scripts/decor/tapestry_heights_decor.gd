@@ -144,6 +144,11 @@ func _cleat(b: Builder) -> void:
 			b.rod("rope",center+Vector3(a.x*.116,a.y*.18,0),center+Vector3(z.x*.116,z.y*.18,0),.014,.014,5)
 	b.box("cedar",Vector3.UP*.04,Vector3(.34,.08,.28))
 
+func _hem(b: Builder, a: Vector3, z: Vector3, drop: float) -> void:
+	var edge := Vector3.DOWN*drop
+	b.sheet("gold",a,z,z+edge,a+edge)
+	b.sheet("violet",a+edge,z+edge,z+edge*1.6,a+edge*1.6)
+
 func loom(b: Builder, at: Vector3, w: float, h: float, master: bool) -> void:
 	frame(b,at,w,h,w*.58)
 	for side: int in [-1,1]:
@@ -154,7 +159,17 @@ func loom(b: Builder, at: Vector3, w: float, h: float, master: bool) -> void:
 	var se := sw+Vector3.RIGHT*w*.76
 	b.sheet("9A",nw,ne,se,sw,Rect2(.25,.19,.50,.21))
 	var bottom := sw+Vector3(0,-h*.36,w*.15)
-	b.sheet("9A",sw,se,bottom+Vector3.RIGHT*w*.76,bottom,Rect2(.25,.415,.50,.37))
+	if master:
+		# The loose corner lifts off the roller, pulling the hem diagonally.
+		var crease := sw.lerp(se,.56)
+		var belly := bottom+Vector3(w*.45,h*.032,w*.096)
+		var corner := bottom+Vector3(w*.88,h*.205,w*.056)
+		b.sheet("9A",sw,crease,belly,bottom,Rect2(.25,.415,.28,.37))
+		b.sheet("9A",crease,se,corner,belly,Rect2(.53,.415,.22,.37))
+		_hem(b,bottom,belly,h*.03)
+		_hem(b,belly,corner,h*.03)
+	else:
+		b.sheet("9A",sw,se,bottom+Vector3.RIGHT*w*.76,bottom,Rect2(.25,.415,.50,.37))
 	for level: Vector3 in [nw,sw,bottom]:
 		b.rod("cut",level-Vector3.RIGHT*w*.16,level+Vector3.RIGHT*w*.92,h*.037,h*.037)
 	b.box("10B",at+Vector3(0,h*.12,w*.15),Vector3(w*.77,h*.05,w*.14),Basis(Vector3.RIGHT,-.21))
@@ -180,7 +195,10 @@ func _rack(b: Builder) -> void:
 	for i in 3:
 		var x := (i-1)*.33
 		var a := Vector3(x-.14,.91,.01)
-		b.sheet(["12B","5A","2A"][i],a,a+Vector3.RIGHT*.28,a+Vector3(.28,-.48,.06),a+Vector3(0,-.48,.06))
+		var loose := a+Vector3(0,-.48,.052+i*.034)
+		var corner := loose+Vector3(.28,.028+i*.024,.035)
+		b.sheet(["12B","5A","2A"][i],a,a+Vector3.RIGHT*.28,corner,loose)
+		_hem(b,loose,corner,.023)
 	b.sheet("12B",Vector3(-.67,1.04,-.31),Vector3(.67,1.04,-.31),Vector3(.67,.93,.35),Vector3(-.67,.93,.35))
 
 func wheel(b: Builder,hub: Vector3,r: float) -> void:
