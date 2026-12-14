@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## The first five art audit picks are in — 2026-12-14
+
+The [17-Zone audit](dreamcast-art-audit/README.md) keeps the original cameras and counts. We changed Egg Fleet’s engine backs, Ice Cap’s snow, the amber shard and log in Amber Archive, and Emerald Coast’s limestone and arch. ARK now has 13 docking props in the existing slots. Its empty column in the audit is historical. Check the [launch and upper views](dreamcast-art-audit/landmarks.jpg) before adjusting the collars. The tall one needs room for Earth and the low one sits close to the rings. No Act edits, physics changes or new atmosphere settings.
+
 ## Type and Team foundation joins the completed environment work — 2026-12-01
 
 The character foundation now shares main with the environment consolidation and Compatibility correction. All 17 Zones, 149 appearances and 59 tracked Act resources/sidecars stay unchanged, as do the renderer and Buddy implementations. The focused integration checks pass; comparing the parent and merge isolates the remaining editor gesture failures and missing local bake/test fixtures as existing issues. [Milestone verification and preservation](type-team-integration-20261201/README.md) keep the details. This closes the integration milestone, not the still-open passive-balance and movement-feel review. All recent development notes below remain intact.

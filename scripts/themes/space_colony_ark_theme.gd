@@ -1,7 +1,7 @@
 extends "res://scripts/themes/theme_definition.gd"
 ## Binds the approved orbital study to the existing Act surfaces.
 const ART := "res://assets/textures/space_colony_ark/"
-const DecorSkin := preload("res://scripts/decor/decor_skin.gd")
+const Decor := preload("res://scripts/decor/space_colony_ark_decor.gd")
 const SKY_SHADER := """
 shader_type sky;
 uniform sampler2D panorama : source_color, filter_linear, repeat_disable;
@@ -91,7 +91,7 @@ func lens(id: String, amber: bool) -> ShaderMaterial:
  return result
 
 func create_decor(_presentation: Node3D) -> RefCounted:
- return DecorSkin.new(theme_id)
+ return Decor.new(top_border_material, _guide)
 
 func ramp_materials() -> Dictionary:
  return {"deck":_ramp, "edge":_guide, "border":_guide, "fascia":_guide, "support":_support, "accent":_guide}

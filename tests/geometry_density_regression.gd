@@ -15,8 +15,8 @@ func check(value: bool, message: String) -> void:
 func triangles(mesh: Mesh) -> int:
  return mesh.get_faces().size() / 3
 
-func valid_flat_faces(mesh: Mesh) -> bool:
- var arrays := mesh.surface_get_arrays(0)
+func valid_flat_faces(mesh: Mesh, surface := 0) -> bool:
+ var arrays := mesh.surface_get_arrays(surface)
  var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
  var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
  var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
@@ -119,6 +119,25 @@ func _initialize() -> void:
  var twins := fleet.build_variant("twin_engines")
  check(twins.find_children("*", "MeshInstance3D", true, false).size() <= 31, "Rear detail stays within the original twin engine instance count")
  twins.free()
+ var coast := preload("res://scripts/themes/theme_registry.gd").create("emerald_coast")
+ var arch: Node3D = coast.create_decor(null).factory.call("sea_arch")
+ for part: MeshInstance3D in arch.get_children():
+  check(valid_flat_faces(part.mesh), "Both limestone and grass retain finite, flat faces")
+ arch.free()
+ var station := preload("res://scripts/themes/theme_registry.gd").create("space_colony_ark")
+ var dock: RefCounted = station.create_decor(null)
+ for size: String in ["small","medium","large","landmark"]:
+  var variants: Array = dock.variants_for({"slot_type":size,"placement_hint":"either"})
+  check(variants.size() >= (4 if size=="medium" else 3), "ARK supports the authored indices for " + size)
+  for variant: String in variants:
+   var prop: MeshInstance3D = dock.slot_model(size,variant)
+   var copy: MeshInstance3D = dock.slot_model(size,variant)
+   var valid := prop.mesh == copy.mesh and prop.mesh.get_surface_count() > 0
+   for surface in prop.mesh.get_surface_count():
+    valid = valid and valid_flat_faces(prop.mesh,surface)
+   check(valid, "Shared ARK mesh with valid flat faces on every finish: " + variant)
+   prop.free()
+   copy.free()
  presentation.free()
  print("GEOMETRY_DENSITY | flower_triangles=%d checks=%d failures=%d" % [total, checks, failures])
  quit(1 if failures else 0)

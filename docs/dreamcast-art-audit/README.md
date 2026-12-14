@@ -2,7 +2,7 @@
 
 **14 December 2026** · [17 Zone reviews](zones.md) · [9 Prototype Acts and 7 Endless layouts](acts.md) · [Scenery counts by model](assignments.csv)
 
-**Follow-up** · The first two experiments are implemented. [Compare the new art](benchmark.jpg) and see the [production notes](../THEME_IDENTITY.md#egg-fleet-and-ice-cap). The audit and model sheets below retain the original views for reference.
+**Follow-up** · All five experiments below are implemented. Compare [Egg Fleet and Ice Cap](benchmark.jpg) and [Amber Archive, Emerald Coast and Space Colony ARK](landmarks.jpg). See the [ARK prop sheet](models/orbital-docks.jpg) and [production notes](../THEME_IDENTITY.md#amber-archive-emerald-coast-and-space-colony-ark). The audit, counts and original model sheets retain the pre-polish state for reference.
 
 **Start with the back of Egg Fleet’s engines and the snow on Ice Cap.** These are small, testable edits with different payoffs. One restores the identity of a prop when seen from above and behind. The other helps the player see where to go.
 

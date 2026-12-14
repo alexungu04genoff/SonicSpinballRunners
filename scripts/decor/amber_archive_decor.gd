@@ -285,19 +285,43 @@ func _skull(parts: Dictionary) -> void:
  _rod(parts,"bone",Vector3(-0.18,0.96,0.65),Vector3(0.18,0.96,0.65),0.097,0.097)
 
 func _trunk(parts: Dictionary) -> void:
- var base := Vector3(-0.80,0.31,-0.08)
- var tip := Vector3(0.84,0.37,0.16)
- _rod(parts,"12A",base,tip,0.32,0.27,8)
- _rod(parts,"wood",Vector3(0.12,0.46,0.05),Vector3(0.45,0.98,-0.20),0.19,0.12,7)
- var outward := (tip-base).normalized()
- var disc := CylinderMesh.new()
- disc.top_radius = 0.255
- disc.bottom_radius = 0.255
- disc.height = 0.012
- disc.radial_segments = 12
- disc.rings = 0
- var facing := Basis(Quaternion(Vector3.UP,outward))
- _surface(parts,"ochre").append_from(disc,0,Transform3D(facing,tip+outward*0.008))
+ # Opposing fractures expose the mineral rings from above as well as end-on.
+ var left := Vector3(-.69,.34,-.07)
+ var right := Vector3(.74,.32,.12)
+ var ends := [PackedVector3Array(),PackedVector3Array()]
+ for i in 9:
+  var p := Vector2.from_angle(TAU*i/9.0) * (.93 if i in [2,6] else 1.0)
+  ends[0].append(Vector3(.79*p.x,p.x,p.y)*.35)
+  ends[1].append(Vector3(-.34*p.x,p.x,p.y)*.31)
+ for i in 9:
+  var j := (i+1)%9
+  var bark := _surface(parts,"red" if i in [2,6] else "wood",true)
+  var a: Vector3 = left+ends[0][i]
+  var b: Vector3 = right+ends[1][i]
+  var c: Vector3 = right+ends[1][j]
+  var d: Vector3 = left+ends[0][j]
+  _triangle(bark,a,b,c,Vector2.ZERO,Vector2.RIGHT,Vector2.ONE)
+  _triangle(bark,a,c,d,Vector2.ZERO,Vector2.ONE,Vector2.DOWN)
+ _heartwood(parts,left,ends[0])
+ ends[1].reverse()
+ _heartwood(parts,right,ends[1])
+ var fork := Vector3(.39,.91,-.14)
+ _rod(parts,"wood",Vector3(.09,.47,.02),fork,.21,.115)
+ _rod(parts,"bone",fork,fork+Vector3(.022,.035,-.01),.104,.094)
+
+func _heartwood(parts: Dictionary, center: Vector3, rim: PackedVector3Array) -> void:
+ var bands := [0.0,.26,.45,.61,.80,1.0]
+ var core := center + rim[2]*.17
+ for k in bands.size()-1:
+  var st := _surface(parts,["bone","ochre","limestone","red","wood"][k],true)
+  for i in rim.size():
+   var j := (i+1)%rim.size()
+   var a := core.lerp(center+rim[i],bands[k])
+   var b := core.lerp(center+rim[i],bands[k+1])
+   var c := core.lerp(center+rim[j],bands[k+1])
+   _triangle(st,a,b,c,Vector2.ZERO,Vector2.RIGHT,Vector2.ONE)
+   if k>0:
+    _triangle(st,a,c,core.lerp(center+rim[j],bands[k]),Vector2.ZERO,Vector2.ONE,Vector2.DOWN)
 
 func _hoist(parts: Dictionary) -> void:
  for side: int in [-1,1]:
@@ -314,7 +338,29 @@ func _hoist(parts: Dictionary) -> void:
  _cut_bone(parts,Vector3(-0.13,0.46,-0.05),Vector3(0.29,0.55,0.20),0.15)
 
 func _monolith(parts: Dictionary) -> void:
- _display(parts,"10A",2.0)
+ _rod(parts,"stone",Vector3.ZERO,Vector3.UP*.28,1.14,1.02,8)
+ _rod(parts,"limestone",Vector3.UP*.28,Vector3.UP*.39,1.04,1.04,8)
+ # Fold the two halves of one inclusion over a ridge. The reverse side
+ # shows the same insect through the shard, even at the 270 degree serve.
+ var edge := [Vector2(.86,-.22),Vector2(.49,.46),Vector2(-.21,.85),Vector2(-.64,.52),
+  Vector2(-.86,.22),Vector2(-.49,-.46),Vector2(.21,-.85),Vector2(.64,-.52)]
+ var foot := PackedVector3Array()
+ var crown := PackedVector3Array()
+ var heights := [1.73,2.27,2.01,1.83,1.78,2.32,2.14,1.86]
+ for i in edge.size():
+  var v := Vector3(edge[i].x,0,edge[i].y)
+  foot.append(Vector3(0,.39,0)+v)
+  crown.append(Vector3(.14,heights[i],-.12)+v*.84)
+ for i in edge.size():
+  var j := (i+1)%edge.size()
+  var face := i%4
+  var amber := _surface(parts,["10A","10A","resin_side","amber"][face],true)
+  var u := .94-.44*face
+  var v := u-.44
+  _triangle(amber,foot[i],foot[j],crown[j],Vector2(u,.97),Vector2(v,.97),Vector2(v,.04))
+  _triangle(amber,foot[i],crown[j],crown[i],Vector2(u,.97),Vector2(v,.04),Vector2(u,.04))
+  var cap := _surface(parts,"amber" if i%3 else "resin_side",true)
+  _triangle(cap,crown[i],crown[j],Vector3(.26,2.68,-.22),Vector2.ZERO,Vector2.RIGHT,Vector2.ONE)
  _prism(parts,Vector3(-0.78,0.08,0.23),0.66,0.15,Vector3(-0.13,0,0.03))
  _lantern(parts,Vector3(0.91,0,0.39),0.83)
 

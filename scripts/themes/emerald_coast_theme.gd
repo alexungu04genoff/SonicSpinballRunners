@@ -7,7 +7,7 @@ static var _art := {}
 var _decor: RefCounted
 var _deck: Material
 var _guard: Material
-var _rock: Material
+var _rock: StandardMaterial3D
 var _water: Material
 var _sand: Material
 var _sky: Sky
@@ -29,13 +29,14 @@ func _init() -> void:
  side_material = ShaderMaterial.new()
  side_material.shader = preload("res://scripts/themes/terrain_facade.gdshader")
  side_material.set_shader_parameter("surface_texture",texture("3A"))
- side_material.set_shader_parameter("repeat_size",Vector2(1.4,.72))
+ side_material.set_shader_parameter("repeat_size",Vector2(2.6,1.30))
  side_material.set_shader_parameter("fringe_texture",texture("4A"))
  side_material.set_shader_parameter("show_fringe",true)
  side_material.set_shader_parameter("turf_height",TablePresentation.RAIL_HEIGHT+TablePresentation.RAIL_CAP_HEIGHT)
  cliff_material = side_material.duplicate()
  cliff_material.set_shader_parameter("show_fringe",false)
  _rock = prop_finish("3A",true)
+ _rock.uv1_scale = Vector3(.50,1.0,.50)
  _sand = prop_finish("1A",true)
  _decor = Decor.new({"rock":_rock,"grass":prop_finish("5A",true),"deck":prop_finish("7A"),
   "hut":prop_finish("9B"),"frond":prop_finish("11A")})

@@ -99,26 +99,41 @@ func build_variant(id: String) -> Node3D:
  return root
 
 func sea_arch(root: Node3D) -> void:
- var bore := [Vector2(-.79,-.03),Vector2(-.64,.57),Vector2(-.48,.87),Vector2(-.25,1.16),Vector2(.15,1.22),Vector2(.53,1.03),Vector2(.67,.58),Vector2(.72,-.03)]
- var rim := [Vector2(-1.44,-.03),Vector2(-1.23,.63),Vector2(-1.08,1.43),Vector2(-.65,1.77),Vector2(.17,1.84),Vector2(.76,1.57),Vector2(1.01,.91),Vector2(1.28,-.03)]
+ # Each station carries the arch opening, outer rim and both shoreline
+ # depths. The tide has cut into opposite sides of the two feet.
+ var bore := [Vector2(-.76,-.03),Vector2(-.72,.24),Vector2(-.66,.47),Vector2(-.65,.83),
+  Vector2(-.46,1.12),Vector2(-.23,1.21),Vector2(.23,1.16),Vector2(.49,.99),
+  Vector2(.63,.77),Vector2(.66,.48),Vector2(.61,.20),Vector2(.75,-.03)]
+ var rim := [Vector2(-1.39,-.03),Vector2(-1.38,.26),Vector2(-1.18,.43),Vector2(-1.23,1.15),
+  Vector2(-.91,1.68),Vector2(-.51,1.84),Vector2(.19,1.80),Vector2(.42,1.57),
+  Vector2(1.02,1.45),Vector2(1.16,.83),Vector2(1.09,.24),Vector2(1.31,-.03)]
+ var depths := [Vector2(-.48,.46),Vector2(-.39,.45),Vector2(-.10,.40),Vector2(-.35,.53),
+  Vector2(-.47,.37),Vector2(-.37,.32),Vector2(-.38,.48),Vector2(-.46,.44),
+  Vector2(-.50,.50),Vector2(-.51,.39),Vector2(-.39,.06),Vector2(-.45,.32)]
  var stone := artist_surface()
  var turf := artist_surface()
- for i in range(bore.size()-1):
-  var rings: Array = []
-  for j in [i,i+1]:
-   var inner: Vector2 = bore[j]
-   var outer: Vector2 = rim[j]
-   var front := .42+.13*sin(j*2.3)
-   rings.append([Vector3(inner.x,inner.y,front*.86),Vector3(outer.x,outer.y-.06,front),
-    Vector3(outer.x+.06,outer.y,-.09),Vector3(outer.x+.13,outer.y-.13,-.52),
-    Vector3(inner.x+.14,inner.y-.09,-.51)])
-  var a: Array = rings[0]
-  var b: Array = rings[1]
-  for face in 5:
-   var other := (face+1)%5
-   var direction: Vector3 = [Vector3.BACK,Vector3.UP,Vector3.UP,Vector3.FORWARD,Vector3.DOWN][face]
-   var grass := face in [1,2] and i in [2,3,4]
-   quad(turf if grass else stone,a[face],a[other],b[other],b[face],direction)
+ var last: Array[Vector3] = []
+ for i in bore.size():
+  var a: Vector2 = bore[i]
+  var b: Vector2 = rim[i]
+  var bevel := b.lerp(a,.19)
+  var near_z: float = depths[i].y
+  var far_z: float = depths[i].x
+  var coast: Array[Vector3] = [
+   Vector3(a.x,a.y,near_z-.07),Vector3(bevel.x,bevel.y,near_z),
+   Vector3(b.x,b.y,near_z-.09),Vector3(b.x+.03,b.y-.04,far_z+.09),
+   Vector3(bevel.x+.06,bevel.y-.04,far_z),Vector3(a.x+.05,a.y-.04,far_z+.04)]
+  if i > 0:
+   var edge: Vector2 = b - rim[i-1]
+   var inner: Vector2 = a - bore[i-1]
+   var out := Vector3(-edge.y,edge.x,0).normalized()
+   var inside := Vector3(inner.y,-inner.x,0).normalized()
+   var normals := [Vector3.BACK,out+Vector3.BACK,out,out+Vector3.FORWARD,Vector3.FORWARD,inside]
+   for face in coast.size():
+    var next := (face+1)%coast.size()
+    var grass := i in range(5,9) and face in [1,2,3]
+    quad(turf if grass else stone,last[face],last[next],coast[next],coast[face],normals[face])
+  last = coast
  piece(root,stone.commit(),"rock")
  piece(root,turf.commit(),"grass")
 
