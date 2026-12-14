@@ -46,7 +46,13 @@ func _init(_presentation: Node3D) -> void:
  roof_material.metallic = 0.2
  Atmosphere.color(roof_material, "roof_tint", "tint")
  materials.roof_tiles = roof_material
- # Selected 13B is confined to coral clusters. Fish tails still use original coral.
+ # The painted scales catch the lantern light without adding another emitter.
+ var koi := StandardMaterial3D.new()
+ koi.vertex_color_use_as_albedo = true
+ koi.roughness = .52
+ Atmosphere.color(koi, "aquatic_tint", "tint")
+ materials.koi = koi
+ # Selected 13B is confined to coral clusters.
  for index in 2:
   var color := Color("4bbecb" if index==0 else "8972bc")
   var branch: StandardMaterial3D=materials.coral.duplicate()
@@ -68,6 +74,7 @@ func primitive(kind: String) -> Mesh:
  match kind:
   "box": result = BoxMesh.new()
   "roof": result = _roof_mesh()
+  "koi", "turning_koi": result = _koi_mesh(kind == "turning_koi")
   "shell": result = _shell_mesh()
   "orb":
    result = Density.sphere(1.0)
@@ -129,7 +136,7 @@ func piece(root: Node3D, kind: String, color: String, at: Vector3, size: Vector3
  mesh.material_override = materials[color]
  mesh.position = at
  mesh.scale = size
- if color in ["glass", "water", "paper", "fish"]: mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ if color in ["glass", "water", "paper", "fish", "koi"]: mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  root.add_child(mesh)
  return mesh
 
@@ -171,7 +178,52 @@ func _coral_branch(root: Node3D, color: String, a: Vector3, b: Vector3, width: f
  var branch := piece(root,"coral_branch",color,(a+b)*0.5,Vector3(width*0.5,a.distance_to(b),width*0.5))
  branch.quaternion = Quaternion(Vector3.UP,(b-a).normalized())
 
-func fish(root: Node3D, at: Vector3, length: float, angle: float, depth_scale := 1.0, swim := false) -> void:
+func _koi_mesh(turning: bool) -> ArrayMesh:
+ # Cross sections run from the narrow tail joint to the blunt nose.
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surface.set_smooth_group(-1)
+ var vermilion := Color("fb4926")
+ var pearl := Color("fff0ca")
+ var bend := .105 if turning else -.035
+ var rings: Array[PackedVector3Array] = []
+ for section: Vector4 in [Vector4(-.301,.04,.027,bend*.58),Vector4(-.12,.126,.091,bend*.1),
+   Vector4(.048,.165,.118,0),Vector4(.224,.138,.101,0),Vector4(.33,.077,.064,0)]:
+  var ring := PackedVector3Array()
+  for i in 6:
+   var a := TAU*i/6.0
+   ring.append(Vector3(section.x,section.y*cos(a),section.w+section.z*sin(a)))
+  rings.append(ring)
+ for i in 6:
+  var j := (i+1)%6
+  for k in rings.size()-1:
+   var paint := Color("86c7ca") if i in [2,3] else pearl
+   if k == 2 and i in [0,1,4,5]: paint = vermilion
+   surface.set_color(paint)
+   for point: Vector3 in [rings[k][i],rings[k+1][i],rings[k+1][j],
+     rings[k][i],rings[k+1][j],rings[k][j]]:
+    surface.add_vertex(point)
+  surface.set_color(pearl)
+  for point: Vector3 in [rings[0][i],rings[0][j],Vector3(-.34,0,bend*.7),
+    rings[-1][j],rings[-1][i],Vector3(.392,-.015,0)]:
+   surface.add_vertex(point)
+ # Two swept lobes leave the tail fork open, including from above.
+ for side: int in [-1,1]:
+  surface.set_color(vermilion)
+  _fin(surface,Vector3(-.28,0,bend*.54),Vector3(-.56,.183*side,bend*1.38),
+   Vector3(-.452,0,bend*1.19))
+  surface.set_color(Color("f3bb64"))
+  _fin(surface,Vector3(.114,0,.088*side),Vector3(-.075,-.065,.205*side),
+   Vector3(-.036,-.052,.083*side))
+ surface.generate_normals()
+ surface.index()
+ return surface.commit()
+
+func _fin(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+ for point: Vector3 in [a,b,c,c,b,a]:
+  surface.add_vertex(point)
+
+func fish(root: Node3D, at: Vector3, length: float, angle: float, depth_scale := 1.0, swim := false, turning := false) -> void:
  var group := Node3D.new()
  group.name = "DecorativeFish"
  root.add_child(group)
@@ -181,10 +233,9 @@ func fish(root: Node3D, at: Vector3, length: float, angle: float, depth_scale :=
  if swim:
   # Confined to the existing tank volume. Palace reliefs remain architecture.
   group.set_meta("theme_motion", {"kind":"drift", "candidate":"B", "axis":Vector3(1, 0.18, 0), "amplitude":length * 0.10, "period":11.0 + length * 1.7, "phase":angle + 0.7})
- piece(group,"orb","fish",Vector3.ZERO,Vector3(length*0.38,length*0.14,length*0.12))
- var tail := piece(group,"cone","coral",Vector3(-length*0.40,0,0),Vector3(length*0.17,length*0.24,length*0.05))
- tail.rotation.z = -PI*0.5
- piece(group,"tiny_orb","deep",Vector3(length*0.23,length*0.035,length*0.10),Vector3.ONE*length*0.025)
+ piece(group,"turning_koi" if turning else "koi","koi",Vector3.ZERO,Vector3.ONE*length)
+ for side: int in [-1,1]:
+  piece(group,"tiny_orb","deep",Vector3(.264,.024,.083*side)*length,Vector3.ONE*length*.032)
 
 func tank(root: Node3D, at: Vector3, radius: float, height: float, jelly := false) -> void:
  piece(root,"pipe","stone",at+Vector3.UP*0.06,Vector3(radius*1.1,0.12,radius*1.1))
@@ -206,7 +257,8 @@ func tank(root: Node3D, at: Vector3, radius: float, height: float, jelly := fals
     bar(root,"fish",top,top+Vector3(sin(j)*radius*0.06,-height*0.23,0),radius*0.012)
  else:
   # Two readable silhouettes replace a school of tiny flecks behind the glass.
-  for i in 2: fish(root,at+Vector3((i-0.5)*radius*0.4,0.25+height*(0.25+i*0.32),0),radius*1.12,i*PI,1.0,true)
+  fish(root,at+Vector3(.10*radius,.14+height*.36,.16*radius),radius*1.18,.32,1.0,true)
+  fish(root,at+Vector3(-.08*radius,.14+height*.72,-.10*radius),radius*1.42,PI-.51,1.0,true,true)
   coral(root,at+Vector3(-radius*0.35,0.18,0),height*0.48)
 
 func pavilion(root: Node3D, at: Vector3, width: float, height: float, depth: float) -> void:
@@ -270,8 +322,8 @@ func build_variant(variant: String) -> Node3D:
     for back: int in [-1,1]:
      bar(root,"wood",Vector3(side*0.30,0.1,back*0.17),Vector3(side*0.30,0.59,back*0.17),0.025)
    box(root,"gold",Vector3(0,0.59,0),Vector3(0.64,0.035,0.39))
-   fish(root,Vector3(-0.11,0.29,0.03),0.25,0)
-   fish(root,Vector3(0.12,0.43,-0.03),0.21,PI)
+   fish(root,Vector3(-.065,.265,.046),.36,.18,1.0,false,true)
+   fish(root,Vector3(.095,.445,-.039),.30,PI-.18)
   "tide_basin":
    box(root,"stone",Vector3(0,0.09,0),Vector3(0.65,0.18,0.46))
    box(root,"water",Vector3(0,0.185,0),Vector3(0.55,0.01,0.36))
