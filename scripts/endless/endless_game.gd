@@ -7,6 +7,7 @@ const Act = preload("res://scripts/endless/streamed_act.gd")
 const StreamPresentation = preload("res://scripts/endless/endless_presentation.gd")
 const Hub = preload("res://scripts/endless/mechanics_hub.gd")
 const Character = preload("res://experiments/visual_lab/sonic_presenter.gd")
+const RunnerCutaway = preload("res://scripts/rendering/runner_cutaway.gd")
 const RetroFilter = preload("res://scripts/retro/retro_filter.gd")
 const NativeSSAO = preload("res://scripts/atmosphere/native_ssao.gd")
 const AtmosphereFields = preload("res://scripts/atmosphere/fields.gd")
@@ -39,6 +40,7 @@ var retire_nodes: Array[Node] = []
 var active: RefCounted
 var character: Node3D
 var character_pose: Node3D
+var runner_cutaway: RunnerCutaway
 var active_sequence := 0
 var opening_act_count := 2
 var next_zone_to_plan := 0
@@ -233,6 +235,9 @@ func _build_presentation() -> void:
  character.specials = specials
  presentation.add_child(character)
  character_pose = preload("res://scripts/prototype/combo_celebration.gd").attach_character_pose(character)
+ if DisplayServer.get_name() != "headless" and RenderingServer.get_current_rendering_method() == "forward_plus":
+  runner_cutaway = RunnerCutaway.new()
+  runner_cutaway.attach(self)
 
 func _process(delta: float) -> void:
  if closing: return
@@ -515,6 +520,7 @@ func _sync_resident() -> void:
  presentation.flippers = flippers
  presentation.table_bounds = bounds
  presentation.clear_ring_pickups()
+ if runner_cutaway: runner_cutaway.sync_acts(resident)
  _apply_tuning()
 
 func _ensure_background(entry: Dictionary) -> void:

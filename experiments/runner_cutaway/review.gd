@@ -2,7 +2,7 @@ extends SceneTree
 ## Run with --screen <secondary> --script res://experiments/runner_cutaway/review.gd.
 ## Add -- --palm for the island, --capture to compare the original, smooth and dithered views.
 const Fixture = preload("res://tests/prototype_appearance_fixture.gd")
-const Cutaway = preload("res://experiments/runner_cutaway/cutaway.gd")
+const Cutaway = preload("res://scripts/rendering/runner_cutaway.gd")
 const Options = preload("res://scripts/rendering_options.gd")
 const WALL_ACT := "res://data/acts/Authored/GateDash.tres"
 const WALL_CASES := {"trick": Vector2(410, 140), "roll": Vector2(410, 140), "open": Vector2(410, 106),
@@ -13,6 +13,8 @@ var fixture := Fixture.new()
 var palm := "--palm" in OS.get_cmdline_user_args()
 var cases := PALM_CASES if palm else WALL_CASES
 var cut: Cutaway
+var enabled := true
+var candidate := false
 var dithered := true
 var pixel_size := 2
 var output := "res://test-results/runner-cutaway"
@@ -48,11 +50,14 @@ func run() -> void:
   return
  var game := fixture.game
  game.ball.serve_pending = false
- cut = Cutaway.new()
- cut.attach(game)
+ cut = game.runner_cutaway
+ if not cut:
+  push_error("The runner cutaway requires Forward+.")
+  await fixture.close()
+  quit(1)
+  return
  if "--capture" not in OS.get_cmdline_user_args():
   place(cases.trick, true)
-  update_mode()
   root.window_input.connect(on_input)
   return
  var ok := true
@@ -61,7 +66,7 @@ func run() -> void:
   var state := fixture.state()
   var original := ""
   for mode: String in MODES:
-   cut.visible = mode != "off"
+   cut.visible = mode != "off" and candidate
    cut.surface.set_shader_parameter("dither_px", MODES[mode])
    for frame in 5: await process_frame
    await RenderingServer.frame_post_draw
@@ -94,27 +99,30 @@ func place(position: Vector2, trick := false) -> void:
   pose.start_trick()
   pose.place_trick(0.15)
  cut.refresh()
+ candidate = cut.visible
+ update_mode()
 
 func update_mode() -> void:
+ cut.visible = enabled and candidate
  cut.surface.set_shader_parameter("dither_px", pixel_size if dithered else 0)
  var mode := "%d×%d" % [pixel_size, pixel_size] if dithered else "Smooth"
- root.title = ("Cutaway " + mode if cut.visible else "Original") + "    |    Space   Toggle     D   Dither / Smooth     −/+   Size     1   Trick     2   Roll     3   Open     Up/Down   Move     Esc   Close"
+ root.title = ("Cutaway " + mode if enabled else "Original") + "    |    Space   Toggle     D   Dither / Smooth     −/+   Size     1   Trick     2   Roll     3   Open     Up/Down   Move     Esc   Close"
 
 func on_input(event: InputEvent) -> void:
  if not event is InputEventKey or not event.pressed: return
  if event.echo and event.keycode not in [KEY_UP, KEY_DOWN]: return
  match event.keycode:
   KEY_SPACE:
-   cut.visible = not cut.visible
+   enabled = not enabled
    update_mode()
   KEY_D:
    dithered = not dithered
-   cut.show()
+   enabled = true
    update_mode()
   KEY_MINUS, KEY_EQUAL, KEY_PLUS:
    pixel_size = clampi(pixel_size + (-1 if event.keycode == KEY_MINUS else 1), 1, 3)
    dithered = true
-   cut.show()
+   enabled = true
    update_mode()
   KEY_1: place(cases.trick, true)
   KEY_2: place(cases.roll)

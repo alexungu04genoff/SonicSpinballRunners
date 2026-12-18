@@ -1,5 +1,11 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Runner visibility behind terrain — 2026-12-18
+
+Play Act, Prototype and Endless reveal the runner when foreground geometry hides more than half of the fixed Ball circle. Every character and pose uses that same circle. Only upper surfaces, walls, ledges and scenery fade. The opening stops at the wall’s foot. The playable floor, bumpers and rings stay solid. Visibility has no effect on collisions or scoring.
+
+The current tuning uses a circular fade out to six Ball radii. Terrain squares stay 2×2 pixels. Near the Ball, about one square in five shows terrain at 45% opacity. The squares get denser and more opaque farther out. Props on raised terrain fade down to their bases while the surface supporting them stays in place. [Review scenes and controls](../experiments/runner_cutaway/README.md)
+
 ## Shared Types and permanent Teams — 2026-12-01
 
 **Confirmed and implemented:** The ten existing characters reference one shared Type and one Team. Speed uses Sonic's Balanced movement and Target Boost; Fly uses Tails' movement and Flight; Power uses Knuckles' movement and Table Smash. Characters within a Type have identical base physics, meter rules and Special behavior. Team supplies a configurable permanent passive. Team and Buddy score bonuses independently round from the same normal award. Selection shows affiliation and passive; telemetry v6 separates contributions. Chaotix and Ancients have passive resources without adding missing characters. [Assignments, categories, lifecycle decisions, checks and balance questions](CHARACTER_TYPES_AND_TEAMS.md).

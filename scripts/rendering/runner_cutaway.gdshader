@@ -3,6 +3,9 @@ render_mode unshaded, cull_disabled, depth_draw_never, depth_test_disabled, shad
 
 uniform sampler2D scene_depth : hint_depth_texture, filter_nearest, repeat_disable;
 uniform sampler2D reveal : source_color, filter_linear, repeat_disable;
+uniform sampler2D under_decor : source_color, filter_linear, repeat_disable;
+uniform bool raised_decor;
+uniform float upper_height;
 uniform sampler2D footprint : filter_linear, repeat_disable;
 uniform vec3 map_bounds;
 uniform vec2 center;
@@ -35,16 +38,16 @@ void vertex() {
  if (coverage == 0.0) { POSITION = vec4(0.0, 0.0, 1.0, 1.0); }
 }
 
-// Terrain opacity at the center and each successive Ball radius.
-float terrain_opacity(float r) {
- if (r < 1.0) { return mix(0.20, 0.30, r); }
- if (r < 2.0) { return mix(0.30, 0.50, r - 1.0); }
- if (r < 3.0) { return mix(0.50, 0.90, r - 2.0); }
- return mix(0.90, 1.00, r - 3.0);
+// The same seven stops drive cell density and opacity from their own minima.
+const float FADE[7] = float[7](1.0, 1.0, 1.0, 2.0, 3.0, 5.0, 10.0);
+float fade_progress(float distance_fraction) {
+ float position = distance_fraction * 6.0;
+ int i = min(int(position), 5);
+ float weight = mix(FADE[i], FADE[i + 1], position - float(i));
+ return (weight - 1.0) / 9.0;
 }
 
-// Keep the radial opacity as the average, with a faint checkerboard at 50%.
-const float DITHER_STRENGTH = 0.20;
+// At 50% coverage the square cells form a checkerboard.
 const int BAYER[64] = int[64](
   0,48,12,60, 3,51,15,63,
  32,16,44,28,35,19,47,31,
@@ -67,19 +70,25 @@ void fragment() {
  }
  float d = length((sample_uv - center) / extent);
  // Forward+ uses reversed depth. Keep the floor and visible model untouched.
- if (d >= 1.0 || textureLod(scene_depth, SCREEN_UV, 0.0).r <= front_depth) { discard; }
+ float depth = textureLod(scene_depth, SCREEN_UV, 0.0).r;
+ if (d >= 1.0 || depth <= front_depth) { discard; }
  // Trace this pixel to the deck (Y = 0). Keep the footprint of solid terrain.
- vec4 ray = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, 1.0, 1.0);
- vec3 near_world = (INV_VIEW_MATRIX * vec4(ray.xyz / ray.w, 1.0)).xyz;
- vec3 direction = PROJECTION_MATRIX[3].w == 0.0 ? near_world - INV_VIEW_MATRIX[3].xyz : -INV_VIEW_MATRIX[2].xyz;
- vec2 point = near_world.xz - direction.xz * near_world.y / min(-0.00001, direction.y);
+ vec4 ray = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, depth, 1.0);
+ vec3 hit = (INV_VIEW_MATRIX * vec4(ray.xyz / ray.w, 1.0)).xyz;
+ vec3 direction = PROJECTION_MATRIX[3].w == 0.0 ? hit - INV_VIEW_MATRIX[3].xyz : -INV_VIEW_MATRIX[2].xyz;
+ vec2 point = hit.xz - direction.xz * hit.y / min(-0.00001, direction.y);
  float solid = textureLod(footprint, (point - map_bounds.xy) / map_bounds.z, 0.0).a;
  vec4 behind = textureLod(reveal, UV, 0.0);
- float fade = 1.0 - terrain_opacity(d * outer_radii);
- if (dither_px > 0) {
-  fade = mix(fade, step(threshold, fade), DITHER_STRENGTH);
+ // On the solid side of the foot keep the upper floor. Include its surface
+ // in the composite so the prop and its shadow fade together.
+ if (raised_decor && solid > 0.0 && hit.y >= upper_height - 0.001) {
+  behind = mix(behind, textureLod(under_decor, UV, 0.0), solid);
+  solid = 0.0;
  }
+ float progress = fade_progress(d);
+ float density = mix(0.20, 1.0, progress);
+ float opacity = mix(0.45, 1.0, progress);
+ float terrain_cell = dither_px > 0 ? step(threshold, density) : 1.0;
  ALBEDO = behind.rgb;
- // Fade both parts together as the Ball moves behind the wall.
- ALPHA = behind.a * coverage * (1.0 - solid) * fade;
+ ALPHA = behind.a * coverage * (1.0 - solid) * (1.0 - terrain_cell * opacity);
 }

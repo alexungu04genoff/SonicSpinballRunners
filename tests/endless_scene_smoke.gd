@@ -27,6 +27,8 @@ func run() -> void:
  var identities := [game.ball.get_instance_id(), game.tuning.get_instance_id(), game.controls.get_instance_id(), game.presentation.camera.get_instance_id()]
  check(game.library.visuals.size() == 2, "Only the opening two variants are cached at startup")
  check(game.resident.size() == 2, "Two Acts resident at startup")
+ if DisplayServer.get_name() != "headless" and RenderingServer.get_current_rendering_method() == "forward_plus":
+  check(is_instance_valid(game.runner_cutaway), "The play camera owns a runner cutaway")
  if "--no-bakes" not in OS.get_cmdline_user_args():
   check(game.library.reused_visual_nodes == game.resident[0].nodes.size() + game.resident[1].nodes.size(), "Opening Acts reuse their warmed nodes instead of instantiating visuals twice")
   check(game.library.retirement.pending_count() <= game.library.retirement.MAX_PENDING, "Retiring resource graphs remain bounded")
@@ -128,6 +130,10 @@ func run() -> void:
   check(game.library.retirement.pending_count() <= game.library.retirement.MAX_PENDING, "Resource retirement backpressure preserves its bound")
   check(game.ball.position == parked, "Camera tour never forces the physics ball through terrain")
   check(game.active_sequence == i + 1, "Checkpoint ownership advances exactly once")
+  if game.runner_cutaway:
+   var covers: Dictionary = game.runner_cutaway.covers
+   check(covers.size() == game.resident.size() and covers.has_all(game.resident), "Cutaway masks follow resident Acts")
+   check(not game.runner_cutaway.visible, "Camera tours hide the runner cutaway")
   if not seen_acts.has(game.active.plan.id): await capture("act-%02d" % game.active.plan.id)
   seen_acts[game.active.plan.id] = true
   check(game.ball.mechanics == game.hub, "Loading another Act never steals mechanics ownership")

@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Keep the Ball readable — 2026-12-18
+
+Alex picked the 2×2 blend after trying smooth transparency and a few sizes of dither. The shared play camera now looks past upper terrain and decor when more than half the Ball is hidden. It samples the same fixed circle for every pose. Keep the deck and hardware solid and stop at the wall’s foot. The [Casino Night wall and Green Hill palm review](../experiments/runner_cutaway/README.md) runs the gameplay shader. Use those shots to judge the blend.
+
 ## Types own gameplay, Teams own passives — 2026-12-01
 
 Alex confirmed the roguelite foundation. Our ten installed characters now reference shared Types and Teams. Speed really uses Sonic's profile, Fly really uses Tails', and Power really uses Knuckles'; the old per-character movement differences no longer apply to playable definitions. Type also owns Special and meter tuning. Art identity stays individual.
