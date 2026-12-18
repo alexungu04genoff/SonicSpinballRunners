@@ -1,0 +1,189 @@
+[gd_resource type="Resource" script_class="ActGeometry" format=3]
+
+[ext_resource type="Script" path="res://scripts/act_editor/act_geometry.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+format_version = 19
+library_version = 2
+title = "Kitefall Bend"
+authored_difficulty = 3
+design_thesis = "Bank left into the spring for a diagonal shot across the kite, or shoot through the spinner and catch the high dash lane. Follow the rings into the bend above the island."
+grid_size = Vector2i(12, 16)
+cell_size = 50.0
+placements = [{
+"shape_id": "composite", "base_size": Vector2i(6, 16), "anchor": Vector2i(0, 0), "quarter_turns": 0, "flip_h": false, "flip_v": false,
+"composite_version": 1, "smoothing_strength": 0.0,
+"outline": PackedVector2Array(
+0, 0, 6, 0, 6, 0.61, 5.9, 1.0, 5.61, 1.37, 5.16, 1.65, 4.35, 2.01, 3.93, 2.31, 3.66, 2.74,
+3.46, 3.47, 3.21, 3.98, 2.82, 4.42, 2.13, 4.94, 1.82, 5.33, 1.68, 5.78, 1.72, 6.17, 1.95, 6.76,
+1.94, 7.07, 1.72, 7.48, 1.18, 8.14, 0.93, 8.66, 0.89, 9.27, 1.02, 9.83, 1.31, 10.31, 2.08, 11.06,
+2.35, 11.48, 2.49, 12.02, 2.73, 12.5, 3.16, 13.02, 4.68, 14.48, 4.76, 15.03, 5, 16, 0, 16)
+}, {
+"shape_id": "composite", "base_size": Vector2i(5, 16), "anchor": Vector2i(7, 0), "quarter_turns": 0, "flip_h": false, "flip_v": false,
+"composite_version": 1, "smoothing_strength": 0.0,
+"outline": PackedVector2Array(
+1, 0, 5, 0, 5, 16, 0, 16, 0.24, 15.03, 0.32, 14.48, 1.31, 13.45, 1.62, 12.98, 1.9, 12.34, 2.01, 11.82, 1.93, 11.33,
+1.72, 10.77, 1.75, 10.42, 1.98, 10.08, 2.71, 9.42, 3.01, 8.99, 3.17, 8.51, 3.19, 8.03, 3.11, 7.6, 2.98, 7.19,
+2.38, 6.38, 2.22, 6.04, 2.2, 5.72, 2.34, 5.34, 3.05, 4.59, 3.36, 4.09, 3.51, 3.54, 3.48, 3.05, 3.27, 2.57,
+2.89, 2.16, 2.34, 1.81, 1.61, 1.5, 1.24, 1.2, 1.04, 0.87, 1, 0.52)
+}, {
+"shape_id": "composite", "base_size": Vector2i(3, 4), "anchor": Vector2i(4, 5), "quarter_turns": 0, "flip_h": false, "flip_v": false,
+"composite_version": 1, "smoothing_strength": 0.0,
+"outline": PackedVector2Array(1.81, 0.58, 2.02, 0.6, 2.68, 1.33, 2.74, 1.52, 2.65, 1.74, 1.45, 3.03, 1.27, 3.14, 1.17, 2.96, 0.99, 1.74, 1.05, 1.51, 1.63, 0.74)
+}]
+gameplay_objects = [{
+"type": "launch_tube", "object_id": "banked_plunger", "position": Vector2(523, 704), "rotation_degrees": 0.0,
+"properties": {"width": 36.0, "points": PackedVector2Array(0, 0, 0, -76, -4, -105, -16, -128, -36, -145, -75, -162, -121, -182)}
+}, {
+"type": "left_flipper", "object_id": "west_flipper", "position": Vector2(234, 724), "rotation_degrees": 18.0, "properties": {"length_multiplier": 1.5}
+}, {
+"type": "right_flipper", "object_id": "east_flipper", "position": Vector2(366, 724), "rotation_degrees": 162.0, "properties": {"length_multiplier": 1.5}
+}, {
+"type": "round_bumper", "object_id": "bowl_west", "position": Vector2(186, 584), "rotation_degrees": 0.0, "properties": {"scale": 1.92}
+}, {
+"type": "round_bumper", "object_id": "bowl_east", "position": Vector2(380, 619), "rotation_degrees": 0.0, "properties": {"scale": 1.16}
+}, {
+"type": "spinner", "object_id": "windmill", "position": Vector2(292, 482), "rotation_degrees": -12.0, "properties": {"width": 94.0, "target_ticks": 5.0, "decay": 1.5}
+}, {
+"type": "round_bumper", "object_id": "west_bank", "position": Vector2(226, 422), "rotation_degrees": 0.0, "properties": {"scale": 0.84}
+}, {
+"type": "round_bumper", "object_id": "east_bank", "position": Vector2(421, 469), "rotation_degrees": 0.0, "properties": {"scale": 1.6}
+}, {
+"type": "spring", "object_id": "pocket_spring", "position": Vector2(119, 503), "rotation_degrees": 23.0,
+"properties": {"width": 50.0, "launch_strength": 530.0, "color": "red"}
+}, {
+"type": "dash_panel", "object_id": "high_lane", "position": Vector2(381, 413), "rotation_degrees": -5.0,
+"properties": {"width": 74.0, "boost_strength": 330.0, "directional_influence": 99.0, "speed_cap": 445.0}
+}, {
+"type": "round_bumper", "object_id": "summit_west", "position": Vector2(177, 274), "rotation_degrees": 0.0, "properties": {"scale": 1.32}
+}, {
+"type": "round_bumper", "object_id": "summit_east", "position": Vector2(450, 155), "rotation_degrees": 0.0, "properties": {"scale": 2.16}
+}, {
+"type": "buzz_bomber", "object_id": "bowl_patrol", "position": Vector2(290, 569), "rotation_degrees": 9.0,
+"properties": {"scale": 1.15, "patrol_left": -65.0, "patrol_right": 65.0, "patrol_speed": 72.0}
+}, {
+"type": "buzz_bomber", "object_id": "bend_patrol", "position": Vector2(417, 338), "rotation_degrees": -15.0,
+"properties": {"scale": 1.1, "patrol_left": -38.0, "patrol_right": 38.0, "patrol_speed": 48.0, "starting_direction": "left"}
+}, {
+"type": "buzz_bomber", "object_id": "summit_patrol", "position": Vector2(322, 207), "rotation_degrees": -9.0,
+"properties": {"scale": 1.2, "patrol_left": -78.0, "patrol_right": 78.0, "patrol_speed": 82.0}
+}]
+ring_trails = [{
+"pattern_id": "west_return", "start": Vector2(254, 669), "end": Vector2(235, 613), "spacing": 30.0
+}, {
+"pattern_id": "east_return", "start": Vector2(340, 671), "end": Vector2(315, 585), "spacing": 31.0
+}, {
+"pattern_id": "west_fork", "start": Vector2(224, 535), "end": Vector2(163, 513), "spacing": 33.0
+}, {
+"pattern_id": "east_fork", "start": Vector2(292, 451), "end": Vector2(336, 417), "spacing": 28.0
+}, {
+"pattern_id": "spring_climb", "start": Vector2(142, 454), "end": Vector2(193, 352), "spacing": 39.0
+}, {
+"pattern_id": "spring_crest", "start": Vector2(281, 184), "end": Vector2(316, 134), "spacing": 31.0
+}, {
+"pattern_id": "high_lane", "start": Vector2(374, 367), "end": Vector2(360, 250), "spacing": 40.0
+}]
+decor_seed = "kitefall-bend"
+decor_slots = [{
+"slot_id": "summit_island", "slot_type": "landmark", "placement_hint": "surface", "position": Vector2(101, 57), "rotation_degrees": -18.0, "scale": 1.06, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "summit_rocks", "slot_type": "large", "placement_hint": "surface", "position": Vector2(192, 32), "rotation_degrees": -20.0, "scale": 0.96, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "summit_flowers", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(159, 65), "rotation_degrees": -16.0, "scale": 0.93, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "summit_tuft", "slot_type": "small", "placement_hint": "surface", "position": Vector2(42, 84), "rotation_degrees": 30.0, "scale": 1.08, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "west_cascade", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(63, 137), "rotation_degrees": 31.0, "scale": 1.06, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "west_daisy", "slot_type": "small", "placement_hint": "surface", "position": Vector2(78, 162), "rotation_degrees": -12.0, "scale": 1.18, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "west_bluff", "slot_type": "large", "placement_hint": "edge", "position": Vector2(116, 159), "rotation_degrees": -11.0, "scale": 0.88, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "west_bluff_stone", "slot_type": "small", "placement_hint": "surface", "position": Vector2(187, 111), "rotation_degrees": 5.0, "scale": 1.35, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "west_bend_flowers", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(251, 54), "rotation_degrees": -22.0, "scale": 1.1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "west_bend_tuft", "slot_type": "small", "placement_hint": "surface", "position": Vector2(66, 269), "rotation_degrees": -22.0, "scale": 0.95, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "west_saddle", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(82, 222), "rotation_degrees": -13.0, "scale": 1.02, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "west_bend_stones", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(59, 349), "rotation_degrees": 43.0, "scale": 1.22, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "west_bank_flower", "slot_type": "small", "placement_hint": "surface", "position": Vector2(56, 389), "rotation_degrees": -10.0, "scale": 1.03, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "west_bank_shrub", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(23, 445), "rotation_degrees": -58.0, "scale": 0.8, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "west_bowl_stone", "slot_type": "small", "placement_hint": "surface", "position": Vector2(32, 487), "rotation_degrees": 22.0, "scale": 1.36, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "west_bowl_palm", "slot_type": "large", "placement_hint": "edge", "position": Vector2(58, 556), "rotation_degrees": -12.0, "scale": 0.88, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "west_bowl_flowers", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(94, 605), "rotation_degrees": 16.0, "scale": 1.12, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "loop_tuft", "slot_type": "small", "placement_hint": "surface", "position": Vector2(59, 623), "rotation_degrees": 14.0, "scale": 1.07, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "loop_rock", "slot_type": "small", "placement_hint": "surface", "position": Vector2(113, 649), "rotation_degrees": 5.0, "scale": 1.5, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "launch_loop", "slot_type": "landmark", "placement_hint": "surface", "position": Vector2(91, 708), "rotation_degrees": 12.0, "scale": 0.98, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "apron_bush", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(180, 762), "rotation_degrees": 23.0, "scale": 1.2, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "apron_flower", "slot_type": "small", "placement_hint": "surface", "position": Vector2(144, 770), "rotation_degrees": -4.0, "scale": 1.2, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "kite_crown", "slot_type": "large", "placement_hint": "surface", "position": Vector2(292, 326), "rotation_degrees": 14.0, "scale": 0.77, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "kite_tail", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(276, 359), "rotation_degrees": -12.0, "scale": 0.9, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "kite_tip", "slot_type": "small", "placement_hint": "surface", "position": Vector2(267, 381), "rotation_degrees": -37.0, "scale": 0.62, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "east_crown", "slot_type": "large", "placement_hint": "surface", "position": Vector2(444, 31), "rotation_degrees": 17.0, "scale": 0.85, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "east_crown_tuft", "slot_type": "small", "placement_hint": "surface", "position": Vector2(490, 38), "rotation_degrees": 23.0, "scale": 1.14, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "east_crown_flowers", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(472, 76), "rotation_degrees": 26.0, "scale": 1.02, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "east_cascade", "slot_type": "large", "placement_hint": "edge", "position": Vector2(553, 98), "rotation_degrees": 14.0, "scale": 1.0, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "east_overlook", "slot_type": "small", "placement_hint": "surface", "position": Vector2(547, 162), "rotation_degrees": 4.0, "scale": 1.2, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "rope_crossing", "slot_type": "landmark", "placement_hint": "surface", "position": Vector2(546, 276), "rotation_degrees": 98.0, "scale": 0.89, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "bridge_flower", "slot_type": "small", "placement_hint": "surface", "position": Vector2(510, 264), "rotation_degrees": 8.0, "scale": 1.1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "bridge_steps", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(495, 293), "rotation_degrees": -20.0, "scale": 1.13, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "bridge_landing", "slot_type": "small", "placement_hint": "surface", "position": Vector2(505, 321), "rotation_degrees": 16.0, "scale": 0.93, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "east_bank_shrub", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(549, 386), "rotation_degrees": 25.0, "scale": 1.12, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "east_bank_flower", "slot_type": "small", "placement_hint": "surface", "position": Vector2(522, 414), "rotation_degrees": -28.0, "scale": 1.05, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "east_bank_palm", "slot_type": "large", "placement_hint": "edge", "position": Vector2(539, 472), "rotation_degrees": -12.0, "scale": 0.98, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "plunger_flowers", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(492, 508), "rotation_degrees": -16.0, "scale": 1.0, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "plunger_tuft", "slot_type": "small", "placement_hint": "surface", "position": Vector2(542, 550), "rotation_degrees": 9.0, "scale": 0.98, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "plunger_rock", "slot_type": "small", "placement_hint": "surface", "position": Vector2(566, 603), "rotation_degrees": -32.0, "scale": 1.34, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "plunger_stones", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(474, 620), "rotation_degrees": 35.0, "scale": 1.1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "plunger_daisy", "slot_type": "small", "placement_hint": "surface", "position": Vector2(467, 650), "rotation_degrees": -15.0, "scale": 1.24, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "dock_rocks", "slot_type": "large", "placement_hint": "surface", "position": Vector2(446, 724), "rotation_degrees": -12.0, "scale": 1.03, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "dock_flowers", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(404, 762), "rotation_degrees": 21.0, "scale": 1.08, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "dock_tuft", "slot_type": "small", "placement_hint": "surface", "position": Vector2(476, 769), "rotation_degrees": 8.0, "scale": 1.15, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "dock_daisy", "slot_type": "small", "placement_hint": "surface", "position": Vector2(566, 751), "rotation_degrees": 8.0, "scale": 1.24, "variant_mode": "fixed", "variant_index": 0
+}]
+entry_start_x = 5
+entry_width = 2
+exit_start_x = 6
+exit_width = 2
+score_target = 1000
+activation_y = 693.0
+spawn_position = Vector2(523, 704)
+goal_position = Vector2(350, 75)
+goal_diameter_cells = 1.6
