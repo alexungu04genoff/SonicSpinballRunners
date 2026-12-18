@@ -13,6 +13,7 @@ const PRACTICE_RECORDS := "two_zone_practice_records"
 var game: Node
 var overlay: CanvasLayer
 var overlay_root: Control
+var panel_scroll: ScrollContainer
 var state := "menu"
 var transitioning := false
 var selected_character := "sonic"
@@ -165,6 +166,7 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
  backdrop.screen = state
  overlay_root.add_child(backdrop)
  var scroll := ScrollContainer.new()
+ panel_scroll = scroll
  scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
  scroll.follow_focus = true
@@ -176,30 +178,29 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
  var card := PanelContainer.new()
  card.theme_type_variation = &"MenuCard"
  center.add_child(card)
+ var stack := VBoxContainer.new()
+ stack.add_theme_constant_override("separation", 10)
+ card.add_child(stack)
+ var header := Art.Heading.new()
+ header.add_theme_constant_override("separation", 12)
+ stack.add_child(header)
  var menu := state == "menu"
  var fit_panel := func():
   var width := scroll.get_parent_control().size.x
   if menu:
-   scroll.anchor_left = 0.5 if width >= 1200.0 else 0.0
-   scroll.offset_right = -24 if width >= 1200.0 else -12
-  card.custom_minimum_size.x = minf(550.0 if menu else 600.0, maxf(0.0, width - 48.0))
+   var left := Art.setup_left(width)
+   scroll.offset_left = maxf(0, left - 12)
+   scroll.offset_right = left + Art.SETUP_WIDTH + 12 - width if left > 0 else 0.0
+   var height := scroll.get_parent_control().size.y
+   header.visible = height >= 540 or run_configuration.single_act_test
+   stack.add_theme_constant_override("separation", 7 if height < 590 else 10)
+  card.custom_minimum_size.x = minf(Art.SETUP_WIDTH if menu else 600.0, maxf(0.0, width - 48.0))
  overlay_root.resized.connect(fit_panel)
  fit_panel.call()
- var stack := VBoxContainer.new()
- stack.add_theme_constant_override("separation", 10)
- card.add_child(stack)
- var header := HBoxContainer.new()
- header.add_theme_constant_override("separation", 12)
- stack.add_child(header)
  var emblem: Texture2D = {"paused": Art.PAUSE, "results": Art.TROPHY, "draft": Art.GIFT}.get(state, Art.FLAG)
  header.add_child(Art.icon(emblem, Vector2(49, 49)))
- var title_label := _label(header, title, 32, Color.WHITE)
- title_label.theme_type_variation = &"RaceTitle"
- var rule := ColorRect.new()
- rule.custom_minimum_size.y = 3
- rule.color = Color("ffce36")
- rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
- stack.add_child(rule)
+ var title_label := _label(header, title, 34, Color.WHITE)
+ title_label.theme_type_variation = &"RaceHeading"
  if not subtitle.is_empty(): _label(stack, subtitle, 18)
  return stack
 
@@ -223,12 +224,15 @@ func _action(parent: Node, text: String, callback: Callable, focus := false) -> 
 func _add_runner_picker(stack: VBoxContainer) -> void:
  var card := RunnerCard.instantiate()
  stack.add_child(card)
+ var fit_portrait := func(): card.set_compact(overlay_root.size.y < 590)
+ overlay_root.resized.connect(fit_portrait)
+ fit_portrait.call()
  card.show_runner(selected_character)
  var roster := HFlowContainer.new()
  roster.name = "RunnerRoster"
  roster.accessibility_name = "Choose a runner"
  roster.alignment = FlowContainer.ALIGNMENT_CENTER
- roster.add_theme_constant_override("h_separation", 5)
+ roster.add_theme_constant_override("h_separation", 4)
  roster.add_theme_constant_override("v_separation", 5)
  stack.add_child(roster)
  var group := ButtonGroup.new()
@@ -237,8 +241,9 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
   var button := Button.new()
   button.name = id
   button.theme_type_variation = &"RunnerTile"
-  button.custom_minimum_size = Vector2(44, 44)
+  button.custom_minimum_size = Vector2(50, 50)
   button.icon = Art.face(id)
+  button.expand_icon = true
   if not button.icon: button.text = definition.display_name.left(1)
   button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
   button.accessibility_name = definition.selection_label
@@ -247,13 +252,11 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
   button.button_group = group
   button.button_pressed = id == selected_character
   roster.add_child(button)
-  var mark := Art.icon(preload("res://assets/ui/runners/selected.png"), Vector2(15, 15))
+  var mark := Art.icon(preload("res://assets/ui/runners/selected.png"), Vector2(18, 18))
   button.add_child(mark)
   mark.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-  mark.offset_left = -16
-  mark.offset_top = -16
-  mark.offset_right = -1
-  mark.offset_bottom = -1
+  mark.offset_left = -18
+  mark.offset_top = -18
   mark.visible = button.button_pressed
   button.toggled.connect(mark.set_visible)
   if button.button_pressed: button.call_deferred("grab_focus")
@@ -263,19 +266,53 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
    card.show_runner(id)
    _save_settings())
 
+func _add_modes(stack: VBoxContainer) -> void:
+ var row := HBoxContainer.new()
+ row.add_theme_constant_override("separation", 10)
+ stack.add_child(row)
+ var group := ButtonGroup.new()
+ for practice: bool in [false, true]:
+  var mode := Button.new()
+  mode.name = "Practice" if practice else "Challenge"
+  mode.theme_type_variation = &"RaceChoice"
+  mode.toggle_mode = true
+  mode.button_group = group
+  mode.custom_minimum_size.y = 62
+  mode.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+  row.add_child(mode)
+  var copy := VBoxContainer.new()
+  copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  copy.alignment = BoxContainer.ALIGNMENT_CENTER
+  copy.add_theme_constant_override("separation", 0)
+  mode.add_child(copy)
+  copy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  copy.offset_bottom = -3
+  var title := _label(copy, mode.name.to_upper(), 20, Color.WHITE)
+  title.theme_type_variation = &"RaceLabel"
+  title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  var budget := _label(copy, "Unlimited Balls" if practice else "3 Balls per Act", 16, Color("c9e8ff"))
+  budget.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  mode.accessibility_name = "%s, %s" % [mode.name, budget.text]
+  mode.toggled.connect(func(active: bool):
+   title.add_theme_color_override("font_color", Color("081e52") if active else Color.WHITE)
+   budget.add_theme_color_override("font_color", Color("081e52") if active else Color("c9e8ff"))
+   if active and practice_mode != practice:
+    practice_mode = practice
+    _save_settings())
+  mode.button_pressed = practice_mode == practice
+
 func _show_menu() -> void:
  state = "menu"
  var testing: bool = run_configuration.single_act_test
  var stack := _panel("ACT TEST" if testing else "RUN SETUP", "")
  _add_runner_picker(stack)
- _label(stack, "GAME MODE", 14, Color("a8e4ff"))
- var practice := OptionButton.new()
- practice.add_item("Challenge · 3 Balls per Act")
- practice.add_item("Practice · unlimited Balls")
- practice.select(1 if practice_mode else 0)
- practice.item_selected.connect(func(index: int): practice_mode = index == 1; _save_settings())
- stack.add_child(practice)
- _label(stack, "Reach the Act target, then shoot the gold Goal Ring.", 16)
+ _add_modes(stack)
+ var goal := HBoxContainer.new()
+ goal.alignment = BoxContainer.ALIGNMENT_CENTER
+ goal.add_theme_constant_override("separation", 8)
+ stack.add_child(goal)
+ goal.add_child(Art.icon(preload("res://assets/ui/runners/ring.png"), Vector2(23, 23)))
+ _label(goal, "Hit the target score, then shoot the gold Goal Ring.", 16)
  var sound := CheckButton.new()
  sound.text = "Scoring sounds"
  sound.button_pressed = sound_enabled
@@ -296,37 +333,70 @@ func _show_menu() -> void:
   )
   stack.add_child(themes)
  start_button = _action(stack, "Play", start_run)
- start_button.theme_type_variation = "PrimaryButton"
+ start_button.theme_type_variation = &"PlayButton"
  start_button.icon = Art.PLAY
- start_button.add_theme_constant_override("icon_max_width", 28)
- start_button.add_theme_font_size_override("font_size", 24)
- start_button.custom_minimum_size.y = 54
+ start_button.custom_minimum_size.y = 58
+ var footer: HBoxContainer
  if not testing:
   setup_menu = preload("res://scripts/prototype/run_setup_menu.gd").new()
   stack.add_child(setup_menu)
-  stack.move_child(setup_menu, start_button.get_index())
   setup_menu.changed.connect(_save_settings)
   setup_menu.configure(run_configuration, available_act_paths, start_button)
   setup_menu.advanced.add_child(sound)
- else: stack.add_child(sound)
+  footer = setup_menu.footer
+  start_button.reparent(setup_menu, false)
+  setup_menu.move_child(start_button, footer.get_index())
+  setup_menu.advanced.visibility_changed.connect(_reveal_below.bind(setup_menu.advanced, footer))
+ else:
+  stack.add_child(sound)
+  footer = HBoxContainer.new()
  var graphics_parent: Node = stack if testing else setup_menu.advanced
  graphics_parent.add_child(preload("res://scripts/rendering/graphics_profile_picker.gd").new())
- var footer := HBoxContainer.new()
- stack.add_child(footer)
- _add_controls(footer, stack)
+ if testing: stack.add_child(footer)
+ footer.add_theme_constant_override("separation", 8)
+ _add_controls(footer, stack if testing else setup_menu)
+ if not testing: setup_menu.move_child(setup_menu.advanced, -1)
  var quit_button := _action(footer, "Quit", _quit)
  quit_button.theme_type_variation = &"QuietButton"
  quit_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
+func _reveal_below(section: Control, opener: Control) -> void:
+ if not section.is_visible_in_tree(): return
+ # Wait for the expanded container to lay out before scrolling its opener into view.
+ await get_tree().process_frame
+ if not is_instance_valid(section) or not section.is_visible_in_tree(): return
+ panel_scroll.scroll_vertical += maxi(0, roundi(opener.global_position.y - panel_scroll.global_position.y) - 12)
+
 func _add_controls(button_row: Container, panel: Container) -> void:
- var help := Label.new()
- help.text = "Q / E or LB / RB   ·   Flippers\nLeft / Right or left stick   ·   Steer\nX   ·   Launch (hold and release at a plunger)\nSpace or A   ·   Use charged Special\nR or Back   ·   Retry (spends a Ball in Challenge)\nEnter / Esc or Menu   ·   Pause\nC / Shift+C   ·   Next / previous camera\nF11   ·   Fullscreen"
+ var help := GridContainer.new()
+ help.columns = 2
+ help.add_theme_constant_override("h_separation", 20)
+ for binding in [
+  ["Q / E or LB / RB", "Flippers"],
+  ["Left / Right or left stick", "Steer"],
+  ["X", "Hold and release at a plunger to launch"],
+  ["Space or A", "Use a charged Special"],
+  ["R or Back", "Retry (costs a Ball in Challenge)"],
+  ["Enter / Esc or Menu", "Pause"],
+  ["C / Shift+C", "Next / previous camera"],
+  ["F11", "Fullscreen"],
+ ]:
+  _label(help, binding[0], 16, Color("ffdf47"))
+  _label(help, binding[1], 16)
  var button := _action(button_row, "Controls", func(): help.visible = not help.visible)
+ help.visibility_changed.connect(_reveal_below.bind(help, button))
  button.theme_type_variation = &"QuietButton"
  button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- help.add_theme_font_size_override("font_size", 16)
  help.hide()
  panel.add_child(help)
+
+func _add_exit_actions(stack: VBoxContainer) -> void:
+ var row := HBoxContainer.new()
+ row.add_theme_constant_override("separation", 8)
+ stack.add_child(row)
+ for button: Button in [_action(row, "Return to menu", return_to_menu), _action(row, "Quit", _quit)]:
+  button.theme_type_variation = &"QuietButton"
+  button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 func start_run() -> void:
  if state == "menu" and is_instance_valid(start_button) and start_button.disabled: return
@@ -411,8 +481,7 @@ func _show_pause() -> void:
  _add_controls(stack, stack)
  if _can_inspect_character(): _action(stack, "%s spin preview   [F8]" % game.character_id.capitalize(), _open_spin_lab)
  _action(stack, "Restart run", start_run)
- _action(stack, "Return to menu", return_to_menu)
- _action(stack, "Quit", _quit)
+ _add_exit_actions(stack)
 
 func _can_inspect_character() -> bool:
  if not is_instance_valid(game) or not game.started: return false
@@ -645,8 +714,7 @@ func _on_completed(summary: Dictionary) -> void:
  var new_run := _action(run_actions, "New run", start_run, not summary.started)
  new_run.theme_type_variation = &"PrimaryButton"
  new_run.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- _action(stack, "Return to menu", return_to_menu)
- _action(stack, "Quit", _quit)
+ _add_exit_actions(stack)
 
 func _archive_run(summary: Dictionary) -> void:
  if archive_attempted: return

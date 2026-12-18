@@ -5,9 +5,16 @@ const LINEUP = preload("res://assets/ui/runners/lineup.png")
 const MEDALLION = preload("res://assets/ui/runners/star_medallion.png")
 const CELL := 288
 const COLUMNS := 5
+var accent := Color.WHITE
+
+func set_compact(compact: bool) -> void:
+ custom_minimum_size.y = 114 if compact else 144
+ $Details/RunnerName.add_theme_font_size_override("font_size", 28 if compact else 36)
 
 func show_runner(id: String, points := -1) -> void:
  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
+ accent = definition.color
+ queue_redraw()
  var index := Art.FACE_IDS.find(id)
  if index >= 0:
   var image := AtlasTexture.new()
@@ -27,13 +34,13 @@ func show_runner(id: String, points := -1) -> void:
 
 func _draw() -> void:
  var art_width: float = $Portrait.size.x
- draw_rect(Rect2(Vector2.ZERO, size), Color("102758"))
+ draw_rect(Rect2(Vector2.ZERO, size), Color("113686"))
  var pattern_size := Vector2(size.x * 0.62, size.x * 0.62 * Art.PATTERN.get_height() / Art.PATTERN.get_width())
- draw_texture_rect(Art.PATTERN, Rect2(size - pattern_size, pattern_size), false, Color(1, 1, 1, 0.25))
+ draw_texture_rect(Art.PATTERN, Rect2(size - pattern_size, pattern_size), false, Color(1, 1, 1, 0.32))
  var top := Vector2(art_width + 20, 0)
  var bottom := Vector2(art_width - 12, size.y)
- draw_colored_polygon(PackedVector2Array([Vector2.ZERO, top, bottom, Vector2(0, size.y)]), Color("1b50ae"))
- draw_line(top, bottom, Color("398ada"), 3, true)
+ draw_colored_polygon(PackedVector2Array([Vector2.ZERO, top, bottom, Vector2(0, size.y)]), Color.from_hsv(accent.h, 0.76, 0.92))
+ draw_line(top, bottom, accent.lightened(0.35), 5, true)
  var diameter := minf(art_width, size.y) * 0.98
  var medallion_size := Vector2.ONE * diameter
  draw_texture_rect(MEDALLION, Rect2((Vector2(art_width, size.y) - medallion_size) / 2.0, medallion_size), false)

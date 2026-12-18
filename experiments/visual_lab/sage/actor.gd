@@ -28,6 +28,8 @@ var sole_height := 0.0
 var brace_bones := PackedInt32Array()
 var brace_tracks := PackedInt32Array()
 var brace_turns: Array[Quaternion] = []
+var tucked: Dictionary[int, Quaternion] = {}
+var departure: Dictionary[int, Quaternion] = {}
 var heading := 0.0
 var rig_clip := "Hover"
 var digital_skin: Array[ShaderMaterial] = []
@@ -77,12 +79,20 @@ func prepare(model_path := MODEL) -> bool:
  var mesh_to_rig := rig.global_transform.affine_inverse() * body.global_transform
  sole_height = (mesh_to_rig * body.mesh.get_aabb()).position.y
  var ready := player.get_animation(READY)
- var brace := {"Spine1": Vector3(27, 0, 0), "UpperArm_L": Vector3(-38, 0, 23), "UpperArm_R": Vector3(-38, 0, -23)}
+ var brace := {
+  "Spine1": Vector3(27, 0, 0), "Head": Vector3(-23, 0, 0),
+  "UpperArm_L": Vector3(-38, 0, 23), "UpperArm_R": Vector3(-38, 0, -23),
+ }
  for track in ready.get_track_count():
   if ready.track_get_type(track) != Animation.TYPE_ROTATION_3D: continue
   var bone := ready.track_get_path(track).get_concatenated_subnames()
-  if not brace.has(bone): continue
   var index := skeleton.find_bone(bone)
+  if Motion.TUCK.has(bone):
+   var parent := skeleton.get_bone_parent(index)
+   var axes := skeleton.get_bone_global_rest(parent).basis.orthonormalized()
+   var turn := Motion.local_rotation(axes, Motion.TUCK[bone])
+   tucked[index] = (turn * ready.rotation_track_interpolate(track, 0.0)).normalized()
+  if not brace.has(bone): continue
   brace_bones.append(index)
   brace_tracks.append(track)
   brace_turns.append(Motion.local_rotation(skeleton.get_bone_global_rest(index).basis.orthonormalized(), brace[bone]))
@@ -129,6 +139,9 @@ func play(clip: String, transition := false) -> void:
  var target := 1.0 if clip == BALL else 0.0
  morph_duration = transform_seconds * absf(target - morph_from)
  morph = transition and morph_duration > 0.00001
+ if morph:
+  for index: int in tucked:
+   departure[index] = tucked[index] if morph_from == 1.0 else skeleton.get_bone_pose_rotation(index)
  action = clip
  elapsed = 0.0
  if clip != BALL:
@@ -139,6 +152,9 @@ func play(clip: String, transition := false) -> void:
 
 func steer(side: float) -> void:
  heading = signf(side)
+
+func clip_rate() -> float:
+ return preload("res://experiments/visual_lab/runners_sonic_assets.gd").BOOST_SPEED if action == "Boost Hover" else 1.0
 
 func sample(time: float, pose_time := -1.0) -> void:
  elapsed = time
@@ -171,17 +187,31 @@ func sample(time: float, pose_time := -1.0) -> void:
   var duration := player.current_animation_length
   if duration > 0.0:
    # Hold the last sample when the user scrubs a looping clip to its endpoint.
-   var clip_time := time * preload("res://experiments/visual_lab/runners_sonic_assets.gd").BOOST_SPEED if action == "Boost Hover" else time
+   var clip_time := time * clip_rate()
    var frame := fposmod(clip_time, duration) if pose_time < 0.0 else clampf(pose_time, 0.0, duration - 0.000001)
    player.seek(frame, true)
+ if morph:
+  # A reversal starts at the last visible pose, even midway through a tuck.
+  var amount := smoothstep(0.0, morph_duration, time)
+  for index: int in tucked:
+   var goal := tucked[index] if action == BALL else skeleton.get_bone_pose_rotation(index)
+   skeleton.set_bone_pose_rotation(index, departure[index].slerp(goal, amount))
+
+func hover_lift() -> Vector3:
+ # Tie the rise to the sampled pose so scrubbing and looping use the same height.
+ var phase := player.current_animation_position / player.current_animation_length
+ return Vector3.UP * ball_radius * (0.65 + 0.10 * sin(TAU * phase))
 
 func pose_on_table(table_basis: Basis, time: float) -> void:
+ if action == BALL: return
  if rig_clip == READY:
   place_ready(table_basis, 0.0)
   return
  var lift := Vector3.ZERO
- if not rig_clip.begins_with("Victory"):
-  lift = Vector3.UP * ball_radius * (0.65 + 0.10 * sin(time * TAU / 1.6))
+ if rig_clip == "Boost Hover":
+  lift = Vector3.UP * ball_radius * 0.65
+ elif not rig_clip.begins_with("Victory"):
+  lift = hover_lift()
  var yaw := deg_to_rad(30.0) * heading if rig_clip in STEERED else 0.0
  var facing := table_basis * Basis(Vector3.UP, yaw)
  if rig_clip.begins_with("Victory"):
@@ -198,4 +228,6 @@ func place_ready(view: Basis, charge: float, center_height := -1.0) -> void:
  for i in brace_bones.size():
   var source := animation.rotation_track_interpolate(brace_tracks[i], player.current_animation_position)
   var lean := Quaternion.IDENTITY.slerp(brace_turns[i], charge)
-  skeleton.set_bone_pose_rotation(brace_bones[i], (source * lean).normalized())
+  var pose := (source * lean).normalized()
+  if morph: pose = departure[brace_bones[i]].slerp(pose, smoothstep(0.0, morph_duration, elapsed))
+  skeleton.set_bone_pose_rotation(brace_bones[i], pose)

@@ -182,7 +182,7 @@ func _toggle_playback() -> void:
 func _scrub(value: float) -> void:
  _set_playing(false)
  actor.morph = false
- seconds = value
+ seconds = value / actor.clip_rate()
  playhead = value
  _show_frame()
 
@@ -194,7 +194,7 @@ func _steer(direction: int) -> void:
 func _process(delta: float) -> void:
  if inspecting and playing:
   seconds += delta * float(RATES[speed.selected])
-  playhead = fposmod(seconds, timeline.max_value)
+  playhead = fposmod(seconds * actor.clip_rate(), timeline.max_value)
   _show_frame()
 
 func _show_frame() -> void:

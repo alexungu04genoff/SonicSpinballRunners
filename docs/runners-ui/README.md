@@ -2,7 +2,11 @@
 
 Prototype uses the original Sonic Runners title illustration, character-select renders, glossy controls, score digits and Special gauge. The title combines the two English word marks with lettering for Spinball. The shared Godot theme also styles Endless, the Act Geometry Editor and the in-game labs.
 
-Select a portrait with the pointer or move focus with the arrow keys or D-pad and confirm. A green check marks the equipped runner. The card shows the runner's type and Special, and the same type badge sits beside the in-game gauge. The gauge fills in cyan. When the runner has enough charge for a Special, the fill turns gold and the light at the end comes on. Playtest builds show only their enabled runners. Results pairs the selected runner with the final score and elapsed time.
+Select a portrait with the pointer or move focus with the arrow keys or D-pad and confirm. A white border tracks focus. Gold marks the equipped runner, game mode and Zone count. The portrait shows the runner's Type, Special and Team bonus. Playtest builds show only their enabled runners.
+
+Choose **Challenge** or **Practice**, then pick 1–7 Zones. The Act total updates beside the numbered buttons. **Customize** opens the theme, atmosphere and Act choices below the main controls. On narrow screens the menu takes priority over the title illustration.
+
+The top-left target strip turns gold when the Goal Ring opens. The Special gauge beside the Type badge fills in cyan. When the runner has enough charge for a Special, the fill turns gold and the end lamp lights up. Results pairs the selected runner with the final score and elapsed time.
 
 | Play | Between Acts | Tools |
 | --- | --- | --- |
@@ -10,7 +14,7 @@ Select a portrait with the pointer or move focus with the arrow keys or D-pad an
 | [Prototype HUD](gameplay.jpg) | [Run results](results.jpg) | [Atmosphere Lab](atmosphere-lab.jpg) |
 | [Pause](pause.jpg) | | [Endless](endless.jpg) |
 
-The [Prototype screen overview](overview.jpg) and full-size captures come from scripted Green Hill Challenges in Godot 4.7.2 with Forward+ and D3D12. Each review selects Tails, charges Flight, awards the targets for three disk-baked Acts in one Zone and enters each Goal. Results shows the score and time recorded by the game.
+The five Prototype captures show a scripted Green Hill Challenge in Godot 4.7.2 with Forward+ and Vulkan. The review selects Tails, charges Flight, awards points and enters the Goal in each of three disk-baked Acts. The [earlier overview](overview.jpg) shows the previous layout with D3D12.
 
 ## Artwork
 

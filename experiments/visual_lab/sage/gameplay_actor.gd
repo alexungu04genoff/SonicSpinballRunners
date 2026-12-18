@@ -30,7 +30,7 @@ func advance_on_ball(controller: Node, delta: float) -> void:
  var tube := ball.launch_tube as LaunchTube
  var waiting: bool = ball.serve_pending and (not is_instance_valid(tube) or tube.phase in [tube.Phase.DOCKED, tube.Phase.CHARGING])
  var clip := READY if waiting else BALL
- var lift := Vector3.UP * ball_radius * (0.65 + 0.1 * sin(elapsed * TAU / 1.6))
+ var lift := Vector3.ZERO
  var pose_at := -1.0
  if controller.motion == &"loop": victory_hold = 0.0
  if victory_hold > 0.0:
@@ -38,7 +38,6 @@ func advance_on_ball(controller: Node, delta: float) -> void:
   var progress := clampf((elapsed + delta - victory_reveal) / victory_hold, 0.0, 1.0)
   frame = VictoryTurn.basis(camera.global_basis, progress)
   pose_at = progress * player.get_animation(clip).length
-  lift = Vector3.ZERO
   if progress >= 1.0: victory_hold = 0.0
  else:
   match controller.motion:
@@ -59,9 +58,10 @@ func advance_on_ball(controller: Node, delta: float) -> void:
     lift = frame.y * (HEIGHT * 0.5 - ball_radius * 0.6)
  if not animated: clip = BALL
  if action != clip: play(clip, true)
+ sample(elapsed + delta, pose_at)
+ if clip in ["Flight", "Ring Dash"]: lift = hover_lift()
  # Keep the outgoing skeleton in its last orientation while it dissolves into the moving ball.
  if rig and clip != BALL: rig.transform = Transform3D(frame, lift - frame.y * HEIGHT * 0.5)
- sample(elapsed + delta, pose_at)
  if clip == READY:
   if is_instance_valid(tube):
    var aim: Vector2 = tube.global_transform.basis_xform(LaunchTube.Path.tangent(tube.path, 0.0))

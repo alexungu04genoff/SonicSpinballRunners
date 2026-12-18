@@ -15,6 +15,14 @@ func settle(session: Control) -> void:
  while session.setup_menu.checking and Time.get_ticks_msec() < deadline: await process_frame
  check(not session.setup_menu.checking, "Bake validation completes")
 
+func confirm_choice(button: Button) -> void:
+ button.grab_focus()
+ for pressed: bool in [true, false]:
+  var confirm := InputEventJoypadButton.new()
+  confirm.button_index = JOY_BUTTON_A
+  confirm.pressed = pressed
+  root.push_input(confirm, true)
+
 func run() -> void:
  var session := Session.new()
  session.settings_path = "user://prototype-setup-regression.cfg"
@@ -33,16 +41,18 @@ func run() -> void:
   check(shows_runner and card.get_node("Details/Ability/Name").text == definition.type_action.label(),
    "Roster portrait selects %s and shows the right ability" % definition.display_name)
  var tails: Button = roster.get_node("tails")
- tails.grab_focus()
- for pressed: bool in [true, false]:
-  var confirm := InputEventJoypadButton.new()
-  confirm.button_index = JOY_BUTTON_A
-  confirm.pressed = pressed
-  root.push_input(confirm, true)
+ confirm_choice(tails)
  check(session.selected_character == "tails" and tails.button_pressed, "Controller confirm activates the focused runner")
  var saved_runner: String = session.selected_character
  var default_themes := ["green_hill", "casino_night", "ice_cap", "rooftop_run", "aquarium_park"]
  check(not session.start_button.disabled and session.run_configuration.zone_count == 2 and session.run_configuration.selected_theme_ids == default_themes and session.run_configuration.selected_act_paths == session.available_act_paths, "Fresh menu defaults and valid bakes enable Start")
+ var challenge: Button = session.overlay_root.find_child("Challenge", true, false)
+ var practice: Button = session.overlay_root.find_child("Practice", true, false)
+ check(challenge.button_pressed and not practice.button_pressed and setup.zones.value == 2, "Fresh menu marks Challenge and two Zones")
+ confirm_choice(practice)
+ check(session.practice_mode and practice.button_pressed and not challenge.button_pressed, "Controller confirm switches to Practice")
+ confirm_choice(setup.zones.get_child(6))
+ check(setup.zones.value == 7 and session.run_configuration.zone_count == 7 and setup.run_length.text == "21 Acts", "The seventh numbered choice sets a 21-Act run")
  check(setup.theme_checks.keys() == Session.Run.RunPlan.Configuration.Profile.theme_ids() and setup.act_checks.keys() == session.available_act_paths, "Menu discovers the production catalogue")
  setup.bake_errors.erase("green_hill:" + str(session.available_act_paths[0]))
  setup._changed()
@@ -84,6 +94,7 @@ func run() -> void:
  root.add_child(session)
  await settle(session)
  check(session.run_configuration.snapshot() == expected, "Actual session reload restores setup")
+ check(session.practice_mode and session.overlay_root.find_child("Practice", true, false).button_pressed and session.setup_menu.zones.value == 7, "Reload marks the saved mode and length")
  check(session.selected_character == saved_runner and session.overlay_root.find_child("RunnerRoster", true, false).get_node(saved_runner).button_pressed, "Reload restores the selected runner and its marked tile")
  var reset: Button
  for button: Node in session.setup_menu.find_children("*", "Button", true, false):
@@ -91,6 +102,7 @@ func run() -> void:
  reset.pressed.emit()
  await settle(session)
  check(session.run_configuration.zone_count == 2 and session.run_configuration.selected_theme_ids == default_themes and session.run_configuration.selected_act_paths == session.available_act_paths, "Reset restores defaults")
+ check(session.setup_menu.zones.value == 2 and session.setup_menu.run_length.text == "6 Acts", "Reset restores the highlighted Zone count and Act total")
  check(not session.setup_menu.reason.visible, "Successful validation clears the status")
  session.setup_menu.zones.value = 3
  check(not session.setup_menu.checking and not session.start_button.disabled and "9 Acts" in session.setup_menu.run_length.text, "Changing length reuses the validated pool immediately")

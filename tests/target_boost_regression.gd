@@ -166,7 +166,9 @@ func review_character(id: String, session: Node) -> void:
  for i in 230:
   if specials.homing_remaining <= 0.0: break
   await frames(1)
- check(game.score == before + 500 and pose.motion == &"" and game.character.rolling_mesh.visible, id + " curls on physical contact and cashes out once")
+ var team_bonus := specials.definition.team.score_bonus("bumper", 500)
+ check(game.scorecraft.last_award.normal_total == 500 and game.scorecraft.last_award.team_bonus == team_bonus, id + " earns one normal Boost award plus its Team bonus")
+ check(game.score == before + 500 + team_bonus and pose.motion == &"" and game.character.rolling_mesh.visible, id + " curls on physical contact and cashes out once")
  game.ball.teleport_to(target.position + Vector2(160, -80))
  await frames(4)
  game.special_meter = specials.definition.meter_capacity
