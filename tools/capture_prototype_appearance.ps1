@@ -9,7 +9,8 @@ param(
     [string]$CameraTarget = '',
     [double]$CameraZoom = 0,
     [ValidateSet('off', 'production')]
-    [string]$Retro = 'off'
+    [string]$Retro = 'off',
+    [string]$SceneryTarget = ''
 )
 $ErrorActionPreference = 'Stop'
 if ($Screen -lt 0) { throw 'Pass -Screen with the verified non-primary Godot display index.' }
@@ -78,6 +79,7 @@ if (-not $SkipBake) {
 $selection = @('--retro=' + $Retro)
 if ($Themes.Count) { $selection += '--themes=' + ($Themes -join ',') }
 if ($CameraTarget) { $selection += '--camera-target=' + $CameraTarget }
+if ($SceneryTarget) { $selection += '--scenery-target=' + $SceneryTarget }
 if ($CameraZoom -ne 0) { $selection += '--camera-zoom=' + $CameraZoom.ToString([Globalization.CultureInfo]::InvariantCulture) }
 Invoke-Godot 'capture' ($common + @('--screen', [string]$Screen, '--rendering-method', 'forward_plus', '--rendering-driver', 'vulkan', '--script', 'res://tests/prototype_appearance_capture.gd', '--', '--seed=18', ('"--act={0}"' -f $ActPath), ('"--output={0}"' -f $output)) + $selection)
 $after = Source-Hashes

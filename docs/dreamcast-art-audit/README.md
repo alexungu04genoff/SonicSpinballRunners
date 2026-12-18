@@ -2,7 +2,7 @@
 
 **14 December 2026** · [17 Zone reviews](zones.md) · [9 Prototype Acts and 7 Endless layouts](acts.md) · [Scenery counts by model](assignments.csv)
 
-The [model pass](models.md) lists 63 scenery variants across all 17 Zones and the shared pinball hardware. The original images and counts below remain the baseline.
+The [model pass](models.md) lists 63 scenery variants across all 17 Zones and the shared pinball hardware. The [December 18 follow-up](scenery.md) covers the backgrounds, additional models, landmark sizes and motion. The original images and counts below remain the baseline.
 
 **Follow-up** · All five experiments below are implemented. Compare [Egg Fleet and Ice Cap](benchmark.jpg) and [Amber Archive, Emerald Coast and Space Colony ARK](landmarks.jpg). See the [ARK prop sheet](models/orbital-docks.jpg) and [production notes](../THEME_IDENTITY.md#amber-archive-emerald-coast-and-space-colony-ark). The audit, counts and original model sheets retain the pre-polish state for reference.
 

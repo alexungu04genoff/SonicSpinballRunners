@@ -1,5 +1,9 @@
 # Theme identity: one imaginary SEGA game
 
+## Scenery at the gameplay camera
+
+The [17-Zone comparison](dreamcast-art-audit/scenery.md) pairs a serve at zoom 1.3 with a wider view at 0.6. Use the first to judge the Ball, rings and rail contrast. Use the second to spot repeated rooflines, gaps between islands and scenery crowding the edge. The earlier counts and captures below describe their respective milestones. Egg Fleet now separates the six moving blades from the stationary engine sleeve on foreground models.
+
 ## Egg Fleet and Ice Cap
 
 These are the first two changes from the [December art audit](dreamcast-art-audit/README.md). Judge the model from above and behind, and the floor with the rings, Ball and HUD visible. The comparison crops use the same review Act, Default lighting, zoom 1.3 and production Retro. The insets show the engines in isolation.

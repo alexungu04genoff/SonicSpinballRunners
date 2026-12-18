@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## What sits beyond the rails — 2026-12-18
+
+The [scenery review](dreamcast-art-audit/scenery.md) pairs the serve with a wider look across all 17 Zones. Those tiny panels drifting over Earth belong to the ARK background. Bro also found that the landmark check ran out of names at Egg Fleet. It now covers 51 fixed landmarks and all three placement hints. The newer sets use their own little supporting props to fill the shared slot, so a change of Zone keeps the anchor and span. Look for the specimen markers beside the ribs and the yarn basket by the mill.
+
+The five original motion comparisons still have their own roster. Emerald Coast, Egg Fleet and the ARK use the same Zone clock for scenery. Keep a moving part under its own pivot when batching. The hull, pier and pole should stay still. Rebuild both local bake pools after pulling these changes.
+
 ## Model details at play height — 2026-12-14
 
 The [model inventory](dreamcast-art-audit/models.md) covers 63 named scenery variants across the 17 Zones, including models that share parts. The ice bridge finally has a flat span of its own. Look for loose yarn, a book on the garden bench and a crank on the brass valve. The hardware pass keeps the rubber outlines and moving parents intact. The four pairs of marks at a free serve disappear on launch. Tube starts use their own dock. The goal clasps follow the existing lock state. No new gameplay captures for this pass.

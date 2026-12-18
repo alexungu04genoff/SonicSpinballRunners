@@ -2,7 +2,7 @@
 
 When asking what the current game looks like, use **Prototype**. Visual Lab and Atmosphere Lab are source/authoring tools. Their screenshots do not validate the baked game, even when they use shared theme definitions. Endless is the separate streaming/presentation stress test.
 
-## Canonical eight-theme comparison
+## Canonical comparison
 
 The latest [theme identity pass](THEME_IDENTITY.md) uses this fixture and provides [full-resolution matched comparisons](theme-identity/README.md). The snapshot below is the earlier [geometric density baseline](GEOMETRIC_DENSITY.md); its before/after and 64/24/16 loop comparisons also use this fixture.
 
@@ -10,19 +10,22 @@ The latest [theme identity pass](THEME_IDENTITY.md) uses this fixture and provid
 
 [Capture receipts](production-appearance/manifest.json) — 2026-11-04, current working-tree art, Godot 4.7.2, Forward+/Vulkan on RTX 4060. This snapshot includes uncommitted selected artwork; rerun the command below to inspect newer source.
 
-Run from the repository on Windows:
+Run from the repository on Windows. Set `-Screen` to the verified non-primary Godot display index. This example assumes display 0 is secondary.
 
 ```powershell
-./tools/capture_prototype_appearance.ps1
+./tools/capture_prototype_appearance.ps1 -Screen 0 -Retro production -CameraZoom 1.3 -SceneryTarget '590,480'
 ```
 
-This runs the supported `scenes/act_baker.tscn -- --act=...` workflow for **First Try Smooth Decor**, across all eight registered themes, then opens the actual `scenes/prototype_run.tscn` session for each theme. Each session contains one Act, uses the normal disk-only `template_library.gd`, and retains the real Goal, character, HUD, composited backgrounds, atmosphere and camera. `single_act_use_bakes` is a run-local verification option; ordinary editor Play continues to rebuild source art in memory. Normal multi-Act runs are unchanged.
+This runs the supported `scenes/act_baker.tscn -- --act=...` workflow for **First Try Smooth Decor** across all 17 registered themes, then opens the actual `scenes/prototype_run.tscn` session for each theme. Each session contains one Act, uses the normal disk-only `template_library.gd`, and retains the real Goal, character, HUD, composited backgrounds, atmosphere and camera. `single_act_use_bakes` is a run-local verification option. Ordinary editor Play continues to rebuild source art in memory. Normal multi-Act runs are unchanged.
 
-The fixture uses the same served Sonic Ball, zero score, locked Goal, seed 18, spawn framing, 1440 × 1000 window, normal Prototype camera settings, no retro filter, and each theme's published Default atmosphere. It holds game/shader time, hides the nonrepresentative startup FPS counter, and suppresses the pause-menu observer while capturing the play HUD. It does not select user-local Lab drafts. Atmosphere variants, other camera positions and motion still deserve their own production captures when relevant.
+The [December review](dreamcast-art-audit/scenery.md) uses the explicit Retro and camera options above. The optional `-SceneryTarget` records a second frame at zoom 0.6 in `scenery/` using the same paused session. Its `scenery_view` manifest entry records the target, image and matched state. Omitting that option keeps the single-view workflow.
+
+The fixture uses the same served Sonic Ball, zero score, locked Goal, seed 18, 1440 × 1000 window and each theme's published Default atmosphere. Without camera or Retro options it uses the standard spawn framing and leaves the Retro filter off. It holds game time, hides the startup FPS counter and suppresses the pause-menu observer while capturing the play HUD. It does not select user-local Lab drafts. Atmosphere variants, other camera positions and motion still deserve their own production captures when relevant.
 
 Output goes into a **new** timestamped `test-results/prototype-appearance/` directory:
 
-- `eight-themes.png`: labeled comparison sheet, assembled from the eight full-size PNGs without changing their colors.
+- `eight-themes.png` keeps the historical filename and shows all selected themes.
+- `scenery/<theme_id>.png` contains the optional wide view.
 - `<theme_id>.png`: full-size Prototype screenshots.
 - `manifest.json`: scene/library authority, exact Act state/camera, atmosphere values, renderer/device, source/pipeline/scenery fingerprints, disk bake paths and hashes, disk hits and zero fallback builds.
 - `current_texture_matches` in each receipt: source PNG hashes and decoded RGBA pixel matches against textures referenced by the **loaded runtime Act bake**. Selected/approved art directories take precedence over older generated texture sets when present.

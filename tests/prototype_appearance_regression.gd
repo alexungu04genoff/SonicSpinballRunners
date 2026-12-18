@@ -18,12 +18,16 @@ func run() -> void:
  root.size = Vector2i(1440, 1000)
  var act := Fixture.DEFAULT_ACT
  var manifest: Dictionary = {}
+ var capture_dir := ""
+ var verify_scenery := false
  var themes: Array = Fixture.Registry.IDS.duplicate()
  for argument: String in OS.get_cmdline_user_args():
   if argument.begins_with("--themes="): themes = Array(argument.trim_prefix("--themes=").split(","))
+  if argument.begins_with("--scenery-target="): verify_scenery = true
  for argument: String in OS.get_cmdline_user_args():
   if argument.begins_with("--act="): act = argument.trim_prefix("--act=")
   if argument.begins_with("--verify-manifest="):
+   capture_dir = argument.trim_prefix("--verify-manifest=").get_base_dir()
    var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(argument.trim_prefix("--verify-manifest=")))
    if not parsed is Dictionary or not parsed.get("complete", false) or parsed.get("captures", []).size() != themes.size():
     check(false, "Incomplete capture manifest")
@@ -55,6 +59,7 @@ func run() -> void:
  check(not await rejected.open(self, stale_path, "green_hill", stale_path.get_base_dir()) and rejected.session == null and rejected.error.contains("stale"), "Stale disk input fails before starting a session or falling back to source construction")
  await rejected.close()
  var expected := {}
+ var expected_wide := {}
  for theme: String in themes:
   var fixture := Fixture.new()
   if not await fixture.open(self, act, theme, "res://test-results/prototype-appearance-regression"):
@@ -69,6 +74,16 @@ func run() -> void:
   if not manifest.is_empty():
    check(manifest.has(theme), "Manifest includes " + theme)
    if manifest.has(theme):
+    if verify_scenery:
+     var view: Dictionary = manifest[theme].get("scenery_view", {})
+     var wide: Dictionary = view.get("state", {})
+     var path := "scenery/" + theme + ".png"
+     check(view.get("image") == path and FileAccess.file_exists(capture_dir.path_join(path)), "Scenery frame exists: " + theme)
+     if expected_wide.is_empty(): expected_wide = wide
+     check(wide == expected_wide and is_equal_approx(wide.get("camera_settings", {}).get("zoom", 0.0), .6), "Matched wide camera: " + theme)
+     for key: String in state:
+      if not key.begins_with("camera_"):
+       check(wide.get(key) == JSON.parse_string(JSON.stringify(state[key])), "Matched scenery state: " + theme + " / " + key)
     for key: String in ["source_sha256", "pipeline_fingerprint", "scenery_fingerprint", "act_bake_sha256", "theme_bake_sha256", "atmosphere", "retro_mode", "retro_effects", "retro_settings_sha256"]:
      # JSON stores Color/Vector values as strings and numeric values as floats.
      var serialized: Variant = JSON.parse_string(JSON.stringify(fixture.receipt[key]))

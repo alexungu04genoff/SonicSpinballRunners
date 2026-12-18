@@ -4,7 +4,7 @@
 
 The December model pass covers all 17 Zone sets. The table names 63 scenery variants that use changed geometry. A shared part counts once per named variant that uses it. For example, the new antenna appears on its own, on the bridge tower and on the command platform. A repeated prop on the same board counts only once. The count excludes background assemblies and pinball hardware.
 
-The original model sheets predate this work. This is a source inventory. Gameplay appearance, motion and performance still need review.
+The original model sheets predate this work. This is a source inventory. The [next pass](scenery.md) includes gameplay views and further work on the models and their surroundings.
 
 ## Scenery
 
