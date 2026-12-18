@@ -4,7 +4,16 @@ const Bake = preload("res://scripts/endless/geometry_bake.gd")
 const Plan = preload("res://scripts/endless/endless_plan.gd")
 const Document = preload("res://scripts/act_editor/act_geometry.gd")
 const SELECTED_TAGS := {"ice_cap": "ice_selected",
- "aquarium_park": "aquarium_selected"}
+ "aquarium_park": "aquarium_selected",
+ "chaos_island": "preserve_baked_relief",
+ "crazy_gadget": "preserve_baked_normal"}
+# The later Zones author normal maps alongside their own surface textures.
+# Crisis City uses the Aquarium mapping shader without its theme-specific tag.
+const MAPPED_SHADERS := {
+ "chaos_island": preload("res://scripts/themes/chaos_island_surface.gdshader"),
+ "crazy_gadget": preload("res://scripts/themes/crazy_gadget_surface.gdshader"),
+ "crisis_city": preload("res://scripts/themes/aquarium_selected.gdshader")
+}
 var checks := 0
 var failures := 0
 var variants := 0
@@ -24,7 +33,8 @@ func run() -> void:
   paths = preload("res://scripts/prototype/run_plan.gd").source_paths()
  check(not paths.is_empty(), "The selected pool contains authored Acts")
  for theme: String in Plan.Registry.IDS:
-  var expected_detail := "selected_relief" if SELECTED_TAGS.has(theme) else "flat"
+  var expects_relief := SELECTED_TAGS.has(theme) or MAPPED_SHADERS.has(theme)
+  var expected_detail := "selected_relief" if expects_relief else "flat"
   var fingerprint := Bake.pipeline_hash(theme)
   var background: Resource = load(Bake.theme_path(theme))
   check(background is Bake and background.matches_pipeline(theme, fingerprint), "Fresh shared theme: " + theme)
@@ -36,17 +46,28 @@ func run() -> void:
     var selected_tag := ""
     for tag: String in SELECTED_TAGS.values():
      if material.get_meta(tag, false): selected_tag = tag
-    if not selected_tag.is_empty():
+    # Atmosphere injects hue, trim and face controls into the saved source.
+    # Check its original shader identity and the surviving normal calculation.
+    var source: String = material.shader.get_meta("atmosphere_source_path", material.shader.resource_path)
+    var city_surface: bool = theme == "crisis_city" and source == MAPPED_SHADERS.crisis_city.resource_path
+    if not selected_tag.is_empty() or city_surface:
      selected_count += 1
      check(selected_tag == SELECTED_TAGS.get(theme, ""), "Selected relief belongs to its own theme: " + theme)
-     check(material.shader.code.contains("rooftop_normal.gdshaderinc"), "Approved selected shader retains structural relief: " + theme)
-     check(material.get_shader_parameter("relief_normal") is Texture2D, "Approved selected normal texture survives baking: " + theme)
+     var normal: Variant = material.get_shader_parameter("relief_normal")
+     check(normal is Texture2D, "Approved selected normal texture survives baking: " + theme)
+     if MAPPED_SHADERS.has(theme):
+      check(source == MAPPED_SHADERS[theme].resource_path, "Approved mapping shader survives baking: " + theme)
+      var mapping := "NORMAL=mapped_normal(relief_normal" if city_surface else '#include "res://scripts/themes/rooftop_normal.gdshaderinc"'
+      check(material.shader.code.contains(mapping), "Structural normal mapping remains active: " + theme)
+      check(normal is Texture2D and normal.resource_path.begins_with("res://assets/textures/" + theme + "/") and normal.resource_path.ends_with("_normal.png"), "Normal map belongs to this Zone: " + theme)
+     else:
+      check(material.shader.code.contains("rooftop_normal.gdshaderinc"), "Approved selected shader retains structural relief: " + theme)
      continue
     check(not material.shader.code.contains("rooftop_normal.gdshaderinc") and not material.shader.code.contains("NORMAL=normalize(NORMAL-gradient)"), "Saved shader omits recognized relief: " + theme)
     check(material.get_shader_parameter("relief_normal") == null, "Saved shader omits normal texture: " + theme)
    elif material is BaseMaterial3D:
     check(not material.normal_enabled and not material.heightmap_enabled, "Saved standard material has no relief: " + theme)
-  if SELECTED_TAGS.has(theme): check(selected_count > 0, "Published theme includes its approved selected materials: " + theme)
+  if expects_relief: check(selected_count > 0, "Published theme includes its approved selected materials: " + theme)
   for path: String in paths:
    var document: Resource = Document.load_document(path).document
    var baked: Resource = load(Bake.path_for(path, theme))
