@@ -11,7 +11,7 @@ var motion: RefCounted
 var _motion_frame := -1
 
 func configure(game: Node, entry: Dictionary, library: Node) -> void:
- if entry.theme in preload("res://scripts/theme_motion/registry.gd").IDS:
+ if entry.theme in preload("res://scripts/theme_motion/registry.gd").SCENERY_IDS:
   motion = preload("res://scripts/theme_motion/controller.gd").new()
   motion.configure(entry.theme, int(entry.get("zone", 0)))
  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

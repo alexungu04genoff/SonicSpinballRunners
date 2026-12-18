@@ -2,6 +2,9 @@ extends RefCounted
 ## One promotion decision per theme. Diagnostic selection never writes preferences.
 const IDS := preload("res://scripts/themes/theme_roster.gd").DEFAULT_IDS
 const THEMES := IDS
+# Keep the five-way comparison roster separate from the additional scenery
+# that uses only the native motion clock.
+const SCENERY_IDS := IDS + ["emerald_coast", "egg_fleet", "space_colony_ark"]
 const PRODUCTION := {"green_hill":"C", "casino_night":"B", "ice_cap":"C", "rooftop_run":"C", "aquarium_park":"C"}
 const TIERS := ["NATIVE", "STATIC", "SIGNATURE", "FULL"]
 const SYSTEMS := {
@@ -37,8 +40,8 @@ static func primary(theme: String, candidate: String, system: String) -> bool:
 
 static func binding_error(value: Variant) -> String:
  if not value is Dictionary: return "Theme Motion binding must be a dictionary."
- if value.get("kind", "") not in ["rotate", "drift", "signal"]: return "Unknown Theme Motion binding kind."
- if value.get("candidate", "") not in ["A", "B"]: return "Theme Motion binding needs candidate A or B."
+ if value.get("kind", "") not in ["rotate", "drift", "signal", "sway"]: return "Unknown Theme Motion binding kind."
+ if value.get("candidate", "") not in ["A", "B", "C"]: return "Theme Motion binding needs candidate A, B or C."
  var period: Variant = value.get("period", 0.0)
  var amplitude: Variant = value.get("amplitude", 0.0)
  var phase: Variant = value.get("phase", 0.0)

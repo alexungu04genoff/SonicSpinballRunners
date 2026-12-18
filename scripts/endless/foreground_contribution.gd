@@ -66,7 +66,7 @@ func _collect(node: Node) -> void:
   var spec: Variant = node.get_meta("theme_motion")
   if not preload("res://scripts/theme_motion/registry.gd").binding_error(spec).is_empty():
    supported = false
-  elif spec.kind == "rotate":
+  elif spec.kind in ["rotate", "sway"]:
    _motion(node)
   elif spec.kind == "drift":
    var translation: Vector3 = spec.axis.normalized() * absf(float(spec.amplitude))
