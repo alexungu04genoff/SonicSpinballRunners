@@ -1,0 +1,145 @@
+[gd_resource type="Resource" script_class="ActGeometry" format=3]
+
+[ext_resource type="Script" path="res://scripts/act_editor/act_geometry.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+format_version = 19
+library_version = 2
+title = "Latchkey Rise"
+authored_difficulty = 3
+design_thesis = "Thread both blue switches to open the summit lock. The gate stays open. After five seconds, light the pair again for another bonus or bank off the side courts on the way back up."
+grid_size = Vector2i(10, 11)
+cell_size = 50.0
+placements = [{
+"shape_id": "composite", "base_size": Vector2i(4, 11), "anchor": Vector2i(0, 0), "quarter_turns": 0, "flip_h": false, "flip_v": false,
+"composite_version": 1, "smoothing_strength": 0.0,
+"outline": PackedVector2Array(
+0, 0, 4, 0, 4, 0.52, 3.44, 0.92, 2.8, 1.02, 2.42, 1.5, 2.6, 2.02, 3.52, 2.58, 3.74, 2.9, 3.58, 3.28,
+1.84, 3.8, 1.14, 4.44, 0.96, 5.4, 1.32, 6.04, 2.14, 6.52, 2.24, 6.94, 2.12, 7.58, 2.52, 8.28, 3.68, 9.48, 3.76, 10.14,
+4, 11, 0, 11)
+}, {
+"shape_id": "composite", "base_size": Vector2i(4, 11), "anchor": Vector2i(6, 0), "quarter_turns": 0, "flip_h": false, "flip_v": false,
+"composite_version": 1, "smoothing_strength": 0.0,
+"outline": PackedVector2Array(
+4, 0, 4, 11, 0, 11, 0.24, 10.14, 0.32, 9.48, 1.48, 8.16, 1.78, 7.36, 1.5, 6.94, 1.2, 6.3, 1.48, 5.68,
+2.18, 4.98, 2.24, 4.44, 1.66, 3.64, 0.7, 3.36, 0.24, 2.9, 0.44, 2.6, 1.3, 2.04, 1.5, 1.52, 1.14, 1.1, 0.56, 0.94,
+0, 0.48, 0, 0)
+}]
+gameplay_objects = [{
+"type": "launch_tube", "object_id": "shooter", "position": Vector2(435, 456), "rotation_degrees": 0,
+"properties": {"width": 32, "max_speed": 412, "points": PackedVector2Array(0, 0, 0, -83, -26, -106, -98, -109, -156, -99, -184, -106, -186, -130)}
+}, {
+"type": "left_flipper", "object_id": "left_paddle", "position": Vector2(184, 474), "rotation_degrees": 18, "properties": {"length_multiplier": 1.5}
+}, {
+"type": "right_flipper", "object_id": "right_paddle", "position": Vector2(316, 474), "rotation_degrees": 162, "properties": {"length_multiplier": 1.5}
+}, {
+"type": "round_bumper", "object_id": "drum", "position": Vector2(166, 355), "rotation_degrees": 0, "properties": {"scale": 1.63}
+}, {
+"type": "round_bumper", "object_id": "hammer", "position": Vector2(317, 391), "rotation_degrees": 0, "properties": {"scale": 1.12}
+}, {
+"type": "round_bumper", "object_id": "west_gear", "position": Vector2(105, 244), "rotation_degrees": 0, "properties": {"scale": 1.96}
+}, {
+"type": "round_bumper", "object_id": "east_gear", "position": Vector2(338, 249), "rotation_degrees": 0, "properties": {"scale": 1.3}
+}, {
+"type": "round_bumper", "object_id": "catch", "position": Vector2(190, 193), "rotation_degrees": 0, "properties": {"scale": 0.82}
+}, {
+"type": "switch_target", "object_id": "lower_key", "position": Vector2(248, 280), "rotation_degrees": 0,
+"properties": {"scale": 1.04, "color": "blue", "score_reward": 100}
+}, {
+"type": "switch_target", "object_id": "upper_key", "position": Vector2(249, 209), "rotation_degrees": 0,
+"properties": {"scale": 1.1, "color": "blue", "score_reward": 100}
+}, {
+"type": "one_way_gate", "object_id": "shutter", "position": Vector2(250, 145), "rotation_degrees": 180, "properties": {"width": 126, "initial_state": "closed"}
+}, {
+"type": "buzz_bomber", "object_id": "bridge_watch", "position": Vector2(244, 374), "rotation_degrees": -14,
+"properties": {"scale": 1.1, "patrol_left": -35, "patrol_right": 35, "patrol_speed": 39, "starting_direction": "right"}
+}, {
+"type": "buzz_bomber", "object_id": "gear_watch", "position": Vector2(164, 297), "rotation_degrees": 13,
+"properties": {"scale": 1.24, "patrol_left": -35, "patrol_right": 35, "patrol_speed": 68, "starting_direction": "left"}
+}]
+switch_banks = [{"bank_id": "twin_keys", "members": ["lower_key","upper_key"], "gates": ["shutter"], "label": "Open the summit lock", "completion_bonus": 500, "reset_delay": 5}]
+ring_trails = [{
+"pattern_id": "blue_glow", "kind": "ellipse", "start": Vector2(66, 205), "end": Vector2(144, 283), "spacing": 36, "fill": false, "rotation_degrees": 0.0
+}, {
+"pattern_id": "turn", "start": Vector2(285, 328), "end": Vector2(339, 299), "spacing": 30.65
+}, {
+"pattern_id": "exit", "start": Vector2(249, 176), "end": Vector2(250, 116), "spacing": 30.01
+}, {
+"pattern_id": "catch_lane", "start": Vector2(208, 438), "end": Vector2(213, 396), "spacing": 21.15
+}, {
+"pattern_id": "right_feed", "start": Vector2(278, 443), "end": Vector2(284, 401), "spacing": 21.22
+}, {
+"pattern_id": "upper_right", "start": Vector2(296, 191), "end": Vector2(337, 211), "spacing": 22.81
+}]
+decor_seed = "latchkey-rise"
+decor_slots = [{
+"slot_id": "gatehouse", "slot_type": "landmark", "placement_hint": "surface", "position": Vector2(63, 104), "rotation_degrees": 66, "scale": 0.83, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "lock_tower", "slot_type": "landmark", "placement_hint": "surface", "position": Vector2(425, 81), "rotation_degrees": -14, "scale": 1.12, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "lever", "slot_type": "landmark", "placement_hint": "surface", "position": Vector2(66, 459), "rotation_degrees": 55, "scale": 0.84, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "crown", "slot_type": "large", "placement_hint": "surface", "position": Vector2(137, 27), "rotation_degrees": 4, "scale": 0.74, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "west_wing", "slot_type": "large", "placement_hint": "edge", "position": Vector2(63, 357), "rotation_degrees": 14, "scale": 0.72, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "east_wing", "slot_type": "large", "placement_hint": "edge", "position": Vector2(444, 282), "rotation_degrees": 13, "scale": 0.75, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "plinth", "slot_type": "large", "placement_hint": "surface", "position": Vector2(365, 478), "rotation_degrees": -12, "scale": 0.91, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "path", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(126, 157), "rotation_degrees": 23, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "keyhole", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(161, 141), "rotation_degrees": 2, "scale": 0.8, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "low", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(28, 292), "rotation_degrees": 42, "scale": 0.84, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "tail", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(137, 497), "rotation_degrees": 32, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "bay", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(348, 121), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "cove", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(405, 154), "rotation_degrees": 35, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "screw", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(465, 202), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "coil", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(392, 317), "rotation_degrees": 0, "scale": 0.9, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "side", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(377, 432), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "fern", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(338, 520), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "clock", "slot_type": "small", "placement_hint": "surface", "position": Vector2(23, 37), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "first", "slot_type": "small", "placement_hint": "surface", "position": Vector2(83, 33), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "brass", "slot_type": "small", "placement_hint": "surface", "position": Vector2(39, 189), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "turn", "slot_type": "small", "placement_hint": "surface", "position": Vector2(26, 251), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "low_tip", "slot_type": "small", "placement_hint": "surface", "position": Vector2(98, 394), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "heel", "slot_type": "small", "placement_hint": "surface", "position": Vector2(67, 524), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "roof", "slot_type": "small", "placement_hint": "surface", "position": Vector2(337, 27), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "top", "slot_type": "small", "placement_hint": "surface", "position": Vector2(396, 38), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "right", "slot_type": "small", "placement_hint": "surface", "position": Vector2(361, 151), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "bush", "slot_type": "small", "placement_hint": "surface", "position": Vector2(466, 152), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "rim", "slot_type": "small", "placement_hint": "surface", "position": Vector2(470, 318), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "last", "slot_type": "small", "placement_hint": "surface", "position": Vector2(463, 407), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "bottom", "slot_type": "small", "placement_hint": "surface", "position": Vector2(444, 524), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}]
+entry_start_x = 4
+entry_width = 2
+exit_start_x = 4
+exit_width = 2
+score_target = 1000
+activation_y = 444.0
+spawn_position = Vector2(435, 456)
+goal_position = Vector2(250, 59)
+goal_diameter_cells = 1.56

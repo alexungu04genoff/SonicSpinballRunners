@@ -1,0 +1,162 @@
+[gd_resource type="Resource" script_class="ActGeometry" format=3]
+
+[ext_resource type="Script" path="res://scripts/act_editor/act_geometry.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+format_version = 19
+library_version = 2
+title = "Parallax Pier"
+authored_difficulty = 3
+design_thesis = "Cross the tilting spinner and dive through the far portal to reappear above the pier. The small portal on the lower return sends misses back to the spinner."
+grid_size = Vector2i(12, 13)
+cell_size = 50.0
+placements = [{
+"shape_id": "composite", "base_size": Vector2i(6, 13), "anchor": Vector2i(0, 0), "quarter_turns": 0, "flip_h": false, "flip_v": false,
+"composite_version": 1, "smoothing_strength": 0.0,
+"outline": PackedVector2Array(
+0, 0, 3, 0, 3, 0.96, 2.8, 1.5, 1.86, 2.5, 1.56, 3.16, 1.74, 3.72, 2.34, 4.36, 3.24, 4.86, 4.32, 5.3,
+4.78, 5.72, 4.46, 6.62, 2.92, 7.3, 2.28, 8.1, 2.6, 8.58, 3.28, 9.06, 4, 9.62, 4.62, 10.22, 4.94, 10.7, 5.68, 11.48,
+5.76, 12.14, 6, 13, 0, 13)
+}, {
+"shape_id": "composite", "base_size": Vector2i(7, 13), "anchor": Vector2i(5, 0), "quarter_turns": 0, "flip_h": false, "flip_v": false,
+"composite_version": 1, "smoothing_strength": 0.0,
+"outline": PackedVector2Array(
+7, 0, 7, 13, 3, 13, 3.24, 12.14, 3.32, 11.48, 3.96, 10.76, 4.32, 9.58, 4.56, 8.9, 5.34, 8.04, 5.6, 7.24,
+5.38, 6.44, 4.8, 5.86, 3.02, 5.44, 2.46, 5.04, 2.42, 4.5, 3.06, 3.86, 3.92, 3.36, 4.04, 2.72, 3.56, 2.1, 2.64, 1.64,
+0.86, 1.52, 0.24, 1.2, 0, 0.66, 0, 0)
+}]
+gameplay_objects = [{
+"type": "launch_tube", "object_id": "shooter", "position": Vector2(81, 552), "rotation_degrees": 0,
+"properties": {"width": 36, "max_speed": 435, "points": PackedVector2Array(0, 0, 0, -60, 12, -107, 64, -145, 121, -168, 171, -185)}
+}, {
+"type": "left_flipper", "object_id": "left_paddle", "position": Vector2(284, 574), "rotation_degrees": 18, "properties": {"length_multiplier": 1.5}
+}, {
+"type": "right_flipper", "object_id": "right_paddle", "position": Vector2(416, 574), "rotation_degrees": 162, "properties": {"length_multiplier": 1.5}
+}, {
+"type": "round_bumper", "object_id": "bell", "position": Vector2(253, 448), "rotation_degrees": 0, "properties": {"scale": 1.9}
+}, {
+"type": "round_bumper", "object_id": "buoy", "position": Vector2(419, 477), "rotation_degrees": 0, "properties": {"scale": 1.14}
+}, {
+"type": "round_bumper", "object_id": "crossbar", "position": Vector2(335, 278), "rotation_degrees": 0, "properties": {"scale": 1.43}
+}, {
+"type": "round_bumper", "object_id": "lookout", "position": Vector2(322, 141), "rotation_degrees": 0, "properties": {"scale": 1.77}
+}, {
+"type": "round_bumper", "object_id": "foam", "position": Vector2(111, 147), "rotation_degrees": 0, "properties": {"scale": 0.96}
+}, {
+"type": "round_bumper", "object_id": "jetty", "position": Vector2(139, 195), "rotation_degrees": 0, "properties": {"scale": 0.89}
+}, {
+"type": "spinner", "object_id": "turnstile", "position": Vector2(318, 348), "rotation_degrees": 64,
+"properties": {"width": 85, "target_ticks": 5, "decay": 1.55, "completion_bonus": 360}
+}, {
+"type": "teleporter", "object_id": "crossing", "position": Vector2(436, 326), "rotation_degrees": 0,
+"properties": {"radius": 33, "exit_x": -227, "exit_y": -127, "exit_angle": -4}
+}, {
+"type": "teleporter", "object_id": "ferry", "position": Vector2(387, 421), "rotation_degrees": 0,
+"properties": {"radius": 19, "exit_x": -85, "exit_y": -13, "exit_angle": 22}
+}, {
+"type": "buzz_bomber", "object_id": "arc_watch", "position": Vector2(326, 458), "rotation_degrees": 3,
+"properties": {"scale": 1.1, "patrol_left": -33, "patrol_right": 33, "patrol_speed": 48, "starting_direction": "right"}
+}, {
+"type": "buzz_bomber", "object_id": "harbor_watch", "position": Vector2(317, 199), "rotation_degrees": -19,
+"properties": {"scale": 1.24, "patrol_left": -47, "patrol_right": 47, "patrol_speed": 65, "starting_direction": "left"}
+}, {
+"type": "buzz_bomber", "object_id": "quay_watch", "position": Vector2(474, 397), "rotation_degrees": 0,
+"properties": {"scale": 1.1, "patrol_left": -29, "patrol_right": 29, "patrol_speed": 60, "starting_direction": "right"}
+}]
+ring_trails = [{
+"pattern_id": "pilot", "start": Vector2(335, 539), "end": Vector2(325, 481), "spacing": 29.43
+}, {
+"pattern_id": "bridge", "start": Vector2(361, 338), "end": Vector2(391, 332), "spacing": 30.6
+}, {
+"pattern_id": "crown", "kind": "ellipse", "start": Vector2(286, 105), "end": Vector2(358, 177), "spacing": 33, "fill": false, "rotation_degrees": 0.0
+}, {
+"pattern_id": "finish", "start": Vector2(210, 164), "end": Vector2(203, 119), "spacing": 22.78
+}, {
+"pattern_id": "bend", "start": Vector2(247, 369), "end": Vector2(285, 358), "spacing": 19.79
+}, {
+"pattern_id": "eddy", "start": Vector2(295, 243), "end": Vector2(263, 280), "spacing": 24.46
+}]
+decor_seed = "parallax-pier"
+decor_slots = [{
+"slot_id": "breakwater", "slot_type": "landmark", "placement_hint": "surface", "position": Vector2(95, 287), "rotation_degrees": 13, "scale": 0.95, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "lantern", "slot_type": "landmark", "placement_hint": "surface", "position": Vector2(522, 164), "rotation_degrees": 82, "scale": 1.04, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "cove", "slot_type": "landmark", "placement_hint": "surface", "position": Vector2(527, 551), "rotation_degrees": -4, "scale": 1.06, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "headland", "slot_type": "large", "placement_hint": "edge", "position": Vector2(78, 52), "rotation_degrees": 12, "scale": 0.87, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "high_point", "slot_type": "large", "placement_hint": "surface", "position": Vector2(328, 43), "rotation_degrees": 9, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "spire", "slot_type": "large", "placement_hint": "surface", "position": Vector2(470, 241), "rotation_degrees": 24, "scale": 0.95, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "arm", "slot_type": "large", "placement_hint": "surface", "position": Vector2(194, 293), "rotation_degrees": -12, "scale": 0.74, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "home", "slot_type": "large", "placement_hint": "edge", "position": Vector2(181, 562), "rotation_degrees": -15, "scale": 1.02, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "flowers", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(89, 109), "rotation_degrees": 25, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "edge", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(42, 161), "rotation_degrees": 14, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "pocket", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(84, 225), "rotation_degrees": 27, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "quay", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(123, 327), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "cliff", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(49, 378), "rotation_degrees": 18, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "shrub", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(132, 498), "rotation_degrees": 18, "scale": 0.84, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "low", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(236, 611), "rotation_degrees": 30, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "high", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(446, 61), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "tide", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(451, 193), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "foam", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(537, 269), "rotation_degrees": 30, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "steps", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(566, 379), "rotation_degrees": -35, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "pebbles", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(512, 461), "rotation_degrees": 23, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "frond", "slot_type": "medium", "placement_hint": "surface", "position": Vector2(455, 589), "rotation_degrees": -12, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "sea", "slot_type": "small", "placement_hint": "surface", "position": Vector2(35, 46), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "fern", "slot_type": "small", "placement_hint": "surface", "position": Vector2(50, 200), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "flower", "slot_type": "small", "placement_hint": "surface", "position": Vector2(200, 324), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "rim", "slot_type": "small", "placement_hint": "surface", "position": Vector2(73, 412), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "post", "slot_type": "small", "placement_hint": "surface", "position": Vector2(148, 477), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "hedge", "slot_type": "small", "placement_hint": "surface", "position": Vector2(140, 600), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "rocks", "slot_type": "small", "placement_hint": "surface", "position": Vector2(120, 537), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "end", "slot_type": "small", "placement_hint": "surface", "position": Vector2(394, 49), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "hill", "slot_type": "small", "placement_hint": "surface", "position": Vector2(468, 109), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "wick", "slot_type": "small", "placement_hint": "surface", "position": Vector2(396, 244), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "point", "slot_type": "small", "placement_hint": "surface", "position": Vector2(487, 210), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "light", "slot_type": "small", "placement_hint": "surface", "position": Vector2(543, 321), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}, {
+"slot_id": "lower", "slot_type": "small", "placement_hint": "surface", "position": Vector2(549, 429), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 2
+}, {
+"slot_id": "apron", "slot_type": "small", "placement_hint": "surface", "position": Vector2(518, 605), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 0
+}, {
+"slot_id": "tip", "slot_type": "small", "placement_hint": "surface", "position": Vector2(471, 519), "rotation_degrees": 0, "scale": 1, "variant_mode": "fixed", "variant_index": 1
+}]
+entry_start_x = 6
+entry_width = 2
+exit_start_x = 3
+exit_width = 2
+score_target = 1000
+activation_y = 540.0
+spawn_position = Vector2(81, 552)
+goal_position = Vector2(200, 70)
+goal_diameter_cells = 1.56
