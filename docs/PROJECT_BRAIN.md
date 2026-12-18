@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Nine more Acts after Kitefall Bend — 2026-12-18
+
+The [19-Act Prototype pool](GAME_DESIGN.md#authored-act-rotation--2026-12-18) now has enough distinct tables for the first six full Zones. Alex wanted small steering taps and long holds to work on the same layout. Keep the medium flippers and leave the drain open. On Parallax Pier the low portal feeds the spinner from below so it cannot shoot straight back into itself. On Latchkey Rise the gate stays open and players can light the two switches again for points after five seconds.
+
+At 1,000 points Bro cleared all nine with Sonic using left taps, right taps, held left and held right. Start at full charge, then try 78% for held left on Picket Pass and 80% for held right on Windmill Weave. Tails cleared both tap directions too, with 82% for right taps on Bell Tower Drop. Still worth playing by hand for flipper timing and visibility through the loops.
+
 ## Keep the Ball readable — 2026-12-18
 
 Alex picked the 2×2 blend after trying smooth transparency and a few sizes of dither. The shared play camera now looks past upper terrain and decor when more than half the Ball is hidden. It samples the same fixed circle for every pose. Keep the deck and hardware solid and stop at the wall’s foot. The [Casino Night wall and Green Hill palm review](../experiments/runner_cutaway/README.md) runs the gameplay shader. Use those shots to judge the blend.

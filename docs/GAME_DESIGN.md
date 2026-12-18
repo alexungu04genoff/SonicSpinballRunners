@@ -1,5 +1,23 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Authored Act rotation — 2026-12-18
+
+Kitefall Bend and nine more editable Acts bring the [Prototype pool](../data/acts/Authored/) to 19. Each of the nine pairs two featured mechanics with a launch tube, two starting bumpers, varied upper bumpers, medium flippers and an open drain. Three landmarks anchor each layout. Short ring lines guide the main shots, with occasional halos around a bumper. The existing seeded course planner determines the order.
+
+| Act | Main shot | Rings | Enemies | Tested 11,000-point route |
+| --- | --- | ---: | ---: | --- |
+| Corkscrew Quay | Enter the loop or recover on the west dash panel | 21 | 2 | Tap right, 73% launch |
+| Parallax Pier | Spin the turnstile and cross the pier by portal | 21 | 3 | Tap left, full launch |
+| Latchkey Rise | Light both switches to open the summit gate | 22 | 2 | Tap left, 88% launch |
+| Ribbon Viaduct | Ride the elevated rail or spring up the outside | 20 | 3 | Tap right, full launch |
+| Moonpool Orbit | Skim the magnet and dash across the crescent | 20 | 3 | Tap right, full launch |
+| Bell Tower Drop | Drop through a score chute and catch the return portal | 21 | 3 | Tap right, full launch |
+| Picket Pass | Break through the drop targets or take the spring bypass | 20 | 3 | Tap left, full launch |
+| Windmill Weave | Thread the lanes between moving bumpers | 20 | 2 | Tap left, full launch |
+| Switchyard Spiral | Take the east portal into the tilted loop | 20 | 3 | Tap left, full launch |
+
+These are successful automated single-Act runs with Sonic in Green Hill, seed 18, three Balls, flipper inputs and no Buddies or Specials. The test applied the Act 21 target in isolation. Each tap lasted 8 of every 144 free-play ticks at 120 Hz. A clear required touching the unlocked Goal. Charge, flipper timing and human difficulty remain tuning questions.
+
 ## Runner visibility behind terrain — 2026-12-18
 
 Play Act, Prototype and Endless reveal the runner when foreground geometry hides more than half of the fixed Ball circle. Every character and pose uses that same circle. Only upper surfaces, walls, ledges and scenery fade. The opening stops at the wall’s foot. The playable floor, bumpers and rings stay solid. Visibility has no effect on collisions or scoring.
