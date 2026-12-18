@@ -43,7 +43,8 @@ float terrain_opacity(float r) {
  return mix(0.90, 1.00, r - 3.0);
 }
 
-// Ordered dithering produces a checkerboard at 50% coverage.
+// Keep the radial opacity as the average, with a faint checkerboard at 50%.
+const float DITHER_STRENGTH = 0.20;
 const int BAYER[64] = int[64](
   0,48,12,60, 3,51,15,63,
  32,16,44,28,35,19,47,31,
@@ -74,7 +75,11 @@ void fragment() {
  vec2 point = near_world.xz - direction.xz * near_world.y / min(-0.00001, direction.y);
  float solid = textureLod(footprint, (point - map_bounds.xy) / map_bounds.z, 0.0).a;
  vec4 behind = textureLod(reveal, UV, 0.0);
- float amount = behind.a * coverage * (1.0 - solid) * (1.0 - terrain_opacity(d * outer_radii));
+ float fade = 1.0 - terrain_opacity(d * outer_radii);
+ if (dither_px > 0) {
+  fade = mix(fade, step(threshold, fade), DITHER_STRENGTH);
+ }
  ALBEDO = behind.rgb;
- ALPHA = dither_px > 0 ? step(threshold, amount) : amount;
+ // Fade both parts together as the Ball moves behind the wall.
+ ALPHA = behind.a * coverage * (1.0 - solid) * fade;
 }

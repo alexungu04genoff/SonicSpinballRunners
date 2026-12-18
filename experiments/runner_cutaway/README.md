@@ -28,9 +28,10 @@ inspection. The activation checks apply to the two reference setups.
 
 - The same 32 depth samples cover the projected Ball for every pose. The reveal
   starts above 50% obstruction and reaches full strength at 80%.
-- At full strength the terrain retains 20%, 30%, 50%, 90% and 100% opacity
-  at zero through four Ball radii. Each interval is linear. The dither approximates
-  these values with an 8×8 Bayer matrix. At 50% the result is a checkerboard.
+- At full strength the terrain averages 20%, 30%, 50%, 90% and 100% opacity
+  at zero through four Ball radii. Each interval is linear. The default blend
+  combines 80% of this fade with 20% ordered dithering from an 8×8 Bayer
+  matrix. Near the center, the two cell opacities approach 16% and 36%.
 - Upper terrain and scenery fade down to the authored wall footprint. The
   playable deck, rings and bumpers remain in the revealed view.
 
