@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Authored slot art in cell units. The same kit supplies larger, off-course architecture.
 const Atmosphere := preload("res://scripts/themes/theme_atmosphere.gd")
 const SIZES := {
@@ -273,6 +274,16 @@ func trestle(root: Node3D, x: float, h: float) -> void:
   beam(root,"concrete",Vector3(x,h-.33,s*.06),Vector3(x,h,s*.32),.20,.14)
  box(root,"steel",Vector3(x,h,0),Vector3(.38,.09,.65))
 
+func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type != "landmark": return super.slot_model(slot_type, variant)
+ var prop := build_variant(variant)
+ if variant == "ruined_transit_rotunda": return prop
+ if variant == "severed_expressway": return Setting.mount(prop, 1.0, materials.char)
+ var block := Setting.mount(prop, 1.0, materials.spall)
+ Setting.place(block, build_variant("folded_streetlight"), 1.12, Vector3(-1.17,.096,-.12))
+ Setting.place(block, build_variant("barrier_end"), 1.4, Vector3(1.11,.096,.07))
+ return block
+
 func build_variant(id: String) -> Node3D:
  var root := Node3D.new()
  root.name = id.to_pascal_case()
@@ -285,6 +296,8 @@ func build_variant(id: String) -> Node3D:
     box(h,"rebar",Vector3(0,0,s*.055),Vector3(.38,.12,.028))
    box(h,"steel",Vector3.ZERO,Vector3(.38,.027,.11))
    piece(root,"broken","spall",Vector3(.07,0,.03),Vector3(.22,.13,.20))
+   beam(root,"rebar",Vector3(.07,.08,.05),Vector3(.13,.21,.076),.02,.022)
+   beam(root,"rebar",Vector3(.13,.21,.076),Vector3(.18,.229,.069),.02,.022)
   "barrier_end":
    var end := piece(root,"barrier","concrete",Vector3(-.029,0,0),Vector3(.18,.22,.322))
    end.rotation.y = PI*.5
@@ -298,6 +311,9 @@ func build_variant(id: String) -> Node3D:
    beam(root,"steel",Vector3(-.11,.58,0),Vector3(.20,.69,0),.032,.04)
    piece(root,"hood","char",Vector3(.20,.64,0),Vector3(.20,.063,.10))
    box(root,"ivory",Vector3(.20,.631,0),Vector3(.15,.021,.077))
+   box(root,"char",Vector3(-.11,.58,0),Vector3(.085,.069,.083)).rotation.z = .34
+   beam(root,"rebar",Vector3(-.1,.56,0),Vector3(.05,.46,.017),.016,.016)
+   beam(root,"rebar",Vector3(.05,.46,.017),Vector3(.176,.64,.02),.016,.016)
   "signal_mast":
    beam(root,"steel",Vector3.ZERO,Vector3(.09,.65,0),.055,.052)
    box(root,"char",Vector3(.08,.47,.02),Vector3(.17,.37,.11)).rotation.z = -.15
@@ -311,6 +327,9 @@ func build_variant(id: String) -> Node3D:
    piece(root,"drum","signal",Vector3(.05,.24,0),Vector3(.21,.36,.21))
    piece(root,"hood","signal",Vector3(.05,.407,0),Vector3(.24,.085,.23))
    box(root,"steel",Vector3(.05,.295,0),Vector3(.33,.096,.11))
+   for side: int in [-1,1]:
+    piece(root,"drum","signal",Vector3(.05+side*.158,.295,0),Vector3(.14,.053,.14)).rotation.z = PI*.5
+   box(root,"steel",Vector3(.05,.493,0),Vector3(.078,.039,.078))
   "crushed_car_door":
    var door := group(root,Vector3(-.02,.06,0))
    door.rotation = Vector3(-.33,.2,-.18)

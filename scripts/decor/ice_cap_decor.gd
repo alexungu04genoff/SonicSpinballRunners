@@ -165,9 +165,11 @@ func build_variant(variant: String) -> Node3D:
   "crystal_shards":
    for i in 3: crystal(root, Vector3((i - 1) * 0.11, 0, (i % 2) * 0.05), 0.22 + (i % 2) * 0.18, 0.065, (1 - i) * 0.25)
   "snow_cairn":
-   for i in 2:
-    piece(root, "sphere", "rock", Vector3(i * 0.12 - 0.05, 0.10, 0), Vector3(0.14, 0.12 + i * 0.035, 0.14))
-    piece(root, "sphere", "snow", Vector3(i * 0.12 - 0.05, 0.20 + i * 0.03, 0), Vector3(0.13, 0.035, 0.13))
+   for i in 3:
+    var radius := .185-i*.041
+    var offset := Vector3(.012*i,.051+i*.086,.014*sin(i*4.0))
+    piece(root,"facet","rock",offset,Vector3(radius,.104,radius*.79)).rotation.y = i*.86
+   piece(root,"sphere","snow",Vector3(.038,.264,.006),Vector3(.104,.04,.083))
   "frost_grass":
    for blade: Vector4 in [Vector4(-.067,-.02,.18,.52),Vector4(-.038,.036,.29,.26),Vector4(.022,-.042,.34,-.16),Vector4(.064,.018,.23,-.52),Vector4(0,.052,.15,-.31)]:
     var reed := piece(root, "reed", "frost_grass", Vector3(blade.x,0,blade.y), Vector3(.034,blade.z,.02))
@@ -176,6 +178,7 @@ func build_variant(variant: String) -> Node3D:
   "ice_fan":
    for i in 5: crystal(root, Vector3((i - 2) * 0.09, 0, abs(i - 2) * 0.015), 0.62 - abs(i - 2) * 0.12, 0.085, (2 - i) * 0.22)
   "trail_fence":
+   bar(root,"trunk",Vector3(-.255,.165,-.04),Vector3(.26,.32,-.04),.035)
    for side: int in [-1, 1]:
     box(root, "trunk", Vector3(side * 0.28, 0.21, 0), Vector3(0.07, 0.42, 0.08))
     box(root, "snow", Vector3(side * 0.28, 0.43, 0), Vector3(0.11, 0.045, 0.12))

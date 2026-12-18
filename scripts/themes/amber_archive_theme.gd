@@ -113,15 +113,18 @@ func build_background(p: Node3D) -> void:
   var west := _decor.bank_x(-1,z)
   var east := _decor.bank_x(1,z + 3.2)
   if phase in [0,2]:
-   _place(root,"rib_corridor",Vector3(west - 1.75,Quarry.BENCH,z),1.35,0.12)
-   _place(root,"archive_hall",Vector3(east + 4.65,Quarry.RIM,z + 3.2),1.42,-1.06)
+   var by_bridge := phase == 2
+   _place(root,"rib_corridor",Vector3(west - 1.75,Quarry.BENCH,z),1.10 if by_bridge else 1.35,-.18 if by_bridge else .12)
+   _place(root,"archive_hall",Vector3(east + 4.65,Quarry.RIM,z + 3.2),1.52 if by_bridge else 1.22,-1.06)
   else:
    _place(root,"quarry_hoist",Vector3(west - 1.12,Quarry.BENCH,z),1.20,-0.23)
    _place(root,"specimen_crate",Vector3(west - 2.45,Quarry.BENCH,z + 1.3),1.11,0.32)
    var exhibit := "amber_monolith" if phase == 1 else "fossil_skull"
    _place(root,exhibit,Vector3(east + 1.65,Quarry.BENCH,z + 3.2),1.24,-0.50)
   _place(root,"sapphire_cluster",Vector3(west - 4.55,Quarry.RIM,z - 2.6),1.55 + 0.27*phase,0.77*i)
-  _place(root,"cycad_bed",Vector3(east + 1.45,Quarry.BENCH,z - 0.9),1.33,0.55*i)
+  _place(root,"cycad_bed",Vector3(east + 1.45,Quarry.BENCH,z - 0.9),1.15+.16*phase,0.55*i)
+  if phase == 3:
+   _place(root,"cycad_bed",Vector3(east + .98,Quarry.BENCH,z - 2.44),.84,-.45)
   if phase == 2:
    var crossing := z + 4.65
    var left := _decor.bank_x(-1,crossing) - 0.42

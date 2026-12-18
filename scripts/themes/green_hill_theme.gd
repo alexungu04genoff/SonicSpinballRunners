@@ -284,9 +284,14 @@ func _palm(p: Node3D, base: Vector3, side: int, size: float, target: Node3D = nu
   var piece = p.mesh_node(stem, bark if step % 2 == 0 else bark_light, (previous + tip) * 0.5, palm)
   piece.quaternion = Quaternion(Vector3.UP, (tip - previous).normalized())
   previous = tip
+ var crown := Node3D.new()
+ crown.name = "PalmCrown"
+ crown.position = tip
+ crown.set_meta("theme_motion", {"kind":"sway", "candidate":"C", "axis":Vector3.BACK, "amplitude":.064, "period":5.4+size, "phase":base.x*.81+base.z*1.35+side})
+ palm.add_child(crown)
  for leaf: int in 8:
   var angle = float(leaf) * TAU / 8.0 + 0.16 + .078*sin(leaf*2.1)
-  _palm_frond(p, tip, angle, 1.10 + float(leaf % 3) * 0.09, leaf % 2 == 0, palm)
+  _palm_frond(p, Vector3.ZERO, angle, 1.10 + float(leaf % 3) * 0.09, leaf % 2 == 0, crown)
  var coconut = material(Color("704425"))
  for offset: Vector3 in [Vector3(-0.11, -0.07, 0), Vector3(0.10, -0.09, 0.06), Vector3(0, -0.12, -0.10)]:
   p.mesh_node(Density.sphere(0.11, Density.Family.TINY), coconut, tip + offset, palm)
@@ -404,18 +409,18 @@ func build_background(p: Node3D) -> void:
  Atmosphere.color(distant_soil, "shore_tint", "tint")
  var center = p.table_bounds.get_center() * TablePresentation.SCALE
  var decor := GreenHillDecor.new(p)
- # Repeat the existing four silhouettes with broad open-water gaps along
- # both sides, including the downstream courts of the shared backdrop.
+ # Alternate paired headlands with solitary stacks and long open-water gaps.
  var island_count := ceili(maxf(p.table_bounds.size.y * TablePresentation.SCALE, 72.0) / 10.5)
  for index: int in island_count * 2:
-  var i := index % 4
+  var row := index / 2
+  var i: int = [0,3,2,1,2,3,0,1,2,1,0,3,2,3][index % 14]
   if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
   var side := -1 if i % 2 == 0 else 1
   var offset: float = [3.4, 4.0, 5.3, 5.8][i]
-  var row := index / 2
-  var along := (row - (island_count - 1) * 0.5) * 10.5 + (2.5 if side > 0 else -2.5)
+  var along := (row - (island_count - 1) * 0.5) * 10.5 + side*(2.5+1.6*sin(row*1.83))
   var radius: float = [1.8, 1.7, 1.5, 1.1][i]
   var height: float = [1.3, 0.7, 1.8, 0.95][i]
+  if row % 3 == 1: height *= 1.28
   var island := Node3D.new()
   island.name = "OffshoreBluff"
   island.position = Vector3(center.x + side * (p.table_bounds.size.x * TablePresentation.SCALE * 0.5 + offset), -2.2, center.y + along)
@@ -433,6 +438,10 @@ func build_background(p: Node3D) -> void:
   # A few readable silhouettes give every island a destination. Stretch only
   # the land meshes, keeping palms, flowers and rocks in their original shapes.
   var top := height + 0.21
+  if i == 2:
+   var stack := Vector3(side*radius*1.32,-.09,-.63)
+   p.mesh_node(_offshore_cliff(.59,height*.66,.74,.92),distant_soil,stack,island)
+   p.mesh_node(p.cylinder(.455,.085),distant_dark,stack+Vector3.UP*(height*.66+.025),island)
   var palm_size: float = [0.66, 0.48, 0.66, 0.54][i]
   var palm_front := 0.40 if i == 1 else 0.10
   _palm(p, Vector3(side * radius * 0.18, top, radius * stretch * palm_front), -side, palm_size, island)

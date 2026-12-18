@@ -177,8 +177,12 @@ func chimney(root: Node3D) -> void:
 func pennant(root: Node3D) -> void:
  box(root, "stone", Vector3(0, 0.04, 0), Vector3(0.2, 0.08, 0.2))
  bar(root, "dark", Vector3.ZERO, Vector3(0, 0.68, 0), 0.025)
- piece(root,"pennant","red",Vector3.UP*.51,Vector3.ONE)
- piece(root,"pennant_stripe","cream",Vector3.UP*.51,Vector3.ONE)
+ var cloth := Node3D.new()
+ cloth.position.y = .51
+ cloth.set_meta("theme_motion",{"kind":"sway","candidate":"C","axis":Vector3.UP,"period":3.35,"amplitude":.30})
+ root.add_child(cloth)
+ piece(cloth,"pennant","red",Vector3.ZERO,Vector3.ONE)
+ piece(cloth,"pennant_stripe","cream",Vector3.ZERO,Vector3.ONE)
 
 func _cloth(stripe: bool) -> ArrayMesh:
  # Both sides of the cloth share the same fold and a bias-cut awning stripe.

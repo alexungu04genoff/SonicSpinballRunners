@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Orbital docking equipment in authored cell units. A single shared mesh
 ## per design keeps the small alignment lights part of the assembly.
 const POOL := {
@@ -26,6 +27,17 @@ func _init(warning: ShaderMaterial, guide: ShaderMaterial) -> void:
   preload("res://scripts/themes/dreamcast_textures.gd").detail(mat,"metal")
   preload("res://scripts/themes/theme_atmosphere.gd").color(mat,"deck_alloy","tint")
   _finishes[id] = mat
+
+func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type != "landmark": return super.slot_model(slot_type, variant)
+ var prop := model(variant)
+ if variant == "relay_crown": return Setting.mount(prop, .82)
+ var dock := variant == "orbital_dock"
+ var deck := Setting.mount(prop, .80 if dock else .85, _finishes.joint)
+ for side: int in [-1,1]:
+  var unit := model("docking_fork" if dock else "hooded_beacon")
+  Setting.place(deck, unit, .93, Vector3(side*(1.02 if dock else 1.29),.096,0))
+ return deck
 
 func model(id: String) -> MeshInstance3D:
  if not _meshes.has(id):
@@ -131,11 +143,22 @@ func _collar(parts: Dictionary, center: Vector3, radius: float, yaw: float) -> v
 
 func _build(parts: Dictionary, id: String) -> void:
  match id:
+  "survey_satellite":
+   _block(parts,"shell",Vector3.ZERO,Vector3(.68,.57,.86))
+   _block(parts,"hull",Vector3(0,0,.29),Vector3(.75,.63,.24))
+   _block(parts,"joint",Vector3(0,.32,0),Vector3(.4,.13,.42))
+   _block(parts,"cyan",Vector3(0,.4,0),Vector3(.24,.08,.23))
+   for side: int in [-1,1]:
+    _block(parts,"rim",Vector3(side*.48,0,0),Vector3(.36,.14,.15))
+    _block(parts,"hull",Vector3(side*1.35,0,0),Vector3(1.46,.06,1.05))
+    for cell in 3:
+     _block(parts,"joint",Vector3(side*(.89+.46*cell),.035,0),Vector3(.41,.028,.97))
   "hatch_latch":
    _block(parts,"joint",Vector3(0,.05,0),Vector3(.46,.10,.27))
    for side: int in [-1,1]:
     _block(parts,"rim",Vector3(.14*side,.13,0),Vector3(.075,.16,.18))
    _block(parts,"shell",Vector3(0,.22,0),Vector3(.36,.07,.17))
+   _block(parts,"amber",Vector3(.084,.258,0),Vector3(.09,.018,.13))
   "guide_skid":
    _block(parts,"hull",Vector3(0,.10,0),Vector3(.50,.20,.20))
    _block(parts,"cyan",Vector3(0,.135,0),Vector3(.39,.085,.21))
@@ -154,6 +177,9 @@ func _build(parts: Dictionary, id: String) -> void:
    _block(parts,"joint",Vector3(0,.44,0),Vector3(.54,.16,.42))
    _block(parts,"cyan",Vector3(0,.43,0),Vector3(.32,.075,.43))
    _block(parts,"hull",Vector3(0,.55,0),Vector3(.56,.10,.46))
+   for side: int in [-1,1]:
+    _block(parts,"rim",Vector3(side*.2,.36,.19),Vector3(.054,.39,.083))
+   _block(parts,"joint",Vector3(-.08,.61,0),Vector3(.23,.042,.28))
   "docking_fork":
    _foot(parts,.69,.45)
    _fork(parts,Vector3.UP*.18,.88)
@@ -162,6 +188,7 @@ func _build(parts: Dictionary, id: String) -> void:
    _block(parts,"shell",Vector3(.04,.53,0),Vector3(.24,.81,.19),-.28)
    _block(parts,"joint",Vector3(.14,.85,0),Vector3(.24,.29,.26),-.28)
    _block(parts,"cyan",Vector3(.14,.85,0),Vector3(.19,.08,.27),-.28)
+   _block(parts,"rim",Vector3(-.093,.39,0),Vector3(.095,.49,.25),-.28)
   "coolant_stack":
    _foot(parts,.60,.49)
    _block(parts,"joint",Vector3(0,.40,0),Vector3(.28,.50,.29))
@@ -186,6 +213,7 @@ func _build(parts: Dictionary, id: String) -> void:
    _foot(parts,1.32,.56)
    _block(parts,"hull",Vector3(0,.34,0),Vector3(.64,.36,.38))
    for side: int in [-1,1]:
+    _block(parts,"rim",Vector3(.19*side,.35,0),Vector3(.075,.4,.43))
     _fork(parts,Vector3(.47*side,.18,0),.57)
   "orbital_dock":
    _foot(parts,1.06,1.02)

@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Castle props in authored slot units. The outer court reuses the same meshes.
 const Builder := preload("res://scripts/decor/tapestry_mesh.gd")
 const SLOTS := {
@@ -67,12 +68,20 @@ func _init(textures: Dictionary) -> void:
 
 func slot_model(tier: String, id: String) -> Node3D:
 	var node := model(id)
-	if not node or tier not in ["medium", "landmark"]: return node
+	if tier == "landmark":
+		if id == "lantern_keep": return Setting.mount(node, 1.06, finishes.stone, true, Vector3(.127,0,.025))
+		var tower := id == "watchfire_belfry"
+		var court := Setting.mount(node, .88 if tower else .70, finishes.stone, false, Vector3(0,0,-.044))
+		for side: int in [-1,1]:
+			var wing := model("winged_headstone" if tower else "thorn_lantern")
+			Setting.place(court, wing, 1.06, Vector3(side*1.09,.096,0))
+		return court
+	if not node or tier != "medium": return node
 	# Play Act sets the slot transform on the root. Keep the model's own
 	# proportions on a child, just as in the other scaled decor skins.
 	var anchor := Node3D.new()
 	anchor.name = node.name
-	node.scale *= 1.08 if tier == "medium" else 1.12
+	node.scale *= 1.08
 	anchor.add_child(node)
 	return anchor
 
@@ -137,6 +146,9 @@ func _bowl(b: Builder) -> void:
 		b.rod("iron_edge",pos*.13,pos*.09+Vector3.UP*.083,.028,.020,5)
 	disc(b,"iron",Vector3.ZERO,.057,.142,.096,.156)
 	disc(b,"brass",Vector3.ZERO,.139,.161,.161,.158)
+	for s: int in [-1,1]:
+		b.rod("iron_edge",Vector3(s*.138,.135,0),Vector3(s*.165,.208,0),.026,.018,5)
+		b.rod("ivory",Vector3(s*.165,.208,0),Vector3(s*.123,.247,0),.018,.002,5)
 	# Orthogonal cards keep the tongue visible from the Act camera and both sides.
 	fire(b,Vector3.UP*.158,.17,.205)
 
@@ -153,6 +165,8 @@ func _lamp(b: Builder) -> void:
 	b.rod("iron",Vector3.UP*.06,knee,.060,.038,6)
 	b.rod("iron",knee,crook,.041,.028,6)
 	b.rod("iron_edge",crook,tip,.030,.015,6)
+	b.rod("ivory",crook,crook+Vector3(.086,.082,0),.031,.003,5)
+	b.rod("brass",knee.lerp(crook,.66),knee.lerp(crook,.82),.048,.043,6)
 	b.rod("ivory",knee,knee+Vector3(-.11,.12,.02),.033,.001,5)
 	b.rod("iron",tip,tip+Vector3.DOWN*.072,.012,.012)
 	_cage(b,Vector3(tip.x,.36,0))
@@ -246,7 +260,7 @@ func _yew(b: Builder) -> void:
 		b.rod("umber",axis*.28,Vector3.UP*.14,.021,.115,5)
 		var joint := (p if i%2==0 else q)
 		var elbow := joint+axis*(.27+.04*(i%2))+Vector3.UP*.17
-		var tip := elbow+axis*.11+Vector3.UP*(.25+.038*i)
+		var tip := elbow+axis*.11+Vector3.UP*(.25+.038*i)+Vector3(-.089,0,.03)
 		b.rod("wood",joint,elbow,.067,.039,6)
 		b.rod("umber",elbow,tip,.039,.004,5)
 		b.rod("wood",elbow.lerp(tip,.42),elbow+axis.rotated(Vector3.UP,1.0)*.20+Vector3.UP*.20,.025,.002,5)

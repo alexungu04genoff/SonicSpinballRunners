@@ -134,14 +134,18 @@ func chimneys(b: Stone, at: Vector3, size: float) -> void:
  for chimney: Vector3 in [Vector3(-.14,.50,.02),Vector3(.054,.65,-.07),Vector3(.19,.28,.092),Vector3(-.012,.23,.14)]:
   var base := at+Vector3(chimney.x,0,chimney.z)*size
   var h := chimney.y*size
-  var bend := base+Vector3(.021*size,h*.65,0)
+  var bend := base+Vector3(chimney.x*.20*size,h*.65,0)
   b.cylinder("sulfur",base,bend,h*.27,h*.17,6,.83)
-  b.cylinder("chalk",bend,base+Vector3(-.027*size,h,0),h*.17,h*.045,6,.83)
+  var lip := base+Vector3(-.027*size,h,0)
+  b.cylinder("chalk",bend,lip,h*.17,h*.081,6,.83)
+  b.cylinder("obsidian",lip,lip+Vector3.UP*h*.009,h*.056,h*.056,6,.83)
 
 func pillar(b: Stone, at: Vector3, height: float) -> void:
  b.block("weathered",at+Vector3.UP*.10*height,Vector3(.54,.20,.46)*height)
  b.block("stone",at+Vector3.UP*.51*height,Vector3(.35,.66,.33)*height)
  b.block("light_stone",at+Vector3.UP*.90*height,Vector3(.56,.20,.42)*height)
+ b.block("cut",at+Vector3.UP*.763*height,Vector3(.42,.047,.39)*height)
+ b.block("weathered",at+Vector3.UP*.808*height,Vector3(.48,.068,.40)*height)
  for s: int in [-1,1]:
   b.beam("cut",at+Vector3(-.08,.24,s*.16)*height,at+Vector3(.07,.41,s*.16)*height,.042*height,.029*height)
   b.beam("cut",at+Vector3(.07,.41,s*.16)*height,at+Vector3(.07,.78,s*.16)*height,.04*height,.028*height)

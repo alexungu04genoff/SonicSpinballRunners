@@ -154,17 +154,21 @@ func build_background(p: Node3D) -> void:
    var row_count := ceili(maxf(length, 72.0) / 5.76) + 1
    for row in row_count:
     if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-    var carrier := rank == 1 and row % 3 == 1
+    var pattern := (row+1+side+rank*2)%7
+    # Leave the inside rank open alongside the carrier and its escort.
+    if rank == 0 and pattern == 4: continue
+    var carrier := rank == 1 and pattern in [2,6]
     var ship: Node3D = _decor.build_variant("carrier_ship" if carrier else "escort_ship")
     ship.name = "Fleet_%s_%d_%d" % ["Port" if side < 0 else "Starboard", rank, row]
     root.add_child(ship)
     var spacing := 5.76
-    var stagger := spacing * (rank * 0.28 + (0.18 if side > 0 else 0.0))
+    var stagger := spacing * (rank*.28 + (.18 if side>0 else 0.0) + .09*sin(row*1.93))
     ship.position = center + Vector3(
      side * (half_width + 1.15 + rank * 2.6 + (row % 2) * 0.3),
-     -2.2 - rank * 0.85 - (row % 3) * 0.18,
+     -2.2 - rank * 1.24 - (pattern % 3) * 0.23,
      (row - (row_count - 1) * 0.5) * spacing + stagger)
-    ship.rotation.y = side * (0.12 + (row % 3) * 0.08)
+    ship.rotation.y = side * (.10 + (pattern%4)*.085)
+    ship.rotation.z = side * .10 * sin(pattern*2.35)
     ship.scale = Vector3.ONE * (0.62 if carrier else 0.55 + ((row + rank) % 3) * 0.08)
 
 func _build_cloud_banks(p: Node3D, root: Node3D, center: Vector3, length: float) -> void:

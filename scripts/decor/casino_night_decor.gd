@@ -118,13 +118,16 @@ func build_variant(variant: String, landmark_layout := true) -> Node3D:
   "neon_star":
    box(root, "navy", Vector3(0, 0.035, 0), Vector3(0.30, 0.07, 0.22))
    star(root, Vector3(0, 0.23, 0), 0.42, "pink")
+   for side: float in [-1.0,1.0]:
+    box(root,"gold",Vector3(side*.096,.092,0),Vector3(.04,.115,.074)).rotation.z = -side*.29
   "chip_stack": chips(root)
   "diamond_ornament":
    piece(root, "cylinder", "gold", Vector3(0, 0.045, 0), Vector3(0.17, 0.09, 0.17))
    var diamond := box(root, "blue", Vector3(0, 0.25, 0), Vector3(0.24, 0.24, 0.10))
    diamond.rotation.z = PI * 0.25
-   var inset := box(root, "aqua", Vector3(0, 0.25, 0.06), Vector3(0.14, 0.14, 0.02))
-   inset.rotation.z = PI * 0.25
+   for side: float in [-1.0,1.0]:
+    box(root,"gold",Vector3(0,.25,side*.055),Vector3(.193,.193,.018)).rotation.z = PI*.25
+    box(root,"aqua",Vector3(0,.25,side*.067),Vector3(.137,.137,.018)).rotation.z = PI*.25
   "reel_cabinet": reels(root)
   "neon_palm": palm(root)
   "crown_lamp": crown(root)

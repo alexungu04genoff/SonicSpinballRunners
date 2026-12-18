@@ -14,7 +14,6 @@ func _initialize() -> void: run.call_deferred()
 
 func run() -> void:
  for id: String in Registry.IDS:
-  if id == "space_colony_ark": continue # Explicitly excluded from this art pass.
   var preview := Preview.new()
   root.add_child(preview)
   var theme := Registry.create(id)
@@ -26,7 +25,17 @@ func run() -> void:
    if node is CollisionObject3D or node is CollisionObject2D:
     fail(id + ": background acquired a collision object")
    if node is MeshInstance3D and node.mesh != null:
-    count_box(node.global_transform * node.mesh.get_aabb(), coverage)
+    var box: AABB = node.global_transform * node.mesh.get_aabb()
+    if node.mesh is ArrayMesh and (box.size.x > 16.0 or box.size.z > 16.0):
+     # A single surface in the valley or courtyard can span several courts.
+     # Test its actual facets against the same size, height and side limits.
+     var faces: PackedVector3Array = node.mesh.get_faces()
+     var world: Transform3D = node.global_transform
+     for i in range(0, faces.size(), 3):
+      var facet := AABB(world * faces[i], Vector3.ZERO)
+      count_box(facet.expand(world * faces[i+1]).expand(world * faces[i+2]), coverage)
+    else:
+     count_box(box, coverage)
    elif node is MultiMeshInstance3D and node.multimesh != null:
     var transforms: Array = node.multimesh.get_meta("offline_transforms", [])
     for transform: Transform3D in transforms:
@@ -34,6 +43,12 @@ func run() -> void:
   for count: int in coverage:
    if count == 0: fail(id + ": scenery ends before a court/side band: " + str(coverage))
   var expected_lights := 2 if id in ["casino_night", "aquarium_park"] else 0
+  # The two fixed witchfire bowls have short-range lights in the original court.
+  if id == "cryptic_castle":
+   expected_lights = 2
+   for lamp: Node in preview.scenery_root.find_children("*", "Light3D", true, false):
+    if not lamp is OmniLight3D or lamp.omni_range > 1.651 or lamp.light_energy > .851:
+     fail(id + ": unexpected courtyard light or increased witchfire budget")
   if lights != expected_lights: fail(id + ": changed background light budget")
   print("THEME_BACKGROUND | ", id, " | four courts, both sides=", coverage, " lights=", lights)
   preview.free()

@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Reusable fossil displays, excavation equipment and the continuous canyon below the Act.
 const ART := "res://assets/textures/amber_archive/"
 const BASIN := -6.05
@@ -57,9 +58,16 @@ func _init() -> void:
   _finishes[entry[0]] = mat
 
 func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type == "landmark":
+  if variant == "archive_hall": return Setting.mount(model(variant), .50, _finishes.stone, true, Vector3(0,0,-.087))
+  var exhibit := Setting.mount(model(variant), .47, _finishes.red)
+  var piece := "sapphire_cluster" if variant == "amber_monolith" else "ammonite_marker"
+  for side: int in [-1,1]:
+   Setting.place(exhibit, model(piece), .50, Vector3(side*1.08,.096,0))
+  return exhibit
  var anchor := Node3D.new()
  var prop := model(variant)
- prop.scale *= float({"small":0.44, "medium":0.58, "large":0.67, "landmark":0.65}.get(slot_type,1.0))
+ prop.scale *= float({"small":0.44, "medium":0.58, "large":0.67}.get(slot_type,1.0))
  anchor.add_child(prop)
  return anchor
 
@@ -177,6 +185,9 @@ func _marker(parts: Dictionary) -> void:
  _rod(parts,"stone",Vector3.ZERO,Vector3.UP*0.13,0.37,0.32)
  var center := Vector3(0,0.44,0)
  _rod(parts,"limestone",center+Vector3.FORWARD*0.095,center+Vector3.BACK*0.095,0.33,0.34,12)
+ for side: int in [-1,1]:
+  var foot := Vector3(side*.193,.09,.13)
+  _rod(parts,"ochre",foot,foot+Vector3(side*.038,.17,-.036),.048,.033,6)
  var prev := center+Vector3(0.025,0,0.102)
  for i in range(1,20):
   var a := i*0.48
@@ -252,8 +263,8 @@ func _cycad(parts: Dictionary) -> void:
   var dir := Vector3(cos(angle),0,sin(angle))
   var crosswise := Vector3(-dir.z,0,dir.x)
   var base := Vector3.UP*0.10
-  var lift := 0.48 if i%2==0 else 0.32
-  var tip := base+dir*0.55+Vector3.UP*lift
+  var lift := .49 if i%2==0 else .26
+  var tip := base+dir*(.43 if i%2==0 else .56)+Vector3.UP*lift+crosswise*.09
   _rod(parts,"leaf",base,tip,0.024,0.009,5)
   for j in range(1,5):
    var f := j/5.0

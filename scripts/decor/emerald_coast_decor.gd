@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Shore furniture, limestone and sea life. Dimensions are in authored cell units.
 var finishes: Dictionary
 const POOL := {
@@ -22,6 +23,16 @@ func _init(palette: Dictionary) -> void:
   pools[size] = {}
   for hint: String in ["surface","edge","either"]: pools[size][hint] = POOL[size]
  factory = build_variant
+
+func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type != "landmark": return super.slot_model(slot_type, variant)
+ var prop := build_variant(variant)
+ if variant == "beach_hut": return Setting.mount(prop, 1.0, finishes.wood, true)
+ if variant == "jetty": return Setting.mount(prop, 1.09)
+ var arch := Setting.mount(prop, 1.0)
+ for side: int in [-1,1]:
+  Setting.place(arch, build_variant("mooring_post"), .85, Vector3(side*1.43,0,.14))
+ return arch
 
 func piece(root: Node3D, mesh: Mesh, finish: String, at := Vector3.ZERO) -> MeshInstance3D:
  var part := MeshInstance3D.new()
@@ -99,8 +110,11 @@ func build_variant(id: String) -> Node3D:
    quad(hem,Vector3(0,.42,0),Vector3(.036,.431,.02),Vector3(.036,.612,.02),Vector3(0,.62,0),Vector3.BACK)
    quad(flag,Vector3(.036,.431,.02),bottom,top,Vector3(.036,.612,.02),Vector3.BACK)
    triangle(flag,top,bottom,Vector3(.30,.516,-.035),Vector3.BACK)
-   piece(root,hem.commit(),"ivory")
-   piece(root,flag.commit(),"coral")
+   var cloth := Node3D.new()
+   cloth.set_meta("theme_motion",{"kind":"sway","candidate":"C","axis":Vector3.UP,"period":3.9,"amplitude":.34})
+   root.add_child(cloth)
+   piece(cloth,hem.commit(),"ivory")
+   piece(cloth,flag.commit(),"coral")
   "orca": orca(root)
  return root
 
@@ -236,6 +250,9 @@ func boards(root: Node3D) -> void:
   orb(rack,Vector3(0,.54,0),Vector3(.29,1.13,.093),finish)
   orb(rack,Vector3(0,.54,.034),Vector3(.049,.91,.035),"ivory")
   orb(rack,Vector3(.048,.54,.034),Vector3(.018,.78,.032),"ivory")
+  var fin := artist_surface()
+  triangle(fin,Vector3(0,.12,-.031),Vector3(0,.309,-.041),Vector3(.024,.166,-.147),Vector3.RIGHT)
+  piece(rack,fin.commit(),"ivory")
 
 func palm(root: Node3D) -> void:
  var base := Vector3.ZERO
@@ -253,7 +270,7 @@ func palm(root: Node3D) -> void:
   var previous: Array[Vector3] = []
   for j in 11:
    var t := j/10.0
-   var rib := base+radial*length*t+Vector3.UP*((.89+.24*sin(i))*t-1.16*t*t)
+   var rib := radial*length*t+Vector3.UP*((.89+.24*sin(i))*t-1.16*t*t)
    var width := (.025+.14*pow(sin(PI*t),.72))*(.76 if j%2==0 else 1.0)
    if j==10: width=.002
    var margin := rib+radial*width*.55-Vector3.UP*width*.42
@@ -261,7 +278,8 @@ func palm(root: Node3D) -> void:
    if not previous.is_empty():
     for face in 2: quad(leaves,previous[face],previous[face+1],row[face+1],row[face],Vector3.UP)
    previous=row
- piece(root,leaves.commit(),"frond")
+ var crown := piece(root,leaves.commit(),"frond",base)
+ crown.set_meta("theme_motion",{"kind":"sway","candidate":"C","axis":Vector3.BACK,"period":5.74,"amplitude":.075,"phase":.6})
 
 func orca(root: Node3D) -> void:
  var whale := Node3D.new()

@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Collisionless stage dressing. Instances of each prop share one mesh.
 var _meshes := {}
 var _enamel := StandardMaterial3D.new()
@@ -96,10 +97,17 @@ func _decor_material(source: Material) -> Material:
  return super._decor_material(source)
 
 func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type == "landmark":
+  if variant == "shell_bandstand": return Setting.mount(model(variant), .50, _brass, true)
+  if variant == "octave_gantry": return Setting.mount(model(variant), .59, _enamel)
+  var stage := Setting.mount(model(variant), .62, _enamel)
+  for side: int in [-1,1]:
+   Setting.place(stage, model("speaker_beacon"), .42, Vector3(side*1.23,.096,0))
+  return stage
  # Authored slots often sit on the sliver of upper floor beside the launch lane.
  var anchor := Node3D.new()
  var prop := model(variant)
- var size: float = {"small": 0.34, "medium": 0.50, "large": 0.58, "landmark": 0.62}.get(slot_type, 1.0)
+ var size: float = {"small": 0.34, "medium": 0.50, "large": 0.58}.get(slot_type, 1.0)
  prop.scale = Vector3.ONE * size
  anchor.add_child(prop)
  return anchor
@@ -187,6 +195,10 @@ func _hoop(parts: Dictionary, mat: Material, at: Vector3, axis: Vector3, radius:
 func _flue(parts: Dictionary, foot: Vector3, height: float, radius: float) -> void:
  var top := foot + Vector3.UP*height
  _tube(parts,_brass,foot,top,radius,radius)
+ # A dark mouth and lower lip distinguish the pipes from chimneys.
+ var mouth := foot.lerp(top,.28)
+ _block(parts,_indigo,mouth+Vector3.BACK*radius*.93,Vector3(radius*1.14,radius*.58,radius*.18))
+ _block(parts,_gold,mouth+Vector3(0,-.34,1.0)*radius,Vector3(radius*1.24,radius*.14,radius*.32))
  _round(parts,_gold,top,radius*1.15,radius*1.15,radius*0.34)
  _round(parts,_indigo,top+Vector3.UP*radius*0.18,radius*0.82,radius*0.82,radius*0.04)
 
@@ -284,6 +296,10 @@ func _semaphore(parts: Dictionary) -> void:
 func _keyboard(parts: Dictionary) -> void:
  for side: int in [-1,1]:
   _block(parts,_enamel,Vector3(side*0.54,0.30,0),Vector3(0.19,0.60,0.47))
+  _block(parts,_gold,Vector3(side*.54,.054,.03),Vector3(.25,.108,.56))
+ _tube(parts,_enamel,Vector3(-.54,.18,-.12),Vector3(.54,.18,-.12),.046,.046)
+ for x: float in [-.09,.09]:
+  _block(parts,_brass,Vector3(x,.13,.024),Vector3(.088,.062,.36),Basis(Vector3.RIGHT,.32))
  _block(parts,_brass,Vector3.UP*0.63,Vector3(1.55,0.15,0.69))
  _keys(parts,Vector3(0,0.75,0.08),1.39,0.46)
  _block(parts,_violet,Vector3(0,0.84,-0.23),Vector3(1.56,0.30,0.16),Basis(Vector3.RIGHT,-0.16))

@@ -191,21 +191,23 @@ func build_background(p: Node3D) -> void:
  var half_width: float = p.table_bounds.size.x*p.SCALE*.5
  var shoal_count := ceili(maxf(p.table_bounds.size.y*p.SCALE,72.0)/10.5)
  for index in shoal_count*2:
-  var i := index%3
+  var i: int = [0,2,1,0,2,1,2,0,1,2,0,1,2,1][index%14]
   var side := -1 if index%2==0 else 1
   var row := index/2
   var along := (row-(shoal_count-1)*0.5)*10.5+(2.5 if side>0 else -2.5)
   var key := Node3D.new()
   key.name = "OffshoreShoal%d"%index
   p.scenery_root.add_child(key)
-  key.position=center+Vector3(side*(half_width+4+i),-1.42,along)
-  key.rotation.y=.37+i*1.74
+  key.position=center+Vector3(side*(half_width+3.1+i*.86),-1.42,along+1.6*sin(row*1.73))
+  key.rotation.y=.37+i*1.74+.28*sin(index*1.53)
   sandbar(key,2.15+i*.43,.92+i*.17)
   if i==1:
    attach(key,"sea_arch",Vector3(-.45,.10,0),1.01)
+   attach(key,"palm",Vector3(1.22,.14,-.2),.48,-1.34)
   elif i==0:
    attach(key,"palm",Vector3(.24,.17,0),.85)
-   attach(key,"palm",Vector3(-.52,.17,.09),.60,2.2)
+   if row%3 == 0: attach(key,"beach_hut",Vector3(-.82,.15,.13),.79,.21)
+   else: attach(key,"palm",Vector3(-.52,.17,.09),.60,2.2)
   else:
    attach(key,"sunshade",Vector3(.2,.19,0),.75)
    attach(key,"surfboards",Vector3(-.48,.18,0),.68)

@@ -136,13 +136,14 @@ func build() -> Node3D:
 	island(b,Vector3(1,.0,-7.3),9.2,5.0,"5A")
 	bridge(b,Vector3(-.85,0,3.8),Vector3(.8,0,-.7),2.18,2,false,true)
 	bridge(b,Vector3(.8,.012,-2.16),Vector3(1,.012,-5.35),1.92,1,true)
-	prop("pumpkin_mouth_gate",Vector3(1,0,-7.3),3.45)
+	# Keep the crest below the table plane when viewed along the bridge.
+	prop("pumpkin_mouth_gate",Vector3(1,0,-7.3),2.52)
 	curtain(b,Vector3(-2.70,0,-8.12),Vector3(-1.30,0,-9.26),1.02)
 	curtain(b,Vector3(4.62,0,-7.54),Vector3(3.35,0,-9.14),.98)
 	curtain(b,Vector3(-1.31,0,-9.25),Vector3(-.25,0,-9.22),.89)
 	curtain(b,Vector3(2.15,0,-9.18),Vector3(3.34,0,-9.14),.89)
 	for s: int in [-1,1]:
-		prop("watchfire_belfry",Vector3(1+s*3.65,0,-7.9+s*.20),1.47,s*.24)
+		prop("watchfire_belfry",Vector3(1+s*3.65,0,-7.9+s*.20),1.73 if s<0 else 1.28,s*.24)
 		prop("witchfire_bowl",Vector3(.8+s*1.04,.015,-1.68),2.1)
 		var flame_light := OmniLight3D.new()
 		flame_light.position = Vector3(.8+s*1.04,.70,-1.68)
@@ -160,11 +161,14 @@ func build() -> Node3D:
 	prop("crypt_chapel",Vector3(7,.24,-2.12),2.50,-.39)
 	prop("spider_seal",Vector3(5.3,.24,-.26),1.50,-.35)
 	prop("graveyard_yew",Vector3(8.0,.24,.28),1.82,-.7)
+	prop("graveyard_yew",Vector3(8.39,.24,-.56),1.12,.42)
 	curtain(b,Vector3(4.9,.24,-3.67),Vector3(7.5,.24,-3.88),.68)
 	curtain(b,Vector3(-6.9,-.72,.1),Vector3(-6.9,-.72,3.54),.62)
 	# Blind crypt windows fit the broad gallery face below the chapel.
 	for j in 3:
-		castle.face(b,"9B",Vector3(6.6+(j-1)*.92,-1.34,1.405),.72,1.31)
+		var niche := Vector3(6.6+(j-1)*.92,-1.34,1.405)
+		castle.face(b,"9B",niche,.72,1.31)
+		b.box("stone",niche+Vector3(0,-.04,.014),Vector3(.88,.09,.19))
 		prop("votive_cluster",Vector3(4.98+j*.72,.24,.68),.85)
 	bridge(b,Vector3(3.88,0,-6.5),Vector3(5.95,.24,-3.85),1.14,1)
 	# The back gallery connects the high west citadel to the pumpkin landing.

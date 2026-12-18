@@ -168,7 +168,13 @@ func build_background(p: Node3D) -> void:
     kit.box(road,"ivory",Vector3(0,.194,z+dash*1.35),Vector3(.043,.011,.59))
    var lot := kit.group(city,Vector3(side*(8.1+(k%3)*.51),STREET-.34,z))
    lot.rotation.y = side*(.05+k*.04)
-   _block(lot,Vector3(2.5+.25*(k%3),2.6+(k%4)*1.12,2.7),k%4)
+   var height := 2.6+(k%4)*1.12+.6*sin(i*.78)
+   _block(lot,Vector3(2.5+.25*(k%3),height,2.7),k%4)
+   if k in [0,5]:
+    # Broken rooftop billboard frames leave open sky between the uprights.
+    for post: int in [-1,1]:
+     kit.beam(lot,"steel",Vector3(post*.86,height*.74,0),Vector3(post*.86,height+.96,.28),.095,.095)
+    kit.box(lot,"burned",Vector3(-.25,height+.62,.24),Vector3(1.47,.52,.09)).rotation.z = -.19
    if k in [1,3,6]:
     _fire(lot,Vector3(-side*1.22,1.7,.67),1.25)
    # A few broken bays open onto the firelit service level of the near flyover.
@@ -186,6 +192,7 @@ func build_background(p: Node3D) -> void:
     gantry.add_child(sign)
    var distant := kit.group(city,Vector3(side*(14.2+1.25*(k%3)),STREET-1,z+1.4))
    distant.rotation.y = k*.21
+   if k in [2,6]: distant.rotation.z = side*.11
    _block(distant,Vector3(3.6,4.2+float((k*3)%7)*1.05,3.3),posmod(k+2,4))
    if k==4: _fire(distant,Vector3(-1.6,2.9,1.2),1.65)
    if k in [2,6]:

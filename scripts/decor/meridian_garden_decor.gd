@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Shared collisionless carriers for the garden's clock face, root and planting albedos.
 var _meshes := {}
 var _finishes := {}
@@ -55,10 +56,17 @@ func _init(dial: Texture2D, wood: Texture2D, planting: Texture2D) -> void:
  _finishes["park"] = ground
 
 func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type == "landmark":
+  if variant == "water_clock": return Setting.mount(model(variant), .45, _finishes.limestone, true)
+  if variant == "sighting_arch": return Setting.mount(model(variant), .45, _finishes.limestone)
+  var garden := Setting.mount(model(variant), .28, _finishes.hedge)
+  for side: int in [-1,1]:
+   Setting.place(garden, model("hourflower"), .62, Vector3(side*1.05,.096,0))
+  return garden
  # The presenter applies the Act cell scale to the returned anchor.
  var anchor := Node3D.new()
  var prop := model(variant)
- var span: float = {"small": 0.53, "medium": 0.72, "large": 0.79, "landmark": 0.45}.get(slot_type, 1.0)
+ var span: float = {"small": 0.53, "medium": 0.72, "large": 0.79}.get(slot_type, 1.0)
  prop.scale *= span
  anchor.add_child(prop)
  return anchor
@@ -441,11 +449,13 @@ func _hourflower(parts: Dictionary) -> void:
  var head := Vector3(0, 0.78, 0)
  _rod(parts,"patina",Vector3.UP*0.17,head,0.083,0.055)
  _leaf(parts, Vector3(0,0.34,0), 0.32, 0.43, 0.20, 0.12)
+ _leaf(parts, Vector3(0,.27,0), 3.48, .34, .18, .19)
  var tilt := Basis(Vector3.RIGHT, -0.55)
  for i in 6:
   var a := TAU*i/6.0
   _petal(parts,"amber" if i%2 == 0 else "copper",head,tilt*Vector3(cos(a),sin(a),0),0.42,0.135,0.074)
  _rod(parts,"bronze",head-tilt.z*0.065,head+tilt.z*0.10,0.14,0.12)
+ _rod(parts,"amber",head+tilt.z*.1,head+tilt.z*.17,.083,.045,6)
 
 func _equatorial_dial(parts: Dictionary) -> void:
  _drum(parts,"limestone",Vector3.UP*0.09,0.36,0.30,0.18)
@@ -474,6 +484,9 @@ func _seedpod_cup(parts: Dictionary) -> void:
  _drum(parts,"limestone",Vector3.UP*0.08,0.38,0.34,0.16,10)
  _drum(parts,"bronze",Vector3.UP*0.35,0.13,0.11,0.41,8)
  _bowl(parts,Vector3.UP*0.65,0.43)
+ # A sculpted copper float beside the graduated stem.
+ _drum(parts,"copper",Vector3(.09,.672,.05),.102,.14,.12,8)
+ _drum(parts,"amber",Vector3(.09,.765,.05),.14,.024,.07,8)
  var gauge := Vector3(-0.24,0.66,-0.10)
  _rod(parts,"copper",gauge,gauge+Vector3.UP*0.38,0.031,0.031,6)
  for i in 3:

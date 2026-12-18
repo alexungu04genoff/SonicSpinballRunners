@@ -172,7 +172,10 @@ func build_background(p: Node3D) -> void:
    # The inner frontage steps in and out along a continuous lower shelf.
    _district_piece(root,"rail_podium",yard,Vector3(4.05,1.8,section+0.10))
    var plant: String = (west if side < 0 else east)[i%6]
-   _district_piece(root,plant,yard+Vector3(-side*0.30,0,-1.15),Vector3(1.04,1.0,1.14),PI if side > 0 else 0.0)
+   # Emphasise pairs of pipes in the skyline, with a low workshop in between.
+   var height: float = [1.18,1.31,.84,1.05,1.24,.91][phase]
+   var yaw := (PI if side > 0 else 0.0) + (.12 * side if phase in [1,4] else 0.0)
+   _district_piece(root,plant,yard+Vector3(-side*0.30,0,-1.15),Vector3(1.04,height,1.14),yaw)
    if i % 2 == (0 if side < 0 else 1):
     var projector := yard+Vector3(-side*1.50,0,2.48)
     _district_piece(root,"projector",projector,Vector3.ONE)
@@ -180,7 +183,7 @@ func build_background(p: Node3D) -> void:
     shaft.position = projector+Vector3.UP*0.62
     root.add_child(shaft)
    var outer := Vector3(outer_x+side*(0.6 if phase%2 else -0.5),-5.92,z+1.62*side)
-   _district_piece(root,"terrace_block",outer,Vector3(1.42,1.08+0.18*(phase%3),1.14),PI if phase%2 else 0.0)
+   _district_piece(root,"terrace_block",outer,Vector3(1.42,1.08+0.16*((phase+floori(i/3.0))%4),1.14),PI if phase%2 else 0.0)
    if phase in [0,3]:
     _district_piece(root,"signal_exchange",outer+Vector3(side*2.15,0,-2.14),Vector3(1.14,1.32,1.04))
  # The entire right-of-way occupies the open street between the two terrace banks.

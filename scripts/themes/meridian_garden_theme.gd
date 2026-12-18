@@ -122,16 +122,17 @@ func build_background(p: Node3D) -> void:
   if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
   var z := i*14.0
   var phase := posmod(i,3)
+  var recess := posmod(i, 2) == 1
   var west := Vector3(-5.85-0.42*phase,0,z-2.0)
-  var east := Vector3(5.5+0.25*phase,0,z+7.5)
+  var east := Vector3(5.5+0.25*phase+(1.1 if recess else 0.0),0,z+7.5)
   var court: String = ["clock_parterre","lily_court","garden_terrace"][phase]
   _garden(root,court,west,1.18 if phase != 2 else 1.65,0.12*phase)
   court = ["lily_court","clock_parterre","clock_spring"][phase]
-  _garden(root,court,east,1.24,-0.28)
+  _garden(root,court,east,1.42 if recess else 1.14,.28 if recess else -.34)
   _garden(root,"fern_grove",west+Vector3(-1.35,0,4.90),1.20+0.16*(phase%2),0.60+i)
   _garden(root,"fern_grove",east+Vector3(1.40,0,-4.43),1.08+0.15*phase,2.1-i)
-  _garden(root,"herb_border",Vector3(-2.70,0,z+8.22),1.08,0.18)
-  _garden(root,"herb_border",Vector3(2.89,0,z+1.26),1.03,PI+0.16)
+  _garden(root,"herb_border",Vector3(-2.70-.26*phase,0,z+8.22),1.08,.32-.23*phase)
+  _garden(root,"herb_border",Vector3(2.89,0,z+1.26),.90 if recess else 1.16,PI+.16)
   if phase == 1:
    _garden(root,"garden_terrace",Vector3(10.3,0,z+1.3),1.64,1.0)
   else:

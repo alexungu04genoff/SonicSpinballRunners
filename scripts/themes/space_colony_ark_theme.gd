@@ -90,6 +90,24 @@ func lens(id: String, amber: bool) -> ShaderMaterial:
  Atmosphere.tag(result, "lamp_color", "warning_light" if amber else "guide_light", "direct", {"shader":true})
  return result
 
+func build_background(p: Node3D) -> void:
+ # Leave the Earth and the playable lane clear between two offset orbits.
+ var decor := Decor.new(top_border_material, _guide)
+ var bounds: Rect2 = p.table_bounds
+ var center: Vector3 = p.map_point(bounds.get_center())
+ var bays := maxi(4, ceili(bounds.size.y * p.SCALE / 17.0))
+ for side: int in [-1, 1]:
+  for i in range(-bays, bays + 1):
+   var far := posmod(i, 3) != (1 if side > 0 else 0)
+   var satellite := decor.model("survey_satellite")
+   satellite.position = center + Vector3(side * (7.2 if far else 5.55), -5.65 if far else -3.8, i * 8.5 + side * 2.0)
+   satellite.rotation = Vector3(.26, side * (.47 + .33 * sin(i * 1.26)), side * .23)
+   satellite.scale = Vector3.ONE * (.57 if far else 1.0)
+   if not far:
+    satellite.set_meta("theme_motion", {"kind":"sway", "candidate":"C", "axis":Vector3.RIGHT,
+     "amplitude":.14, "period":16.0, "phase":i * .84})
+   p.scenery_root.add_child(satellite)
+
 func create_decor(_presentation: Node3D) -> RefCounted:
  return Decor.new(top_border_material, _guide)
 

@@ -314,6 +314,8 @@ func build_variant(variant: String) -> Node3D:
    piece(root,"orb","gold",Vector3(0,.152,0),Vector3.ONE*.025)
   "coral_planter":
    box(root,"stone",Vector3(0,0.035,0),Vector3(0.30,0.07,0.23))
+   box(root,"wood",Vector3(0,.068,0),Vector3(.326,.031,.247))
+   box(root,"stone",Vector3(0,.083,0),Vector3(.274,.019,.205))
    coral(root,Vector3(-0.05,0.07,0),0.35)
    coral(root,Vector3(0.08,0.07,0.03),0.22)
   "lantern_trio":
@@ -325,6 +327,9 @@ func build_variant(variant: String) -> Node3D:
     lantern(root,at+Vector3.UP*(h-0.09),0.09)
   "koi_display":
    box(root,"stone",Vector3(0,0.05,0),Vector3(0.66,0.10,0.40))
+   for side: float in [-1.0,1.0]:
+    box(root,"gold",Vector3(.302*side,.317,0),Vector3(.024,.457,.348))
+    box(root,"wood",Vector3(.302*side,.543,0),Vector3(.064,.055,.373))
    box(root,"glass",Vector3(0,0.34,0),Vector3(0.59,0.47,0.34))
    for side: int in [-1,1]:
     for back: int in [-1,1]:

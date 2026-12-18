@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Weaving implements in authored slot units. Background workshops share their construction details.
 const Builder := preload("res://scripts/decor/tapestry_mesh.gd")
 const ART := "res://assets/textures/tapestry_heights/"
@@ -45,8 +46,14 @@ func _init() -> void:
 	for id: String in ["teal","violet","rose","gold","linen","5A","11A","12B"]:
 		palette.color(finishes[id], "dyed_cloth", "tint")
 
-func slot_model(_type: String, id: String) -> Node3D:
-	return model(id)
+func slot_model(tier: String, id: String) -> Node3D:
+	if tier != "landmark": return model(id)
+	if id == "master_loom": return Setting.mount(model(id), .65, finishes.cedar, true, Vector3(0,0,-.032))
+	if id == "tapestry_gate": return Setting.mount(model(id), .95, finishes.cedar)
+	var mill := Setting.mount(model(id), 1.0, finishes.cedar)
+	Setting.place(mill, model("yarn_basket"), 1.1, Vector3(-1.16,.096,0))
+	Setting.place(mill, model("cloth_roll_rack"), .73, Vector3(1.16,.096,0))
+	return mill
 
 func model(id: String) -> MeshInstance3D:
 	if not _meshes.has(id):
@@ -117,12 +124,15 @@ func _creel(b: Builder) -> void:
 		var y := .31 if z>0 else .49
 		b.rod("cedar",Vector3(-.35,y,z),Vector3(.35,y,z),.032,.032)
 		spool(b,Vector3(-.23,y,z),Vector3(.23,y,z),.105,"11A" if z>0 else "teal")
+		var guide := Vector3(.13 if z>0 else -.13,.65,.051)
+		b.rod("gold",Vector3(guide.x,y,z),guide,.011,.011,5)
+		b.rod("cut",guide-Vector3.UP*.04,guide+Vector3.UP*.05,.03,.021,6)
 
 func _rolls(b: Builder) -> void:
 	b.box("10B",Vector3.UP*.05,Vector3(.76,.10,.41))
 	for i in 3:
 		var at := Vector3((i-1)*.23,.10,(i%2)*.10-.05)
-		var h := .50+i*.085
+		var h: float = [.55,.69,.43][i]
 		spool(b,at,at+Vector3.UP*h,.112,["5A","teal","11A"][i])
 	b.box("cedar",Vector3(0,.26,.14),Vector3(.76,.075,.05))
 
@@ -138,6 +148,8 @@ func _kite_bench(b: Builder) -> void:
 	b.triangle("gold",apex,tail,left,Vector2.ZERO,Vector2.ONE,Vector2.DOWN)
 	b.rod("cut",apex,tail,.012,.012,5)
 	b.rod("cut",left,right,.012,.012,5)
+	b.rod("rose",tail,Vector3(.16,.29,.26),.018,.016,5)
+	b.rod("rose",Vector3(.16,.29,.26),Vector3(.10,.19,.27),.016,.01,5)
 
 func _cleat(b: Builder) -> void:
 	b.box("10B",Vector3.UP*.30,Vector3(.16,.60,.17))

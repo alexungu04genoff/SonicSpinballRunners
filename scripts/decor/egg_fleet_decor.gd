@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Original, collisionless ship parts in cell units. Pool order is stable.
 const Selected = preload("res://scripts/themes/egg_fleet_selected_materials.gd")
 var meshes: Dictionary = {}
@@ -41,6 +42,7 @@ func primitive(kind: String) -> Mesh:
   "hull": result = _hull_mesh()
   "ring", "collar": result = _ring_mesh(kind == "collar")
   "engine_steel": result = _engine_steel_mesh()
+  "rotor": result = _rotor_mesh()
   "engine_trim": result = _engine_trim_mesh()
   _:
    var cylinder := CylinderMesh.new()
@@ -76,6 +78,13 @@ func attach(root: Node3D, variant: String, at: Vector3, size := 1.0, yaw := 0.0)
  node.scale = Vector3.ONE * size
  node.rotation.y = yaw
  return node
+
+func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type != "landmark": return super.slot_model(slot_type, variant)
+ var prop := build_variant(variant)
+ if variant == "turbine_ring":
+  return Setting.mount(prop, .66, materials.steel, true, Vector3(0,.1,-.068))
+ return Setting.mount(prop, .97)
 
 func build_variant(variant: String) -> Node3D:
  var root := Node3D.new()
@@ -119,13 +128,16 @@ func platform(root: Node3D) -> void:
   for x: float in [-.94,.94]:
    box(root,"yellow",Vector3(x,.076,side*.521),Vector3(.145,.095,.044)).rotation.z = -.29
 
-func engine(root: Node3D) -> void:
+func engine(root: Node3D, animate := true) -> void:
  box(root, "red", Vector3(0, 0.14, 0), Vector3(0.76, 0.28, 0.86))
  var shell := piece(root, "cylinder", "red", Vector3(0, 0.64, 0.055), Vector3(0.52, 0.91, 0.52))
  shell.rotation.x = PI * 0.5
  # Turn the octagons half a facet to lay the sleeve and stripe on flat faces.
  shell.rotate_z(PI / 8.0)
  piece(root, "engine_steel", "steel", Vector3(0, 0.64, 0), Vector3.ONE)
+ var fan := piece(root,"rotor","steel",Vector3(0,.64,0),Vector3.ONE)
+ if animate:
+  fan.set_meta("theme_motion",{"kind":"rotate","candidate":"C","axis":Vector3.BACK,"amplitude":TAU,"period":7.8})
  piece(root, "engine_trim", "yellow", Vector3(0, 0.64, 0), Vector3.ONE)
  piece(root, "collar", "red", Vector3(0, 0.64, 0.53), Vector3(0.56, 0.56, 0.16)).rotation.z = PI / 8.0
  # One dark liner backs both the vents and the front rotor.
@@ -147,6 +159,9 @@ func cannon(root: Node3D) -> void:
  piece(root, "ring", "steel", Vector3(0, 0.77, 1.0), Vector3(0.26, 0.26, 0.12))
  var bore := piece(root, "cylinder", "dark", Vector3(0, 0.77, 1.005), Vector3(0.17, 0.012, 0.17))
  bore.rotation.x = PI * 0.5
+ for side: float in [-1.0,1.0]:
+  var pivot := piece(root,"cylinder","dark",Vector3(.456*side,.827,-.07),Vector3(.112,.084,.112))
+  pivot.rotation.z = PI*.5
  panel(root, "11E", Vector3(0.51, 0.58, -0.08), Vector2(0.52, 0.42), PI * 0.5)
  panel(root, "13A", Vector3(0, 0.33, 0.51), Vector2(0.65, 0.11))
 
@@ -207,7 +222,12 @@ func ship(root: Node3D, carrier: bool) -> void:
   fin.rotation.z = -side * PI * 0.38
   panel(root, "14E", Vector3(side * hull_size.x * 0.94, 0.15, -hull_size.z * 0.12), Vector2(0.7, 0.45) * (1.0 if carrier else 0.65), side * PI * 0.5)
   box(root, "yellow", Vector3(side * hull_size.x * 0.64, 0.12, -hull_size.z * 0.79), Vector3(0.12, 0.14, 0.4))
-  attach(root, "engine_pod", Vector3(side * hull_size.x * 0.48, -0.34, hull_size.z * 0.87), 0.9 if carrier else 0.53)
+  # Distant ships keep their rotors in the static scenery batch.
+  var pod := Node3D.new()
+  pod.position = Vector3(side * hull_size.x * 0.48, -0.34, hull_size.z * 0.87)
+  pod.scale = Vector3.ONE * (0.9 if carrier else 0.53)
+  root.add_child(pod)
+  engine(pod, false)
  piece(root, "fin", "red", Vector3(0, hull_size.y * 0.45, hull_size.z * 0.85), Vector3(0.8, 1.2, 0.17) * (1.0 if carrier else 0.65)).rotation.y = PI * 0.5
  if carrier:
   for z: float in [-1.1, -0.25]: attach(root, "cannon_mount", Vector3(0, hull_size.y * 0.92, z), 0.48, PI)
@@ -223,7 +243,7 @@ func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
   surface.set_uv(uvs[index])
   surface.add_vertex(points[index])
 
-# Bake the two steel collars and six blades as a single shared surface.
+# The two collars stay fixed while the six blades turn together.
 func _engine_steel_mesh() -> ArrayMesh:
  var surface := SurfaceTool.new()
  var band := Basis(Vector3.BACK, PI / 8.0).scaled_local(Vector3(0.54, 0.54, 0.10))
@@ -231,6 +251,10 @@ func _engine_steel_mesh() -> ArrayMesh:
  var rim := Basis(Vector3.UP, PI) * Basis(Vector3.BACK, PI / 8.0)
  rim = rim.scaled_local(Vector3(0.55, 0.55, 0.15))
  surface.append_from(primitive("collar"), 0, Transform3D(rim, Vector3(0, 0, -0.435)))
+ return surface.commit()
+
+func _rotor_mesh() -> ArrayMesh:
+ var surface := SurfaceTool.new()
  for i in 6:
   var angle := TAU * i / 6.0
   var center := Vector3(0.25 * sin(angle), 0.25 * cos(angle), 0.545)

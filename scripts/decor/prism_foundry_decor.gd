@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Collisionless glassworks. Repeated stations share one mesh per design.
 const ART := "res://assets/textures/prism_foundry/"
 var _finishes := {}
@@ -65,9 +66,16 @@ func _init() -> void:
   _finishes[id] = dock
 
 func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type == "landmark":
+  if variant == "annealing_tower": return Setting.mount(model(variant), .72, _finishes.iron, true)
+  if variant == "cooling_aqueduct": return Setting.mount(model(variant), .72, _finishes.stone)
+  var yard := Setting.mount(model(variant), .50, _finishes.iron)
+  for side: int in [-1,1]:
+   Setting.place(yard, model("crucible"), .38, Vector3(side*1.22,.096,0))
+  return yard
  var anchor := Node3D.new()
  var prop := model(variant)
- prop.scale *= float({"small": 0.38, "medium": 0.52, "large": 0.60, "landmark": 0.72}.get(slot_type, 1.0))
+ prop.scale *= float({"small": 0.38, "medium": 0.52, "large": 0.60}.get(slot_type, 1.0))
  anchor.add_child(prop)
  return anchor
 
@@ -274,6 +282,7 @@ func _cullet_bin(parts: Dictionary) -> void:
  for side: int in [-1, 1]:
   _block(parts, "copper", Vector3(0, 0.34, side * 0.32), Vector3(1.02, 0.09, 0.07))
   _block(parts, "copper", Vector3(side * 0.48, 0.34, 0), Vector3(0.07, 0.09, 0.69))
+  _block(parts, "brass", Vector3(side*.31,.18,0), Vector3(.075,.36,.70))
  var shards := [
   [Vector3(-0.31, 0.30, 0.08), Vector3(-0.43, 0.74, 0.12), "teal"],
   [Vector3(-0.09, 0.29, -0.02), Vector3(-0.15, 0.94, -0.04), "opal"],
@@ -308,6 +317,10 @@ func _pipe_junction(parts: Dictionary) -> void:
    var collar := hub.lerp(end, band)
    _rod(parts, "brass", collar - axis * 0.039, collar + axis * 0.039, 0.245, 0.245)
   _rod(parts, "iron", end, end + axis * 0.02, 0.16, 0.16)
+ # A pressure dial on the upward branch faces the overhead camera.
+ var gauge := hub + Vector3.UP * .596
+ _drum(parts,"opal",gauge,.137,.137,.024)
+ _rod(parts,"iron",gauge+Vector3.UP*.016,gauge+Vector3(.069,.016,-.075),.024,.012,5)
 
 func _blowing_bench(parts: Dictionary) -> void:
  for side: int in [-1, 1]:
@@ -408,6 +421,10 @@ func _crucible(parts: Dictionary, foot: Vector3, scale_factor: float, standing :
   _drum(parts, "stone", foot + Vector3.UP * 0.11 * scale_factor, 0.52 * scale_factor, 0.43 * scale_factor, 0.22 * scale_factor)
  _drum(parts, "copper", foot + Vector3.UP * 0.40 * scale_factor, 0.38 * scale_factor, 0.62 * scale_factor, 0.42 * scale_factor)
  _drum(parts, "brass", foot + Vector3.UP * 0.62 * scale_factor, 0.64 * scale_factor, 0.64 * scale_factor, 0.08 * scale_factor)
+ if standing:
+  for side: int in [-1, 1]:
+   var axle := foot + Vector3(side*.47,.49,0)*scale_factor
+   _rod(parts,"iron",axle,axle+Vector3.RIGHT*side*.23*scale_factor,.103*scale_factor,.103*scale_factor,8)
  # A separate horizontal disk gives the molten surface a planar UV chart.
  var disk := _surface(parts, "13A")
  for i in 16:

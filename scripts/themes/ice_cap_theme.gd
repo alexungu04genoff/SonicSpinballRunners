@@ -72,6 +72,20 @@ func build_background(p: Node3D) -> void:
  var lake_reference := Color("387fa2").srgb_to_linear()
  lake_mat.set_shader_parameter("albedo_tint_reference", Vector3(lake_reference.r, lake_reference.g, lake_reference.b))
  lake.material_override = lake_mat
+ # Thin, tilted floes share a single parent per group. The open channel
+ # through the middle keeps the reflection visible behind the table.
+ for i in 12:
+  var floe := Node3D.new()
+  floe.name = "DriftIce"
+  var side := -1.0 if i%2 == 0 else 1.0
+  floe.position = center+Vector3(side*(2.5+.65*(i%4)),-6.32,(i-5.5)*5.7)
+  floe.rotation.y = i*1.76
+  floe.set_meta("theme_motion",{"kind":"drift","candidate":"C","axis":Vector3(.39,0,1),"period":16.0+(i%5),"amplitude":.44,"phase":i*2.15})
+  root.add_child(floe)
+  var span := 1.13+.34*(i%3)
+  _library.piece(floe,"facet","ice",Vector3.ZERO,Vector3(span,.23,.71))
+  _library.piece(floe,"facet","snow",Vector3(-.04,.121,.023),Vector3(span*.67,.073,.45))
+  _library.piece(floe,"facet","ice",Vector3(span*.77,.015,.59),Vector3(.43,.139,.29))
  # Two overlapping ranges continue beyond the nearby authored shelves. Their
  # bases stay below the lake, with lower contrast on the outer ridge. The
  # aurora remains the foreground veil; no additional lights or fog are needed.
@@ -87,7 +101,9 @@ func build_background(p: Node3D) -> void:
    for i in ridge_count:
     if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
     var at := center + Vector3(side * (width * 0.5 + 4.5 + layer * 5.0), -7.0 - layer * 2.0, (i - (ridge_count - 1) * 0.5) * 5.8 + layer * 2.4)
-    _mountain(ranges, at, 3.8 + float((i * 3 + layer) % 4) * 0.7, 3.6 + float(i % 2) * 0.6, ridge_mat, 0.30 + layer * 0.28)
+    var ridge := (i + layer*3 + side + 1)%7
+    var summit: float = [4.1,5.6,4.7,3.2,4.9,6.1,3.7][ridge]
+    _mountain(ranges, at, summit+layer*1.65, 3.6 + float(i % 2) * 0.6, ridge_mat, 0.30 + layer * 0.28)
  await _batch(ranges, p)
  _snow(root, center, width, length)
  # Two low frozen gates sit in the shared backdrop's downstream lake. Their

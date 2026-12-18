@@ -56,8 +56,8 @@ func _build_prop(variant: String) -> Node3D:
   "checker_pedestal":
    _checker_box(root, Vector3(0, 0.18, 0), Vector3(1.04, 0.36, 0.81))
    _grass_box(root, Vector3(0, 0.38, 0), Vector3(1.07, 0.06, 0.84))
-   _checker_box(root, Vector3(-0.15, 0.61, -0.06), Vector3(0.64, 0.40, 0.57))
-   _grass_box(root, Vector3(-0.15, 0.84, -0.06), Vector3(0.69, 0.08, 0.62))
+   _checker_box(root, Vector3(-0.15, 0.61, -0.06), Vector3(0.64, 0.40, 0.57)).rotation.y = .17
+   _grass_box(root, Vector3(-0.15, 0.84, -0.06), Vector3(0.69, 0.08, 0.62)).rotation.y = .17
    presentation._flower(Vector3(-0.16, 0.88, -0.05), 0.75, root)
   "turf_loop": _turf_loop(root)
   "rope_bridge": _rope_bridge(root)
@@ -111,10 +111,10 @@ func _grass_tuft(root: Node3D) -> void:
  for i in 7:
   var angle := TAU * float(i) / 7.0
   var direction := Vector3(cos(angle), 0, sin(angle))
-  var across := Vector3(-sin(angle), 0, cos(angle)) * 0.045
+  var across := Vector3(-sin(angle), 0, cos(angle)) * (.04 + .009 * (i % 2))
   var base := direction * 0.035
-  var middle := direction * 0.10 + Vector3.UP * 0.19
-  var tip := direction * 0.23 + Vector3.UP * (0.31 + (i % 3) * 0.045)
+  var middle := direction * .09 + Vector3.UP * (.17 + .026 * (i % 3))
+  var tip := direction * (.216 - .032 * (i % 3)) + Vector3.UP * (.26 + .07 * (i % 3)) + across * .76
   var surface := SurfaceTool.new()
   surface.begin(Mesh.PRIMITIVE_TRIANGLES)
   for vertex: Vector3 in [base, middle + across, middle + Vector3.UP * 0.035, base, middle + Vector3.UP * 0.035, middle - across, middle - across, middle + Vector3.UP * 0.035, tip, middle + Vector3.UP * 0.035, middle + across, tip]:
