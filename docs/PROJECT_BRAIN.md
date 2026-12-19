@@ -3202,7 +3202,7 @@ Potentially:
 
 Windows now has a Low power preset in run setup. It runs the 3D world at 75%, drops MSAA, uses one 1024 shadow map and lowers Forward+ contact-shading quality. The four-preset benchmark plays the same baked Act for each sample. Use the actual target PC to judge the result. [Graphics profiles](DEVICE_SHADOW_QUALITY.md#graphics-profiles)
 
-The draft and pause menu show all five Buddy slots. Use a minus sign to free a slot or open **Details** for current effects, earned points and rescue state. The offered scoring cards show what each pick would add to the existing stack.
+The draft and pause menu show all five Buddy slots. Open **Details** on either screen for current effects, earned points and rescue state. Only the draft has minus buttons to free slots. The level stays visible behind the draft, and scoring cards show what each pick would add to the existing stack.
 
 Potentially:
 

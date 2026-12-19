@@ -4,7 +4,7 @@
 
 As of 2026-12-19, Prototype and scored Endless use **44 distinct Buddies**. The [Sonic Rumble Party proposal](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md) covers 36 of them. Chip, Dark Chao and Yacker keep their Adventure entries. Dark Chao retains its original 25% and 50% rates. The [live catalog](../scripts/prototype/buddy_catalog.gd) defines every effect and level.
 
-- The draft and pause screens show five slots. Use the minus sign on a Buddy to remove it. Its ongoing effects stop immediately. Points, awarded Balls, run counters and spent rescues stay recorded. A later acquisition starts at level one. **Details** shows effects, contributions and spent one-shots.
+- The draft and pause screens show five slots. Pause is read-only. Only **Choose a Buddy** offers a minus button to free a slot. Ongoing effects stop immediately. Points, awarded Balls, run counters and spent rescues stay recorded. A later acquisition starts at level one. **Details** shows effects, contributions and spent one-shots.
 - Each nonfinal Act offers up to three seeded choices. At capacity, the draft reserves room for a possible replacement when available. Upgrades and one-shots need no free slot. If every choice needs space, the player may keep the full roster and continue. Removing a Buddy rechecks the same cards and drops any choice that loses its last valid target. A removed upgrade becomes a level-one offer.
 - Chao and Hero Chaos Chao, Doom's Eye and Dark Chaos Chao, and Shahra and RC Fighter Jet are mutually exclusive pairs. An equipped Buddy excludes its counterpart from later offers.
 - The [course check](../scripts/prototype/buddy_course.gd) examines the unplayed tables, or the selected pool in scored Endless. Caliburn needs Speed or Power. Cubot needs four different scoring switches on one table. Cheese needs a Bonus Rack and Picky needs three rack clears. Those last three Buddies are available in the larger Prototype pool. The current ten-table rotation lacks their targets.
@@ -14,7 +14,7 @@ As of 2026-12-19, Prototype and scored Endless use **44 distinct Buddies**. The 
 
 ### Artwork
 
-All 44 portraits come from the supplied **Sonic Rumble Party Buddy Portraits.zip**. The [manifest](../assets/ui/buddies/rumble_party/sources.json) records each original file page, asset URL and SHA-256 checksum. Godot fits the visible part of each local PNG on a light blue mat. The draft uses the shared menu theme and track background. No artwork is fetched at runtime.
+All 44 portraits come from the supplied **Sonic Rumble Party Buddy Portraits.zip**. The [manifest](../assets/ui/buddies/rumble_party/sources.json) records each original file page, asset URL and SHA-256 checksum. Godot fits the visible part of each local PNG on a light blue mat. The draft uses the shared menu theme over the paused level. The gameplay HUD returns after the player makes a choice. No artwork is fetched at runtime.
 
 Rarity colors and labels follow the [Rumble Party table](https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party). Rare is cyan, Epic is purple and Legendary is gold. RC Fighter Jet retains the project's provisional Rare tier because its table cell was blank. Rarity has no weight in the draw.
 

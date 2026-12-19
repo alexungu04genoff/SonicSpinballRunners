@@ -40,5 +40,9 @@ func _initialize() -> void:
  check(exported.character_type == "speed" and exported.type_action == "Target Boost" and result.type_actions.uses == 0, "Export includes type/action identity and counters reset at Act boundaries")
  check(exported.mode == "practice" and exported.buddy_score == 500 and exported.buddies.feature_fox.level == 2, "Run mode and Buddy build exported")
  check(JSON.parse_string(JSON.stringify(exported)).acts[0].goal_touched_time_seconds == null, "JSON round trip preserves nulls")
+ summary.buddies.clear()
+ summary.buddy_state = {"removed": {"feature_fox": 2}}
+ exported = Telemetry.export_run(summary)
+ check(exported.buddies.feature_fox.removed and exported.buddies.feature_fox.level == 2 and exported.buddies.feature_fox.score_contribution == 500, "Removing a Buddy preserves its earned score and level in the export")
  print("RESULT | Run telemetry | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)

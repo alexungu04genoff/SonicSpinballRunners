@@ -68,6 +68,12 @@ func run() -> void:
  check(slots.get_child_count() == 5 and slots.visible, "All five slots visible without opening an inspector")
  check(ui.panel_scroll.scroll_vertical == 0 and slots.get_global_rect().end.y <= root.get_visible_rect().size.y, "Initial focus keeps the equipped row in view")
  check(slots.find_children("Remove_*", "Button", true, false).size() == 5 and not find_control("Remove_shahra"), "Only persistent Buddies have a minus button")
+ var minus: Button = find_control("Remove_cubot")
+ var bar := minus.get_child(0) as ColorRect
+ check(bar != null and bar.get_global_rect().get_center() == minus.get_global_rect().get_center(), "The minus stays centered independently of font metrics")
+ var mat := minus.get_parent_control().get_parent_control().get_global_rect()
+ var target := minus.get_global_rect()
+ check(target.size == Vector2(32, 32) and target.position.y - mat.position.y == mat.end.x - target.end.x, "The pointer target has equal top and right insets")
  for id: String in game.buddies.levels:
   var card := Buddies.Catalog.definition(id)
   if not card.persistent: continue

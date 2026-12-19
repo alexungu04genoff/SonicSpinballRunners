@@ -216,6 +216,7 @@ func _activate(act: RefCounted, initial := false) -> void:
   pending_act = act
   drafting = true
   controls.input_blocked = true
+  hud.hide()
   get_tree().paused = true
   draft_started.emit(results.back().duplicate(true), buddies.draft_cards(draft_targets()))
   return
@@ -256,7 +257,7 @@ func _apply_buddies() -> void:
  tuning.set_temporary("run_buddies", buddies.physics_modifier())
 
 func remove_buddy(id: String) -> bool:
- if not started or finished or closing or not get_tree().paused: return false
+ if not drafting or pending_act == null or finished or closing: return false
  if not buddies.remove(id): return false
  _apply_buddies()
  return true
@@ -269,6 +270,7 @@ func choose_buddy(id: String, selection := "") -> bool:
  _begin_act(pending_act, false)
  pending_act = null
  drafting = false
+ hud.show()
  get_tree().paused = false
  _start_transfer(false)
  return true
