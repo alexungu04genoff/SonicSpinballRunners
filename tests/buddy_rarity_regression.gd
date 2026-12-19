@@ -4,9 +4,16 @@ const Buddies = preload("res://scripts/prototype/buddies.gd")
 const Plan = preload("res://scripts/prototype/run_plan.gd")
 const Catalog = Buddies.Catalog
 const TIERS := ["Common", "Rare", "Epic", "Legendary"]
-# Distinct source counts from five scripted attempts per table in the effect review.
-const INCOME = [[22,16,17,20,16,17,9,14,11,9],[9,13,16,15,17,15,5,11,8,10],[24,17,18,20,18,17,10,15,15,9],[20,16,17,14,19,17,11,11,11,7],[11,7,12,11,17,18,8,12,8,11]]
-const TABLES = ["Kitefall Bend","Corkscrew Quay","Parallax Pier","Latchkey Rise","Ribbon Viaduct","Moonpool Orbit","Bell Tower Drop","Picket Pass","Windmill Weave","Switchyard Spiral"]
+# Distinct physical sources from one scripted attempt per numbered board.
+# See the Buddy playtest notes for the route, time limit and clear assumption.
+const INCOME := {
+ "Board 1": 17, "Board 2": 7, "Board 3": 10, "Board 4": 11, "Board 5": 20,
+ "Board 6": 16, "Board 7": 7, "Board 8": 12, "Board 9": 14, "Board 10": 8,
+ "Board 11": 10, "Board 12": 13, "Board 13": 7, "Board 14": 13, "Board 15": 14,
+ "Board 16": 3, "Board 17": 6, "Board 18": 6, "Board 19": 6, "Board 20": 7,
+ "Board 21": 9, "Board 22": 11, "Board 23": 10, "Board 24": 6, "Board 25": 10,
+ "Board 26": 11, "Board 27": 8, "Board 28": 9, "Board 29": 13, "Board 30": 14,
+}
 var checks := 0
 var failures := 0
 
@@ -77,13 +84,15 @@ func _sample_draws(seeds: int) -> void:
 func _courses(endless: bool, seeds: int) -> void:
  var config := Plan.Configuration.new(Plan.StreamPlan.ROTATION_PATHS)
  var docs := config.selected_act_paths.map(func(path): return Plan.Document.load_document(path).document)
- var columns := config.selected_act_paths.map(func(path): return TABLES.find(path.get_file().get_basename()))
- check(-1 not in columns, "Every selected table has a measured pickup pattern")
+ var names := config.selected_act_paths.map(func(path): return path.get_file().get_basename())
+ check(INCOME.has_all(names) and names.size() == INCOME.size(), "Every selected board has a measured pickup count")
+ if not INCOME.has_all(names): return
  var opening := [0, 0, 0, 0]
  var saved := [0, 0, 0, 0]
  var spent := [0, 0, 0, 0]
  var saw_gold := [0, 0]
  var purchases := 0
+ var affordable := [0, 0]
  var full := 0
  var contexts := []
  if endless:
@@ -97,7 +106,6 @@ func _courses(endless: bool, seeds: int) -> void:
   else:
    course = Plan.build(docs, seed_value, config)
   var tables := course.map(func(entry): return docs[entry.id])
-  var route: Array = INCOME[seed_value % INCOME.size()]
   var builds := [Buddies.new(), Buddies.new()]
   for build in builds: build.run_seed = seed_value
   var prior := [saved[3], spent[3]]
@@ -109,9 +117,10 @@ func _courses(endless: bool, seeds: int) -> void:
    for policy in 2:
     var build: Buddies = builds[policy]
     build.begin_act(3, false, course[act].zone)
-    for i in route[columns[course[act].id]]: build.physical_ring_collected(str(i))
+    for i in INCOME[names[course[act].id]]: build.physical_ring_collected(str(i))
     build.cleared_act(false, true, not last)
     if last: continue
+    if policy == 0 and act < 2 and build.ring_bank >= build.reroll_cost(): affordable[act] += 1
     var cards := build.draft_cards(targets)
     if act == 0 and policy == 0: _record(cards, opening)
     while true:
@@ -129,4 +138,4 @@ func _courses(endless: bool, seeds: int) -> void:
     check(build.persistent_slots() <= 5, "Capacity respected")
   if saved[3] > prior[0]: saw_gold[0] += 1
   if spent[3] > prior[1]: saw_gold[1] += 1
- print("COURSE | endless=", endless, " pairs=", seeds, " open=", opening, " save=", saved, " spend=", spent, " gold_runs=", saw_gold, " purchases=", purchases, " full=", full)
+ print("COURSE | endless=", endless, " pairs=", seeds, " open=", opening, " save=", saved, " spend=", spent, " gold_runs=", saw_gold, " purchases=", purchases, " full=", full, " affordable=", affordable)

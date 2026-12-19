@@ -9,10 +9,10 @@ The [Buddy effect review](BUDDY_BALANCE_REVIEW.md) compares all 44 effects, tabl
 - The draft and pause screens show five slots. Pause is read-only. Only **Choose a Buddy** offers a minus button to free a slot. Ongoing effects stop immediately. Points, awarded Balls, run counters and spent rescues stay recorded. A later acquisition starts at level one. **Details** shows effects, contributions and spent one-shots.
 - Each nonfinal Act offers up to three seeded choices. At capacity, the draft reserves room for a possible replacement when available. Upgrades and one-shots need no free slot. If every choice needs space, the player may keep the full roster and continue. Removing a Buddy rechecks the same cards and drops any choice that loses its last valid target. A removed upgrade becomes a level-one offer.
 - Chao excludes Hero Chaos Chao and vice versa. The same applies to Doom's Eye and Dark Chaos Chao. Shahra and RC Fighter Jet have separate effects and can coexist.
-- The [course check](../scripts/prototype/buddy_course.gd) examines the unplayed tables, or the selected pool in scored Endless. Caliburn needs Speed or Power. Cubot needs four different scoring switches on one table. Cheese needs a Bonus Rack and Picky needs three rack clears. Those last three Buddies are available in the larger Prototype pool. The current ten-table rotation lacks their targets.
+- The [course check](../scripts/prototype/buddy_course.gd) examines the unplayed tables, or the selected pool in scored Endless. Caliburn needs Speed or Power. Cubot needs four different scoring switches on one table. Cheese needs a Bonus Rack and Picky needs three rack clears. Those last three Buddies are available in the larger Prototype pool. The current 30-board rotation lacks their targets.
 - Lock-On Cartridge snapshots a fixed score rate at its current level. A later upgrade or removal of the source leaves that copy unchanged. Rates with a starting Ball cost, including Doom’s Eye and Dark Chaos Chao, cannot be copied. Dreamcast increases equipped fixed rates by 25% before rounding, including paid rates while equipped. It cannot amplify a copy. Death Egg adds 35% to the chosen category and deducts 10% from the other three. Each effect appears separately in the same score award. Team bonuses still use the normal award.
 - Jade Wisp refunds one pre-target loss before Chip checks for a final Ball. That loss still breaks a clean Act for Hero Chao. Each accepted rail finish can arm Tornado until the next builder, drain or Act boundary, with one payout per Act. Pink Wisp adds a second to one active combo after a successful rail finish. Normal refresh and decay rules resume afterward.
-- The first Ring Link, first Spring and first advance to ×4 can grant charge through Mini Mother Wisp, Orange Wisp and Tornado 2 respectively. The roster displays actual retained charge. Virtual Rings remain counter-only. Upgradable additions double their fixed rates or virtual Ring reward at level two. Event rewards have a single level. All new values are provisional.
+- Mini Mother Wisp, Orange Wisp and Tornado 2 grant charge on the first Ring Link, first Spring and first advance to ×4 respectively. The meter accepts what fits and saves any excess until the next successful Special in this Act. The roster displays both retained and saved charge. The [playtest notes](BUDDY_DRAFT_PLAYTEST.md) cover stacking, expiry and Team bonuses.
 
 ### Next-Act draft checks
 
@@ -21,6 +21,10 @@ The game first deals the same seeded hand from the remaining course. For scored 
 If the hand contains a useful card the player can take now, the draft keeps all three. Otherwise the same random generator swaps one card for a matching choice, when available. Upgrades and one-shots get priority at capacity. If none can help, the reserved replacement can supply the match after removing a Buddy. The draft keeps the other two cards, including future investments. Opening Details, changing a selector or removing a Buddy never reruns this step.
 
 A match means the upcoming Act can support the effect. The player still has to trigger it. Hero Chao, Hero Koco and Picky can appear as future investments. Master King Koco already helps on a Bumper table. Flicky and RC Spaceship qualify on Ring tables. Lock-On Cartridge and Dreamcast need a matching equipped rate to count. The selector and preview prefer that rate while leaving other eligible sources available.
+
+Cards show **Next Act** or **In N Acts** for the first scheduled match. **Later in rotation** means the Endless pool supports the effect beyond the known schedule. **Builds over time** marks rewards that still need progress. Reacquiring Hero Koco or Picky takes already earned rates into account. Lock-On Cartridge and Death Egg update as the player changes the selected rate or category. **No match on course** warns when the selected bonus has no target. Reading a card never advances the planner or rolls a new hand.
+
+Run details recap picks, removals and paid rerolls under each cleared Act. The [local run report](PROTOTYPE_TELEMETRY.md#buddy-drafts) preserves each hand, including the ones the player passed over.
 
 Practice excludes Chip, RC Fighter Jet, Jade Wisp, Hero Chao, Orca and Doom’s Eye. Dark Chaos Chao retains its score benefit and its existing Practice exemption from the Ball cost. Shahra is available in both modes.
 
@@ -80,18 +84,18 @@ These are 10,000 seeded first hands and one paid reroll each, or 30,000 slots pe
 
 #### Run simulation
 
-Run `godot --headless --path . --script res://tests/buddy_rarity_regression.gd -- --simulate` to reproduce both samples. Each course type uses seeds 0 through 999 with two matched spending policies. Both use the same ten tables, Speed in Challenge, three Rings per Link and one of the five measured pickup patterns per seed. Each simulates all clears. The six-Act course uses the finite planner and remaining tables. The twelve-Act sample uses four Zones of scored Endless. The final Act has no draft in either sample.
+Run `godot --headless --path . --script res://tests/buddy_rarity_regression.gd -- --simulate` to reproduce both samples. Each course type uses seeds 0 through 999 with two matched spending policies. Both use the 30 numbered boards, Speed in Challenge, three Rings per Link and the [measured pickup count per board](BUDDY_DRAFT_PLAYTEST.md#board-sample). Each simulates all clears. The six-Act course uses the finite planner and remaining tables. The twelve-Act sample uses four Zones of scored Endless. The final Act has no draft in either sample.
 
 One player saves all Rings. The other rerolls as often as the bank allows, even if a Legendary is already visible. Both take the first unlocked card, keeping their roster when every offer needs a slot. The averages count **cards shown**, including upgrades, replacements and discarded hands. The last column counts runs with at least one Legendary offer.
 
 | Acts | Spending | Rerolls | Common | Rare | Epic | Legendary | Saw a Legendary |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 6 | Save | 0 | 7.50 | 4.45 | 2.44 | 0.61 | 46.5% |
-| 6 | Spend | 2.95 | 11.91 | 7.06 | 3.86 | 1.00 | 64.9% |
-| 12 | Save | 0 | 15.28 | 9.82 | 6.70 | 1.20 | 65.1% |
-| 12 | Spend | 7.18 | 25.72 | 16.30 | 10.55 | 1.98 | 83.7% |
+| 6 | Save | 0 | 7.51 | 4.45 | 2.44 | 0.60 | 46.3% |
+| 6 | Spend | 2.11 | 10.71 | 6.33 | 3.40 | 0.90 | 59.3% |
+| 12 | Save | 0 | 15.24 | 9.83 | 6.73 | 1.21 | 65.5% |
+| 12 | Spend | 5.16 | 22.57 | 14.57 | 9.62 | 1.74 | 79.2% |
 
-All 42,126 simulated course hands offered three distinct, compatible cards and an option for the next Act. Of those, 14,853 appeared with all five slots occupied. Late upgrade pools can have fewer available tiers, so the observed percentages change with the roster. A 4% Legendary weight gives nearly half of six-Act savers at least one sighting. Keep it for playtesting. The simulation cannot predict survival, how often a player chooses a replacement or whether they keep the Legendary.
+All 39,274 simulated course hands offered three distinct, compatible cards and an option for the next Act. Of those, 13,802 appeared with all five slots occupied. Late upgrade pools can have fewer available tiers, so the observed percentages change with the roster. A 4% Legendary weight gives nearly half of six-Act savers at least one sighting. The simulation cannot predict survival, how often a player chooses a replacement or whether they keep the Legendary. The [earlier ten-table simulation](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/0d101be9/docs/ADVENTURE_BUDDIES_AND_BUZZ.md#run-simulation) used different pickup data.
 
 ### Artwork
 
