@@ -1,0 +1,223 @@
+extends SceneTree
+## Exercise the same Scorecraft receipt, event state and catalog used by ZoneRun.
+const Buddies = preload("res://scripts/prototype/buddies.gd")
+const Plan = preload("res://scripts/prototype/run_plan.gd")
+var checks := 0
+var failures := 0
+var build: RefCounted
+var scoring := Scorecraft.new()
+var source_type := ""
+var last_ball := false
+var charges := {}
+
+func check(ok: bool, label: String) -> void:
+ checks += 1
+ if not ok:
+  failures += 1
+  push_error("FAIL | " + label)
+
+func _initialize() -> void:
+ scoring.config = ScorecraftConfig.new()
+ scoring.config.multiplier_cap = 4
+ scoring.resolve_buddy_award = func(details, built):
+  build.resolve_award(details, built, scoring.award_bonuses, source_type, last_ball)
+ scoring.score_awarded.connect(func(details):
+  check(details.total == details.normal_total + details.team_bonus + Buddies.total(details.buddy_bonuses), "One receipt reconciles all contributions")
+  build.record_score(details))
+ scoring.combo_advanced.connect(func(kind, id, tier, started): build.combo_advanced(kind, id, tier, started))
+ _drafts()
+ _specialists()
+ _combinations()
+ _event_awards()
+ _progression()
+ _ball_economy()
+ scoring.free()
+ print("RESULT | Catalog expansion | %d checks | %d failures" % [checks, failures])
+ quit(1 if failures else 0)
+
+func equip(ids: Array) -> void:
+ build = Buddies.new()
+ source_type = ""
+ last_ball = false
+ charges.clear()
+ build.charge_requested.connect(func(amount: float, id: String):
+  charges[id] = charges.get(id, 0.0) + amount
+  build.record_charge(id, amount))
+ for id: String in ids: check(build.choose(id), "Can acquire " + id)
+ build.begin_act(3, false, 0)
+ scoring.team = null
+ scoring.reset("Fixture", true)
+ scoring.award_bonuses = build.modifiers()
+
+func _drafts() -> void:
+ var docs := []
+ for path: String in Plan.source_paths(): docs.append(Plan.Document.load_document(path).document)
+ var targets := Buddies.Course.targets(docs, false, "speed", true, 3)
+ for id: String in Buddies.CATALOG:
+  var card := Buddies.Catalog.definition(id)
+  check(card.descriptions.size() == card.max_level and not card.effects.is_empty(), "Description and gameplay recipe for " + id)
+  if card.has("requires"): check(targets.get(card.requires, false), "Reachable on the authored course: " + id)
+ var empty := ActGeometry.new()
+ empty.gameplay_objects = [{"type":"spinner", "properties":{"tick_score":0, "completion_enabled":false}}, {"type":"slingshot"}, {"type":"drop_target_bank"}]
+ var limited := Buddies.Course.targets([empty], true, "fly", false, 3)
+ check(limited.drop_bank and limited.switch_bank and not limited.has("switch"), "A drop bank is not a floor switch")
+ for key in ["switch","challenge","later_bumper","impact","spring","rail","spinner_tick","spinner_goal","last_ball_bumper","three_racks"]:
+  check(not limited.get(key, false), "Unavailable on this course: " + key)
+ var offered := {}
+ for seed_value in 160:
+  var probe := Buddies.new()
+  probe.run_seed = seed_value
+  var cards := probe.offers(targets)
+  check(cards.size() == 3 and cards == probe.offers(limited), "Draft stays fixed even if queried again")
+  for card in cards:
+   offered[card.id] = true
+   check(not cards.any(func(other): return other.id == Buddies.Catalog.ALTERNATIVES.get(card.id, "")), "Equivalent offers never share one hand")
+ for id: String in Buddies.CATALOG:
+  if id not in ["dreamcast", "lock_on_cartridge"]: check(offered.has(id), "Draft can offer " + id)
+ equip([])
+ check(not build.choose("lock_on_cartridge") and not build.choose("dreamcast"), "No copies or amplifiers without a source")
+ equip(["hero_chaos", "dark_chaos", "rc_tornado"])
+ check(not build.can_acquire("chao") and not build.can_acquire("dooms_eye") and not build.can_acquire("shahra"), "Alternative versions do not stack")
+ # One owned specialist has no targets left. Only the second rate can be previewed or bound.
+ var seen := {}
+ for seed_value in 160:
+  var probe := Buddies.new()
+  probe.run_seed = seed_value
+  probe.choose("orbot")
+  probe.choose("omochao")
+  var cards := probe.offers({"switch": true})
+  for card in cards:
+   if seen.has(card.id): continue
+   if card.id == "dreamcast":
+    var example := probe.score_example(card.id)
+    check(example.kind == "switch" and example.after == 119, "Amplifier preview uses a reachable bonus")
+   elif card.id == "lock_on_cartridge":
+    check(card.options.keys() == ["omochao"] and not probe.choose(card.id, "orbot"), "Cannot copy a rate with no remaining target")
+    check(probe.choose(card.id, "omochao") and probe.copied_id == "omochao", "Draft commits the selected bonus")
+   elif card.id == "death_egg":
+    check(card.options.size() == 4 and not probe.choose(card.id, "other"), "Only four categories can be chosen")
+    check(probe.choose(card.id, "gimmick") and probe.chosen_category == "gimmick", "Draft commits the selected category")
+   else: continue
+   seen[card.id] = true
+   break
+  if seen.size() == 3: break
+ check(seen.size() == 3, "All three combination cards occur in seeded drafts")
+
+func _specialists() -> void:
+ for row: Array in [["froggy","lane",20], ["omochao","switch",15], ["chao","ring",3], ["dooms_eye","ring",10],
+   ["cheese","ring_rack",20], ["yellow_wisp","loop",25], ["pecky","spinner_goal",20], ["koco","lane_set",25],
+   ["blue_wisp","switch_bank",25], ["egg_golem","switch_bank",25], ["egg_carrier","score_chute",20]]:
+  equip([row[0]])
+  source_type = "drop_target_bank" if row[0] == "blue_wisp" else "switch_target"
+  check(scoring.award_mechanic(row[1], "feature", 100) == 100 + row[2], "Catalog rate for " + row[0])
+  check(build.choose(row[0]), "Upgrade " + row[0])
+  scoring.award_bonuses = build.modifiers()
+  scoring.reset("Upgrade")
+  check(scoring.award_mechanic(row[1], "feature", 100) == 100 + 2 * row[2], "Upgrade replaces rate for " + row[0])
+ equip(["orbot","pecky"])
+ check(scoring.award_spinner(5) == 6 and scoring.last_award.buddy_bonuses == {"orbot":1}, "Orbot rewards half-turns after rounding")
+ check(scoring.award_mechanic(&"spinner_goal", "spin", 300) == 360 and scoring.last_award.buddy_bonuses == {"pecky":60}, "Pecky only rewards the goal")
+ equip(["omochao","cubot","blue_wisp","egg_golem"])
+ check(scoring.award_mechanic(&"switch", "bank/target_0", 25) == 25, "Drop targets do not qualify for either switch specialist")
+ source_type = "wall_switch"
+ for id in ["a","b","a","c"]: check(scoring.award_mechanic(&"wall_switch", id, 100) == 115, "A repeated switch cannot advance Cubot")
+ check(scoring.award_mechanic(&"switch", "d", 100) == 195, "Fourth distinct switch adds 80")
+ check(scoring.award_mechanic(&"switch_bank", "bank", 100) == 125, "Ordinary switch bank gets Egg Golem only")
+ source_type = "drop_target_bank"
+ check(scoring.award_mechanic(&"switch_bank", "drop", 100) == 150, "Drop bank also gets Blue Wisp")
+
+func _combinations() -> void:
+ equip(["knuckles_omochao","orbot"])
+ check(not build.choose("lock_on_cartridge", "chip") and build.choose("lock_on_cartridge", "knuckles_omochao"), "Copy only owned fixed rates")
+ check(build.choose("dreamcast") and build.choose("death_egg", "enemy"), "Amplifier and signed award can coexist")
+ check(build.choose("knuckles_omochao"), "Original card can still upgrade")
+ scoring.award_bonuses = build.modifiers()
+ scoring.team = preload("res://data/teams/sonic.tres")
+ check(scoring._award("bumper", 100, 1, 0, true) == 183, "100 + 5 Team + 50 + 13 Dreamcast + 25 snapshot − 10 penalty")
+ check(scoring.last_award.buddy_bonuses == {"knuckles_omochao":50, "dreamcast":13, "lock_on_cartridge":25, "death_egg":-10}, "Dreamcast gets the pre-rounding delta and cannot amplify Lock-On")
+ check(scoring._award("enemy", 100, 1, 0, false) == 140, "Selected category adds 35%")
+ check(scoring._award("future", 100, 1, 0, false) == 105, "Unknown categories are neutral")
+ check(scoring._award("lane", 1, 1, 0, false) == 1 and scoring._award("lane", 0, 1, 0, false) == 0, "Penalty preserves positive floors and zero awards")
+ check(build.state().copied_level == 1 and build.state().chosen_category == "enemy", "Run snapshot records choices")
+ equip(["omochao"])
+ check(build.score_example("lock_on_cartridge", "omochao").after == 130 and build.score_example("dreamcast").after == 119, "Preview shows exact copy and pre-rounded amplifier")
+ check(build.choose("lock_on_cartridge", "omochao"), "Copy conditional source")
+ scoring.award_bonuses = build.modifiers()
+ check(scoring.award_mechanic(&"switch", "drop", 100) == 100, "A copied switch rate keeps the source restriction")
+
+func _event_awards() -> void:
+ equip(["mini_mother_wisp","ricky","tornado_2","mini_ark","tornado"])
+ build.rail_completed(scoring)
+ scoring.award_mechanic(&"enemy", "e1", 200)
+ check(scoring.last_award.buddy_bonuses == {"tornado":100}, "First builder after the rail pays once")
+ for i in 3: scoring.award_ring(str(i))
+ check(scoring.last_award.buddy_bonuses == {"ricky":90} and charges.mini_mother_wisp == 10, "Only the last real Ring of the first link qualifies")
+ scoring.award_mechanic(&"enemy", "e2", 200)
+ for i in 3: scoring.award_ring(str(i))
+ check(charges == {"mini_mother_wisp":10.0, "tornado_2":15.0} and scoring.last_award.buddy_bonuses.is_empty(), "Second link reaches ×4 without a second link reward")
+ check(scoring.award_homing(&"enemy","cash",200) == 1500, "Mini ARK uses the pre-hit tier paid by Target Boost")
+ check(scoring.multiplier == 4, "A Target Boost defeat preserves the combo")
+ check(scoring.award_homing(&"enemy","again",200) == 1200, "The second ×4 defeat cannot pay Mini ARK")
+ build.begin_act(3, false, 1)
+ scoring.reset("Act changed")
+ build.rail_completed(scoring)
+ build.ball_lost(true,false)
+ check(scoring.award_mechanic(&"enemy", "e3", 200) == 200, "Drain clears pending Tornado")
+ for ability in ["homing", "table_smash"]:
+  equip(["tornado", "caliburn"])
+  build.rail_completed(scoring)
+  if ability == "homing": scoring.award_homing(&"enemy", "target", 200)
+  else: scoring.award_area("enemy", "table_smash", 1, null, "target", 200)
+  check(scoring.last_award.buddy_bonuses == {"tornado":100, "caliburn":150}, "Special defeat is one builder and one impact: " + ability)
+  check(scoring.award_mechanic(&"enemy", "target", 200) == 400, "A respawn builds again without repeating first-hit bonuses")
+ equip(["caliburn","clucky","orca"])
+ var bumpers := [Node.new(), Node.new(), Node.new()]
+ check(scoring.award_bumper(bumpers[0]) == 100, "No Orca before the final Ball")
+ last_ball = true
+ check(scoring.award_bumper(bumpers[0]) == 100, "Used bumper cannot earn Orca")
+ check(scoring.award_bumper(bumpers[1]) == 250, "Fresh last-Ball bumper earns 25%")
+ check(scoring.award_area("bumper","table_smash",1,bumpers[2]) == 300, "First Special hit plus third distinct bumper, no Orca")
+ check(scoring.award_area("bumper","table_smash",1,bumpers[2]) == 100, "Area repetitions do not pay twice")
+ build.begin_act(3, false, 1)
+ scoring.reset("Next Act")
+ check(scoring.award_homing(&"bumper","first",100) == 650, "Next Act resets Caliburn")
+ for node in bumpers: node.free()
+ equip(["orange_wisp","pink_wisp"])
+ build.spring_used()
+ build.spring_used()
+ check(charges.orange_wisp == 12 and build.run_counters["charge:orange_wisp"] == 12, "One Spring charge receipt per Act")
+ scoring.award_mechanic(&"enemy","e",200)
+ build.rail_completed(scoring)
+ build.rail_completed(scoring)
+ check(scoring.remaining == 4.0 and scoring.multiplier == 1, "One rail second and no extra tier")
+
+func _progression() -> void:
+ equip(["master_king_koco","hero_koco","picky","flicky"])
+ check(scoring._award("bumper", 100, 1, 0, true) == 100, "Growth starts at zero")
+ for i in 8:
+  build.cleared_act(true,true,true)
+  build.begin_act(3,false,0)
+ for i in 12: build.special_used()
+ for id in ["a","b","a"]: build.rack_cleared(id)
+ check(scoring._award("bumper", 100, 1, 0, true) == 112, "Bumper growth caps at 12 and duplicate racks do not count")
+ build.rack_cleared("c")
+ build.begin_act(3,false,2)
+ check(scoring._award("ring", 100, 1, 0, false) == 122, "Ring growth caps at 20 and Picky persists at 2%")
+ for i in 5: build.physical_ring_collected()
+ check(build.run_counters.virtual_rings == 1 and build.cadence.flicky == 0, "Flicky counts every fifth physical claim only")
+
+func _ball_economy() -> void:
+ equip(["hero_chao","chip","jade_wisp"])
+ check(build.choose("shahra"), "Shahra can be picked before the next Act")
+ check(build.begin_act(3,false,0) == 4 and build.begin_act(3,false,0) == 3, "Shahra grants one Ball once")
+ check(not build.ball_lost(true,true) and not build.ball_lost(false,false) and build.ball_lost(true,false), "Jade Wisp requires a pre-target Challenge loss")
+ check(not build.ball_lost(true,false) and build.rescue() and not build.rescue(), "Jade refund and Chip rescue have independent uses")
+ build.cleared_act(false,true,true)
+ build.cleared_act(true,true,false)
+ check(build.begin_act(3,false,0) == 3, "A drain or final Act cannot trigger Hero Chao")
+ build.cleared_act(true,true,true)
+ check(build.begin_act(3,false,1) == 4, "Clean Act earns one Ball")
+ build.cleared_act(true,true,true)
+ check(build.begin_act(3,false,1) == 3, "Hero Chao cannot repeat")
+ equip(["dooms_eye"])
+ check(build.begin_act(1,false,0) == 1 and build.begin_act(3,false,1) == 2, "Doom's Eye reduces Challenge stock with a floor")

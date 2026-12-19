@@ -40,6 +40,8 @@ var combo_feedback := ""
 var combo_feedback_remaining := 0.0
 ## Optional run-owned bonuses. Empty for existing standalone and Endless play.
 var award_bonuses: Dictionary = {}
+## The run may attach event rewards to the same receipt before it is published.
+var resolve_buddy_award: Callable
 ## Independent permanent passive; combo resets never remove the selected Team.
 var team: TeamDefinition
 
@@ -115,7 +117,7 @@ func award_homing(kind: StringName, object_id: String, base: int, target_id := 0
  # Both targets pay the pre-hit tier. Only a bumper cashes out the combo.
  var applied := multiplier if enabled else 1
  var built := kind == &"enemy" and _build(kind, object_id)
- var amount := _award(String(kind), base, applied, 400, false, target_id, object_id, "homing", true)
+ var amount := _award(String(kind), base, applied, 400, false, target_id, object_id, "homing", true, built)
  if built: builder_hit_resolved.emit(builder_hits, amount)
  if kind == &"bumper": reset("Homing finish")
  return amount
@@ -132,7 +134,7 @@ func award_ring(object_id: String = "") -> int:
   else:
    combo_changed.emit(chain, multiplier)
  # Extra rings earn the current multiplier but cannot sustain it indefinitely.
- var points := _award("ring", RING_POINTS, multiplier if enabled else 1, 0, false, 0, object_id, "", true)
+ var points := _award("ring", RING_POINTS, multiplier if enabled else 1, 0, false, 0, object_id, "", true, linked)
  if linked: builder_hit_resolved.emit(builder_hits, points)
  return points
 
@@ -154,7 +156,7 @@ func award_mechanic(kind: StringName, object_id: String, points: int) -> int:
  elif kind == &"ring_rack":
   support_combo(kind, object_id, false)
  var sensitive := kind in [&"enemy", &"switch", &"spinner_tick", &"lane"]
- var awarded := _award(String(kind), amount, multiplier if enabled and sensitive else 1, 0, false, 0, object_id, "", sensitive)
+ var awarded := _award(String(kind), amount, multiplier if enabled and sensitive else 1, 0, false, 0, object_id, "", sensitive, built)
  if built: builder_hit_resolved.emit(builder_hits, awarded)
  return awarded
 
@@ -169,16 +171,16 @@ func award_area(kind: String, source: String, scale: int, body: Node = null, obj
  if base_points >= 0: base = base_points
  if is_instance_valid(body): object_id = str(body.get_meta("scoring_source", body.get_instance_id()))
  var built := kind == "enemy" and _build(&"enemy", object_id)
- var amount := _award(kind, base, clampi(scale, 1, 2), 0, false, body.get_instance_id() if is_instance_valid(body) else 0, object_id, source)
+ var amount := _award(kind, base, clampi(scale, 1, 2), 0, false, body.get_instance_id() if is_instance_valid(body) else 0, object_id, source, false, built)
  if built: builder_hit_resolved.emit(builder_hits, amount)
  return amount
 
-static func buddy_bonus(kind: String, normal_total: int, modifier: Dictionary) -> int:
+static func buddy_bonus(kind: String, normal_total: int, modifier: Dictionary, rate_factor := 1.0) -> int:
  if normal_total <= 0 or (kind not in modifier.kinds and "*" not in modifier.kinds): return 0
  # Each Buddy rounds its own contribution on the completed normal award.
- return maxi(0, roundi(normal_total * float(modifier.get("percent", 0.0))) + clampi(int(modifier.get("points", 0)), 0, 100000))
+ return maxi(0, roundi(normal_total * float(modifier.get("percent", 0.0)) * rate_factor) + clampi(int(modifier.get("points", 0)), 0, 100000))
 
-func _award(kind: String, base: int, applied: int, bonus: int, eligible: bool, target_id: int = 0, object_id: String = "", ability: String = "", combo_sensitive := false) -> int:
+func _award(kind: String, base: int, applied: int, bonus: int, eligible: bool, target_id: int = 0, object_id: String = "", ability: String = "", combo_sensitive := false, built := false) -> int:
  var amount := base * applied + bonus
  if amount <= 0: return 0
  var normal_total := amount
@@ -190,8 +192,10 @@ func _award(kind: String, base: int, applied: int, bonus: int, eligible: bool, t
   var extra := buddy_bonus(kind, normal_total, award_bonuses[id])
   if extra <= 0: continue
   buddy_bonuses[id] = extra
-  amount += extra
- last_award = {"kind": kind, "category": category, "base": base, "multiplier": applied, "special_bonus": bonus, "normal_total": normal_total, "team_id": team.id if team != null else "", "team_bonus": team_bonus, "buddy_bonuses": buddy_bonuses, "total": amount, "chain": chain, "fresh_bumper": eligible, "target_id": target_id, "object_id": object_id, "act_id": act_context, "ability": ability, "combo_sensitive": combo_sensitive, "combo_score": base * applied if combo_sensitive else 0}
+ last_award = {"kind": kind, "category": category, "base": base, "multiplier": applied, "special_bonus": bonus, "normal_total": normal_total, "team_id": team.id if team != null else "", "team_bonus": team_bonus, "buddy_bonuses": buddy_bonuses, "chain": chain, "fresh_bumper": eligible, "target_id": target_id, "object_id": object_id, "act_id": act_context, "ability": ability, "combo_sensitive": combo_sensitive, "combo_score": base * applied if combo_sensitive else 0}
+ if resolve_buddy_award.is_valid(): resolve_buddy_award.call(last_award, built or eligible)
+ for extra: int in buddy_bonuses.values(): amount += extra
+ last_award["total"] = amount
  feedback_remaining = 2.0
  score_awarded.emit(last_award.duplicate())
  return amount

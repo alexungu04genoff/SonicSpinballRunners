@@ -32,10 +32,14 @@ func _initialize() -> void:
  check(fresh.score_example("wizard_chao").before == 102 and fresh.score_example("rc_tornado").is_empty(), "Draft examples respect award types and one-shot effects")
  fresh = Buddies.new()
  check(fresh.offers().size() == 3 and not fresh.choose("unknown"), "Fresh run offers exactly three valid entries")
- check(Buddies.CATALOG.size() == 11 and not Buddies.CATALOG.has("ring_scout"), "Only the eleven Adventure Buddies form the gameplay catalogue")
+ var adventure := ["chip", "dark_chao", "dark_chaos", "hero_chaos", "knuckles_omochao", "rc_tornado", "rc_ufo", "sonic_omochao", "tails_omochao", "wizard_chao", "yacker"]
+ check(Buddies.CATALOG.size() == 44 and Buddies.CATALOG.has_all(adventure) and not Buddies.CATALOG.has("ring_scout"), "All eleven Adventure Buddies and 33 additional distinct entries form the gameplay catalogue")
  for id: String in Buddies.CATALOG:
   var definition := Buddies.Catalog.definition(id)
-  check(definition.source_game == "Sonic Runners Adventure" and load(definition.art_path) is Texture2D and not definition.source_art_url.is_empty(), "Local Adventure art and source metadata: " + id)
+  var source := "Sonic Runners Adventure" if id in adventure else "Sonic Runners"
+  check(definition.source_game == source and load(definition.art_path) is Texture2D and not definition.source_art_url.is_empty(), "Local artwork and matching source metadata: " + id)
+  if id in adventure:
+   check(definition.art_path == "res://assets/ui/buddies/sra/" + id + ".png" and definition.source_art_url.contains("SRA-"), "Original Adventure portrait retained: " + id)
  build = Buddies.new()
  for id: String in ["hero_chaos", "dark_chaos", "knuckles_omochao"]: build.choose(id)
  var scoring := Scorecraft.new()
@@ -105,9 +109,9 @@ func _initialize() -> void:
  for id: String in ["chip", "sonic_omochao", "tails_omochao", "yacker", "hero_chaos"]:
   last.choose(id)
   if id != "chip": last.choose(id)
- check(last.offers().size() == 1 and last.offers()[0].id == "rc_tornado", "Fewer than three valid entries shows every valid entry")
+ check(last.offers({"challenge": false}).size() == 1 and last.offers()[0].id == "rc_tornado", "Fewer than three valid entries shows every valid entry")
  tuning.free()
  scoring.free()
  bumper.free()
- print("RESULT | Adventure Buddies | %d checks | %d failures" % [checks, failures])
+ print("RESULT | Buddy scoring | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)

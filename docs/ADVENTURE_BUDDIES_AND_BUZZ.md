@@ -1,5 +1,26 @@
 # Adventure Buddies, ring pacing and Buzz Bomber
 
+## Expanded roster
+
+As of 2026-12-19, Prototype and scored Endless use **44 distinct Buddies**. The [Sonic Rumble Party proposal](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md) covers 36 of them. Chip, Dark Chao and Yacker keep their Adventure entries. Dark Chao retains its original 25% and 50% rates. The [live catalog](../scripts/prototype/buddy_catalog.gd) defines every effect and level.
+
+- Clearing a nonfinal Act offers up to three seeded choices. Five persistent slots remain available. Upgrades and one-shot Ball rewards consume no additional slots. The proposed rarity tiers do not change the odds.
+- Each run can take one from each overlapping pair. The pairs are Chao and Hero Chaos, Doom's Eye and Dark Chaos, and Shahra and RC Tornado. Picking one removes its counterpart from later offers.
+- The [course check](../scripts/prototype/buddy_course.gd) examines the unplayed tables, or the selected pool in scored Endless. Caliburn needs Speed or Power. Cubot needs four different scoring switches on one table. Cheese needs a Bonus Rack and Picky needs three rack clears. Those last three Buddies are available in the larger Prototype pool. The current ten-table rotation lacks their targets.
+- Lock-On Cartridge copies a selected fixed score percentage at its current level. Upgrading the source later leaves the copy unchanged. Dreamcast increases eligible fixed rates by 25% before rounding. It cannot amplify a copy. Death Egg adds 35% to the chosen category and deducts 10% from the other three. Each effect appears separately in the same score award. Team bonuses still use the normal award.
+- Jade Wisp refunds one pre-target loss before Chip checks for a final Ball. That loss still breaks a clean Act for Hero Chao. Each accepted rail finish can arm Tornado until the next builder, drain or Act boundary, with one payout per Act. Pink Wisp adds a second to one active combo after a successful rail finish. Normal refresh and decay rules resume afterward.
+- The first Ring Link, first Spring and first advance to ×4 can grant charge through Mini Mother Wisp, Orange Wisp and Tornado 2 respectively. The roster displays actual retained charge. Virtual Rings remain counter-only. Upgradable additions double their fixed rates or virtual Ring reward at level two. Event rewards have a single level. All new values are provisional.
+
+### Artwork
+
+The eleven [Adventure portraits](../assets/ui/buddies/sra/sources.json) stay in place. The [additional artwork manifest](../assets/ui/buddies/runners/sources.json) records fourteen project-supplied Sonic Runners portraits and five renders of the project's wildlife models. Mini Mother Wisp uses the Mother Wisp image, Yellow Wisp uses Baby Yellow and Clucky uses the chicken model named `cookie`.
+
+Fourteen cards use initials on the existing Runners medal while awaiting portraits. These are Froggy, Dreamcast, Master King Koco, Doom's Eye, Cheese, Pink Wisp, Blue Wisp, Orange Wisp, Jade Wisp, Koco, Hero Koco, Egg Golem, Mini ARK and Egg Carrier. A supplied portrait at `assets/ui/buddies/runners/<id>.png` takes priority over the medal. Record its origin and checksum in the manifest. The game makes no network requests for artwork.
+
+Run `tests/buddy_scoring_regression.gd` for the Adventure rules and artwork, and `tests/buddy_expansion_regression.gd` for course eligibility, score combinations, Ball budgets and event effects.
+
+## Original Adventure milestone
+
 Implemented milestone, 2026-10-30. The finite run uses the eleven **Sonic Runners Adventure** Buddy identities. Effects below are adaptations for this pinball game, not claims about the mobile game's mechanics or rarity. The unrelated Ice/Spring/Magnet Chao Lab was retired during repository cleanup; these Buddies and the generic physics modifier foundation remain supported. Authoritative 2D physics, collisionless 3D presentation, Scorecraft, physical Goal Ring progression and existing standalone/Endless rules remain intact.
 
 ## Ring pacing and migration

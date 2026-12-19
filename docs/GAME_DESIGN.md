@@ -6,7 +6,7 @@ Each defeated enemy counts once, including respawns during the same chain, Targe
 
 ## Selectable guest characters — 2026-12-19
 
-Metal Sonic, Emerl, Chaos 0 and Eggman join the playable roster, bringing it to fourteen. Metal Sonic is Speed / Team Eggman; Emerl is Speed / Team Ancients; Chaos 0 is Power / Team Ancients; Eggman is Power / Team Eggman. They reuse the existing Type actions, meter rules and permanent Team passives. Metal Sonic uses his local Runners rig, Emerl and Chaos reuse their Visual Labs, and Eggman keeps his Eggmobile and cosmetic bomb. Menu portraits, combo presentation and protected Ball retries use their own visuals. The Buddy roster remains eleven. Gameplay feel and visual tuning still require human playtesting.
+Metal Sonic, Emerl, Chaos 0 and Eggman join the playable roster, bringing it to fourteen. Metal Sonic is Speed / Team Eggman; Emerl is Speed / Team Ancients; Chaos 0 is Power / Team Ancients; Eggman is Power / Team Eggman. They reuse the existing Type actions, meter rules and permanent Team passives. Metal Sonic uses his local Runners rig, Emerl and Chaos reuse their Visual Labs, and Eggman keeps his Eggmobile and cosmetic bomb. Menu portraits, combo presentation and protected Ball retries use their own visuals. The original eleven Adventure cards retain their effects. Gameplay feel and visual tuning still require human playtesting.
 
 ## Scored Endless and the Windows preview — 2026-12-19
 
@@ -15,6 +15,8 @@ The player menu now offers Endless alongside the one-to-seven-Zone courses. It k
 The Windows preview starts in Endless Challenge with the ten new tables and all 17 themes selected. Each shuffle uses every selected Act before repeating, with three different Acts per Zone. Themes also rotate without repeats until each has appeared. Player settings are separate from regular Prototype selections. The [graphics tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) remains available separately.
 
 The bottom-right HUD identifies the active Act, theme and atmosphere variant. The Windows preview and scored Endless prepare all three Acts of each Zone together. Crossing the unlocked third Goal pauses the Ball and shows the incoming Zone and Act while the graphics load. The Buddy draft opens when the Zone is ready. This keeps first-use graphics work between Zones. The graphics tour retains continuous streaming.
+
+**Buddy expansion, 2026-12-19.** Scored runs now draw from 44 Buddies. The original eleven retain their portraits and tuning. The [Rumble Party catalog](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md) adds 33 distinct choices after matching Chip, Dark Chao and Yacker. Three seeded offers and five persistent slots remain the rule. The remaining Acts determine which specialists can contribute. Open a card's selector before choosing Lock-On Cartridge or Death Egg. [Draft rules and artwork](ADVENTURE_BUDDIES_AND_BUZZ.md#expanded-roster) describe the choices, exceptions and provisional balance.
 
 Nine short flippers now catch returns partway up seven tables. Corkscrew Quay and Bell Tower Drop each have two. Latchkey Rise, Ribbon Viaduct, Moonpool Orbit, Switchyard Spiral and Windmill Weave each have one. They use the existing left and right controls. The medium flippers and their open drain remain in place.
 

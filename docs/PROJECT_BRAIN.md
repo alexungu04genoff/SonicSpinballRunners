@@ -2,7 +2,7 @@
 
 ## Four more runners — 2026-12-19
 
-Alex asked to make Metal Sonic, Emerl and Chaos 0 selectable, then remembered Eggman too. All four now join the ten existing runners. Metal Sonic and Emerl use Speed. Chaos and Eggman use Power; Eggman keeps the Eggmobile preview and its cosmetic bomb. Metal Sonic and Eggman share Team Eggman with Sage. Emerl and Chaos activate the existing Ancients passive. The labs still stand on their own, and the eleven Buddies keep their current rules. See [the roster assignments](CHARACTER_TYPES_AND_TEAMS.md).
+Alex asked to make Metal Sonic, Emerl and Chaos 0 selectable, then remembered Eggman too. All four now join the ten existing runners. Metal Sonic and Emerl use Speed. Chaos and Eggman use Power; Eggman keeps the Eggmobile preview and its cosmetic bomb. Metal Sonic and Eggman share Team Eggman with Sage. Emerl and Chaos activate the existing Ancients passive. The labs still stand on their own, and the eleven original Adventure Buddies keep their current rules. See [the roster assignments](CHARACTER_TYPES_AND_TEAMS.md).
 
 ## Run setup and Special bar — 2026-12-19
 
@@ -15,6 +15,8 @@ The Special bar repeats the runner’s Type icon and action name. The charge per
 Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.
 
 The preview log caught a 4.77-second frame while Casino Night was warming up in the previous Zone. Bro moved the player build and scored Endless to one whole Zone per loading screen. The third Goal parks the Ball while the next three Acts load, then the Buddy draft opens. The bottom-right plate names the current Act and its theme and atmosphere.
+
+**Buddy update.** Alex asked for the whole [36-name Rumble Party list](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md). Chip, Dark Chao and Yacker were already here, so we kept the eleven Adventure cards and added 33. That makes 44. The draft checks the remaining tables. For example, the ten-table rotation has no Bonus Racks, so try Cheese or Picky in the larger Prototype pool. The new effects and upgrade values still need human balance testing. See [the roster notes](ADVENTURE_BUDDIES_AND_BUZZ.md#expanded-roster) for the fourteen missing portraits.
 
 Bro added nine short flippers in the side lanes. On Moonpool Orbit a held left input could park the Ball on a sloping bank. Moving the short flipper up to the lip caught that return. The [route table](GAME_DESIGN.md#authored-act-rotation--2026-12-18) has the new launch charges.
 
