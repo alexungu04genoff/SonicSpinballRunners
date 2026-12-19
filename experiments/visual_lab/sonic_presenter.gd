@@ -7,6 +7,8 @@ var spin_material: StandardMaterial3D
 var spin_surface: ShaderMaterial
 var target_marker: Node3D
 var flight_wind: MeshInstance3D
+var flight_material := ShaderMaterial.new()
+var flight_direction := Vector2.UP
 var boost_wake: MeshInstance3D
 var boost_material := ShaderMaterial.new()
 var boost_start := Vector2.ZERO
@@ -163,6 +165,9 @@ func _apply_character_color() -> void:
  spin_surface.set_shader_parameter("fur_color", spin_material.albedo_color)
  spin_surface.set_shader_parameter("character_style", CharacterSpecials.CHARACTER_IDS.find(character_id))
  var character_color: Color = CharacterSpecials.CHARACTERS[character_id].color
+ boost_material.set_shader_parameter("tint", character_color)
+ boost_material.set_shader_parameter("accent", CharacterSpecials.CHARACTERS[character_id].boost_color)
+ flight_material.set_shader_parameter("tint", character_color)
  trail.tint = Color.from_hsv(character_color.h, 0.92, 0.95)
  if character_id == "sonic":
   trail.tint = Color("2635f5")
@@ -190,9 +195,6 @@ func _on_homing_started(target: Node2D, direction: Vector2) -> void:
  state = State.HOMING
  event_time = 0.0
  _set_pose("homing", true)
- var accent: Color = specials.definition.boost_color
- boost_material.set_shader_parameter("tint", accent)
- _pulse(accent)
 
 func _on_homing_ended(_reason: String) -> void:
  boost_wake.hide()
@@ -214,9 +216,10 @@ func _on_flight_started() -> void:
  state = State.FLIGHT
  event_time = 0.0
  _set_pose("fly", true)
- _pulse(Color("ffd38a"))
+ flight_direction = ball.linear_velocity.normalized() if ball.linear_velocity.length_squared() > 1.0 else roll_heading
 
 func _on_flight_ended(_reason: String) -> void:
+ flight_wind.hide()
  if state == State.FLIGHT:
   state = State.SPIN
 
@@ -262,18 +265,19 @@ func _build_effects() -> void:
   var angle := i * PI * 0.5
   var tick_node := table.mesh_node(tick, target_mat, Vector3(cos(angle), 0, sin(angle)) * 0.48 * effect_scale, target_marker)
   tick_node.rotation.y = -angle
- var wind_mat := table.material(Color(1.0, 0.76, 0.35, 0.45), 0.2)
- wind_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
- wind_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
- flight_wind = table.mesh_node(hoop, wind_mat, Vector3.ZERO, self)
+ var stream := PlaneMesh.new()
+ stream.size = Vector2(5.4, 7.0)
+ stream.center_offset = Vector3(0, 0, -2.35)
+ flight_material.shader = preload("res://experiments/visual_lab/flight_lines.gdshader")
+ flight_wind = table.mesh_node(stream, flight_material, Vector3.ZERO, self)
  flight_wind.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  flight_wind.visible = false
  target_marker.visible = false
  var wake := SphereMesh.new()
  wake.radius = 1.0
  wake.height = 2.0
- wake.radial_segments = 40
- wake.rings = 20
+ wake.radial_segments = 24
+ wake.rings = 12
  boost_material.shader = preload("res://experiments/visual_lab/target_boost.gdshader")
  boost_wake = table.mesh_node(wake, boost_material, Vector3.ZERO, self)
  boost_wake.custom_aabb = AABB(Vector3(-2.1, -1.55, -2.1), Vector3(4.2, 8.75, 4.2))
@@ -315,7 +319,7 @@ func _update_effects(delta: float) -> void:
   boost_wake.global_transform = Transform3D((frame * Basis(Vector3.RIGHT, -PI / 2.0)).scaled(Vector3.ONE * size), spin_root.global_position)
   boost_material.set_shader_parameter("phase", _pose_time)
   boost_material.set_shader_parameter("travel", clampf(boost_start.distance_to(ball.global_position) / boost_reach, 0.0, 1.0))
- if boost_wake.visible or close_view or ball.serve_pending or ball.position.distance_to(_last_position) > 100.0:
+ if state in [State.HOMING, State.FLIGHT] or close_view or ball.serve_pending or ball.position.distance_to(_last_position) > 100.0:
   trail.reset()
  else:
   trail.advance(delta, spin_root.position, ball.linear_velocity.length() > 260.0, table.camera)
@@ -331,8 +335,15 @@ func _update_effects(delta: float) -> void:
  if target_marker.visible:
   target_marker.position = TablePresentation.map_point(chosen.global_position, 0.07)
  flight_wind.visible = state == State.FLIGHT and not close_view
- flight_wind.position = marker.position + Vector3.UP * 0.04
- flight_wind.scale = Vector3.ONE * (1.55 + sin(_pose_time * TAU * 2.0) * 0.12)
+ if flight_wind.visible:
+  var velocity := ball.linear_velocity
+  if velocity.length_squared() > 16.0 * 16.0:
+   flight_direction = Vector2.from_angle(lerp_angle(flight_direction.angle(), velocity.angle(), 1.0 - exp(-18.0 * delta)))
+  var size := ball.radius * TablePresentation.SCALE
+  var stretch := lerpf(0.70, 1.25, clampf(velocity.length() / 750.0, 0.0, 1.0))
+  flight_wind.transform = Transform3D(flat_roll_frame(flight_direction).scaled_local(Vector3(1, 1, stretch) * size), spin_root.position)
+  flight_material.set_shader_parameter("phase", _pose_time)
+  flight_material.set_shader_parameter("strength", smoothstep(0.0, 0.16, specials.flight_remaining))
 
 func select_preview(value: String) -> void:
  preview = "" if value == "roll" else value

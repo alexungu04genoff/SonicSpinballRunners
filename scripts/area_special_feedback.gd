@@ -1,50 +1,53 @@
 class_name AreaSpecialFeedback
 extends Node3D
-## Collisionless table-impact ring. Prepared once, then animated without allocation.
+## A short, camera-facing sprite animation at the authoritative landing point.
+const BURST := preload("res://assets/textures/specials/table_smash.png")
+# Exposure times in 60 Hz frames. Hold the split plumes, then linger on embers.
+const EXPOSURE_ENDS := [2, 4, 7, 11, 16, 22, 28, 35]
+
 var game: Node
 var effect: MeshInstance3D
-var remaining := 0.0
-var radius := 0.0
-var material: StandardMaterial3D
+var material := ShaderMaterial.new()
+var elapsed := 0.0
+var cel := 0
 
 func _ready() -> void:
  process_mode = Node.PROCESS_MODE_PAUSABLE
  effect = MeshInstance3D.new()
- var ring := TorusMesh.new()
- ring.inner_radius = 0.94
- ring.outer_radius = 1.0
- effect.mesh = ring
- material = game.presentation.material(Color("ff6052"))
- material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
- material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+ var sprite := QuadMesh.new()
+ sprite.size = Vector2(7.0, 4.5)
+ # Pixel row 26 of each 56 x 36 cel meets the floor at the runner's feet.
+ sprite.center_offset.y = 1.0
+ effect.mesh = sprite
+ material.shader = preload("res://scripts/table_smash.gdshader")
+ material.set_shader_parameter("burst", BURST)
  effect.material_override = material
  effect.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ effect.custom_aabb = AABB(Vector3(-4, -4, -4), Vector3.ONE * 8.0)
  add_child(effect)
  clear()
  game.specials.area_started.connect(show_area)
- game.specials.character_changed.connect(func(_id: String): clear())
  game.specials.effects_cleared.connect(func(_reason: String): clear())
 
 func clear() -> void:
- remaining = 0.0
- effect.visible = false
+ effect.hide()
+ set_process(false)
 
-func show_area(_source: String, origin: Vector2, size: Vector2) -> void:
+func show_area(_source: String, origin: Vector2, _size: Vector2) -> void:
  effect.position = TablePresentation.map_point(origin, 0.08)
- radius = size.x * TablePresentation.SCALE
- material.albedo_color = game.specials.definition.color.lightened(0.4)
- remaining = 0.3
- effect.visible = true
- _animate()
-
-func _animate() -> void:
- var progress := 1.0 - remaining / 0.3
- var spread := lerpf(0.08, 1.0, ease(progress, 0.4)) * radius
- effect.scale = Vector3(spread, maxf(0.01, (1.0 - progress) * 0.7), spread)
- material.albedo_color.a = 1.0 - smoothstep(0.55, 1.0, progress)
+ effect.scale = Vector3.ONE * (game.ball.radius * TablePresentation.SCALE)
+ material.set_shader_parameter("tint", game.specials.definition.color)
+ elapsed = 0.0
+ cel = 0
+ material.set_shader_parameter("cel", cel)
+ effect.show()
+ set_process(true)
 
 func _process(delta: float) -> void:
- if remaining <= 0.0: return
- remaining = maxf(0.0, remaining - delta)
- _animate()
- if remaining == 0.0: clear()
+ elapsed += delta
+ while cel < EXPOSURE_ENDS.size() and elapsed * 60.0 >= EXPOSURE_ENDS[cel]:
+  cel += 1
+ if cel == EXPOSURE_ENDS.size():
+  clear()
+ else:
+  material.set_shader_parameter("cel", cel)
