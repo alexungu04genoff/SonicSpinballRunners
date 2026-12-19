@@ -68,6 +68,11 @@ func run() -> void:
  session.sound_enabled = false
  session.practice_mode = false
  while session.setup_menu.checking: await process_frame
+ if session.start_button.disabled:
+  check(false, "Play unavailable after validation: " + session.setup_menu.reason.text)
+  session.free()
+  quit(1)
+  return
  press("Play")
  check(await await_run(), "Menu starts the real streamed six-Act run")
  if not is_instance_valid(session.game) or not session.game.started:
@@ -229,6 +234,8 @@ func run() -> void:
  var copied: String = session.run_data_json()
  var data = JSON.parse_string(copied)
  check(data is Dictionary and data.won and data.acts.size() == 6 and data.total_score == session.last_summary.score, "Successful run exports all six Acts as plain JSON")
+ check(data.buddy_drafts.size() == 5 and data.buddy_drafts.all(func(draft): return draft.outcome == "picked" and draft.hands.size() == 1 and draft.hands[0].offers.size() == 3), "Only the five between-Act drafts contribute offers and choices")
+ check(data.acts.all(func(act): return not act.buddy_state.has("buddy_drafts")), "The archive stores draft history once per run")
  # Match the export's full float precision for authored atmosphere values.
  var expected_setup = JSON.parse_string(JSON.stringify(game.effective_configuration().snapshot(), "", false, true))
  var expected_course = JSON.parse_string(JSON.stringify(game.course_snapshot(), "", false, true))
@@ -247,6 +254,8 @@ func run() -> void:
  check(game.pending.is_empty() and not game.loading_boundary, "Final exit does not wait for an imaginary seventh Act")
  if "--no-bakes" not in OS.get_cmdline_user_args():
   check(game.library.fallback_builds == 0 and game.library.visual_bake_hits == 6 and game.library.theme_bake_hits == 2, "Both Zones use six disk Act variants and two baked themes without runtime construction")
+ else:
+  check(game.library.fallback_builds == 6 and game.library.visual_bake_hits == 0, "Authoring mode builds all six Acts from source")
  game.active.runtime.mechanics.mechanic_score.emit(&"spinner_tick", "late", 5)
  check(game.score == total, "Completed run rejects late mechanic rewards")
  var settings := ConfigFile.new()
@@ -264,6 +273,7 @@ func run() -> void:
  check(JSON.parse_string(FileAccess.get_file_as_string(original_archive)).run_feel == "First camera comparison", "Replay flushes feedback to the previous attempt")
  check(session.game.score == 0 and session.game.act_score == 0 and session.game.active_sequence == 0 and not session.game.exit_unlocked, "Replay clears progress and locks the first exit again")
  check(session.game.buddies.levels.is_empty() and session.game.scorecraft.award_bonuses.is_empty(), "Replay clears Buddy levels, bonuses and contribution ledgers")
+ check(session.game.buddies.draft_history.is_empty(), "A replay starts without previous offers or choices")
  await session.return_to_menu()
  check(session.state == "results" and session.game == null and session.archive_result.path != original_archive and session.run_feel.text.is_empty(), "The replay archives separately with a fresh notes field")
  press("Replay same course")

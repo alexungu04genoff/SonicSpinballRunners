@@ -100,14 +100,22 @@ func can_use() -> bool:
 func ready_to_use() -> bool:
  return game.special_meter >= definition.meter_cost and flight_remaining <= 0.0 and homing_remaining <= 0.0 and not _area_pending
 
-func charge(base_amount: float) -> void:
- var before: float = game.special_meter
+func charge(base_amount: float) -> Dictionary:
  var normal := base_amount * float(game.tuning.effective.special_meter_charge_multiplier)
+ return apply_charge(normal, normal * maxf(0.0, definition.team.special_charge_bonus_percent))
+
+## Return only the clipped portion. Stored charge has already received all
+## modifiers, so keep its Team share separate until the meter accepts it.
+func apply_charge(normal: float, team_bonus: float) -> Dictionary:
+ var before: float = game.special_meter
  var ordinary_meter := minf(definition.meter_capacity, before + normal)
- game.special_meter = minf(definition.meter_capacity, before + normal * (1.0 + maxf(0.0, definition.team.special_charge_bonus_percent)))
+ var requested := before + normal + team_bonus
+ game.special_meter = minf(definition.meter_capacity, requested)
  var team_gain: float = game.special_meter - ordinary_meter
  if team_gain > 0.0: team_charge_added.emit(team_gain)
  _notify_charge(before)
+ if requested <= definition.meter_capacity: return {}
+ return {"normal": maxf(0.0, before + normal - ordinary_meter), "team": maxf(0.0, team_bonus - team_gain)}
 
 ## A refund restores meter already spent, independent of charge multipliers.
 func refund(amount: float) -> void:

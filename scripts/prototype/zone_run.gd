@@ -61,6 +61,7 @@ func _ready() -> void:
   opening_act_count = RunPlan.ACTS_PER_ZONE
  buddies.virtual_rings_awarded.connect(func(amount: int, _id: String): award_virtual_rings(amount))
  buddies.charge_requested.connect(_grant_buddy_charge)
+ buddies.stored_charge_released.connect(_release_buddy_charge)
  scorecraft_config = scorecraft_config.duplicate()
  scorecraft_config.multiplier_cap = 4
  scorecraft_config.tiered_decay = true
@@ -234,16 +235,13 @@ func _begin_act(act: RefCounted, initial: bool) -> void:
 
 func draft_targets() -> Dictionary:
  var endless: bool = effective_configuration().endless
- var remaining: Array = []
- if endless:
-  remaining = library.documents
- else:
-  for index in range(active_sequence + 1, run_plan.size()):
-   remaining.append(library.documents[run_plan[index].id])
+ var scheduled := []
+ for index in range(active_sequence + 1, run_plan.size()):
+  scheduled.append(library.documents[run_plan[index].id])
  var upcoming: Resource = pending_act.document if pending_act != null else null
- if upcoming == null and active_sequence + 1 < run_plan.size():
-  upcoming = library.documents[run_plan[active_sequence + 1].id]
- return Buddies.Course.targets(remaining, practice_mode, specials.definition.character_type, endless, scorecraft.config.rings_per_link, upcoming)
+ if upcoming == null and not scheduled.is_empty(): upcoming = scheduled.front()
+ var remaining: Array = library.documents if endless else scheduled
+ return Buddies.Course.targets(remaining, practice_mode, specials.definition.character_type, endless, scorecraft.config.rings_per_link, upcoming, scheduled)
 
 func _apply_buddies() -> void:
  scorecraft.award_bonuses = buddies.modifiers()
@@ -376,7 +374,7 @@ func run_summary(won := false, reason := "returned_to_menu") -> Dictionary:
  var rows: Array[Dictionary] = results.duplicate(true)
  if not finished and started and active != null and (rows.is_empty() or int(rows.back().act) != active_sequence + 1):
   rows.append(_act_result(false))
- return {"run_configuration": effective_configuration().snapshot(), "configuration_fingerprint": effective_configuration().fingerprint(), "course": course_snapshot(), "won": won, "completed": won, "termination_reason": reason, "started": started, "practice": practice_mode, "seed": run_seed, "score": score, "normal_score": score - Buddies.total(buddy_contributions) - int(telemetry.run_team_contributions.score), "buddy_contributions": buddy_contributions.duplicate(), "buddies": buddies.levels.duplicate(), "buddy_state": buddies.state(), "team": specials.definition.team.snapshot(), "team_contributions": telemetry.run_team_contributions.duplicate(true), "seconds": elapsed, "drains": ball_number - 1, "character": character_id, "acts": rows}
+ return {"run_configuration": effective_configuration().snapshot(), "configuration_fingerprint": effective_configuration().fingerprint(), "course": course_snapshot(), "won": won, "completed": won, "termination_reason": reason, "started": started, "practice": practice_mode, "seed": run_seed, "score": score, "normal_score": score - Buddies.total(buddy_contributions) - int(telemetry.run_team_contributions.score), "buddy_contributions": buddy_contributions.duplicate(), "buddies": buddies.levels.duplicate(), "buddy_state": buddies.state(), "buddy_drafts": buddies.draft_history.duplicate(true), "team": specials.definition.team.snapshot(), "team_contributions": telemetry.run_team_contributions.duplicate(true), "seconds": elapsed, "drains": ball_number - 1, "character": character_id, "acts": rows}
 
 func _on_ball_drained() -> void:
  if finished or closing or drafting or is_instance_valid(transfer) or respawn_time >= 0.0: return
@@ -408,8 +406,14 @@ func _on_retry_requested() -> void:
 
 func _grant_buddy_charge(amount: float, id: String) -> void:
  var before := special_meter
+ var excess := {}
  if id == "shahra": specials.refund(amount)
- else: specials.charge(amount)
+ else: excess = specials.charge(amount)
+ buddies.record_charge(id, special_meter - before, excess)
+
+func _release_buddy_charge(normal: float, team_bonus: float, id: String) -> void:
+ var before := special_meter
+ specials.apply_charge(normal, team_bonus)
  buddies.record_charge(id, special_meter - before)
 
 func _resolve_buddy_award(details: Dictionary, built: bool) -> void:

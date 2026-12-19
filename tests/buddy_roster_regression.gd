@@ -107,6 +107,7 @@ func check_selectors() -> void:
  for id in ["knuckles_omochao", "orbot", "master_king_koco", "mini_mother_wisp"]:
   game.buddies.choose(id)
  # Exercise both selectors and an upgrade together independently of the draw weights.
+ game.buddies._draft_targets = {"bumper":true, "spinner_tick":true, "enemy":true, "next_act":{"bumper":true}, "later_acts":[{"spinner_tick":true, "enemy":true}]}
  for id in ["lock_on_cartridge", "death_egg", "knuckles_omochao"]:
   game.buddies._append_offer(id)
  game.buddies._draft_open = true
@@ -114,8 +115,13 @@ func check_selectors() -> void:
  await settle()
  var copy: OptionButton = find_control("Buddy_lock_on_cartridge").find_child("BuddyChoice", true, false)
  var category: OptionButton = find_control("Buddy_death_egg").find_child("BuddyChoice", true, false)
+ var timing: Label = find_control("Buddy_lock_on_cartridge").find_child("BuddyTiming", true, false)
+ check(timing.text == "Next Act" and ui._card_option(category) == "bumper", "Both selectors begin with a reachable bonus")
  copy.select(1)
+ copy.item_selected.emit(1)
  category.select(2)
+ category.item_selected.emit(2)
+ check(timing.text == "In 2 Acts" and find_control("Buddy_death_egg").accessibility_name.contains("In 2 Acts"), "Both the visible label and accessibility hint follow the selected source")
  await click(find_control("Remove_knuckles_omochao"))
  copy = find_control("Buddy_lock_on_cartridge").find_child("BuddyChoice", true, false)
  category = find_control("Buddy_death_egg").find_child("BuddyChoice", true, false)
@@ -149,11 +155,15 @@ func check_bank() -> void:
  await click(find_control("Remove_cubot"))
  check(build.draft_cards().map(ids) == next and build.reroll_cost() == 30 and build.ring_bank == 4, "A minus neither redeposits nor rerolls")
  check(build.offers().size() == 3, "Freeing one slot unlocks the paid offers")
+ var draft: Dictionary = build.draft_history.front()
+ check(draft.outcome == "open" and draft.hands.size() == 2 and draft.hands[0].removed.is_empty() and draft.hands[1].removed == [{"id":"cubot", "level":1}], "Removal is recorded against the paid hand exactly once")
+ check(build.choose(next[0]) and draft.pick.id == next[0] and ui._draft_result(draft).contains("20 Rings spent") and ui._draft_result(draft).contains("Removed Cubot"), "Run details reconcile the pick, removal and spending")
 
 func check_rarity() -> void:
  game.buddies = Buddies.new()
  for id in ["flicky", "dark_chao", "chip", "master_king_koco"]:
   game.buddies.choose(id)
+ game.buddies._draft_targets = {"ring":true, "next_act":{"ring":true}}
  for id in ["flicky", "rc_ufo", "hero_chaos"]:
   game.buddies._append_offer(id)
  game.buddies._draft_open = true

@@ -107,6 +107,20 @@ func run() -> void:
  check(game.special_meter == 6 and game.telemetry.team_contributions.special_charge == 1, "Drain preserves earned charge and Team contribution")
  _check_wish(game)
  _check_ring_rewards(game)
+ _check_saved_charge(game)
+ game = await start_character("sage")
+ if game == null: await finish(); return
+ for id in ["shahra", "orange_wisp", "mini_mother_wisp", "tornado_2"]:
+  check(game.buddies.choose(id), "Equip for the combined refund " + id)
+ game.buddies.begin_act(3, false, 0)
+ game.special_meter = 100
+ game.buddies.spring_used()
+ game.buddies._charge_once("mini_mother_wisp")
+ game.buddies.combo_advanced(&"enemy", "e", 4, false)
+ var credits := []
+ game.specials.meter_replenished.connect(func(amount: float): credits.append(amount))
+ check(game.specials.activate() and is_equal_approx(game.special_meter, 94.4), "Shahra and all three saved rewards share one successful spend")
+ check(credits.size() == 4 and credits.front() == 50 and is_equal_approx(game.telemetry.team_contributions.special_charge, 7.4), "The flat wish pays first and never earns a Team multiplier")
  game = await start_character("blaze")
  if game == null: await finish(); return
  game._on_mechanic_score(&"enemy", "combo", 200, game.active_scoring_id)
@@ -154,6 +168,50 @@ func _check_ring_rewards(game: Node) -> void:
  game.award_virtual_rings(100)
  game.buddies.cleared_act(true, false, true)
  check(game.buddies.ring_bank == 20 and game.buddies.act_counters.physical_rings == 20 and game.buddies.act_counters.virtual_rings == 9, "Only physical receipts count toward payouts and deposits")
+
+func _check_saved_charge(game: Node) -> void:
+ var build: RefCounted = game.buddies
+ for id in ["orange_wisp", "mini_mother_wisp", "tornado_2"]:
+  check(build.choose(id), "Equip " + id)
+ for start in [0, 87, 95, 100]:
+  build.begin_act(3, true, 1)
+  game.specials.reset(true, "Fixture")
+  game.special_meter = start
+  var team_before: float = game.telemetry.team_contributions.special_charge
+  build.spring_used()
+  build.spring_used()
+  build._charge_once("mini_mother_wisp")
+  build.combo_advanced(&"enemy", "e", 4, false)
+  var immediate := minf(44.4, 100.0 - start)
+  check(is_equal_approx(game.special_meter, start + immediate), "Three one-time rewards fill only the available meter")
+  var saved: Dictionary = build.state().stored_charge
+  check(saved.size() == (0 if start == 0 else 3), "Only clipped one-time charge is saved")
+  if start > 0:
+   var retained_team := 1.0 if start == 87 else 0.0
+   check(build.progress("orange_wisp").contains("saved") and is_equal_approx(game.telemetry.team_contributions.special_charge - team_before, retained_team), "Only the retained part of a Team bonus counts before the spend")
+   for i in 4: build.physical_ring_collected("again")
+   check(build.state().stored_charge == saved, "Recurring RC Spaceship charge never accumulates behind a full meter")
+  build.ball_lost(true, true)
+  game.specials.reset(false, "Drain")
+  game.special_meter = 99
+  check(not game.specials.activate() and build.state().stored_charge == saved, "Drains and failed activations preserve storage")
+  game.special_meter = 100
+  check(game.specials.activate() and is_equal_approx(game.special_meter, 44.4 - immediate), "A successful spend releases only the missing portion")
+  check(is_equal_approx(game.telemetry.team_contributions.special_charge - team_before, 7.4), "Eggman contributes once, including partial overflow")
+  check(is_equal_approx(build.act_counters["charge:orange_wisp"], 14.4) and is_equal_approx(build.act_counters["charge:mini_mother_wisp"], 12.0) and is_equal_approx(build.act_counters["charge:tornado_2"], 18.0), "All retained charge is attributed to the right Buddy")
+  game.specials.reset(false, "Second use")
+  game.special_meter = 100
+  check(game.specials.activate() and game.special_meter == 0 and build.state().stored_charge.is_empty(), "No double payment")
+ build.begin_act(3, true, 1)
+ game.special_meter = 100
+ build.spring_used()
+ build.combo_advanced(&"enemy", "e", 4, false)
+ check(build.remove("orange_wisp") and not build.state().stored_charge.has("orange_wisp"), "Unequipping removes unclaimed charge")
+ build.cleared_act(true, false, true)
+ check(build.state().stored_charge.is_empty(), "Unclaimed charge expires on Act clear")
+ build.begin_act(3, true, 2)
+ game.specials.reset(false, "Next Zone")
+ check(game.specials.activate() and game.special_meter == 0, "No storage crosses Acts or Zones")
 
 func _act_transitions() -> void:
  # Source-built fixtures exercise real drafts without changing production Acts/bakes.

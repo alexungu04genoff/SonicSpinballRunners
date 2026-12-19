@@ -343,4 +343,5 @@ static func export_run(summary: Dictionary) -> Dictionary:
   "total_score": summary.score, "normal_score": summary.normal_score,
   "buddy_score": buddy_score, "total_time_seconds": summary.seconds,
   "balls_lost": summary.drains, "buddies": buddies,
+  "buddy_drafts": summary.buddy_drafts.duplicate(true) if summary.has("buddy_drafts") else null,
   "buddy_state": summary.get("buddy_state", {}).duplicate(true), "acts": acts}

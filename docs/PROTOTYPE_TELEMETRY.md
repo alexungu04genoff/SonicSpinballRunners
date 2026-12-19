@@ -20,6 +20,16 @@ Each new Act row retains source path, title, theme, full document fingerprint an
 
 The original `time_to_target_seconds` and `time_target_to_goal_seconds` remain first-event measurements on the existing gameplay clock. Pause, serve waits and protected transfers do not advance that clock. Unreached targets/Goals and zero-denominator rates remain `null`; Goal touch is latched before streaming waits. No automatic label calls a long Goal delay bad.
 
+## Buddy drafts
+
+The optional V6 field `buddy_drafts` appears once per run in the archive and copied JSON. A fresh run has an empty list. Older reports can omit the field, and exporting an older summary yields `null`. The report stays local.
+
+- Each draft records the one-based `after_act`, physical Rings `deposited`, ordered `hands` and an `outcome` of `picked`, `kept` or `open`. An open draft means the run ended before the player confirmed a choice.
+- Each hand records the zero-based `reroll`, the `price` actually paid (zero on opening), post-payment `balance`, original `offers` and any `removed` Buddies with their levels. A rejected purchase or UI refresh adds no hand.
+- Offers record ID, offered level, gameplay rarity, whether a free slot was required and whether a matching option existed for the next Act. The optional `pick` stores the actual ID, level, rarity, selector value and next-Act match for that selection. Removing an equipped Buddy can turn a displayed upgrade into a level-one pick. A match means the mechanic exists. It says nothing about whether the player triggered it.
+
+Buddy state also exposes pending `stored_charge` by Buddy, split into normal and Team amounts. Retained charge counters increase only when charge enters the meter.
+
 ## Slingshots
 
 `slingshots` contains `activations` and `by_object` counts keyed by stable authored IDs. An activation is an accepted active-face collision that actually applies the Slingshot's powered outgoing velocity after its cooldown check. Backside/end rebounds and cooldown rejections do not count. There is no rejected-contact counter in V4.

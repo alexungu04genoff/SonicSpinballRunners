@@ -694,8 +694,6 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   button.name = "Buddy_" + str(offer.id)
   var status := "Upgrade Buddy" if offer.acquired else ("No slot needed" if offer.consumable else "Uses 1 Buddy slot")
   if locked: status = "Use − above to free a slot"
-  button.tooltip_text = "%s · %s · %s" % [offer.name, offer.rarity, status]
-  button.accessibility_name = "%s. %s. %s %s" % [offer.name, offer.rarity, str(offer.description).replace("\n", " "), status]
   var row := VBoxContainer.new()
   row.mouse_filter = Control.MOUSE_FILTER_IGNORE
   row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -721,6 +719,19 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   var tier := "ONE-SHOT" if offer.consumable else "LEVEL %d" % offer.level
   var level := _label(copy, offer.rarity.to_upper() + "   ·   " + tier, 14, BuddyCards.COLORS[offer.rarity])
   level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  var timing := _label(copy, "", 15)
+  timing.name = "BuddyTiming"
+  timing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  var update_timing := func():
+   var when: String = game.buddies.offer_timing(offer.id, _card_option(picker))
+   timing.visible = not when.is_empty()
+   timing.text = when
+   timing.add_theme_color_override("font_color", Color("94eaca") if when == "Next Act" else Color("ffce99"))
+   button.tooltip_text = "%s · %s · %s" % [offer.name, offer.rarity, status]
+   if timing.visible: button.tooltip_text += "\n" + when
+   button.accessibility_name = button.tooltip_text.replace("\n", ". ") + ". " + str(offer.description).replace("\n", " ")
+  update_timing.call()
+  if picker: picker.item_selected.connect(func(_index: int): update_timing.call())
   var description := _label(copy, str(offer.description).replace("\n", " "), 16)
   description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -833,6 +844,11 @@ func _on_completed(summary: Dictionary) -> void:
   var goal_time := "not reached" if data.time_target_to_goal_seconds == null else "+" + _time_text(data.time_target_to_goal_seconds)
   var act_line := _label(act_rows, "ZONE %d · ACT %d · %s%s\n%d / %d · target %s · goal %s · total %s · Buddies %+d" % [act.zone, act.zone_act, act.title, " · NOT CLEARED" if not act.cleared else "", act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
   act_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  var drafts: Array = summary.get("buddy_drafts", [])
+  if act.act <= drafts.size():
+   var draft: Dictionary = drafts[act.act - 1]
+   var line := _label(act_rows, _draft_result(draft), 15, Color("94eaca"))
+   line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  _label(details, "Scoring: %d base / combo / special + %d from Team  %+d from Buddies" % [summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)], 17)
  for id: String in summary.buddies:
   var level := " · One-shot" if not Run.Buddies.CATALOG[id].persistent else " Lv.%d" % summary.buddies[id]
@@ -860,6 +876,22 @@ func _on_completed(summary: Dictionary) -> void:
  new_run.theme_type_variation = &"PrimaryButton"
  new_run.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  _add_exit_actions(stack)
+
+func _draft_result(draft: Dictionary) -> String:
+ var actions := PackedStringArray()
+ var spent := 0
+ for hand: Dictionary in draft.hands:
+  spent += int(hand.price)
+  for removal: Dictionary in hand.removed:
+   actions.append("Removed " + Run.Buddies.CATALOG[removal.id].name)
+ if draft.hands.size() > 1:
+  actions.append("%d %s · %d Rings spent" % [draft.hands.size() - 1, "reroll" if draft.hands.size() == 2 else "rerolls", spent])
+ if draft.outcome == "picked":
+  var item: Dictionary = Run.Buddies.CATALOG[draft.pick.id]
+  actions.append("Picked " + item.name + (" Lv.%d" % draft.pick.level if item.persistent else ""))
+ else:
+  actions.append("Kept roster" if draft.outcome == "kept" else "Left during draft")
+ return " · ".join(actions)
 
 func _add_feedback(details: VBoxContainer) -> void:
  _label(details, "Run feel (optional)", 16)

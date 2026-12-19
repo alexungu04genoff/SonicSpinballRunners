@@ -178,7 +178,10 @@ func _validate(ticket: int) -> void:
     break
    documents.append(loaded.document)
   if error.is_empty(): error = Plan.pool_error(documents)
- if error.is_empty():
+ # Match the diagnostic authoring builder used by EndlessGame. Normal runs
+ # still validate every selected bake before enabling Play.
+ var from_source := OS.has_feature("editor") and "--no-bakes" in OS.get_cmdline_user_args()
+ if error.is_empty() and not from_source:
   var selected_paths: Array = configuration.selected_act_paths.duplicate()
   var selected_themes: Array = configuration.selected_theme_ids.duplicate()
   var checked := 0

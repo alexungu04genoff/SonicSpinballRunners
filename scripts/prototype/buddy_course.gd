@@ -4,12 +4,18 @@ extends RefCounted
 const Objects = preload("res://scripts/act_editor/gameplay_objects.gd")
 const Enemies = preload("res://scripts/enemies/enemy_runtime.gd")
 
-static func targets(documents: Array, practice: bool, runner_type: String, endless: bool, rings_per_link: int, upcoming: Resource = null) -> Dictionary:
+static func targets(documents: Array, practice: bool, runner_type: String, endless: bool, rings_per_link: int, upcoming: Resource = null, scheduled: Array = []) -> Dictionary:
  var available := _scan(documents, practice, runner_type, endless, rings_per_link)
  # A finite course is in play order. The Endless library is an unordered pool.
  if upcoming == null and not endless and not documents.is_empty(): upcoming = documents.front()
  if upcoming != null:
   available.next_act = _scan([upcoming], practice, runner_type, false, rings_per_link)
+  # Never read the Endless library as a schedule or consume the planner's RNG.
+  var ordered := scheduled if endless else documents
+  var later: Array[Dictionary] = []
+  for index in range(1, ordered.size()):
+   later.append(_scan([ordered[index]], practice, runner_type, false, rings_per_link))
+  available.later_acts = later
  return available
 
 static func _scan(documents: Array, practice: bool, runner_type: String, endless: bool, rings_per_link: int) -> Dictionary:
@@ -85,4 +91,8 @@ static func _scan(documents: Array, practice: bool, runner_type: String, endless
    if enemies: available.max_enemy = true
  available.three_racks = racks >= 3 or (endless and racks > 0)
  available.completion = available.has("ring_rack") or available.has("switch_bank") or available.has("spinner_goal") or available.has("lane_set")
+ for kind: String in Scorecraft.SCORE_CATEGORIES:
+  if Scorecraft.SCORE_CATEGORIES[kind] == "gimmick" and available.get(kind, false):
+   available.gimmick = true
+   break
  return available

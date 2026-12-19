@@ -97,16 +97,43 @@ func _drafts() -> void:
    elif card.id == "lock_on_cartridge":
     check(card.options.keys() == ["omochao"] and not probe.choose(card.id, "orbot"), "Cannot copy a rate with no remaining target")
     check(probe.choose(card.id, "omochao") and probe.copied_id == "omochao", "Draft commits the selected bonus")
+    check(probe.draft_history.back().pick.selection == "omochao", "The report keeps the actual copy source")
    elif card.id == "death_egg":
     check(card.options.size() == 4 and not probe.choose(card.id, "other"), "Only four categories can be chosen")
     check(probe.choose(card.id, "gimmick") and probe.chosen_category == "gimmick", "Draft commits the selected category")
+    check(probe.draft_history.back().pick.selection == "gimmick", "The report keeps the chosen category")
    else: continue
    seen[card.id] = true
    break
   if seen.size() == 3: break
  check(seen.size() == 3, "All three combination cards occur in seeded drafts")
  _next_act_drafts(docs)
+ _timing()
  _copy_restrictions()
+
+func _timing() -> void:
+ var first := ActGeometry.new()
+ first.gameplay_objects = [{"type":"round_bumper"}]
+ var middle := ActGeometry.new()
+ middle.gameplay_objects = [{"type":"spring"}]
+ var last := ActGeometry.new()
+ last.gameplay_objects = [{"type":"spinner", "properties":{"tick_score":5, "completion_enabled":false}}]
+ var course := [first, middle, last]
+ var finite := Buddies.Course.targets(course, false, "speed", false, 3)
+ var build := Buddies.new()
+ build.choose("orbot")
+ build.choose("knuckles_omochao")
+ build.draft_cards(finite)
+ check(build.offer_timing("knuckles_omochao") == "Next Act" and build.offer_timing("orange_wisp") == "In 2 Acts" and build.offer_timing("orbot") == "In 3 Acts", "Timing uses play order, including repeated later checks")
+ check(build.offer_timing("lock_on_cartridge", "knuckles_omochao") == "Next Act" and build.offer_timing("lock_on_cartridge", "orbot") == "In 3 Acts", "Timing follows the selected copy source")
+ check(build.offer_timing("death_egg", "bumper") == "Next Act" and build.offer_timing("death_egg", "gimmick") == "In 3 Acts" and build.offer_timing("death_egg", "enemy") == "No match on course", "Death Egg distinguishes the selected bonus from a penalty")
+ check(build.offer_timing("hero_chao") == "Builds over time" and build.offer_timing("hero_koco") == "Builds over time", "Delayed rewards do not promise an immediate payout")
+ var infinite := Buddies.new()
+ infinite.draft_cards(Buddies.Course.targets([last, first, middle], false, "speed", true, 3, first, [first, middle]))
+ check(infinite.offer_timing("orange_wisp") == "In 2 Acts" and infinite.offer_timing("orbot") == "Later in rotation", "Only the planned Endless prefix can promise a date")
+ var before := infinite.draft_cards()
+ infinite.offer_timing("orbot")
+ check(infinite.draft_cards() == before and not infinite.can_acquire("unknown"), "Inspecting timing cannot redraw a hand")
 
 func _next_act_drafts(docs: Array) -> void:
  # One Bumper, no Rings or mechanisms. Fly has no impact Special. A different
@@ -283,6 +310,9 @@ func _progression() -> void:
  check(scoring._award("ring", 100, 1, 0, false) == 122, "Ring growth caps at 20 and Picky persists at 2%")
  for i in 5: build.physical_ring_collected()
  check(build.run_counters.virtual_rings == 1 and build.cadence.flicky == 0, "Flicky counts every fifth physical claim only")
+ check(build.remove("hero_koco") and build.remove("picky"), "Store earned progress before reacquisition")
+ build.draft_cards({"ring":true, "three_racks":true, "next_act":{"bumper":true}, "later_acts":[{"ring":true}]})
+ check(build.offer_timing("picky") == "Next Act" and build.offer_timing("hero_koco") == "In 2 Acts", "Reacquisition recognizes unlocked all-score and Ring bonuses")
 
 func _clean_ball_and_growth() -> void:
  equip(["hero_chaos", "jade_wisp"])
@@ -379,6 +409,7 @@ func _removal() -> void:
  equip(["chip", "caliburn", "cubot", "orange_wisp", "orca", "shahra", "rc_tornado"])
  build.draft_cards()
  check(build.continue_without_pick() and not build.continue_without_pick(), "Keep a full roster exactly once when no card fits")
+ check(build.draft_history.size() == 1 and build.draft_history[0].outcome == "kept" and not build.draft_history[0].has("pick"), "Keeping a roster never records a phantom pick")
  equip(["chao", "chao"])
  check(build.choose("lock_on_cartridge", "chao") and build.remove("chao"), "Original score source can be removed")
  check(build.modifiers().has("lock_on_cartridge") and build.copied_level == 2, "The copy keeps its snapshot")

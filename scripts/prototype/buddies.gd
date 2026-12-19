@@ -2,6 +2,7 @@ extends RefCounted
 ## Run-local state. Only real physical/enemy events enter the reward hooks.
 signal virtual_rings_awarded(amount: int, buddy_id: String)
 signal charge_requested(base_amount: float, buddy_id: String)
+signal stored_charge_released(normal: float, team_bonus: float, buddy_id: String)
 const Catalog = preload("res://scripts/prototype/buddy_catalog.gd")
 const Course = preload("res://scripts/prototype/buddy_course.gd")
 const CATALOG = Catalog.ENTRIES
@@ -14,7 +15,10 @@ var run_seed := 0
 var draft_index := 0
 var ring_bank := 0
 var reroll_index := 0
+## The run owns one history. Act snapshots must never embed earlier drafts.
+var draft_history: Array[Dictionary] = []
 var _ring_sources := {}
+var _stored_charge := {}
 var _pending: Array[Dictionary] = []
 var _draft_open := false
 var _draft_targets := {}
@@ -54,8 +58,11 @@ func _eligible(id: String) -> bool:
 
 func remove(id: String) -> bool:
  if not levels.has(id) or not CATALOG[id].persistent: return false
+ if _draft_open and not draft_history.is_empty():
+  draft_history.back().hands.back().removed.append({"id": id, "level": levels[id]})
  removed_levels[id] = levels[id]
  levels.erase(id)
+ _stored_charge.erase(id)
  if id == "lock_on_cartridge":
   copied_id = ""
   copied_level = 0
@@ -108,7 +115,7 @@ func choose(id: String, selection := "") -> bool:
  for effect: Dictionary in CATALOG[id].effects:
   if effect.id == "next_act_balls": next_act_balls += int(_value(id, effect))
  _count("acquisitions")
- _close_draft()
+ _close_draft(id, selection)
  return true
 
 func continue_without_pick() -> bool:
@@ -116,7 +123,13 @@ func continue_without_pick() -> bool:
  _close_draft()
  return true
 
-func _close_draft() -> void:
+func _close_draft(id := "", selection := "") -> void:
+ if _draft_open and not draft_history.is_empty():
+  var draft: Dictionary = draft_history.back()
+  draft.outcome = "kept" if id.is_empty() else "picked"
+  if not id.is_empty():
+   draft.pick = {"id": id, "level": levels[id], "rarity": Catalog.gameplay_rarity(id), "selection": selection,
+    "useful_next": _helps_on(id, _draft_targets.next_act, selection) if _draft_targets.has("next_act") else null}
  _pending.clear()
  _draft_targets.clear()
  _draft_open = false
@@ -133,7 +146,18 @@ func draft_cards(targets := {}) -> Array[Dictionary]:
  _draft_targets = targets.duplicate(true)
  for id: String in _draw_ids(0, []): _append_offer(id)
  _draft_open = true
+ draft_history.append({"after_act": draft_history.size() + 1, "deposited": act_counters.get("rings_deposited", 0),
+  "outcome": "open", "hands": []})
+ _record_hand(0)
  return _pending.duplicate(true)
+
+func _record_hand(price: int) -> void:
+ var shown := []
+ for card in _pending:
+  shown.append({"id": card.id, "level": card.level, "rarity": card.rarity, "needs_slot": card.needs_slot,
+   "useful_next": _useful_next(card.id) if _draft_targets.has("next_act") else null})
+ draft_history.back().hands.append({"reroll": reroll_index, "price": price, "balance": ring_bank,
+  "offers": shown, "removed": []})
 
 func reroll_cost() -> int:
  return FIRST_REROLL_COST + REROLL_INCREMENT * reroll_index
@@ -152,6 +176,7 @@ func reroll() -> bool:
  _count("rerolls")
  _pending.clear()
  for id: String in next: _append_offer(id)
+ _record_hand(price)
  return true
 
 func _next_hand() -> Array[String]:
@@ -225,12 +250,36 @@ func _draw_ids(roll: int, previous: Array) -> Array[String]:
  return drawn
 
 func _useful_next(id: String) -> bool:
- var upcoming: Dictionary = _draft_targets.next_act
- if not _matches(id, upcoming): return false
- # Progress towards a later reward can still be drawn.
- if id in ["hero_chao", "hero_koco", "picky"]: return false
- if id in ["dreamcast", "lock_on_cartridge"]: return not _score_sources(id, upcoming).is_empty()
+ return _helps_on(id, _draft_targets.next_act)
+
+func _needs_progress(id: String) -> bool:
+ return id == "hero_chao" or (id in ["hero_koco", "picky"] and _rate_growth(id) == 0.0)
+
+func _helps_on(id: String, facts: Dictionary, selection := "") -> bool:
+ if _needs_progress(id): return false
+ # Picky's earned rate applies to every award, even on a table without racks.
+ if id == "picky": return true
+ if not _matches(id, facts): return false
+ if id in ["dreamcast", "lock_on_cartridge"]:
+  var sources := _score_sources(id, facts)
+  return not sources.is_empty() if selection.is_empty() else sources.has(selection)
+ if id == "death_egg":
+  if selection.is_empty():
+   return Catalog.CATEGORIES.keys().any(func(key): return _helps_on(id, facts, key))
+  return facts.get("ring" if selection == "physical_ring" else selection, false)
  return true
+
+## One means the upcoming Act. A missing schedule never promises a date.
+func offer_timing(id: String, selection := "") -> String:
+ if not _draft_targets.has("next_act"): return ""
+ if _helps_on(id, _draft_targets.next_act, selection): return "Next Act"
+ if _needs_progress(id): return "Builds over time"
+ var offset := 2
+ for facts: Dictionary in _draft_targets.get("later_acts", []):
+  if _helps_on(id, facts, selection): return "In %d Acts" % offset
+  offset += 1
+ if not _helps_on(id, _draft_targets, selection): return "No match on course"
+ return "Later in rotation"
 
 func _ensure_next_pick(drawn: Array[String], remaining: Array[String], fits: bool, rng: RandomNumberGenerator) -> bool:
  var slots: Array[int] = []
@@ -259,7 +308,14 @@ func _append_offer(id: String) -> void:
   if sources.is_empty(): return
   if id == "lock_on_cartridge": item["options"] = sources
   else: item["example_source"] = sources.keys()[0]
- if id == "death_egg": item["options"] = Catalog.CATEGORIES
+ if id == "death_egg":
+  # Prefer a matching bonus by default. Keep all categories selectable.
+  var options := {}
+  if _draft_targets.has("next_act"):
+   for key: String in Catalog.CATEGORIES:
+    if _helps_on(id, _draft_targets.next_act, key): options[key] = Catalog.CATEGORIES[key]
+  options.merge(Catalog.CATEGORIES)
+  item["options"] = options
  if id == "master_king_koco" and run_counters.has(id):
   var effect: Dictionary = item.effects[0]
   item.description = "Resume at +%d%% Bumper score. Gain %d percentage points per equipped clear, up to +%d%%." % [roundi(_rate_growth(id) * 100), roundi(_amount(id) * 100), roundi(effect.cap * 100)]
@@ -342,6 +398,7 @@ func physics_modifier() -> PhysicsModifier:
 func begin_act(base_balls: int, practice: bool, zone_index: int) -> int:
  act_counters.clear()
  _ring_sources.clear()
+ _stored_charge.clear()
  act_contributions.clear()
  _seen_switches.clear()
  _seen_bumpers.clear()
@@ -374,6 +431,7 @@ func cleared_act(clean: bool, challenge: bool, has_next: bool) -> void:
  ring_bank += _ring_sources.size()
  _count("rings_deposited", _ring_sources.size())
  act_counters.erase("shahra_armed")
+ _stored_charge.clear()
  if levels.has("master_king_koco") and _rate_growth("master_king_koco") < float(CATALOG.master_king_koco.effects[0].cap):
   _count("master_king_koco")
  if not has_next: return
@@ -390,8 +448,14 @@ func ball_lost(before_target: bool, practice: bool) -> bool:
  return true
 
 func special_used() -> void:
+ # Detach the rewards before emitting any callbacks. Each gets one attempt
+ # after a successful spend, even if the remaining meter space is limited.
+ var stored := _stored_charge
+ _stored_charge = {}
  if act_counters.has("shahra_armed") and _once("shahra"):
   charge_requested.emit(_amount("shahra"), "shahra")
+ for id: String in stored:
+  stored_charge_released.emit(stored[id].normal, stored[id].team, id)
  if levels.has("hero_koco") and _rate_growth("hero_koco") < float(CATALOG.hero_koco.effects[0].cap):
   _count("hero_koco")
 
@@ -419,7 +483,9 @@ func _growth(kind: String, normal: int) -> Dictionary:
 func _charge_once(id: String) -> void:
  if _once(id): charge_requested.emit(_amount(id), id)
 
-func record_charge(id: String, gained: float) -> void:
+func record_charge(id: String, gained: float, excess := {}) -> void:
+ if not excess.is_empty() and id in ["mini_mother_wisp", "orange_wisp", "tornado_2"] and not act_counters.has("rings_deposited"):
+  _stored_charge[id] = excess
  var key := "charge:" + id
  for counters: Dictionary in [run_counters, zone_counters, act_counters]:
   counters[key] = float(counters.get(key, 0.0)) + gained
@@ -535,6 +601,7 @@ func _count(key: String, amount := 1) -> void:
 
 func state() -> Dictionary:
  return {"ring_bank": ring_bank, "reroll_index": reroll_index,
+  "stored_charge": _stored_charge.duplicate(true),
   "removed": removed_levels.duplicate(), "rescues_used": rescues_used.duplicate(), "next_act_balls": next_act_balls, "cadence": cadence.duplicate(), "run": run_counters.duplicate(), "zone": zone_counters.duplicate(), "act": act_counters.duplicate(), "summary": summary(), "copied_id": copied_id, "copied_level": copied_level, "chosen_category": chosen_category, "rail_armed": _rail_armed}
 
 func progress(id: String) -> String:
@@ -559,7 +626,11 @@ func progress(id: String) -> String:
   "hero_koco": return "%d / 8 Specials · +%d%% Ring score" % [run_counters.get(id, 0), roundi(_rate_growth(id) * 100)]
   "clucky", "cubot": return "%d distinct this Act" % act_counters.get(id, 0)
   "tornado": return "Ready for a builder" if _rail_armed else ("Used this Act" if act_counters.has(id) else "Finish a rail")
-  "orange_wisp", "mini_mother_wisp", "tornado_2": return "%.1f charge gained" % run_counters.get("charge:" + id, 0.0)
+  "orange_wisp", "mini_mother_wisp", "tornado_2":
+   var label := "%.1f charge gained" % run_counters.get("charge:" + id, 0.0)
+   if _stored_charge.has(id):
+    label += " · %.1f saved for next Special" % (_stored_charge[id].normal + _stored_charge[id].team)
+   return label
   "ricky", "caliburn", "mini_ark", "pink_wisp": return "Used this Act" if act_counters.has(id) else "Ready"
  return ""
 
