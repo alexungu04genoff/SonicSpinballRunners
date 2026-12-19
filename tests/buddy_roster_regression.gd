@@ -60,7 +60,7 @@ func run() -> void:
  root.add_child(ui)
  ui.game = game
  ui.add_child(game)
- for id in ["chip", "caliburn", "cubot", "chao", "chao", "orca", "shahra"]:
+ for id in ["chip", "caliburn", "cubot", "chao", "chao", "orca", "shahra", "rc_tornado"]:
   check(game.buddies.choose(id), "Equip " + id)
  var hand := game.buddies.draft_cards()
  ui._on_draft_started(game.results.back(), hand)
@@ -98,6 +98,7 @@ func run() -> void:
  check(ui.state == "playing" and game.buddies.persistent_slots() == 5 and game.buddies.levels.has(hand[0].id), "New pick fills exactly one slot")
  await check_selectors()
  await check_bank()
+ await check_rarity()
  print("RESULT | Buddy roster | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)
 
@@ -105,7 +106,10 @@ func check_selectors() -> void:
  game.buddies = Buddies.new()
  for id in ["knuckles_omochao", "orbot", "master_king_koco", "mini_mother_wisp"]:
   game.buddies.choose(id)
- game.buddies.run_seed = 318
+ # Exercise both selectors and an upgrade together independently of the draw weights.
+ for id in ["lock_on_cartridge", "death_egg", "knuckles_omochao"]:
+  game.buddies._append_offer(id)
+ game.buddies._draft_open = true
  ui._on_draft_started(game.results.back(), game.buddies.draft_cards())
  await settle()
  var copy: OptionButton = find_control("Buddy_lock_on_cartridge").find_child("BuddyChoice", true, false)
@@ -145,3 +149,30 @@ func check_bank() -> void:
  await click(find_control("Remove_cubot"))
  check(build.draft_cards().map(ids) == next and build.reroll_cost() == 30 and build.ring_bank == 4, "A minus neither redeposits nor rerolls")
  check(build.offers().size() == 3, "Freeing one slot unlocks the paid offers")
+
+func check_rarity() -> void:
+ game.buddies = Buddies.new()
+ for id in ["flicky", "dark_chao", "chip", "master_king_koco"]:
+  game.buddies.choose(id)
+ for id in ["flicky", "rc_ufo", "hero_chaos"]:
+  game.buddies._append_offer(id)
+ game.buddies._draft_open = true
+ ui._on_draft_started(game.results.back(), game.buddies.draft_cards())
+ await settle()
+ var tiers := ["Common", "Rare", "Epic", "Legendary"]
+ var slots := find_control("EquippedBuddies")
+ for i in tiers.size():
+  var slot := slots.get_child(i) as PanelContainer
+  var labels := slot.find_children("*", "Label", true, false)
+  check(slot.get_theme_stylebox("panel").border_color == Cards.COLORS[tiers[i]] and labels.back().text.begins_with(tiers[i]), "Matching roster label and frame for " + tiers[i])
+ for card in game.buddies.draft_cards():
+  var offer: Button = find_control("Buddy_" + card.id)
+  var labels := offer.find_children("*", "Label", true, false)
+  check(labels.any(func(label): return label.text.begins_with(card.rarity.to_upper()) and label.get_theme_color("font_color") == Cards.COLORS[card.rarity]), "Tier label has the matching color for " + card.name)
+  check(offer.accessibility_name.contains(card.rarity) and offer.tooltip_text.contains(card.rarity), "Offer exposes its rarity in text")
+  check(labels.all(func(label): return offer.get_global_rect().grow(1).encloses(label.get_global_rect())), "Offer text stays inside the card for " + card.name)
+ var gold := find_control("Buddy_hero_chaos").get_child(0).get_child(0) as PanelContainer
+ check(gold.get_theme_stylebox("panel").shadow_size > 0, "A newly revealed Legendary has a gold glow")
+ await click(find_control("Remove_chip"))
+ gold = find_control("Buddy_hero_chaos").get_child(0).get_child(0) as PanelContainer
+ check(gold.get_theme_stylebox("panel").shadow_size == 0, "Freeing a slot does not replay the reveal")

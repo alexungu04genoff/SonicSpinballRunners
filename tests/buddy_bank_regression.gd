@@ -36,7 +36,7 @@ func _initialize() -> void:
  var bare := ActGeometry.new()
  bare.gameplay_objects = [{"type":"round_bumper"}]
  var targets := Buddies.Course.targets([bare], true, "fly", false, 3)
- var useful := ["sonic_omochao", "tails_omochao", "chao", "hero_chaos", "dark_chaos", "death_egg", "knuckles_omochao"]
+ var useful := ["sonic_omochao", "tails_omochao", "chao", "hero_chaos", "dark_chaos", "death_egg", "knuckles_omochao", "shahra", "master_king_koco"]
  var impossible := ["chip", "rc_tornado", "hero_chao", "jade_wisp", "orca", "dooms_eye", "wizard_chao", "yacker", "dark_chao", "caliburn"]
  var seen := {}
  for seed_value in 40:

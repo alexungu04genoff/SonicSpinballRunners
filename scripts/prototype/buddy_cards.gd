@@ -1,7 +1,7 @@
 extends RefCounted
 ## The rarity frame belongs to the card. Keyboard focus draws outside it.
 const COLORS := {
- "Rare": Color("57cfff"),
+ "Common": Color("89edb3"), "Rare": Color("57cfff"),
  "Epic": Color("cf96ff"), "Legendary": Color("ffda45")
 }
 static var _portraits := {}
@@ -39,14 +39,26 @@ static func style_offer(button: Button, rarity: String) -> void:
  button.add_theme_stylebox_override("disabled", box(Color("101f39"), edge, 2))
  focus_frame(button)
 
-static func mat(portrait: TextureRect) -> PanelContainer:
+static func mat(portrait: TextureRect, rarity := "") -> PanelContainer:
  var panel := PanelContainer.new()
  panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
- var style := box(Color("c7e8ff"), Color.TRANSPARENT, 0, 7)
+ var style := box(Color("ffe9a8") if rarity == "Legendary" else Color("c7e8ff"), Color.TRANSPARENT, 0, 7)
  style.set_content_margin_all(5)
  panel.add_theme_stylebox_override("panel", style)
  panel.add_child(portrait)
  return panel
+
+## Flash the portrait surround once, even when the draft has paused the level.
+static func reveal_legendary(panel: PanelContainer) -> void:
+ var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+ style.shadow_size = 10
+ style.shadow_color = Color("ffda45", 0.0)
+ var glow := panel.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+ glow.set_trans(Tween.TRANS_SINE)
+ glow.tween_property(style, "shadow_color:a", 0.95, 0.22)
+ glow.parallel().tween_property(style, "bg_color", Color("fffce0"), 0.22)
+ glow.tween_property(style, "shadow_color:a", 0.0, 0.58)
+ glow.parallel().tween_property(style, "bg_color", Color("ffe9a8"), 0.58)
 
 static func _text(parent: Control, caption: String, font_size: int, color: Color) -> Label:
  var label := Label.new()
@@ -80,7 +92,7 @@ static func slot(card: Dictionary, level: int, portrait: TextureRect, remove := 
  panel.tooltip_text = "%s · %s · Level %d\n%s" % [card.name, card.rarity, level, card.descriptions[level - 1]]
  stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
  portrait.custom_minimum_size = Vector2(48, 48)
- var image := mat(portrait)
+ var image := mat(portrait, card.rarity)
  stack.add_child(image)
  if remove.is_valid(): _add_remove_button(portrait, card, remove)
  var title := _text(stack, card.name, 15, Color.WHITE)

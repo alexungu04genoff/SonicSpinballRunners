@@ -30,6 +30,8 @@ func _initialize() -> void:
  _combinations()
  _event_awards()
  _progression()
+ _clean_ball_and_growth()
+ _wish_and_rings()
  _ball_economy()
  _removal()
  scoring.free()
@@ -65,7 +67,7 @@ func _drafts() -> void:
  for key in ["switch","challenge","later_bumper","impact","spring","rail","spinner_tick","spinner_goal","last_ball_bumper","three_racks"]:
   check(not limited.get(key, false), "Unavailable on this course: " + key)
  var offered := {}
- for seed_value in 160:
+ for seed_value in 1024:
   var probe := Buddies.new()
   probe.run_seed = seed_value
   var cards := probe.offers(targets)
@@ -78,10 +80,10 @@ func _drafts() -> void:
  equip([])
  check(not build.choose("lock_on_cartridge") and not build.choose("dreamcast"), "No copies or amplifiers without a source")
  equip(["hero_chaos", "dark_chaos", "rc_tornado"])
- check(not build.can_acquire("chao") and not build.can_acquire("dooms_eye") and not build.can_acquire("shahra"), "Alternative versions do not stack")
+ check(not build.can_acquire("chao") and not build.can_acquire("dooms_eye") and build.can_acquire("shahra"), "Only equivalent rewards exclude one another")
  # One owned specialist has no targets left. Only the second rate can be previewed or bound.
  var seen := {}
- for seed_value in 160:
+ for seed_value in 512:
   var probe := Buddies.new()
   probe.run_seed = seed_value
   probe.choose("orbot")
@@ -116,8 +118,8 @@ func _next_act_drafts(docs: Array) -> void:
  var finite := Buddies.Course.targets([bare] + docs, true, "fly", false, 3)
  check(targets.next_act == finite.next_act and targets.next_act.bumper and not targets.next_act.completion, "Match the pending Endless table or the first remaining finite table")
  check(targets.completion and targets.enemy and targets.ring and targets.rail, "The remaining course still supports future specialists")
- var legal_now := ["sonic_omochao", "tails_omochao", "knuckles_omochao", "chao", "hero_chaos", "dark_chaos", "death_egg"]
- var stock := ["chip", "rc_tornado", "shahra", "hero_chao", "jade_wisp", "orca", "dooms_eye"]
+ var legal_now := ["sonic_omochao", "tails_omochao", "knuckles_omochao", "chao", "hero_chaos", "dark_chaos", "death_egg", "shahra", "master_king_koco"]
+ var stock := ["chip", "rc_tornado", "hero_chao", "jade_wisp", "orca", "dooms_eye"]
  var helps := func(card): return card.id in legal_now
  var original := targets.duplicate()
  original.erase("next_act")
@@ -143,19 +145,19 @@ func _next_act_drafts(docs: Array) -> void:
   raw.run_seed = seed_value
   check(cards == raw.draft_cards(targets) and cards == probe.draft_cards(original), "Next-Act correction is seeded and cached")
   var full := Buddies.new()
-  for id in ["rc_ufo", "flicky", "orbot", "dark_chao", "knuckles_omochao"]: full.choose(id)
+  for id in ["rc_ufo", "flicky", "orbot", "dark_chao", "knuckles_omochao", "shahra"]: full.choose(id)
   full.run_seed = seed_value
   var mixed := full.draft_cards(targets)
   check(full.offers().any(func(card): return card.id == "knuckles_omochao") and mixed.back().needs_slot, "Prefer a matching upgrade while keeping an optional replacement")
   full = Buddies.new()
-  for id in ["rc_ufo", "flicky", "hero_koco", "master_king_koco", "ricky"]: full.choose(id)
+  for id in ["rc_ufo", "flicky", "hero_koco", "pink_wisp", "ricky", "shahra"]: full.choose(id)
   full.run_seed = seed_value
   var hand := full.draft_cards(targets)
   var replacement: String = hand.back().id
-  check(hand.size() == 3 and hand.back().needs_slot and replacement in legal_now and not full.choose(replacement), "When upgrades only grow the counter, guarantee a useful replacement")
+  check(hand.size() == 3 and hand.back().needs_slot and replacement in legal_now and not full.choose(replacement), "When upgrades have no immediate use, guarantee a useful replacement")
   var ids := func(card): return card.id
   check(full.remove("ricky") and full.draft_cards().map(ids) == hand.map(ids) and full.choose(replacement) and full.persistent_slots() == 5, "Release one slot and take the same replacement without a reroll")
- check(repairs > 0 and surprises.has("wizard_chao") and surprises.has("flicky") and surprises.has("master_king_koco"), "Keep future specialists, counter rewards and growth cards in the mix")
+ check(repairs > 0 and surprises.has("wizard_chao") and surprises.has("flicky") and surprises.has("hero_koco"), "Keep future specialists, Ring rewards and growth cards in the mix")
 
 func _copy_restrictions() -> void:
  for costly in ["dooms_eye", "dark_chaos"]:
@@ -269,23 +271,85 @@ func _event_awards() -> void:
 
 func _progression() -> void:
  equip(["master_king_koco","hero_koco","picky","flicky"])
- check(scoring._award("bumper", 100, 1, 0, true) == 100, "Growth starts at zero")
+ check(scoring._award("bumper", 100, 1, 0, true) == 110, "Master King Koco starts at 10%")
  for i in 8:
   build.cleared_act(true,true,true)
   build.begin_act(3,false,0)
  for i in 12: build.special_used()
  for id in ["a","b","a"]: build.rack_cleared(id)
- check(scoring._award("bumper", 100, 1, 0, true) == 112, "Bumper growth caps at 12 and duplicate racks do not count")
+ check(scoring._award("bumper", 100, 1, 0, true) == 135, "Bumper growth caps at 35% and duplicate racks do not count")
  build.rack_cleared("c")
  build.begin_act(3,false,2)
  check(scoring._award("ring", 100, 1, 0, false) == 122, "Ring growth caps at 20 and Picky persists at 2%")
  for i in 5: build.physical_ring_collected()
  check(build.run_counters.virtual_rings == 1 and build.cadence.flicky == 0, "Flicky counts every fifth physical claim only")
 
+func _clean_ball_and_growth() -> void:
+ equip(["hero_chaos", "jade_wisp"])
+ check(scoring._award("enemy", 100, 1, 0, false) == 106 and scoring._award("ring", 15, 1, 0, false) == 16, "Clean bonus applies to every category and rounds once")
+ check(build.ball_lost(true, false) and scoring._award("enemy", 100, 1, 0, false) == 102, "A refunded drain still ends the clean rate")
+ check(build.choose("hero_chaos") and build.choose("lock_on_cartridge", "hero_chaos") and build.choose("dreamcast"), "Upgrade, copy and amplify the fixed rate")
+ scoring.award_bonuses = build.modifiers()
+ build.begin_act(3, true, 1)
+ check(scoring._award("enemy", 100, 1, 0, false) == 117 and scoring.last_award.buddy_bonuses == {"hero_chaos":12, "lock_on_cartridge":4, "dreamcast":1}, "A new Act resets Hero, without copying or amplifying its conditional bonus")
+ build.ball_lost(false, true)
+ check(scoring._award("enemy", 100, 1, 0, false) == 109 and scoring.last_award.buddy_bonuses.hero_chaos == 4, "A Practice retry leaves the upgraded fixed rate")
+ equip(["master_king_koco"])
+ for step in 6:
+  check(scoring._award("bumper", 100, 1, 0, true) == 110 + 5 * step, "Exactly five percentage points per equipped clear")
+  build.cleared_act(true, true, true)
+  build.cleared_act(true, true, true)
+  build.begin_act(3, false, 1)
+ check(build.run_counters.master_king_koco == 5 and scoring._award("enemy", 100, 1, 0, false) == 100, "Growth stops at the cap and affects only Bumpers")
+ equip([])
+ for i in 4:
+  build.cleared_act(true, true, true)
+  build.begin_act(3, false, 1)
+ check(build.score_example("master_king_koco").after == 110 and build.choose("master_king_koco"), "Late acquisition cannot count past clears")
+ build.cleared_act(false, true, true)
+ check(build.remove("master_king_koco"), "Remove Koco after an imperfect clear")
+ build.begin_act(3, false, 2)
+ build.cleared_act(true, true, true)
+ check(build.score_example("master_king_koco").after == 115 and build.choose("master_king_koco"), "Reacquisition remembers only earned growth")
+ build.cleared_act(true, true, true)
+ check(scoring._award("bumper", 100, 1, 0, true) == 115, "Reacquiring after a clear cannot settle it twice")
+
+func _wish_and_rings() -> void:
+ equip(["shahra"])
+ build.cleared_act(true, true, true)
+ build.special_used()
+ build.begin_act(3, false, 1)
+ build.special_used()
+ check(charges.is_empty() and not build.choose("shahra") and build.progress("shahra") == "Wish expired", "An unused wish expires on clear and never rearms")
+ equip(["flicky", "rc_ufo"])
+ for level in [1, 2]:
+  if level == 2:
+   check(build.choose("flicky") and build.choose("rc_ufo"), "Upgrade both Ring rewards")
+   build.begin_act(3, false, 1)
+  var points := 0
+  for i in range(1, 21):
+   var bonuses := {}
+   build.physical_ring_collected(str(i), bonuses)
+   check(bonuses.get("flicky", 0) == (25 * level if i % 5 == 0 else 0), "Flat payout on every fifth claim")
+   points += Buddies.total(bonuses)
+  build.cleared_act(true, true, true)
+  check(points == 100 * level and build.act_counters["charge:rc_ufo"] == 20 * level, "Both rewards stack at Ring twenty")
+  check(build.act_counters.virtual_rings == 9 * level and build.act_counters.physical_rings == 20 and build.ring_bank == 20 * level, "Virtual Rings never recurse or enter the bank")
+ build.begin_act(3, true, 1)
+ for i in 3: build.physical_ring_collected("repeat")
+ check(build.remove("rc_ufo") and build.remove("flicky"), "Both cadences can be paused")
+ build.physical_ring_collected("repeat")
+ check(build.choose("rc_ufo") and build.choose("flicky"), "Reacquisition starts at level one")
+ build.physical_ring_collected("repeat")
+ var bonus := {}
+ build.physical_ring_collected("repeat", bonus)
+ build.cleared_act(false, false, false)
+ check(bonus == {"flicky":25} and build.act_counters["charge:rc_ufo"] == 4 and build.ring_bank == 41, "Only equipped physical claims advance cadence, and repeated sources bank once")
+
 func _ball_economy() -> void:
  equip(["hero_chao","chip","jade_wisp"])
- check(build.choose("shahra"), "Shahra can be picked before the next Act")
- check(build.begin_act(3,false,0) == 4 and build.begin_act(3,false,0) == 3, "Shahra grants one Ball once")
+ check(build.choose("shahra") and build.choose("rc_tornado"), "Shahra and RC Fighter Jet can coexist")
+ check(build.begin_act(3,false,0) == 4 and build.begin_act(3,false,0) == 3, "Only RC Fighter Jet adds a Ball")
  check(not build.ball_lost(true,true) and not build.ball_lost(false,false) and build.ball_lost(true,false), "Jade Wisp requires a pre-target Challenge loss")
  check(not build.ball_lost(true,false) and build.rescue() and not build.rescue(), "Jade refund and Chip rescue have independent uses")
  build.cleared_act(false,true,true)
@@ -301,7 +365,7 @@ func _ball_economy() -> void:
  check(build.begin_act(1,false,0) == 1 and build.begin_act(3,false,1) == 2, "Doom's Eye reduces Challenge stock with a floor")
 
 func _removal() -> void:
- equip(["chip", "sonic_omochao", "tails_omochao", "yacker", "hero_chaos", "rc_tornado"])
+ equip(["chip", "sonic_omochao", "tails_omochao", "yacker", "hero_chaos", "rc_tornado", "shahra"])
  for id: String in ["sonic_omochao", "tails_omochao", "yacker", "hero_chaos"]:
   check(build.choose(id), "Can upgrade a full roster")
  check(not build.remove("rc_tornado") and not build.remove("unknown"), "One-shots never take a slot")
@@ -312,7 +376,7 @@ func _removal() -> void:
  var ids := func(card): return card.id
  check(build.offers().map(ids) == locked.map(ids) and not build.continue_without_pick(), "Same hand unlocks without a reroll")
  check(build.choose(locked[0].id) and build.persistent_slots() == 5, "Replacement fills the free slot")
- equip(["chip", "caliburn", "cubot", "orange_wisp", "orca", "shahra"])
+ equip(["chip", "caliburn", "cubot", "orange_wisp", "orca", "shahra", "rc_tornado"])
  build.draft_cards()
  check(build.continue_without_pick() and not build.continue_without_pick(), "Keep a full roster exactly once when no card fits")
  equip(["chao", "chao"])

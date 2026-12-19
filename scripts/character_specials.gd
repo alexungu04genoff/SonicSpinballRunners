@@ -107,6 +107,15 @@ func charge(base_amount: float) -> void:
  game.special_meter = minf(definition.meter_capacity, before + normal * (1.0 + maxf(0.0, definition.team.special_charge_bonus_percent)))
  var team_gain: float = game.special_meter - ordinary_meter
  if team_gain > 0.0: team_charge_added.emit(team_gain)
+ _notify_charge(before)
+
+## A refund restores meter already spent, independent of charge multipliers.
+func refund(amount: float) -> void:
+ var before: float = game.special_meter
+ game.special_meter = minf(definition.meter_capacity, before + maxf(0.0, amount))
+ _notify_charge(before)
+
+func _notify_charge(before: float) -> void:
  var gained: float = game.special_meter - before
  if gained > 0.0:
   meter_replenished.emit(gained)

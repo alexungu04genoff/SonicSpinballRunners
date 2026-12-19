@@ -171,7 +171,19 @@ func run() -> void:
    await capture("draft")
    var chosen: String = game.buddies.offers()[0].id
    var previous_level: int = game.buddies.levels.get(chosen, 0)
+   if chosen == "death_egg":
+    # This fixture clears each Act with exactly one target-sized switch award.
+    # The default Ring category penalizes that award and leaves the exit closed.
+    var offer: Button = session.overlay_root.find_child("Buddy_death_egg", true, false)
+    var picker := offer.find_child("BuddyChoice", true, false) as OptionButton
+    for option in picker.item_count:
+     if picker.get_item_metadata(option) == "gimmick":
+      picker.select(option)
+      picker.item_selected.emit(option)
+      break
    press(str(Session.Run.Buddies.CATALOG[chosen].name))
+   if chosen == "death_egg":
+    check(game.buddies.chosen_category == "gimmick", "Death Egg applies the selected category to upcoming switch awards")
    check(not paused and game.active_sequence == index + 1 and game.balls_remaining == game.starting_balls and is_instance_valid(game.transfer) and game.ball.freeze and game.ball.linear_velocity == Vector2.ZERO, "Buddy choice starts a protected transfer with a fresh Buddy-adjusted budget")
    if index == 0 and "--capture" in OS.get_cmdline_user_args():
     while is_instance_valid(game.transfer) and game.transfer.elapsed < 0.55: await process_frame
