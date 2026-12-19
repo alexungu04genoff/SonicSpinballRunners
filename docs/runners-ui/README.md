@@ -6,7 +6,9 @@ The [Godot theme](../../assets/ui/runners/runners_theme.tres) supplies flat butt
 
 [View all character portraits and Team bonuses](core-roster.png)
 
-The [21 runners](../CHARACTER_TYPES_AND_TEAMS.md) appear in seven Team columns. Read down each column for Speed, Fly and Power. Select a face with the pointer or move focus with the arrow keys or D-pad and confirm. A white border tracks focus. Cyan marks the selected runner, game mode and Zone count. Gold marks Play. The selected runner's Type, Special and Team bonus appear under the portrait. On narrow screens the portrait moves above the roster. Playtest builds show only their enabled runners.
+The [21 runners](../CHARACTER_TYPES_AND_TEAMS.md) appear in seven Team columns and three Type rows. Hover over a Team name at the top or focus its gold info icon to see the passive bonus. The cyan info icons beside Speed, Fly and Power on the left explain each Special and its charge cost. Click or confirm to pin an explanation. Select the same heading again or press Escape or **B** to close it. Reading an explanation leaves the current runner selected.
+
+Select a face with the pointer or move focus with the arrow keys or D-pad and confirm. A white border tracks focus. Cyan marks the selected runner, game mode and Zone count. Gold marks Play. The selected runner's Type, Special and Team bonus appear under the portrait. On narrow screens the portrait moves above the roster. Playtest builds show only their enabled runners.
 
 Choose **Challenge** or **Practice**, then pick 1–7 Zones or **Endless**. The Act total updates above the numbered buttons. **Customize** opens the theme, atmosphere and Act choices. Long atmosphere lists scroll. The Act data check uses the space reserved for Play. During a load, the moving ball indicates activity while the text reports progress.
 

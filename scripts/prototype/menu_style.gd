@@ -5,6 +5,7 @@ const FACES = preload("res://assets/ui/runners/faces.png")
 const LINEUP = preload("res://assets/ui/runners/lineup.png")
 const TEAM_COUNT := 7
 const SETUP_WIDTH := 520.0
+const MAX_SETUP_WIDTH := 736.0
 const INK := Color("0a162b")
 const CYAN := Color("70e1ff")
 const GOLD := Color("ffda45")
@@ -13,9 +14,14 @@ static var portraits := {}
 var screen := "results"
 
 # Reserve the same space for the illustration and the menu, even during resize.
+static func setup_width(width: float) -> float:
+ if width < 900.0: return clampf(width - 48.0, 0.0, MAX_SETUP_WIDTH)
+ return clampf(width - SETUP_WIDTH, SETUP_WIDTH, MAX_SETUP_WIDTH)
+
 static func setup_left(width: float) -> float:
  if width < 900.0: return 0.0
- return minf(width * 0.74 - SETUP_WIDTH * 0.5, width - SETUP_WIDTH - 36.0)
+ var panel := setup_width(width)
+ return minf(width * 0.74 - panel * 0.5, width - panel - 36.0)
 
 static func atmosphere_label(title: String) -> String:
  return title.trim_suffix(" · Authored")

@@ -6,4 +6,4 @@ script = ExtResource("1")
 profile = ExtResource("2")
 kind = 2
 action_name = "Table Smash"
-description = "Rise for one second, then dive for one second. The 300 px shockwave pays base points for Rings, enemies and bumpers. Each enemy defeated builds the combo."
+description = "Rise for one second, then dive for one second. Score base points for Rings, enemies and bumpers within 300 px. Each defeat builds your combo."

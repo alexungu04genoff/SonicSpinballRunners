@@ -7,6 +7,7 @@ const Sounds = preload("res://scripts/prototype/score_sounds.gd")
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const BuddyCards = preload("res://scripts/prototype/buddy_cards.gd")
 const RunnerCard = preload("res://scenes/ui/runner_card.tscn")
+const RosterGuide = preload("res://scripts/prototype/roster_guide.gd")
 const Profile = Run.RunPlan.Configuration.Profile
 const SETTINGS_PATH := "user://prototype_settings.cfg"
 const EXPORT_DEFAULTS_PATH := "res://data/prototype_export_defaults.cfg"
@@ -53,11 +54,12 @@ func _ready() -> void:
  get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
  get_tree().auto_accept_quit = false
  get_tree().root.close_requested.connect(_quit)
- if not InputMap.action_get_events(&"ui_accept").any(func(event): return event is InputEventJoypadButton):
-  var confirm := InputEventJoypadButton.new()
-  confirm.device = -1 # Accept the menu action from any connected controller.
-  confirm.button_index = JOY_BUTTON_A
-  InputMap.action_add_event(&"ui_accept", confirm)
+ for action in [&"ui_accept", &"ui_cancel"]:
+  if InputMap.action_get_events(action).any(func(event): return event is InputEventJoypadButton): continue
+  var binding := InputEventJoypadButton.new()
+  binding.device = -1 # Accept menu actions from any connected controller.
+  binding.button_index = JOY_BUTTON_A if action == &"ui_accept" else JOY_BUTTON_B
+  InputMap.action_add_event(action, binding)
  note_timer = Timer.new()
  note_timer.one_shot = true
  note_timer.wait_time = 0.6
@@ -206,13 +208,13 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
   if menu:
    var left := Art.setup_left(width)
    scroll.offset_left = maxf(0, left - 12)
-   scroll.offset_right = left + Art.SETUP_WIDTH + 12 - width if left > 0 else 0.0
+   scroll.offset_right = left + Art.setup_width(width) + 12 - width if left > 0 else 0.0
    var height := scroll.get_parent_control().size.y
-   header.visible = height >= (540 if left > 0 else 680) or run_configuration.single_act_test
+   header.visible = height >= (600 if left > 0 else 680) or run_configuration.single_act_test
    # On narrow screens the runner card shares the column with the controls.
    var available := height if left > 0 else height - 125
    stack.add_theme_constant_override("separation", clampi(int((available - 540) / 12), 7, 18))
-  card.custom_minimum_size.x = minf(Art.SETUP_WIDTH if menu else 600.0, maxf(0.0, width - 48.0))
+  card.custom_minimum_size.x = Art.setup_width(width) if menu else clampf(width - 48.0, 0.0, 600.0)
  overlay_root.resized.connect(fit_panel)
  fit_panel.call()
  if not subtitle.is_empty(): _label(stack, subtitle, 18)
@@ -238,11 +240,9 @@ func _action(parent: Node, text: String, callback: Callable, focus := false) -> 
 func _add_runner_picker(stack: VBoxContainer) -> void:
  var card := RunnerCard.instantiate()
  stack.add_child(card)
- var roster := GridContainer.new()
- roster.name = "RunnerRoster"
- roster.accessibility_name = "Choose a runner"
- stack.add_child(roster)
  var surface := overlay_root
+ var guide := RosterGuide.new(surface, Profile.character_ids())
+ stack.add_child(guide)
  var fit_picker := func():
   var stage := Art.runner_stage(surface.size)
   var parent := surface if stage.has_area() else stack
@@ -250,19 +250,15 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
    card.reparent(parent, false)
    if parent == stack: stack.move_child(card, 1)
   card.layout_setup(stage, surface.size.y < 700)
-  # Keep teams in columns and Types in rows as the window changes size.
-  roster.columns = clampi(roster.get_child_count(), 1, Art.TEAM_COUNT)
-  var available: float = surface.size.y if stage.has_area() else surface.size.y - card.custom_minimum_size.y
-  var compact := available < 680 or surface.size.x < 520
-  var gap := 5 if compact else 8
-  roster.add_theme_constant_override("h_separation", gap)
-  roster.add_theme_constant_override("v_separation", gap)
-  var tile_height := clampi(roundi((available - 430) / 5.0), 44 if not stage.has_area() else 38, 64)
-  for tile: Button in roster.get_children():
-   tile.custom_minimum_size.y = tile_height
+  guide.fit(surface.size.y, Art.setup_width(surface.size.x), 0.0 if stage.has_area() else card.custom_minimum_size.y)
  card.show_runner(selected_character)
  var group := ButtonGroup.new()
- for id: String in Run.RunPlan.Configuration.Profile.character_ids():
+ for id: String in guide.slots:
+  if id.is_empty():
+   var gap := Control.new()
+   gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+   guide.roster.add_child(gap)
+   continue
   var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
   var button := Button.new()
   button.name = id
@@ -278,7 +274,7 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
   button.toggle_mode = true
   button.button_group = group
   button.button_pressed = id == selected_character
-  roster.add_child(button)
+  guide.roster.add_child(button)
   if button.button_pressed: button.call_deferred("grab_focus")
   button.pressed.connect(func():
    if selected_character == id: return

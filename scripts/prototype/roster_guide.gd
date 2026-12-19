@@ -1,0 +1,238 @@
+extends MarginContainer
+## Keep the headings outside the selectable grid. The grid owns tile placement,
+## including rounding when the available width does not divide evenly.
+const Art = preload("res://scripts/prototype/menu_style.gd")
+
+class Heading extends Button:
+ var caption: String
+ var title: String
+ var effect: String
+ var accent: Color
+ var stacked := false
+ var row_heading := false
+
+ func _init(label: String, heading: String, detail: String, tint: Color) -> void:
+  caption = label
+  title = heading
+  effect = detail
+  accent = tint
+  theme_type_variation = &"SetupSecondary"
+  mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+  accessibility_name = heading
+  accessibility_description = detail
+
+ func _draw() -> void:
+  var font := get_theme_font("font")
+  var pixels := 14 if stacked else 15
+  var space := size.x - (2 if stacked else (28 if row_heading else 23))
+  while pixels > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > space:
+   pixels -= 1
+  var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
+  var x := (size.x - width - (0 if stacked else 20)) * 0.5
+  if row_heading and not stacked: x = size.x - width - 27
+  var center := size.y * 0.5
+  var baseline := center + (font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5
+  var ink := Art.INK if is_pressed() else Color("e2ecfe")
+  draw_string(font, Vector2(x, baseline + (9 if stacked else 0)).round(), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, ink)
+  var at := Vector2(size.x * 0.5, center - 10) if stacked else Vector2(x + width + 13, center)
+  var tint := Art.INK if is_pressed() else accent
+  draw_arc(at, 6.5, 0, TAU, 28, tint, 1.5, true)
+  draw_circle(at + Vector2.UP * 3, 1.05, tint, true, -1, true)
+  draw_line(at, at + Vector2.DOWN * 3.5, tint, 1.8, true)
+
+var roster := GridContainer.new()
+var headings := Control.new()
+var teams: Array[Heading] = []
+var types: Array[Heading] = []
+var slots: Array[String] = []
+var panel := PanelContainer.new()
+var style := StyleBoxFlat.new()
+var title := Label.new()
+var detail := Label.new()
+var active: Heading
+var pinned := false
+var inline_height := 0.0
+
+func _init(surface: Control, ids: Array) -> void:
+ roster.name = "RunnerRoster"
+ roster.accessibility_name = "Choose a runner"
+ add_child(roster)
+ headings.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ add_child(headings)
+ var columns := {}
+ var rows := {}
+ for id: String in ids:
+  var runner: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
+  var team := runner.team
+  var action := runner.type_action
+  if not columns.has(team):
+   columns[team] = teams.size()
+   var heading := "Team %s · %s" % [team.display_name, team.passive_description()]
+   teams.append(_heading("TeamInfo_" + team.id, team.display_name, heading, _bonus_detail(team), Art.GOLD))
+  if not rows.has(action):
+   rows[action] = types.size()
+   var heading := "%s · %s charge" % [action.label(), String.num(action.meter_cost, 2).trim_suffix(".0")]
+   var button := _heading("TypeInfo_" + action.type_id(), action.type_id().capitalize(), heading, action.description, Art.CYAN)
+   button.row_heading = true
+   types.append(button)
+ roster.columns = teams.size()
+ # A playtest can enable just part of a team. Keep those rows and columns
+ # aligned even when the profile lists runners in a different order.
+ slots.resize(teams.size() * types.size())
+ for id: String in ids:
+  var runner: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
+  slots[rows[runner.type_action] * roster.columns + columns[runner.team]] = id
+ roster.sort_children.connect(_align_headings)
+ _build_panel(surface)
+
+func _bonus_detail(team: TeamDefinition) -> String:
+ if team.special_charge_bonus_percent > 0.0:
+  return "Collect Rings and hit bumpers to fill your Special meter faster."
+ if team.combo_duration_bonus_percent > 0.0:
+  return "You have more time between hits before your combo expires."
+ match team.score_category:
+  "enemy": return "Earn extra points for every enemy you defeat, including respawns and Special hits."
+  "gimmick": return "Earn extra points from switches, spinners, lanes, loops and other table gimmicks."
+  "physical_ring": return "Earn extra points for Rings picked up on the table. Virtual Rings from Buddies do not count."
+  "bumper": return "Earn extra points from bumper hits, including moving bumpers."
+ return "Earn extra points from every scoring event."
+
+func _heading(id: String, caption: String, heading: String, effect: String, tint: Color) -> Heading:
+ var button := Heading.new(caption, heading, effect, tint)
+ button.name = id
+ headings.add_child(button)
+ button.mouse_entered.connect(func():
+  if not pinned: _show_info(button))
+ button.mouse_exited.connect(func():
+  if active == button and not pinned: _dismiss())
+ button.focus_entered.connect(_show_info.bind(button))
+ button.focus_exited.connect(func():
+  if active == button: _dismiss())
+ button.pressed.connect(func():
+  if active == button and pinned: _dismiss()
+  else:
+   _show_info(button)
+   pinned = true)
+ return button
+
+func fit(view_height: float, width: float, card_height: float) -> void:
+ inline_height = card_height
+ var available := view_height - inline_height
+ var compact := available < 680 or width < 520
+ var gap := 5 if compact else 7
+ var left := 70 if width < 550 else 84
+ var stacked := (width - left + gap) / teams.size() - gap < 82
+ add_theme_constant_override("margin_top", 50 if stacked else 37)
+ add_theme_constant_override("margin_left", left)
+ roster.add_theme_constant_override("h_separation", gap)
+ roster.add_theme_constant_override("v_separation", gap)
+ var height := clampi(roundi((available - 445) / 5.0), 44 if inline_height > 0 else 38, 64)
+ for tile: Control in roster.get_children():
+  tile.custom_minimum_size.y = height
+ for button in teams: button.stacked = stacked
+ _dismiss()
+ roster.queue_sort()
+
+func _align_headings() -> void:
+ var top := get_theme_constant("margin_top")
+ var left := get_theme_constant("margin_left")
+ for i in teams.size():
+  var tile := roster.get_child(i) as Control
+  teams[i].position = Vector2(tile.position.x, -top)
+  teams[i].size = Vector2(tile.size.x, top - 4)
+  teams[i].queue_redraw()
+ for i in types.size():
+  var tile := roster.get_child(i * roster.columns) as Control
+  types[i].position = Vector2(-left, tile.position.y)
+  types[i].size = Vector2(left - 5, tile.size.y)
+  types[i].stacked = left < 80 and tile.size.y >= 44
+  types[i].queue_redraw()
+
+func _build_panel(surface: Control) -> void:
+ panel.name = "RunnerInfo"
+ panel.z_index = 10
+ panel.hide()
+ style.bg_color = Color("11233f")
+ style.set_border_width_all(2)
+ style.set_corner_radius_all(10)
+ style.shadow_color = Color("00000055")
+ style.shadow_size = 8
+ panel.add_theme_stylebox_override("panel", style)
+ var copy := VBoxContainer.new()
+ copy.alignment = BoxContainer.ALIGNMENT_CENTER
+ copy.add_theme_constant_override("separation", 6)
+ title.add_theme_font_size_override("font_size", 17)
+ detail.add_theme_font_size_override("font_size", 16)
+ detail.add_theme_color_override("font_color", Color("e2ecfe"))
+ for label in [title, detail]:
+  label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  copy.add_child(label)
+ panel.add_child(copy)
+ for control: Control in [panel, copy, title, detail]:
+  control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ surface.add_child(panel)
+ panel.minimum_size_changed.connect(panel.reset_size)
+ visibility_changed.connect(_dismiss)
+ _dismiss()
+
+func _show_info(button: Heading) -> void:
+ active = button
+ pinned = false
+ var grid := _grid_rect()
+ var compact := grid.position.y < 182
+ var padding := 7 if compact or inline_height > 0 else 15
+ # Use the empty part of the header on desktop. A short header needs
+ # the whole line, and the shortest windows only have room on the left.
+ var width := minf(414, grid.size.x)
+ if inline_height > 0:
+  # Cover the selected runner's text while keeping the portrait visible.
+  width = grid.size.x - inline_height + 20
+ elif grid.position.y < 110:
+  width = minf(width, grid.position.x - 32)
+ elif compact or grid.size.x - width < 270:
+  width = grid.size.x
+ style.set_content_margin_all(padding)
+ style.border_color = button.accent
+ # Give both labels a wrapping width before measuring their first line.
+ panel.custom_minimum_size = Vector2(width, inline_height)
+ title.size.x = width - padding * 2
+ detail.size.x = width - padding * 2
+ title.text = button.title
+ title.add_theme_color_override("font_color", button.accent)
+ detail.text = button.effect
+ panel.reset_size()
+ panel.show()
+ set_process(true)
+ set_process_input(true)
+ _process(0.0)
+
+func _grid_rect() -> Rect2:
+ var grid := get_global_rect()
+ grid.position -= panel.get_parent_control().global_position
+ return grid
+
+func _process(_delta: float) -> void:
+ var grid := _grid_rect()
+ var limit := panel.get_parent_control().size - panel.size - Vector2(12, 12)
+ var at := Vector2(grid.end.x - panel.size.x, grid.position.y - panel.size.y - 8)
+ if at.y < 8:
+  if grid.position.x >= panel.size.x + 24:
+   at = Vector2(grid.position.x - panel.size.x - 16, 12)
+  else:
+   at.y = grid.end.y + 8
+ panel.position = at.clamp(Vector2(12, 12), limit).round()
+
+func _input(event: InputEvent) -> void:
+ if event.is_action_pressed("ui_cancel"):
+  get_viewport().set_input_as_handled()
+  _dismiss()
+ elif event is InputEventMouseButton and event.pressed and not active.get_global_rect().has_point(event.position):
+  if panel.get_global_rect().has_point(event.position): get_viewport().set_input_as_handled()
+  _dismiss()
+
+func _dismiss() -> void:
+ active = null
+ pinned = false
+ if is_instance_valid(panel): panel.hide()
+ set_process(false)
+ set_process_input(false)
