@@ -349,7 +349,8 @@ func run() -> void:
  var target: Node2D = game.specials.find_target()
  check(target != null and target.get_meta("enemy_id", "") == "easy_top", "Sonic acquires the nearest unobstructed active enemy sensor")
  check(game.specials.activate(), "Sonic launches Homing Attack at an enemy through existing targeting")
- for i in 60:
+ var timeout: float = game.specials.action.dash_windup + game.specials.action.dash_max_duration
+ for i in ceili(timeout * Engine.physics_ticks_per_second):
   await physics_frame
   await process_frame
   if not game.authored_runtime.mechanics.enemies.by_id.easy_top.alive: break

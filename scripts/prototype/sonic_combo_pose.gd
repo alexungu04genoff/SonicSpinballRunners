@@ -178,9 +178,12 @@ func _apply_roll_settings() -> void:
   presenter.rolling_mesh.transparency = 0.0
   presenter.rolling_mesh.cast_shadow = original_shadow
 
+func boost_stride_scale() -> float:
+ return 2.0 if motion == &"target_boost" and presenter.specials.windup_remaining > 0.0 else 1.0
+
 func _process(delta: float) -> void:
  if guest:
-  if not inspecting: guest.advance_on_ball(self, 0.0 if get_tree().paused else delta)
+  if not inspecting: guest.advance_on_ball(self, 0.0 if get_tree().paused else delta * boost_stride_scale())
   return
  if sage:
   if not inspecting: sage.advance_on_ball(self, 0.0 if get_tree().paused else delta)
@@ -197,7 +200,7 @@ func _process(delta: float) -> void:
   tail_time = fposmod(tail_time + elapsed, Assets.TAIL_WEAVE_DURATION)
   Assets.sample_roll_tails(trailing_tails, tail_time)
  if motion != &"":
-  motion_player.advance(elapsed)
+  motion_player.advance(elapsed * boost_stride_scale())
   _place_motion()
 
 func _play_motion(kind: StringName, clip: String) -> void:

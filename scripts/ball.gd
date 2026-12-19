@@ -226,7 +226,11 @@ func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
  if state.get_contact_count() > 0:
   _reset_steering("2D contact")
  _apply_steering(state, stats)
- if is_instance_valid(type_action_controller): type_action_controller.integrate_guidance(state)
+ if is_instance_valid(type_action_controller) and type_action_controller.integrate_guidance(state):
+  _previous_step_velocity = Vector2.ZERO
+  flipper_launch_pending = false
+  _flipper_strike.clear()
+  return
 
  # Terminal fall limiter acts only downward. Upward and lateral launch speeds survive.
  var excess: float = maxf(0.0, state.linear_velocity.y - float(stats.max_downward_speed))

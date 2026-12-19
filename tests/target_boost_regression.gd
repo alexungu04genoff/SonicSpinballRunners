@@ -126,17 +126,33 @@ func review_character(id: String, session: Node) -> void:
  game.special_meter = specials.definition.meter_capacity
  var before: int = game.score
  check(specials.activate() and specials.pending_target == target, id + " boosts toward the selected bumper")
+ var planted: Vector2 = specials.windup_origin
+ check(is_equal_approx(specials.windup_remaining, 0.5), id + " begins with a half-second sprint")
  await frames(3)
  var rig: Node3D = pose.motion_rig
  if "--require-runners-set" in OS.get_cmdline_user_args(): check(rig != null, id + " has its original Runners rig")
  if rig:
   check(pose.motion == &"target_boost" and pose.motion_player.current_animation == pose.Assets.BOOST[id] and rig.is_visible_in_tree() and not game.character.rolling_mesh.visible, id + " uncurls into its own Boost clip")
   check(game.character.boost_wake.is_visible_in_tree(), id + " has its colored wake with the animated runner")
-  check_stride_at_travel_speeds(pose, EXPECTED_BOOST_CYCLES)
+  check_stride_at_travel_speeds(pose, 2.0 * EXPECTED_BOOST_CYCLES)
   var original: Vector2 = specials.homing_direction
   target.position += Vector2(-55, 140)
   await frames(4)
   check(original.dot(specials.homing_direction) < 0.9, "Guidance updates the lock angle when the objective moves")
+  var countdown: float = specials.windup_remaining
+  session._open_spin_lab()
+  var windup_player: AnimationPlayer = session.spin_lab.player
+  check(is_equal_approx(windup_player.get_playing_speed() / windup_player.current_animation_length, 2.0 * EXPECTED_BOOST_CYCLES), "F8 previews the fast planted stride")
+  await frames(3)
+  check(specials.windup_remaining == countdown, "Pause holds the planted sprint")
+  session._resume_spin_lab()
+  var stayed_planted := true
+  for tick in 80:
+   if specials.windup_remaining <= 0.0: break
+   stayed_planted = stayed_planted and game.ball.position.distance_to(planted) < 0.2
+   await frames(1)
+  check(stayed_planted and specials.windup_remaining == 0.0 and specials.pending_target == target, id + " stays planted and releases toward its live lock")
+  check_stride_at_travel_speeds(pose, EXPECTED_BOOST_CYCLES)
   var camera: Camera3D = game.presentation.camera
   var at := rig.global_position
   for preset: int in game.PLAY_CAMERAS:

@@ -96,7 +96,8 @@ func run() -> void:
  game.special_meter = 100
  check(game.specials.activate(), "Real Shadow Speed activation spends meter and starts a telemetry finisher")
  game.ball.freeze = false
- for i in 60:
+ var timeout: float = game.specials.action.dash_windup + game.specials.action.dash_max_duration
+ for i in ceili(timeout * Engine.physics_ticks_per_second):
   await physics_frame
   await process_frame
   if not first.by_id.easy_top.alive: break

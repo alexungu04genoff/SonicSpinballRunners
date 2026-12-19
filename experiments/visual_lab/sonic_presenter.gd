@@ -317,6 +317,10 @@ func _update_effects(delta: float) -> void:
   var frame := flat_roll_frame(specials.homing_direction)
   var size := ball.radius * TablePresentation.SCALE
   boost_wake.global_transform = Transform3D((frame * Basis(Vector3.RIGHT, -PI / 2.0)).scaled(Vector3.ONE * size), spin_root.global_position)
+  var revving := specials.windup_remaining > 0.0
+  if revving:
+   var charge := 1.0 - specials.windup_remaining / specials.action.dash_windup
+   boost_wake.scale_object_local(Vector3(0.80, lerpf(0.18, 0.44, charge), 0.80))
   boost_material.set_shader_parameter("phase", _pose_time)
   boost_material.set_shader_parameter("travel", clampf(boost_start.distance_to(ball.global_position) / boost_reach, 0.0, 1.0))
  if state in [State.HOMING, State.FLIGHT] or close_view or ball.serve_pending or ball.position.distance_to(_last_position) > 100.0:

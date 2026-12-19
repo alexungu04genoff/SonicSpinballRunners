@@ -11,8 +11,9 @@ enum Kind { SPEED, FLY, POWER }
 @export var action_name := "Target Boost"
 @export_multiline var description := ""
 @export var target_range := 400.0
-@export var dash_speed := 520.0
-@export var dash_acceleration := 2600.0
+@export var dash_windup := 0.5
+@export var dash_speed := 900.0
+@export var dash_acceleration := 7600.0
 @export var dash_contact_speed := 180.0
 @export var dash_exit_speed := 240.0
 @export var dash_max_duration := 1.6

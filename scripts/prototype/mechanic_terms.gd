@@ -37,7 +37,7 @@ const GROUPS := {
  "Specials": {
   "Special": "Your runner’s move. Depending on your Type, you can dash, glide or slam down.",
   "Charge": "Fills your meter. Use your move when it says READY.",
-  "Target Boost": "Dash to a nearby foe or bumper for 400 extra points. If nothing is in reach, you keep your meter.",
+  "Target Boost": "Rev for half a second, then dash to a nearby foe or bumper for 400 extra points. If nothing is in reach, you keep your meter.",
   "Flight": "Turn faster and fall more slowly for 1.6 seconds. Start while falling for a lift.",
   "Lift": "One quick push upward. Save it for a bad fall to give yourself time to steer.",
   "Table Smash": "Rise for one second, then dive for one. You hit every foe, Ring and bumper within 300 pixels.",

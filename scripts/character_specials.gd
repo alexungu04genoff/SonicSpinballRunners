@@ -64,6 +64,8 @@ var action: TypeAction:
 var target: Node2D
 var pending_target: Node2D
 var homing_remaining := 0.0
+var windup_remaining := 0.0
+var windup_origin := Vector2.ZERO
 ## Current target-facing unit vector in gameplay XY, zero when inactive.
 var homing_direction := Vector2.ZERO
 var flight_remaining := 0.0
@@ -82,7 +84,7 @@ func _ready() -> void:
  _flight_modifier.display_name = "Flight (temporary)"
  game.ball.type_action_controller = self
  game.ball.physical_impact.connect(_on_impact)
- game.ball.reposition_requested.connect(_cancel_smash)
+ game.ball.reposition_requested.connect(_on_reposition)
 
 func select_character(id: String) -> void:
  if not CHARACTERS.has(id):
@@ -182,6 +184,9 @@ func activate() -> bool:
   feedback = "Special already active" if flight_remaining > 0.0 or homing_remaining > 0.0 or _area_pending else "Need %d meter (%d / %d)" % [definition.meter_cost, game.special_meter, definition.meter_capacity]
   return false
  if action.kind == TypeAction.Kind.SPEED:
+  if game.ball.in_loop or (is_instance_valid(game.ball.launch_tube) and game.ball.launch_tube.contained):
+   feedback = "Finish the ride before using Target Boost"
+   return false
   _set_target(find_target())
   if not is_instance_valid(target):
    feedback = "No clear target in range — meter kept"
@@ -189,7 +194,12 @@ func activate() -> bool:
   var offset: Vector2 = target.global_position - game.ball.position
   pending_target = target
   homing_direction = offset.normalized()
-  homing_remaining = action.dash_duration(offset.length(), -game.ball.linear_velocity.dot(homing_direction))
+  windup_remaining = action.dash_windup
+  windup_origin = game.ball.position
+  game.ball.linear_velocity = Vector2.ZERO
+  game.ball.angular_velocity = 0.0
+  game.ball._reset_steering("Target Boost")
+  homing_remaining = action.dash_duration(offset.length(), 0.0)
   _dash_exit_pending = false
   feedback = "TARGET BOOST — enemy locked" if target.has_meta("enemy_id") else "TARGET BOOST — bumper locked"
   homing_started.emit(pending_target, homing_direction)
@@ -231,6 +241,12 @@ func smash_height_fraction() -> float:
   return 1.0 - pow((smash_remaining - SMASH_DIVE) / SMASH_RISE, 2)
  return 1.0 - pow(1.0 - smash_remaining / SMASH_DIVE, 2)
 
+func _on_reposition() -> void:
+ _cancel_smash()
+ clear_homing("Repositioned")
+ _dash_exit_pending = false
+ _dash_exit_direction = Vector2.ZERO
+
 func _cancel_smash() -> void:
  if smash_remaining <= 0.0: return
  smash_remaining = 0.0
@@ -257,21 +273,25 @@ func _on_impact(body: Node2D, _normal: Vector2, _speed: float) -> void:
  if homing_remaining > 0.0 and body != pending_target:
   clear_homing("Collision")
 
-func integrate_guidance(state: PhysicsDirectBodyState2D) -> void:
- if homing_remaining <= 0.0: return
+# True while the planted sprint owns this physics step.
+func integrate_guidance(state: PhysicsDirectBodyState2D) -> bool:
+ if homing_remaining <= 0.0: return false
  if not can_use() or not is_instance_valid(pending_target):
   clear_homing("Target lost")
-  return
+  return false
  var enemy := pending_target.has_meta("enemy_id")
  if (enemy and not game.enemy_targets().has(pending_target)) or (not enemy and not game.scoring_target_eligible(pending_target)):
   clear_homing("Target lost")
-  return
- homing_remaining = maxf(0.0, homing_remaining - state.step)
+  return false
+ if windup_remaining > 0.0:
+  state.transform = Transform2D(0.0, windup_origin)
+ else:
+  homing_remaining = maxf(0.0, homing_remaining - state.step)
  var offset: Vector2 = pending_target.global_position - state.transform.origin
  if homing_remaining == 0.0 or offset.length() > action.target_range * 1.5:
   clear_homing("Expired")
   feedback = "Target Boost ended — no bonus"
-  return
+  return false
  # Revalidate a moving/closing route using the full ball, never steer through walls.
  var query := PhysicsTestMotionParameters2D.new()
  query.from = state.transform
@@ -280,11 +300,20 @@ func integrate_guidance(state: PhysicsDirectBodyState2D) -> void:
  var hit := PhysicsTestMotionResult2D.new()
  if PhysicsServer2D.body_test_motion(game.ball.get_rid(), query, hit) and hit.get_collider() != pending_target:
   clear_homing("Blocked")
-  return
- homing_direction = offset.normalized()
+  return false
+ if not offset.is_zero_approx(): homing_direction = offset.normalized()
+ if windup_remaining > 0.0:
+  state.linear_velocity = Vector2.ZERO
+  state.angular_velocity = 0.0
+  windup_remaining = maxf(0.0, windup_remaining - state.step)
+  if windup_remaining < 0.000001:
+   windup_remaining = 0.0
+   homing_remaining = action.dash_duration(offset.length(), 0.0)
+  return true
  var contact_radius: float = game.ball.radius + (12.0 if enemy else game.playfield.bumper_radius(pending_target))
  state.linear_velocity = action.guided_velocity(state.linear_velocity, offset, contact_radius, state.step)
  game.ball._reset_steering("Target Boost")
+ return false
 
 func finish_guidance(state: PhysicsDirectBodyState2D) -> void:
  if not _dash_exit_pending: return
@@ -330,7 +359,7 @@ func _release_area(source: String, origin: Vector2) -> void:
  area_completed.emit(source, count, pickups)
 
 func hit_multiplier(body: Node2D) -> int:
- if homing_remaining > 0.0 and is_instance_valid(pending_target) and body == pending_target:
+ if homing_remaining > 0.0 and windup_remaining <= 0.0 and is_instance_valid(pending_target) and body == pending_target:
   _dash_exit_direction = -homing_direction
   clear_homing("Hit")
   feedback = "TARGET BOOST HIT!"
@@ -343,6 +372,7 @@ func hit_multiplier(body: Node2D) -> int:
 func clear_homing(reason: String = "Cancelled") -> void:
  var was_homing := homing_direction != Vector2.ZERO
  pending_target = null
+ windup_remaining = 0.0
  homing_remaining = 0.0
  homing_direction = Vector2.ZERO
  _set_target(null)

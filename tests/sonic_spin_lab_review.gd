@@ -293,8 +293,8 @@ func review_smash(session: Node, game: Node) -> void:
  while (events.is_empty() or Engine.get_physics_frames() - events.back() < 45) and frame < 350:
   await process_frame
   var remaining := specials.smash_remaining
-  if is_instance_valid(wave) and wave.effect.is_visible_in_tree():
-   saw_wave = not events.is_empty() and is_zero_approx(remaining)
+  if is_instance_valid(wave) and wave.shockwave.is_visible_in_tree() and wave.effect.is_visible_in_tree():
+   saw_wave = not events.is_empty() and is_zero_approx(remaining) and is_equal_approx(wave.shockwave.scale.x, specials.action.smash_radius * TablePresentation.SCALE)
   if remaining > 0.0: anchored = anchored and ball.position.distance_to(origin) < 0.2
   if remaining > 1.0 and specials.smash_height_fraction() > 0.25:
    saw_rise = pose.runners_roll.is_visible_in_tree() and not pose.motion_rig.visible
