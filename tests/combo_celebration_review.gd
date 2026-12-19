@@ -168,6 +168,42 @@ func check_roll_heading() -> void:
  check(actor.spin_root.global_basis.y.normalized().is_equal_approx(Vector3.UP) and is_zero_approx(actor.rolling_mesh.global_basis.x.y), "Leaving an inverted Loop restores upright rolling immediately")
  ball.linear_velocity = velocity
 
+func check_guest_tricks(id: String, pose: Node) -> void:
+ # These actors animate continuously. They own the victory timer and their
+ # rolling form instead of swapping the standard shell for a frozen mesh.
+ var actor: Node3D = pose.guest
+ check(is_instance_valid(actor) and actor.animated and actor.visible and not pose.runners_roll, id + " loads its own actor")
+ if not is_instance_valid(actor): return
+ check(not card.visible and card.milestone == 0 and not game.character.rolling_mesh.visible, id + " clears the previous character")
+ hit()
+ check(not card.visible and actor.victory_hold == 0.0, id + " keeps rolling after the first builder")
+ for tier: int in [2, 3, 4, 5]:
+  var before: int = game.score
+  hit()
+  var duration: float = [0.20, 0.25, 0.30, 0.40][tier - 2]
+  check(game.scorecraft.multiplier == mini(tier, 4) and card.visible and card.character == id and card.milestone == tier and card.points == game.score - before, "%s receives the exact award at hit %d" % [id, tier])
+  check(is_equal_approx(actor.victory_hold, duration), id + " starts the correct victory duration")
+  pose._process(duration * 0.5)
+  pose._process(0.0)
+  if id == "eggman":
+   check(actor.player.current_animation == actor.TRICKS[tier - 2], "Eggman cycles his four Eggmobile tricks")
+  else:
+   check(actor.victory_index == (tier - 2) % 3 and actor.global_basis.orthonormalized().is_equal_approx(pose.trick_basis(game.presentation.camera, 0.5)), id + " cycles three tricks and faces the player halfway through")
+   if actor.rig: check(actor.current_clip == actor.victories[actor.victory_index], id + " samples the selected victory clip")
+  pose._process(duration * 0.5 - 0.001)
+  card._process(duration - 0.001)
+  check(actor.victory_hold > 0.0 and actor.visible and not game.character.rolling_mesh.visible, id + " holds the entire trick on its own actor")
+  check(card.visible == (tier < 5), id + " keeps the original receipt deadline")
+  pose._process(0.002)
+  pose._process(0.0)
+  card._process(0.002)
+  var rolling: bool
+  if id == "eggman": rolling = actor.player.current_animation in ["egm_idle_loop", "egm_move_loop", "egm_move_fast_loop"]
+  elif id == "chaos": rolling = actor.chaos.ball.visible
+  else: rolling = actor.current_clip == "Spin Ball"
+  check(rolling and actor.victory_hold == 0.0 and actor.visible and not game.character.rolling_mesh.visible, id + " returns to its own rolling form")
+ check(not card.is_processing(), id + " puts the expired receipt to sleep")
+
 func run() -> void:
  for argument: String in OS.get_cmdline_user_args():
   if argument.begins_with("--capture-dir="): output = argument.trim_prefix("--capture-dir=")
@@ -261,6 +297,13 @@ func run() -> void:
       check(neutral.is_equal_approx(sage.skeleton.get_bone_pose_rotation(root_bone)), "Sage's root keeps a single facing under the shared turn")
      pose._process(0.001)
      check(sage.victory_hold == 0.0 and sage.action == sage.BALL, "Sage returns to her own ball after the pose")
+   if not output.is_empty(): await still(id)
+   continue
+  if id in ["marine", "emerl", "chaos", "eggman"]:
+   check_guest_tricks(id, pose)
+   five()
+   card._process(0.2)
+   pose._process(0.2)
    if not output.is_empty(): await still(id)
    continue
   if "--require-runners-set" in OS.get_cmdline_user_args():

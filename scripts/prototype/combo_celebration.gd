@@ -113,13 +113,14 @@ func _place() -> void:
 func _draw() -> void:
  if character.is_empty(): return
  var accent: Color = INK[character]
+ var runner_name: String = CharacterSpecials.CHARACTERS[character].display_name.to_upper()
  if _on_ball(character):
   # The pose is on the table. Leave a compact score receipt in the HUD.
   draw_colored_polygon(PackedVector2Array([Vector2(156, 49), Vector2(316, 49),
    Vector2(316, 100), Vector2(302, 116), Vector2(142, 116)]), Color("#101d34"))
   draw_rect(Rect2(156, 49, 160, 3), accent)
   _draw_fitted(_title_font, Vector2(162, 80), "HIT COMBO ×%d" % milestone, 19, Color.WHITE)
-  var receipt := character.to_upper()
+  var receipt := runner_name
   if points > 0: receipt += "   +%d PTS" % points
   _draw_fitted(ThemeDB.fallback_font, Vector2(157, 104), receipt, 16, accent)
   return
@@ -132,13 +133,8 @@ func _draw() -> void:
  draw_line(Vector2(102, 110), Vector2(138, 9), accent, 2, true)
  draw_rect(Rect2(141, 7, 174, 3), accent)
  var portrait := preload("res://scripts/prototype/menu_style.gd").face(character)
- if portrait:
-  draw_texture_rect(portrait, Rect2(3, -6, 127, 127), false)
- elif character == "sage":
-  draw_circle(Vector2(65, 57), 35, Color("#100f19"), true, -1, true)
-  draw_arc(Vector2(65, 57), 31, -2.8, -0.25, 24, accent, 3, true)
-  draw_polyline(PackedVector2Array([Vector2(36, 66), Vector2(56, 66), Vector2(66, 46), Vector2(92, 46)]), accent, 3, true)
- draw_string(_title_font, Vector2(143, 36), character.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, accent)
+ draw_texture_rect(portrait, Rect2(3, -6, 127, 127), false)
+ _draw_fitted(_title_font, Vector2(143, 36), runner_name, 20, accent)
  _draw_fitted(_title_font, Vector2(129, 72), "COMBO ×%d" % milestone, 29, Color.WHITE)
  var feedback := "%d HITS" % milestone
  if points > 0: feedback += "    +%d PTS" % points
