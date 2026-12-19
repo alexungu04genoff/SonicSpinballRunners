@@ -48,6 +48,24 @@ func run() -> void:
  opener.pressed.emit()
  var editor: Control = panel.controls.get_child(0)
  check(editor.is_visible_in_tree() and panel.controls_tab.button_pressed, "Controls opens the keyboard settings tab")
+ pad_button(JOY_BUTTON_RIGHT_SHOULDER)
+ check(panel.themes.is_visible_in_tree() and panel.tabs.get_child(0).has_focus(), "Right bumper wraps from Controls to Themes")
+ pad_button(JOY_BUTTON_RIGHT_SHOULDER)
+ var order: Array = session.run_configuration.selected_act_paths.duplicate()
+ check(panel.acts.is_visible_in_tree() and panel.act_preview.document != null, "Opening Acts shows a live board preview")
+ var second := panel.act_grid.get_child(1) as CheckBox
+ second.grab_focus()
+ check(second.text == "Board 2" and panel.act_preview.title.text == "BOARD 2", "Acts use numeric display order and preview follows focus")
+ for frame in 3: await process_frame
+ var preview: Control = panel.act_preview
+ check(preview.difficulty.text == preview.document.difficulty_label(), "Preview uses the saved board difficulty")
+ check(not preview.description.text.is_empty() and preview.description.size.y >= preview.description.get_line_height(), "Board notes have room for visible text")
+ check(session.run_configuration.selected_act_paths == order, "Previewing leaves the saved course order intact")
+ pad_button(JOY_BUTTON_LEFT_SHOULDER)
+ check(panel.themes.is_visible_in_tree(), "Left bumper returns to Themes from the board list")
+ pad_button(JOY_BUTTON_B)
+ check(not panel.visible and opener.has_focus(), "Cancel returns focus to the Controls shortcut")
+ opener.pressed.emit()
  editor.scheme.item_selected.emit(1)
  check(editor.bindings.keys.steer_left == KEY_A, "Split keyboard installs its preset")
  editor.buttons.launch.pressed.emit()
@@ -88,6 +106,16 @@ func run() -> void:
  view.free()
  session.configure_act_test(ACT)
  session._show_menu()
+ for label in ["Options", "Controls"]:
+  var shortcut: Button
+  for button: Button in session.overlay_root.find_children("*", "Button", true, false):
+   if button.text == label and button.is_visible_in_tree(): shortcut = button
+  check(is_instance_valid(shortcut), "Act test has a %s shortcut" % label)
+  if not shortcut: continue
+  shortcut.pressed.emit()
+  check(session.page_back.has_focus() and not session.panel_scroll.visible, "Act test opens %s with Back focused" % label)
+  pad_button(JOY_BUTTON_B)
+  check(shortcut.has_focus() and session.panel_scroll.visible, "Cancel returns to the Act test %s shortcut" % label)
  await session.start_run()
  if await wait_started():
   var event := InputEventKey.new()
@@ -114,9 +142,15 @@ func run() -> void:
   await process_frame
   await process_frame
   var pause_editor: Control
+  var pause_controls: Button
   for node in session.overlay_root.find_children("*", "", true, false):
    if node is Session.KeyboardControls: pause_editor = node
-   if node is Button and node.text == "Controls": node.pressed.emit()
+   if node is Button and node.text == "Controls": pause_controls = node
+  pause_controls.pressed.emit()
+  check(paused and pause_editor.is_visible_in_tree() and not session.panel_scroll.visible, "Control mapping occupies its own paused page")
+  tap(KEY_ESCAPE)
+  check(paused and session.panel_scroll.visible and pause_controls.has_focus(), "Back leaves the game paused and restores focus")
+  pause_controls.pressed.emit()
   select_xbox(pause_editor, "launch", "B")
   var pad_launch := InputEventJoypadButton.new()
   pad_launch.device = 2

@@ -19,6 +19,7 @@ var act_checks := advanced.act_checks
 var run_length: Label
 var footer: HBoxContainer
 var customize: Button
+var settings_opener: Button
 var bake_errors := {}
 var theme_fingerprints := {}
 var theme_validity := {}
@@ -94,6 +95,7 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  add_child(advanced)
  reason = _label("")
  reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ reason.add_theme_color_override("font_color", Color("b8cce8"))
  reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  reason.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
  validation_progress = ProgressBar.new()
@@ -101,7 +103,7 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  validation_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
  reason.add_child(validation_progress)
  validation_progress.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
- validation_progress.offset_top = -6
+ validation_progress.offset_top = -7
  recheck_button = Button.new()
  recheck_button.text = "Recheck Act data"
  recheck_button.theme_type_variation = &"SetupChoice"
@@ -119,12 +121,14 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  customize.theme_type_variation = &"SetupSecondary"
  customize.custom_minimum_size.y = 42
  customize.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- customize.pressed.connect(func():
-  advanced.show()
-  for tab: Button in advanced.tabs.get_children():
-   if tab.button_pressed: tab.grab_focus())
+ customize.pressed.connect(open_settings.bind(customize, 0))
  footer.add_child(customize)
  _changed()
+
+func open_settings(opener: Button, index: int) -> void:
+ settings_opener = opener
+ advanced.show()
+ advanced.select_tab(index)
 
 func _label(text: String) -> Label:
  var label := Label.new()
@@ -162,6 +166,7 @@ func _changed() -> void:
  validation_progress.visible = error.is_empty()
  validation_progress.value = 0
  reason.show()
+ reason.add_theme_color_override("font_color", Color("b8cce8") if error.is_empty() else Color("ffda45"))
  reason.text = error if not error.is_empty() else "Checking selected Acts…"
  if not checking: _validate(generation)
 
@@ -217,6 +222,7 @@ func _validate(ticket: int) -> void:
  reason.custom_minimum_size.y = 0
  reason.text = error if not error.is_empty() else run_length.text
  reason.visible = not error.is_empty()
+ reason.add_theme_color_override("font_color", Color("ffda45") if reason.visible else Color("b8cce8"))
  start_button.disabled = not error.is_empty()
  start_button.show()
 

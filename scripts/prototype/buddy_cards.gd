@@ -74,8 +74,8 @@ static func _text(parent: Control, caption: String, font_size: int, color: Color
 static func slot(card: Dictionary, level: int, portrait: TextureRect, remove := Callable()) -> PanelContainer:
  var panel := PanelContainer.new()
  panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- panel.custom_minimum_size = Vector2(102, 117)
  var empty := card.is_empty()
+ panel.custom_minimum_size = Vector2(102, 54 if empty else 117)
  var edge: Color = Color("304967") if empty else COLORS[card.rarity]
  var frame := box(Color("0f213c") if empty else Color("192b48"), edge, 1 if empty else 2)
  frame.set_content_margin_all(7)
@@ -85,7 +85,6 @@ static func slot(card: Dictionary, level: int, portrait: TextureRect, remove := 
  stack.add_theme_constant_override("separation", 2)
  panel.add_child(stack)
  if empty:
-  _text(stack, "+", 25, Color("6888aa"))
   _text(stack, "Empty", 14, Color("96b0cb"))
   return panel
  panel.name = "Equipped_" + card.id

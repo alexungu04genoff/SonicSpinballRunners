@@ -18,6 +18,8 @@ Alex asked to make Metal Sonic, Emerl and Chaos 0 selectable, then remembered Eg
 
 ## Run setup and Special bar — 2026-12-19
 
+The Acts tab draws a read-only preview from the focused board’s saved geometry, difficulty and playing notes. Keep numeric display order separate from the generation pool so seeds stay stable. Appearance samples come from saved colors. Bumpers switch settings tabs. Back returns focus to the shortcut that opened the page. Pause keeps Controls on its own page, and Results keeps Act breakdowns and playtest feedback under Run details.
+
 Alex likes the simple navy, cyan and gold setup. Keep the project logo and runner art. Godot draws the track, loading ball, pause symbol and Type icons. Buttons and dropdowns use the shared flat theme. Sage faces the camera, with the same portrait sizing treatment as the other nine runners.
 
 The Special bar repeats the runner’s Type icon and action name. The charge percentage changes to READY in gold. The Act name matches the translucent Ring counter. Hide “· Authored” in the player interface while keeping the saved atmosphere IDs. [Current captures](runners-ui/README.md)

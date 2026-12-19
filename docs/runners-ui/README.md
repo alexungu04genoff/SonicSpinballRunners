@@ -16,7 +16,11 @@ Choose **Challenge** or **Practice**, then pick 1–7 Zones or **Endless**. The 
 
 The picker lists only saved variants marked as authored. **Random** uses the weights of enabled authored entries. Select one variant to keep it fixed, or select several to give each an equal chance per Zone. **All variants** includes every authored choice, even those outside the weighted rotation. Deselecting the last choice restores Random. Changing a theme's checkbox preserves its variant choices.
 
-**Acts** controls which tables enter the rotation. **Options** contains scoring sounds and the graphics profile. Changes save automatically. Choose **Done** or press Escape to return to the menu.
+Variant buttons show a small color sample when the saved appearance defines sky, light or table colors. The sample helps distinguish lighting choices without loading a Zone.
+
+In **Acts**, hover over a board or move focus to it to see its layout, difficulty and playing notes. The list sorts board numbers in order. Browsing leaves the selection and seeded course order unchanged. Select at least three Acts.
+
+**Options** contains scoring sounds and video settings. **Controls** edits keyboard and Xbox bindings. Use the controller bumpers to change tabs. Changes save automatically. Choose **Done**, press Escape or press **B** to return to the shortcut that opened settings.
 
 ## In play
 
@@ -25,6 +29,10 @@ The bottom-left action bar repeats the Type silhouette from setup. Speed uses a 
 ![Type silhouettes and the charging and ready states of all three actions](type-badges.png)
 
 The top-left target strip turns gold when the Goal Ring opens. The Act name and Ring counter share the same translucent background. The player menu and HUD omit the trailing “· Authored” marker from atmosphere names. Saved names and atmosphere IDs stay intact.
+
+Pause shows the current board, score and Buddy slots. Open **Controls** to edit bindings without resuming play. The Buddy draft separates the score for the completed Act from the target for the next one.
+
+Results summarize the score, Acts cleared, time and balls lost. Open **Run details** for individual Act times, picks and Buddy contributions. Move down through the cards to see the run seed. Playtest builds also include feedback and telemetry tools here.
 
 | Setup | Gameplay | Between Acts |
 | --- | --- | --- |

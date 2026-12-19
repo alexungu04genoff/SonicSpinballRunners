@@ -13,9 +13,19 @@ var pickers := {}
 var status := Label.new()
 
 func _ready() -> void:
- add_theme_constant_override("separation", 8)
+ add_theme_constant_override("separation", 12)
+ var heading := Label.new()
+ heading.theme_type_variation = &"RaceHeading"
+ heading.text = "VIDEO"
+ heading.add_theme_font_size_override("font_size", 17)
+ heading.add_theme_color_override("font_color", Color("ffda45"))
+ heading.custom_minimum_size.y = 38
+ heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+ add_child(heading)
  add_child(profile)
  profile.label.size_flags_horizontal = SIZE_EXPAND_FILL
+ profile.picker.custom_minimum_size.y = 44
+ profile.picker.accessibility_name = profile.label.text
  profile.applied.connect(func(_error: Error):
   status.hide()
   _sync())
@@ -28,7 +38,7 @@ func _ready() -> void:
   label.size_flags_horizontal = SIZE_EXPAND_FILL
   row.add_child(label)
   var picker := OptionButton.new()
-  picker.custom_minimum_size = Vector2(130, 36)
+  picker.custom_minimum_size = Vector2(130, 44)
   picker.size_flags_horizontal = SIZE_EXPAND_FILL
   picker.accessibility_name = label.text
   for choice: String in DETAILS[key][1]: picker.add_item(choice)
@@ -41,6 +51,11 @@ func _ready() -> void:
    _sync())
  add_child(status)
  status.hide()
+ var hint := Label.new()
+ hint.text = "Changing an individual video setting updates the graphics profile."
+ hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ hint.add_theme_color_override("font_color", Color("b8cce8"))
+ add_child(hint)
  _sync()
 
 func _sync() -> void:

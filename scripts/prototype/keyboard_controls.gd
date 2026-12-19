@@ -14,7 +14,7 @@ var captured_key: Key = KEY_NONE
 
 func configure(value: Bindings) -> void:
  bindings = value
- add_theme_constant_override("separation", 6)
+ add_theme_constant_override("separation", 9)
  var scheme_row := _row()
  _label(scheme_row, "Keyboard scheme")
  for preset: String in Bindings.PRESETS: scheme.add_item(preset)
@@ -22,6 +22,7 @@ func configure(value: Bindings) -> void:
  scheme.set_item_disabled(scheme.item_count - 1, true)
  scheme_row.add_child(scheme)
  scheme.size_flags_horizontal = SIZE_EXPAND_FILL
+ scheme.custom_minimum_size.y = 42
  scheme.accessibility_name = "Keyboard scheme"
  scheme.item_selected.connect(func(index: int):
   _stop_capture()
@@ -30,6 +31,7 @@ func configure(value: Bindings) -> void:
  _label(xbox_row, "Xbox scheme")
  xbox_row.add_child(xbox_scheme)
  xbox_scheme.size_flags_horizontal = SIZE_EXPAND_FILL
+ xbox_scheme.custom_minimum_size.y = 42
  xbox_scheme.accessibility_name = "Xbox scheme"
  for title in ["Classic", "Trigger flippers", "Custom"]: xbox_scheme.add_item(title)
  xbox_scheme.set_item_disabled(2, true)
@@ -49,7 +51,7 @@ func configure(value: Bindings) -> void:
   buttons[action] = button
   row.add_child(button)
   button.theme_type_variation = &"SetupChoice"
-  button.custom_minimum_size.y = 36
+  button.custom_minimum_size.y = 40
   button.size_flags_horizontal = SIZE_EXPAND_FILL
   button.pressed.connect(_listen.bind(action))
   var picker := OptionButton.new()
@@ -71,6 +73,8 @@ func configure(value: Bindings) -> void:
  help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  help.text = "Hold and release Launch at a plunger. Retry costs a Ball in Challenge.\nShift + camera cycles backward. Esc pauses. F11 toggles fullscreen."
  help.add_theme_font_size_override("font_size", 16)
+ help.add_theme_color_override("font_color", Color("b8cce8"))
+ help.add_theme_constant_override("line_spacing", 4)
  add_child(help)
  visibility_changed.connect(func():
   if not is_visible_in_tree(): _stop_capture())

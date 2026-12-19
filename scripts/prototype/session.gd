@@ -11,6 +11,7 @@ const RunnerCard = preload("res://scenes/ui/runner_card.tscn")
 const RosterGuide = preload("res://scripts/prototype/roster_guide.gd")
 const Bindings = preload("res://scripts/prototype/pc_bindings.gd")
 const KeyboardControls = preload("res://scripts/prototype/keyboard_controls.gd")
+const Settings = preload("res://scripts/prototype/run_settings.gd")
 const Profile = Run.RunPlan.Configuration.Profile
 const SETTINGS_PATH := "user://prototype_settings.cfg"
 const EXPORT_DEFAULTS_PATH := "res://data/prototype_export_defaults.cfg"
@@ -20,6 +21,8 @@ var game: Node
 var overlay: CanvasLayer
 var overlay_root: Control
 var panel_scroll: ScrollContainer
+var panel_context: Label
+var page_back: Button
 var state := "menu"
 var transitioning := false
 var selected_character := "sonic"
@@ -170,6 +173,7 @@ func _save_play_camera(preset: int) -> void:
  if settings.save(path) != OK: push_warning("Could not save camera preference.")
 
 func _replace_overlay(next: Control) -> void:
+ page_back = null
  if is_instance_valid(overlay_root):
   # A button in this panel may still be emitting pressed. Retire it after dispatch.
   overlay_root.hide()
@@ -207,8 +211,14 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
  var stack := VBoxContainer.new()
  stack.add_theme_constant_override("separation", 10)
  card.add_child(stack)
- var header := _label(stack, title, 38 if menu else 34, Color.WHITE)
+ var heading := BoxContainer.new()
+ stack.add_child(heading)
+ var header := _label(heading, title, 38 if menu else 34, Color.WHITE)
  header.theme_type_variation = &"RaceHeading"
+ header.size_flags_horizontal = SIZE_EXPAND_FILL
+ panel_context = _label(heading, "", 17, Color("b8cce8") if menu else Art.GOLD)
+ panel_context.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+ panel_context.visible = state in ["menu", "paused", "draft", "results"]
  var fit_panel := func():
   var width := scroll.get_parent_control().size.x
   if menu:
@@ -216,14 +226,21 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
    scroll.offset_left = maxf(0, left - 12)
    scroll.offset_right = left + Art.setup_width(width) + 12 - width if left > 0 else 0.0
    var height := scroll.get_parent_control().size.y
-   header.visible = height >= (600 if left > 0 else 680) or run_configuration.single_act_test
+   heading.visible = height >= (600 if left > 0 else 680) or run_configuration.single_act_test
+   panel_context.visible = not run_configuration.single_act_test and Art.setup_width(width) >= 500
    # On narrow screens the runner card shares the column with the controls.
    var available := height if left > 0 else height - 125
    stack.add_theme_constant_override("separation", clampi(int((available - 540) / 12), 7, 18))
-  card.custom_minimum_size.x = Art.setup_width(width) if menu else clampf(width - 48.0, 0.0, 600.0)
+  else:
+   heading.vertical = width < 615
+   header.add_theme_font_size_override("font_size", 26 if width < 520 else 34)
+   header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+   panel_context.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if heading.vertical else HORIZONTAL_ALIGNMENT_RIGHT
+  card.custom_minimum_size.x = Art.setup_width(width) if menu else clampf(width - 48.0, 0.0, 680.0)
  overlay_root.resized.connect(fit_panel)
  fit_panel.call()
- if not subtitle.is_empty(): _label(stack, subtitle, 18)
+ if not subtitle.is_empty():
+  _label(stack, subtitle, 18).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  return stack
 
 func _label(parent: Node, text: String, size := 18, color := Color("d2e6ed")) -> Label:
@@ -330,77 +347,101 @@ func _show_menu() -> void:
  var stack := _panel("ACT TEST" if testing else "RUN SETUP", "")
  _add_runner_picker(stack)
  _add_modes(stack)
- var goal := _label(stack, "Reach the target, hit the Goal Ring, then choose a Buddy.", 16, Color("b8cce8"))
+ var instructions := "Reach the target, hit the Goal Ring, then choose a Buddy."
+ if testing: instructions = "Reach the target and hit the Goal Ring to finish this Act."
+ var goal := _label(stack, instructions, 16, Color("b8cce8"))
  goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var sound := CheckButton.new()
  sound.text = "Scoring sounds"
+ sound.add_theme_icon_override("checked", preload("res://assets/ui/runners/selection/on.svg"))
+ sound.add_theme_icon_override("unchecked", preload("res://assets/ui/runners/selection/off.svg"))
+ sound.custom_minimum_size.y = 42
  sound.button_pressed = sound_enabled
  sound.toggled.connect(func(value: bool): sound_enabled = value; _save_settings())
  if testing:
-  _label(stack, run_configuration.selected_act_paths[0].get_file(), 18)
-  if not run_configuration.atmosphere_preview.is_empty():
-   _label(stack, "Lab atmosphere: " + Art.atmosphere_label(run_configuration.atmosphere_preview.get("name", "Preview")), 16)
+  var source := HBoxContainer.new()
+  source.add_theme_constant_override("separation", 12)
+  stack.add_child(source)
+  var file: String = run_configuration.selected_act_paths[0].get_file()
+  var board := _label(source, file.get_basename(), 18, Art.GOLD)
+  board.size_flags_horizontal = SIZE_EXPAND_FILL
+  board.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+  board.tooltip_text = file
   var themes := OptionButton.new()
+  themes.custom_minimum_size = Vector2(190, 44)
+  themes.accessibility_name = "Act theme"
+  themes.size_flags_horizontal = SIZE_EXPAND_FILL
+  source.add_child(themes)
   for id: String in Run.RunPlan.Configuration.Profile.theme_ids():
    themes.add_item(Run.RunPlan.Configuration.Registry.NAMES[Run.RunPlan.Configuration.Registry.IDS.find(id)])
    themes.set_item_metadata(themes.item_count - 1, id)
    if id == run_configuration.selected_theme_ids[0]: themes.select(themes.item_count - 1)
-  themes.tooltip_text = "Changing theme clears the current Lab atmosphere preview."
+  var atmosphere := _label(stack, "", 16)
+  atmosphere.visible = not run_configuration.atmosphere_preview.is_empty()
+  atmosphere.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  if atmosphere.visible:
+   atmosphere.text = "Lab atmosphere · " + Art.atmosphere_label(run_configuration.atmosphere_preview.get("name", "Preview"))
+   themes.tooltip_text = "Changing theme clears the current Lab atmosphere preview."
   themes.item_selected.connect(func(index: int):
    run_configuration.selected_theme_ids = [themes.get_item_metadata(index)]
    run_configuration.atmosphere_preview.clear()
+   atmosphere.hide()
+   themes.tooltip_text = ""
   )
-  stack.add_child(themes)
  start_button = _action(stack, "Play", start_run)
  start_button.theme_type_variation = &"SetupPlay"
  start_button.custom_minimum_size.y = 62
  var footer: HBoxContainer
+ var options: VBoxContainer
  if not testing:
   setup_menu = preload("res://scripts/prototype/run_setup_menu.gd").new()
   stack.add_child(setup_menu)
   setup_menu.changed.connect(_save_settings)
+  setup_menu.changed.connect(_refresh_rotation_label)
   setup_menu.configure(run_configuration, available_act_paths, start_button)
   setup_menu.advanced.reparent(overlay_root, false)
   setup_menu.advanced.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-  setup_menu.advanced.options.add_child(sound)
+  options = setup_menu.advanced.options
   setup_menu.advanced.controls.add_child(_keyboard_controls())
   footer = setup_menu.footer
   start_button.reparent(setup_menu, false)
   setup_menu.move_child(start_button, footer.get_index())
   setup_menu.advanced.visibility_changed.connect(_settings_visibility_changed.bind(setup_menu))
  else:
-  stack.add_child(sound)
+  options = VBoxContainer.new()
+  options.add_theme_constant_override("separation", 12)
+  _label(options, "AUDIO", 17, Art.GOLD).theme_type_variation = &"RaceHeading"
   footer = HBoxContainer.new()
- var graphics_parent: Node = stack if testing else setup_menu.advanced.options
- graphics_parent.add_child(preload("res://scripts/prototype/graphics_controls.gd").new())
- if testing: stack.add_child(footer)
+  stack.add_child(footer)
+ options.add_child(sound)
+ options.add_child(preload("res://scripts/prototype/graphics_controls.gd").new())
  footer.add_theme_constant_override("separation", 8)
  if testing:
-  _add_controls(footer, stack)
+  _add_page(footer, "Options", "OPTIONS", options)
+  _add_page(footer, "Controls", "CONTROLS", _keyboard_controls())
  else:
-  var controls_button := _action(footer, "Controls", func():
-   setup_menu.advanced.show()
-   setup_menu.advanced.controls_tab.button_pressed = true
-   setup_menu.advanced.controls_tab.pressed.emit()
-   setup_menu.advanced.controls_tab.grab_focus())
+  var controls_button := Button.new()
+  controls_button.text = "Controls"
+  controls_button.pressed.connect(setup_menu.open_settings.bind(controls_button, 3))
+  footer.add_child(controls_button)
   controls_button.theme_type_variation = &"SetupSecondary"
   controls_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  var quit_button := _action(footer, "Quit", _quit)
  quit_button.theme_type_variation = &"SetupSecondary"
  quit_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
+func _refresh_rotation_label() -> void:
+ var count: int = run_configuration.selected_theme_ids.size()
+ var acts: int = run_configuration.selected_act_paths.size()
+ panel_context.text = "%d %s   ·   %d %s" % [count, "theme" if count == 1 else "themes", acts, "Act" if acts == 1 else "Acts"]
+
 func _settings_visibility_changed(menu: Control) -> void:
  if menu != setup_menu or not menu.is_inside_tree() or not overlay_root.is_visible_in_tree(): return
  panel_scroll.visible = not menu.advanced.visible
- if panel_scroll.visible: menu.customize.grab_focus()
-
-func _reveal_below(section: Control, opener: Control) -> void:
- if not section.is_visible_in_tree(): return
- # Wait for the expanded container to lay out before scrolling its opener into view.
- await get_tree().process_frame
- if not is_instance_valid(section) or not section.is_visible_in_tree(): return
- panel_scroll.scroll_vertical += maxi(0, roundi(opener.global_position.y - panel_scroll.global_position.y) - 12)
+ if panel_scroll.visible:
+  var opener: Button = menu.settings_opener if is_instance_valid(menu.settings_opener) else menu.customize
+  opener.grab_focus()
 
 func _keyboard_controls() -> VBoxContainer:
  var editor := KeyboardControls.new()
@@ -416,14 +457,50 @@ func _apply_controls() -> void:
   game.launch_key_name = Bindings.key_name(pc_bindings.keys.launch)
   game.launch_pad_name = pc_bindings.xbox.launch
 
-func _add_controls(button_row: Container, panel: Container) -> void:
- var help := _keyboard_controls()
- var button := _action(button_row, "Controls", func(): help.visible = not help.visible)
- help.visibility_changed.connect(_reveal_below.bind(help, button))
+func _add_page(button_row: Container, action: String, heading: String, body: Container) -> Button:
+ var page := ColorRect.new()
+ page.color = Art.INK
+ page.hide()
+ overlay_root.add_child(page)
+ page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ var layout := VBoxContainer.new()
+ page.add_child(layout)
+ layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ layout.add_theme_constant_override("separation", 18)
+ var fit := func():
+  var margin := maxf(16, (page.size.x - 1000) * 0.5)
+  layout.offset_left = margin
+  layout.offset_right = -margin
+  layout.offset_top = clampf((page.size.y - 648) * 0.5, 16, 80)
+  layout.offset_bottom = -16
+ page.resized.connect(fit)
+ fit.call()
+ var header := HBoxContainer.new()
+ layout.add_child(header)
+ var title := _label(header, heading, 30, Color.WHITE)
+ title.theme_type_variation = &"RaceHeading"
+ title.size_flags_horizontal = SIZE_EXPAND_FILL
+ title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ var scroll := Settings.scroll_page(layout, body)
+ var back := Button.new()
+ back.text = "Back"
+ back.theme_type_variation = &"PrimaryButton"
+ back.custom_minimum_size = Vector2(116, 42)
+ header.add_child(back)
+ var button := _action(button_row, action, func():
+  panel_scroll.hide()
+  page.show()
+  scroll.scroll_vertical = 0
+  page_back = back
+  back.grab_focus())
  if state == "menu": button.theme_type_variation = &"SetupSecondary"
  button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- help.hide()
- panel.add_child(help)
+ back.pressed.connect(func():
+  page_back = null
+  page.hide()
+  panel_scroll.show()
+  button.grab_focus())
+ return button
 
 func _add_exit_actions(stack: VBoxContainer) -> void:
  var row := HBoxContainer.new()
@@ -508,19 +585,30 @@ func return_to_menu() -> void:
 
 func _show_pause() -> void:
  state = "paused"
- var stack := _panel("PAUSED", "%s · %d points" % [game.act_title(game.active), game.score])
+ var plan: Dictionary = game.active.plan
+ var zone: String = game.library.themes[plan.theme].display_name
+ var stack := _panel("PAUSED", "%s   ·   %s   ·   Act %d" % [zone, game.act_title(game.active), plan.act + 1])
+ panel_context.text = "%d PTS" % game.score
  pause_resume_button = _action(stack, "Resume", func(): game.toggle_pause(), true)
- pause_resume_button.theme_type_variation = &"PrimaryButton"
+ pause_resume_button.theme_type_variation = &"SetupPlay"
+ pause_resume_button.custom_minimum_size.y = 54
  _add_buddy_roster(stack)
+ var tools := BoxContainer.new()
+ tools.add_theme_constant_override("separation", 10)
+ stack.add_child(tools)
+ tools.resized.connect(func(): tools.vertical = tools.size.x < 520)
  pause_camera_picker = OptionButton.new()
+ pause_camera_picker.accessibility_name = "Camera view"
+ pause_camera_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ pause_camera_picker.size_flags_stretch_ratio = 1.5
  pause_camera_picker.custom_minimum_size.y = 42
  for preset: int in Run.PLAY_CAMERAS:
   pause_camera_picker.add_item("Camera · " + TablePresentation.CAMERA_NAMES[preset], preset)
  pause_camera_picker.select(pause_camera_picker.get_item_index(game.presentation.camera_preset))
  pause_camera_picker.item_selected.connect(func(index: int):
   game.select_play_camera(pause_camera_picker.get_item_id(index)))
- stack.add_child(pause_camera_picker)
- _add_controls(stack, stack)
+ tools.add_child(pause_camera_picker)
+ _add_page(tools, "Controls", "CONTROLS", _keyboard_controls())
  if _can_inspect_character(): _action(stack, "%s spin preview   [F8]" % game.character_id.capitalize(), _open_spin_lab)
  _action(stack, "Restart run", start_run)
  _add_exit_actions(stack)
@@ -562,7 +650,9 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
  heading.custom_minimum_size.y = 31
  stack.add_child(heading)
  var count := owned.persistent_slots()
- var caption := _label(heading, "Your Buddies   ·   %d / %d slots" % [count, Run.Buddies.PERSISTENT_CAP], 18, Color.WHITE)
+ var caption := _label(heading, "BUDDIES", 17, Color.WHITE)
+ caption.theme_type_variation = &"RaceHeading"
+ _label(heading, "%d / %d slots   " % [count, Run.Buddies.PERSISTENT_CAP], 16, Color("b8cce8"))
  caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
  var toggle := Button.new()
@@ -593,7 +683,7 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
  var fit_slots := func():
   var width := overlay_root.size.x
   slots.columns = 5 if width >= 680 else (3 if width >= 450 else 2)
-  slots.custom_minimum_size.x = minf(816, maxf(0, width - 84))
+  slots.custom_minimum_size.x = minf(816, maxf(0, width - 96))
  overlay_root.resized.connect(fit_slots)
  fit_slots.call()
  var list := VBoxContainer.new()
@@ -654,9 +744,10 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
  state = "draft"
  var next: Dictionary = game.pending_act.plan
  var next_theme: String = game.library.themes[next.theme].display_name
- var stack := _panel("CHOOSE A BUDDY", "%s · Act %d · Next target %d" % [next_theme, next.act + 1, Run.RunPlan.target(next.sequence)])
+ var stack := _panel("CHOOSE A BUDDY", "%s   ·   Act %d   ·   Next target %d" % [next_theme, next.act + 1, Run.RunPlan.target(next.sequence)])
+ panel_context.text = "ACT CLEARED   ·   %d PTS" % act_result.score
  var buddy_points: int = Run.Buddies.total(act_result.buddy_contributions)
- var earned := _label(stack, "Act cleared   %d points + %d from Team  %+d from Buddies = %d" % [act_result.normal_score, act_result.team_contributions.score, buddy_points, act_result.score], 17)
+ var earned := _label(stack, _score_breakdown(act_result.normal_score, act_result.team_contributions.score, buddy_points), 16, Color("b8cce8"))
  earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var bank := BankBar.new()
  stack.add_child(bank)
@@ -761,9 +852,11 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   var message := "No eligible Buddies · Continue" if offers.is_empty() else "Keep current Buddies · Continue"
   var keep := _action(footer, message, _choose_buddy.bind(""), not focus_roster)
   keep.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- _action(footer, "Return to menu", return_to_menu).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ var leave := _action(footer, "Return to menu", return_to_menu)
+ leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ leave.theme_type_variation = &"SetupSecondary"
  var fit_cards := func():
-  var available := maxf(1, overlay_root.size.x - 84)
+  var available := maxf(1, overlay_root.size.x - 96)
   footer.vertical = available < 490
   stack.add_theme_constant_override("separation", 6 if overlay_root.size.y < 740 else 10)
   var gap := cards.get_theme_constant("h_separation")
@@ -805,6 +898,39 @@ func _choose_buddy(id: String, selection := "") -> void:
  state = "playing"
  overlay_root.hide()
 
+func _score_breakdown(play: int, team: int, buddies: int) -> String:
+ return "Play  %d     ·     Team  %+d     ·     Buddies  %+d" % [play, team, buddies]
+
+func _result_stat(parent: Container, caption: String, value: String) -> void:
+ var tile := PanelContainer.new()
+ tile.size_flags_horizontal = SIZE_EXPAND_FILL
+ var fill := BuddyCards.box(Color("162b49"))
+ fill.set_content_margin_all(9)
+ tile.add_theme_stylebox_override("panel", fill)
+ parent.add_child(tile)
+ var column := VBoxContainer.new()
+ tile.add_child(column)
+ var number := _label(column, value, 23, Color.WHITE)
+ number.theme_type_variation = &"RaceHeading"
+ number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ var label := _label(column, caption, 14, Color("b8cce8"))
+ label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+func _detail_group(parent: Container) -> VBoxContainer:
+ # Each group is a focus stop so long runs can be read with the D-pad.
+ var section := PanelContainer.new()
+ section.focus_mode = Control.FOCUS_ALL
+ var style := BuddyCards.box(Color("162b49"))
+ style.set_content_margin_all(12)
+ section.add_theme_stylebox_override("panel", style)
+ section.focus_entered.connect(func(): style.bg_color = Color("29456b"))
+ section.focus_exited.connect(func(): style.bg_color = Color("162b49"))
+ parent.add_child(section)
+ var row := VBoxContainer.new()
+ section.add_child(row)
+ return row
+
 func _on_completed(summary: Dictionary) -> void:
  _archive_run(summary)
  var endless: bool = summary.run_configuration.get("endless", false)
@@ -820,68 +946,79 @@ func _on_completed(summary: Dictionary) -> void:
  _save_settings()
  state = "results"
  var stack := _panel("RUN COMPLETE" if summary.won else ("OUT OF BALLS" if last_export.termination_reason == "out_of_balls" else "RUN ABANDONED"), "")
- stack.add_theme_constant_override("separation", 7)
+ panel_context.text = ("ENDLESS   ·   " if endless else "") + ("PRACTICE" if summary.practice else "CHALLENGE")
+ stack.add_theme_constant_override("separation", 12)
  var card := RunnerCard.instantiate()
  stack.add_child(card)
  card.show_runner(summary.character, summary.score)
- var stats := HFlowContainer.new()
- stats.add_theme_constant_override("h_separation", 18)
+ var stats := HBoxContainer.new()
+ stats.add_theme_constant_override("separation", 10)
  stack.add_child(stats)
- _label(stats, "PRACTICE" if summary.practice else "CHALLENGE", 17)
- _label(stats, "TIME  " + _time_text(summary.seconds), 17)
- _label(stats, "%d %s LOST" % [summary.drains, "BALL" if summary.drains == 1 else "BALLS"], 17)
+ var cleared: int = summary.acts.filter(func(act): return act.cleared).size()
+ _result_stat(stats, "ACTS CLEARED", str(cleared))
+ _result_stat(stats, "TIME", _time_text(summary.seconds))
+ _result_stat(stats, "BALLS LOST", str(summary.drains))
+ var best := ""
+ if endless and not summary.practice:
+  best = "Endless best   ·   %d pts" % endless_best_score
+ elif not endless and not run_configuration.single_act_test:
+  best = "%s best across all setups   ·   %d pts" % ["Practice" if summary.practice else "Challenge", practice_best_score if summary.practice else best_score]
+ if not best.is_empty():
+  var record := _label(stack, best, 17, Art.CYAN)
+  record.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  record.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var details := VBoxContainer.new()
- details.add_theme_constant_override("separation", 7)
- _action(stack, "Run details" if Profile.player_run() else "Run details & feedback", func(): details.visible = not details.visible)
- stack.add_child(details)
- details.hide()
- _label(details, "Run seed: %d" % summary.seed, 16)
- var scroll := ScrollContainer.new()
- scroll.custom_minimum_size.y = minf(180.0, get_viewport_rect().size.y * 0.21)
- scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
- details.add_child(scroll)
- var act_rows := VBoxContainer.new()
- act_rows.add_theme_constant_override("separation", 12)
- act_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- scroll.add_child(act_rows)
+ details.add_theme_constant_override("separation", 12)
+ var open_details := _add_page(stack, "Run details" if Profile.player_run() else "Run details & feedback", "RUN DETAILS", details)
+ open_details.theme_type_variation = &"SetupChoice"
+ var breakdown := _label(details, "%d PTS     ·     " % summary.score + _score_breakdown(summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)), 18, Art.CYAN)
+ breakdown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  for act: Dictionary in summary.acts:
   var data: Dictionary = act.telemetry
   var target_time := "not reached" if data.time_to_target_seconds == null else _time_text(data.time_to_target_seconds)
   var goal_time := "not reached" if data.time_target_to_goal_seconds == null else "+" + _time_text(data.time_target_to_goal_seconds)
-  var act_line := _label(act_rows, "ZONE %d · ACT %d · %s%s\n%d / %d · target %s · goal %s · total %s · Buddies %+d" % [act.zone, act.zone_act, act.title, " · NOT CLEARED" if not act.cleared else "", act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
+  var row := _detail_group(details)
+  var headline := _label(row, "ZONE %d   ·   ACT %d   ·   %s%s" % [act.zone, act.zone_act, act.title, "   ·   NOT CLEARED" if not act.cleared else ""], 16, Art.GOLD)
+  headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  var act_line := _label(row, "%d / %d pts   ·   Target %s   ·   Goal %s   ·   Total %s   ·   Buddies %+d" % [act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
   act_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  row.get_parent_control().accessibility_name = headline.text + ". " + act_line.text
   var drafts: Array = summary.get("buddy_drafts", [])
   if act.act <= drafts.size():
    var draft: Dictionary = drafts[act.act - 1]
-   var line := _label(act_rows, _draft_result(draft), 15, Color("94eaca"))
+   var line := _label(row, _draft_result(draft), 15, Color("94eaca"))
    line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
- _label(details, "Scoring: %d base / combo / special + %d from Team  %+d from Buddies" % [summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)], 17)
+ var totals := _detail_group(details)
+ totals.get_parent_control().accessibility_name = "Buddy totals and run seed"
+ if not summary.buddies.is_empty():
+  var team := _label(totals, "BUDDIES", 17, Art.GOLD)
+  team.theme_type_variation = &"RaceHeading"
  for id: String in summary.buddies:
   var level := " · One-shot" if not Run.Buddies.CATALOG[id].persistent else " Lv.%d" % summary.buddies[id]
-  _label(act_rows, "%s%s: %+d points" % [Run.Buddies.CATALOG[id].name, level, int(summary.buddy_contributions.get(id, 0))], 17, Color("8fe9b1"))
+  _label(totals, "%s%s   ·   %+d points" % [Run.Buddies.CATALOG[id].name, level, int(summary.buddy_contributions.get(id, 0))], 17, Color("8fe9b1")).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  if summary.has("buddy_state"):
   for id: String in summary.buddy_state.get("removed", {}):
-   _label(act_rows, "%s · Removed at Lv.%d · %+d points" % [Run.Buddies.CATALOG[id].name, summary.buddy_state.removed[id], int(summary.buddy_contributions.get(id, 0))], 17)
-  var state_label := _label(details, summary.buddy_state.summary, 15)
-  state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-  _label(details, "Buddy virtual Rings: %d · Emergency rescues: %d" % [summary.buddy_state.run.get("virtual_rings", 0), summary.buddy_state.run.get("rescues", 0)], 16)
- if endless:
-  var cleared: int = summary.acts.filter(func(act): return act.cleared).size()
-  var record := "" if summary.practice else "   ·   Best score  %d" % endless_best_score
-  _label(stack, "Endless   ·   Acts cleared  %d%s" % [cleared, record], 18, Color("8fe9b1"))
- elif not run_configuration.single_act_test:
-  _label(stack, "%s best (all setups): %d" % ["Practice" if summary.practice else "Challenge", practice_best_score if summary.practice else best_score], 18, Color("8fe9b1"))
+   _label(totals, "%s · Removed at Lv.%d · %+d points" % [Run.Buddies.CATALOG[id].name, summary.buddy_state.removed[id], int(summary.buddy_contributions.get(id, 0))], 17).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  _label(totals, "Virtual Rings  %d   ·   Emergency rescues  %d" % [summary.buddy_state.run.get("virtual_rings", 0), summary.buddy_state.run.get("rescues", 0)], 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ _label(totals, "Run seed   ·   %d" % summary.seed, 15, Color("b8cce8"))
  if not Profile.player_run(): _add_feedback(details)
- var run_actions := HBoxContainer.new()
+ var run_actions := BoxContainer.new()
  run_actions.add_theme_constant_override("separation", 10)
  stack.add_child(run_actions)
+ run_actions.resized.connect(func(): run_actions.vertical = run_actions.size.x < 395)
+ var show_error: bool = not Profile.player_run() and not archive_result.get("error", "").is_empty()
  if summary.started:
-  var replay := _action(run_actions, "Replay same course", _start_configured_run.bind(last_run_configuration, summary.character, summary.practice, summary.seed), true)
+  var replay := _action(run_actions, "Replay same course", _start_configured_run.bind(last_run_configuration, summary.character, summary.practice, summary.seed), not show_error)
   replay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- var new_run := _action(run_actions, "New run", start_run, not summary.started)
+ var new_run := _action(run_actions, "New run", start_run, not summary.started and not show_error)
  new_run.theme_type_variation = &"PrimaryButton"
+ new_run.custom_minimum_size.y = 50
  new_run.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  _add_exit_actions(stack)
+ if show_error:
+  open_details.pressed.emit()
+  archive_status.focus_mode = Control.FOCUS_ALL
+  archive_status.call_deferred("grab_focus")
 
 func _draft_result(draft: Dictionary) -> String:
  var actions := PackedStringArray()
@@ -910,7 +1047,6 @@ func _add_feedback(details: VBoxContainer) -> void:
  run_feel.text_changed.connect(func(): _set_run_feel(run_feel.text))
  details.add_child(run_feel)
  archive_status = _label(details, "Telemetry saved: " + str(archive_result.path).get_file() if archive_result.get("error", "").is_empty() else str(archive_result.error), 14)
- if not archive_result.get("error", "").is_empty(): details.show()
  archive_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  _action(details, "Open telemetry folder", _open_telemetry_folder)
  _action(details, "Copy run data", _copy_run_data)
@@ -992,6 +1128,10 @@ func _process(_delta: float) -> void:
   overlay_root.hide()
 
 func _input(event: InputEvent) -> void:
+ if is_instance_valid(page_back) and page_back.is_visible_in_tree() and event.is_action_pressed("ui_cancel"):
+  get_viewport().set_input_as_handled()
+  page_back.pressed.emit()
+  return
  if event is InputEventKey and event.pressed and not event.echo:
   if state == "spin_lab" and event.keycode in [KEY_F8, KEY_ESCAPE]:
    get_viewport().set_input_as_handled()
