@@ -29,6 +29,7 @@ var act_rotation := "--act-rotation" in OS.get_cmdline_user_args()
 var _opening_document: Resource
 var planner: RefCounted
 var library: Node
+var _live_decor_theme: RefCounted
 var hub: Node
 var resident: Array = []
 var pending: Array[Dictionary] = []
@@ -472,6 +473,15 @@ func _observe_authored_motion(start: Vector2, finish: Vector2) -> void:
 func _at_playfield_drain() -> bool:
  return active != null and ball.position.y >= float(active.document.red_gutter_bounds().end.y) + active.plan.offset.y
 
+func _theme_for_live_decor(id: String) -> RefCounted:
+ # Disk-backed library entries contain display metadata. Only the live
+ # fishing prop needs an authoring theme, and only for the current Zone.
+ if _froggy_equipped():
+  _live_decor_theme = null
+ elif _live_decor_theme == null or _live_decor_theme.theme_id != id:
+  _live_decor_theme = Library.Registry.create(id)
+ return _live_decor_theme
+
 func _activate(act: RefCounted, initial := false) -> void:
  if not initial and active == act: return
  if active != null and active != act: hub.cancel_loop(active.runtime.mechanics, act.spawn())
@@ -483,7 +493,7 @@ func _activate(act: RefCounted, initial := false) -> void:
  ring_field.collection_bounds = act.bounds()
  for resident_act: RefCounted in resident:
   resident_act.runtime.mechanics.scoring_active = resident_act == act
- _activate_scoring_context(act.document, act.runtime, "act:%d" % act.plan.sequence, Library.Registry.create(act.plan.theme))
+ _activate_scoring_context(act.document, act.runtime, "act:%d" % act.plan.sequence, _theme_for_live_decor(act.plan.theme))
  if not initial:
   specials.act_advanced()
   scorecraft.reset("Act advanced", true)

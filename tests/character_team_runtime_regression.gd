@@ -144,13 +144,15 @@ func run() -> void:
 func _check_froggy(game: Node) -> void:
  var spot: Node3D = game.fishing_spot
  var act: RefCounted = game.active
- var theme: RefCounted = game.library.themes[act.plan.theme]
+ var theme: RefCounted = game._theme_for_live_decor(act.plan.theme)
+ check(theme.theme_id == act.plan.theme and theme == game._theme_for_live_decor(act.plan.theme), "Successive Acts reuse the active Zone's live decoration theme")
  var position := spot.position
  game._on_mechanic_score(&"lane", "unaccompanied", 100, game.active_scoring_id)
  check(is_instance_valid(spot.medium) and spot.visitor == null, "Without Froggy the fishing spot holds a themed Medium decoration")
  check(game.buddies.choose("froggy"), "Equip Froggy on Team Rose")
  game._apply_buddies()
- game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, theme)
+ check(game._theme_for_live_decor(act.plan.theme) == null, "A fishing visitor needs no live decoration theme")
+ game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, game._theme_for_live_decor(act.plan.theme))
  var cameo: Node3D = spot.visitor
  check(spot.medium == null and cameo.visible and cameo.has_node("FishingRod/Line") and spot.position == position, "Big fishes before any lanes score, in the same place as the Medium prop")
  game._on_mechanic_score(&"lane_set", "completed", 100, game.active_scoring_id)
@@ -162,11 +164,13 @@ func _check_froggy(game: Node) -> void:
  check(spot.visitor == cameo and game.buddy_contributions.froggy == 40 and not game.player_hud.has_node("BigAndFroggy"), "Lanes pay without retriggering the cameo or obscuring the HUD")
  var seated_scale := cameo.scale.x
  game.specials.select_character("big")
- game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, theme)
+ game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, game._theme_for_live_decor(act.plan.theme))
  check(spot.visitor.name == "Froggy" and not is_instance_valid(cameo) and spot.position == position, "A playable Big sees Froggy instead of a second Big")
  check(spot.visitor.scale.x < seated_scale and spot.visitor._frog.get_aabb().size.y * spot.visitor.scale.y < 0.30, "Crouched Froggy is under a third of a cell tall and stays smaller than Big")
  check(game.buddies.remove("froggy"), "Remove Froggy")
- game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, theme)
+ var restored: RefCounted = game._theme_for_live_decor(act.plan.theme)
+ check(restored != theme and restored.theme_id == act.plan.theme, "Removing Froggy restores the correct Zone after releasing its previous theme")
+ game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, restored)
  check(is_instance_valid(spot.medium) and not spot.visitor.visible and not spot.visitor.is_processing(), "Removing Froggy restores the prop and stops the visitor animation")
 
 func _check_wish(game: Node) -> void:
