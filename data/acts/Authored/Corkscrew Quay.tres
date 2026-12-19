@@ -34,6 +34,10 @@ gameplay_objects = [{
 }, {
 "type": "right_flipper", "object_id": "right_paddle", "position": Vector2(366, 624), "rotation_degrees": 162, "properties": {"length_multiplier": 1.5}
 }, {
+"type": "left_flipper", "object_id": "dash_return", "position": Vector2(104, 450), "rotation_degrees": 17, "properties": {"length_multiplier": 1.0}
+}, {
+"type": "right_flipper", "object_id": "loop_return", "position": Vector2(432, 296), "rotation_degrees": 160, "properties": {"length_multiplier": 1.0}
+}, {
 "type": "round_bumper", "object_id": "port_post", "position": Vector2(199, 496), "rotation_degrees": 0, "properties": {"scale": 1.8}
 }, {
 "type": "round_bumper", "object_id": "starboard_post", "position": Vector2(364, 515), "rotation_degrees": 0, "properties": {"scale": 1.14}

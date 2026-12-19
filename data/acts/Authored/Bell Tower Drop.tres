@@ -37,6 +37,10 @@ gameplay_objects = [{
 }, {
 "type": "right_flipper", "object_id": "right_paddle", "position": Vector2(316, 574), "rotation_degrees": 162, "properties": {"length_multiplier": 1.5}
 }, {
+"type": "left_flipper", "object_id": "bell_return", "position": Vector2(101, 410), "rotation_degrees": 19, "properties": {"length_multiplier": 1.0}
+}, {
+"type": "right_flipper", "object_id": "chute_return", "position": Vector2(461, 346), "rotation_degrees": 161, "properties": {"length_multiplier": 1.0}
+}, {
 "type": "round_bumper", "object_id": "clapper", "position": Vector2(168, 471), "rotation_degrees": 0, "properties": {"scale": 1.79}
 }, {
 "type": "round_bumper", "object_id": "gong", "position": Vector2(319, 492), "rotation_degrees": 0, "properties": {"scale": 1.08}
