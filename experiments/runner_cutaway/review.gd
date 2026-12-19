@@ -1,17 +1,23 @@
 extends SceneTree
 ## Run with --screen <secondary> --script res://experiments/runner_cutaway/review.gd.
-## Add -- --palm for the island, --capture to compare the original, smooth and dithered views.
+## Add -- --palm, --ramp or --loop for other scenes. Use --capture to compare the blends.
 const Fixture = preload("res://tests/prototype_appearance_fixture.gd")
 const Cutaway = preload("res://scripts/rendering/runner_cutaway.gd")
 const Options = preload("res://scripts/rendering_options.gd")
-const WALL_ACT := "res://data/acts/Authored/GateDash.tres"
 const WALL_CASES := {"trick": Vector2(410, 140), "roll": Vector2(410, 140), "open": Vector2(410, 106),
  "edge": Vector2(410, 128), "partial": Vector2(410, 134)}
 const PALM_CASES := {"trick": Vector2(325, 189), "roll": Vector2(325, 189), "open": Vector2(260, 183)}
+const SCENES := {
+ "wall": ["res://data/acts/Authored/GateDash.tres", "casino_night", WALL_CASES],
+ "palm": [Fixture.DEFAULT_ACT, "green_hill", PALM_CASES],
+ "ramp": ["res://data/acts/Authored/Ribbon Viaduct.tres", "green_hill",
+  {"trick": Vector2(222, 248), "roll": Vector2(222, 248), "open": Vector2(288, 394)}],
+ "loop": ["res://data/acts/Authored/Corkscrew Quay.tres", "green_hill",
+  {"trick": Vector2(308, 252), "roll": Vector2(308, 252), "open": Vector2(285, 342)}],
+}
 const MODES := {"off": 0, "smooth": 0, "1x1": 1, "2x2": 2, "3x3": 3}
 var fixture := Fixture.new()
-var palm := "--palm" in OS.get_cmdline_user_args()
-var cases := PALM_CASES if palm else WALL_CASES
+var cases: Dictionary
 var cut: Cutaway
 var enabled := true
 var candidate := false
@@ -31,7 +37,11 @@ func run() -> void:
  print("CUTAWAY_DISPLAY | ", root.current_screen, " at ", DisplayServer.screen_get_position(root.current_screen))
  root.size = Vector2i(1440, 1000)
  preload("res://scripts/diagnostics/shadow_review.gd").position_review_window(root)
- var reference_theme := "green_hill" if palm else "casino_night"
+ var scene := "wall"
+ for arg in OS.get_cmdline_user_args():
+  if arg.trim_prefix("--") in SCENES: scene = arg.trim_prefix("--")
+ var reference_theme: String = SCENES[scene][1]
+ cases = SCENES[scene][2]
  var theme := reference_theme
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("--theme="): theme = arg.trim_prefix("--theme=")
@@ -39,16 +49,17 @@ func run() -> void:
   push_error("Unknown theme " + theme)
   quit(1)
   return
- output = output.path_join(theme + ("-palm" if palm else "-wall"))
+ output = output.path_join(theme + "-" + scene)
  DirAccess.make_dir_recursive_absolute(output)
  Options.settings_path = output.path_join("graphics.cfg")
  Options.set_pixel_profile(4, 100)
- if not await fixture.open(self, Fixture.DEFAULT_ACT if palm else WALL_ACT, theme, output):
+ if not await fixture.open(self, SCENES[scene][0], theme, output):
   push_error(fixture.error)
   await fixture.close()
   quit(1)
   return
  var game := fixture.game
+ game._detach_launch_tube()
  game.ball.serve_pending = false
  cut = game.runner_cutaway
  if not cut:

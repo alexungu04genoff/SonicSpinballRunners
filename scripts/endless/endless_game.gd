@@ -44,6 +44,7 @@ var character_pose: Node3D
 var runner_cutaway: RunnerCutaway
 var active_sequence := 0
 var opening_act_count := 2
+var prepare_whole_zones := false
 var next_zone_to_plan := 0
 var library_ready := false
 var started := false
@@ -142,6 +143,9 @@ func _ready() -> void:
  get_tree().paused = true
  _build_hud()
  library = Library.new()
+ # A whole Zone draws its actual foreground recipes before play starts.
+ # Only the rolling stream needs speculative material probes ahead of them.
+ library.warm_probes_enabled = not prepare_whole_zones
  # Act tests and --no-bakes explicitly choose authoring construction.
  # Normal multi-Act play loads only the baked runtime library.
  if _uses_authoring_builder():
@@ -246,9 +250,12 @@ func _build_presentation() -> void:
   runner_cutaway = RunnerCutaway.new()
   runner_cutaway.attach(self)
 
+func _loading_message() -> String:
+ return _startup_message
+
 func _process(delta: float) -> void:
  if closing: return
- if is_instance_valid(loading_label): loading_label.text = _startup_message
+ if is_instance_valid(loading_label) and loading_panel.visible: loading_label.text = _loading_message()
  if not library_ready: return
  var tick := Time.get_ticks_usec()
  var deadline := tick + build_budget_usec
@@ -448,7 +455,9 @@ func _prefetch_next_theme() -> void:
 
 func _physics_process(delta: float) -> void:
  if not started or touring or get_tree().paused: return
- if not is_instance_valid(ball.launch_tube) and not _next_ready() and ball.position.y < active.bounds().position.y + maxf(100.0, absf(ball.linear_velocity.y) * 0.25):
+ # Continuous travel needs a neighbor before the seam. Scored Zone loads
+ # have a backstop and begin only on contact with an unlocked Goal.
+ if not prepare_whole_zones and not is_instance_valid(ball.launch_tube) and not _next_ready() and ball.position.y < active.bounds().position.y + maxf(100.0, absf(ball.linear_velocity.y) * 0.25):
   _wait_for_next()
   return
  super._physics_process(delta)

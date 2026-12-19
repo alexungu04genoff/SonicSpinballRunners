@@ -9,6 +9,9 @@ var lives: Label
 var progress: Label
 var message: Label
 var score: Label
+var act_name: Label
+var variant: Label
+var location_width := 0.0
 var portrait: TextureRect
 var portrait_letter: Label
 var charge := 0.0
@@ -48,7 +51,32 @@ func _ready() -> void:
  action_badge.offset_top = -70
  action_badge.offset_right = 71
  action_badge.offset_bottom = -14
- resized.connect(queue_redraw)
+ act_name = _label(Vector2.ZERO, 21)
+ variant = _label(Vector2.ZERO, 15)
+ variant.theme_type_variation = &"RaceLabel"
+ variant.add_theme_color_override("font_color", Color("ffdf47"))
+ for line: Label in [act_name, variant]:
+  line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+  line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+  line.add_theme_constant_override("outline_size", 0)
+ resized.connect(_layout_location)
+
+func show_location(title: String, theme_name: String, atmosphere: String) -> void:
+ act_name.text = title
+ variant.text = "%s  ·  %s" % [theme_name, atmosphere]
+ _layout_location()
+
+func _layout_location() -> void:
+ var width := 0.0
+ for line: Label in [act_name, variant]:
+  var font := line.get_theme_font("font")
+  width = maxf(width, font.get_string_size(line.text, HORIZONTAL_ALIGNMENT_LEFT, -1, line.get_theme_font_size("font_size")).x)
+ # Keep long custom titles clear of the special meter.
+ location_width = minf(ceilf(width) + 6.0, maxf(0.0, size.x - 375.0))
+ for line: Label in [act_name, variant]:
+  line.size.x = location_width
+  line.position = Vector2(size.x - 27.0 - location_width, size.y - (70.0 if line == act_name else 43.0))
+ queue_redraw()
 
 func _label(at: Vector2, font_size: int) -> Label:
  var label := Label.new()
@@ -104,6 +132,12 @@ func _draw() -> void:
  draw_rect(track, Color("385a82"))
  if target_progress > 0.0:
   draw_rect(Rect2(track.position, Vector2(track.size.x * target_progress, track.size.y)), Color("ff9212") if full else Color("ffdf47"))
+ if location_width > 0.0 and not act_name.text.is_empty():
+  var corner := size - Vector2(15, 15)
+  var left := corner.x - location_width - 30.0
+  draw_colored_polygon(PackedVector2Array([Vector2(left + 8, corner.y - 60), corner + Vector2(0, -60), corner, Vector2(left, corner.y)]), Color("081e52e6"))
+  draw_rect(Rect2(left, corner.y - 3, corner.x - left, 3), Color("ffdd39"))
+  draw_rect(Rect2(corner - Vector2(52, 4), Vector2(52, 5)), Color("fc3340"))
  # Draw behind the original sprite in its native coordinates. Its track and end lamp are transparent.
  var origin := Vector2(68, size.y - 14 - GAUGE.get_height() * GAUGE_SCALE)
  draw_set_transform(origin, 0.0, Vector2.ONE * GAUGE_SCALE)

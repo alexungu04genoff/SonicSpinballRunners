@@ -2,6 +2,7 @@ extends MeshInstance3D
 ## Look past foreground geometry into the same live world. Only occluded
 ## pixels use the small inset camera, and the 2D Ball remains authoritative.
 const Terrain = preload("res://scripts/rendering/terrain_faces.gd")
+const MechanicsVisual = preload("res://scripts/authored_act/mechanics_presentation.gd")
 const COVER_LAYER := 1 << 19
 const DECOR_LAYER := 1 << 18
 const UPPER_HEIGHT := TablePresentation.RAIL_HEIGHT + TablePresentation.RAIL_CAP_HEIGHT
@@ -89,9 +90,30 @@ func sync_acts(resident: Array) -> void:
   var protected := {}
   for i: int in act.recipe.rings: protected[act.nodes[i]] = true
   for i: int in act.recipe.bumpers.values(): protected[act.nodes[i]] = true
+  _mark_tracks(act, protected, cover)
   _mark_cover(act.visual, protected, cover)
   _build_footprint(act, cover)
  last_mask_origin = Vector2.INF
+
+func _mark_tracks(act: RefCounted, protected: Dictionary, cover: ActCover) -> void:
+ # Baked scenes strip node names. Loops retain their Act-local origin, and
+ # ramp decks retain their surface tag. Launch tubes also have a flat Deck.
+ var loops: Array[Vector3] = []
+ for item: Dictionary in act.document.gameplay_objects:
+  if item.type == "sonic_loop":
+   loops.append(TablePresentation.map_point(item.position, TablePresentation.ROUTE_DECK_HEIGHT))
+ for binding: Dictionary in act.recipe.animations:
+  if binding.script != MechanicsVisual: continue
+  for branch: Node3D in act.nodes[binding.index].get_children():
+   if branch.has_meta("object_id"): continue
+   var track := loops.any(func(origin: Vector3): return origin.is_equal_approx(branch.position))
+   for child in branch.get_children():
+    if child.get_meta("rail_surface", "") == "Deck": track = true
+   if not track: continue
+   # The shell, trim, underside and supports must disappear together from
+   # both inset cameras, even when they use wall or untagged materials.
+   _mark_cover(branch, protected, cover, true)
+   protected[branch] = true
 
 func _mark_cover(node: Node, protected: Dictionary, cover: ActCover, prop := false) -> void:
  if protected.has(node): return

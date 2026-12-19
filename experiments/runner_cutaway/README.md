@@ -14,7 +14,8 @@ index before launching if the display layout has changed.
 ```
 
 The default view uses Casino Night on GateDash. Append `-- --palm` for Green Hill
-on First Try Smooth Decor. Press **Space** to toggle the effect and **D** to
+on First Try Smooth Decor, `-- --ramp` for Ribbon Viaduct or `-- --loop` for
+Corkscrew Quay. Press **Space** to toggle the effect and **D** to
 switch between dither and smooth blending. Use **−** and **+** to adjust the
 square dither cells from 1×1 to 3×3 render pixels. The default is 2×2.
 Press **1**, **2** or **3** for the trick, rolling Ball or clear lane.

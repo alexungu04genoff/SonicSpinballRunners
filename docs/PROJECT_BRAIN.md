@@ -4,6 +4,8 @@
 
 Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.
 
+The preview log caught a 4.77-second frame while Casino Night was warming up in the previous Zone. Bro moved the player build and scored Endless to one whole Zone per loading screen. The third Goal parks the Ball while the next three Acts load, then the Buddy draft opens. The bottom-right plate names the current Act and its theme and atmosphere.
+
 Bro added nine short flippers in the side lanes. On Moonpool Orbit a held left input could park the Ball on a sloping bank. Moving the short flipper up to the lip caught that return. The [route table](GAME_DESIGN.md#authored-act-rotation--2026-12-18) has the new launch charges.
 
 Seed 18 with Sonic and all ten tables gave us a real ten-Act Challenge clear in simulation. The run reached Act 11 with 47,850 points and a 6,000-point target. Yacker reached Level 2 after Bell Tower Drop. Bro used short steering taps and timed flipper presses without Specials. From Windmill Weave onward the test changed direction after losing a Ball and tried 94% charge, then 82% on the last Ball. Six clears came down to the last Ball. Human difficulty still needs testing. Watch Windmill Weave and the west bank in Moonpool Orbit in person.
@@ -17,6 +19,8 @@ The [19-Act Prototype pool](GAME_DESIGN.md#authored-act-rotation--2026-12-18) no
 At 1,000 points Bro cleared all nine with Sonic using left taps, right taps, held left and held right. Start at full charge, then try 78% for held left on Picket Pass and 80% for held right on Windmill Weave. Tails cleared both tap directions too, with 82% for right taps on Bell Tower Drop. Still worth playing by hand for flipper timing and visibility through the loops.
 
 ## Keep the Ball readable — 2026-12-18
+
+The cutaway now includes ramps and loops. Baked nodes lose their names. The rail deck tag and the authored loop origin identify each track so the shell, edge trim and supports can fade together. Keep the launcher separate from the ramps even though it also has a deck.
 
 Alex picked the 2×2 blend after trying smooth transparency and a few sizes of dither. The shared play camera now looks past upper terrain and decor when more than half the Ball is hidden. It samples the same fixed circle for every pose. Keep the deck and hardware solid and stop at the wall’s foot. The [Casino Night wall and Green Hill palm review](../experiments/runner_cutaway/README.md) runs the gameplay shader. Use those shots to judge the blend.
 
