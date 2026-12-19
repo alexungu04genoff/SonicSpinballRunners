@@ -4,6 +4,8 @@
 
 As of 2026-12-19, Prototype and scored Endless use **44 distinct Buddies**. The [Sonic Rumble Party proposal](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md) covers 36 of them. Chip, Dark Chao and Yacker keep their Adventure entries. Dark Chao retains its original 25% and 50% rates. The [live catalog](../scripts/prototype/buddy_catalog.gd) defines every effect and level.
 
+The [Buddy effect review](BUDDY_BALANCE_REVIEW.md) compares all 44 effects, table coverage and draft timing. Its tuning proposals are for playtesting.
+
 - The draft and pause screens show five slots. Pause is read-only. Only **Choose a Buddy** offers a minus button to free a slot. Ongoing effects stop immediately. Points, awarded Balls, run counters and spent rescues stay recorded. A later acquisition starts at level one. **Details** shows effects, contributions and spent one-shots.
 - Each nonfinal Act offers up to three seeded choices. At capacity, the draft reserves room for a possible replacement when available. Upgrades and one-shots need no free slot. If every choice needs space, the player may keep the full roster and continue. Removing a Buddy rechecks the same cards and drops any choice that loses its last valid target. A removed upgrade becomes a level-one offer.
 - Chao and Hero Chaos Chao, Doom's Eye and Dark Chaos Chao, and Shahra and RC Fighter Jet are mutually exclusive pairs. An equipped Buddy excludes its counterpart from later offers.
