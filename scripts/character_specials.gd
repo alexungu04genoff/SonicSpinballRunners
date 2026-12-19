@@ -79,7 +79,7 @@ var _flight_weight := -1.0
 
 func _ready() -> void:
  process_mode = Node.PROCESS_MODE_PAUSABLE
- _flight_modifier.display_name = "Fly · Flight (temporary)"
+ _flight_modifier.display_name = "Flight (temporary)"
  game.ball.type_action_controller = self
  game.ball.physical_impact.connect(_on_impact)
  game.ball.reposition_requested.connect(_cancel_smash)

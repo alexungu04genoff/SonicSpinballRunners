@@ -25,8 +25,12 @@ enum Kind { SPEED, FLY, POWER }
 func type_id() -> String:
  return ["speed", "fly", "power"][kind]
 
+func type_name() -> String:
+ return "Flight" if kind == Kind.FLY else type_id().capitalize()
+
 func label() -> String:
- return "%s · %s" % [type_id().capitalize(), action_name]
+ var title := type_name()
+ return title if title == action_name else "%s · %s" % [title, action_name]
 
 func dash_duration(distance: float, away_speed: float) -> float:
  return clampf(0.35 + distance / maxf(1.0, dash_speed * 0.8) + maxf(0.0, away_speed) / maxf(1.0, dash_acceleration), 0.4, dash_max_duration)

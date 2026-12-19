@@ -61,6 +61,8 @@ func run() -> void:
   var cell := Vector2i(teams.find(definition.team.id), types.find(definition.character_type))
   check(button.get_index() == cell.y * teams.size() + cell.x and button.text.is_empty() and shows_cell(button.icon, cell, 96) and shows_cell(card.get_node("Portrait").texture, cell, 384), "Team cell has its own icon and full portrait: " + id)
   check(card.get_node("Details/Team").text == CharacterSpecials.CHARACTERS[id].team_label and button.tooltip_text.contains(CharacterSpecials.CHARACTERS[id].team.passive_description()), "Selection card and tooltip expose current Team: " + id)
+  check(card.get_node("Details/Team").get_theme_color("font_color") == roster.get_parent().teams[cell.x].accent,
+   "Runner card matches the Team column color for " + id)
  if DisplayServer.get_name() != "headless":
   print("TEAM_UI_DISPLAY | screen=", root.current_screen, " position=", DisplayServer.screen_get_position(root.current_screen))
   for frame in 8: await process_frame
@@ -124,7 +126,7 @@ func run() -> void:
  game = await start_character("blaze")
  if game == null: await finish(); return
  game._on_mechanic_score(&"enemy", "combo", 200, game.active_scoring_id)
- check(is_equal_approx(game.scorecraft.remaining, 3.6) and is_equal_approx(game.telemetry.team_contributions.combo_window_seconds, 0.6) and game.telemetry.team_contributions.score == 0, "Sol/Future actual combo hook records duration separately from points")
+ check(is_equal_approx(game.scorecraft.remaining, 3.6) and is_equal_approx(game.telemetry.team_contributions.combo_window_seconds, 0.6) and game.telemetry.team_contributions.score == 0, "Sol actual combo hook records duration separately from points")
  paused = true
  game.scorecraft.set_physics_process(true)
  game.specials.set_physics_process(true)

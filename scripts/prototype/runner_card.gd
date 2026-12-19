@@ -39,6 +39,7 @@ func show_runner(id: String, points := -1) -> void:
  type_icon.show_type(definition.character_type)
  $Details/Ability/Name.text = definition.type_action.label()
  $Details/Team.text = definition.team_label
+ $Details/Team.add_theme_color_override("font_color", Art.TEAM_COLORS.get(definition.team.id, Art.GOLD))
  $Details/Score.visible = points >= 0
  $Details/Score/Points.text = str(points) if points >= 0 else ""
 

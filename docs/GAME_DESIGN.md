@@ -2,9 +2,9 @@
 
 ## Seven complete teams — 2026-12-19
 
-The [core roster](CHARACTER_TYPES_AND_TEAMS.md) now offers all 21 characters. Omega completes Team Dark. Espio, Charmy and Vector form Team Chaotix. Marine and Silver join Blaze, and Tikal joins Emerl and Chaos 0. Each team has one Speed, one Fly and one Power runner. The existing seven Team passives apply to every member, including Chaotix's 30% physical Ring score bonus.
+The [core roster](CHARACTER_TYPES_AND_TEAMS.md) now offers all 21 characters. Omega completes Team Dark. Espio, Charmy and Vector form Team Chaotix. Marine and Silver join Blaze on Team Sol, and Tikal joins Emerl and Chaos 0. Each team has one Speed, one Flight and one Power runner. The existing seven Team passives apply to every member, including Chaotix's 30% physical Ring score bonus.
 
-Run Setup groups teammates vertically and Types horizontally. Every runner faces the player in both the picker and the large portrait. The same artwork carries through the HUD, combo display and results. Silver's airborne dash represents Flight. His controls and charge rules match the other Fly characters.
+Run Setup groups teammates vertically and Types horizontally. Every runner faces the player in both the picker and the large portrait. The same artwork carries through the HUD, combo display and results. Silver's airborne dash represents Flight. His controls and charge rules match the other Flight characters.
 
 ## Every enemy defeat builds the combo — 2026-12-19
 
@@ -97,7 +97,7 @@ The current tuning uses a circular fade out to six Ball radii. Terrain squares s
 
 **Confirmed and implemented:** The ten existing characters reference one shared Type and one Team. Speed uses Sonic's Balanced movement and Target Boost; Fly uses Tails' movement and Flight; Power uses Knuckles' movement and Table Smash. Characters within a Type have identical base physics, meter rules and Special behavior. Team supplies a configurable permanent passive. Team and Buddy score bonuses independently round from the same normal award. Selection shows affiliation and passive; telemetry v6 separates contributions. Chaotix and Ancients have passive resources without adding missing characters. [Assignments, categories, lifecycle decisions, checks and balance questions](CHARACTER_TYPES_AND_TEAMS.md).
 
-Initial Team rates remain provisional: Sonic +5% all score, Dark +15% enemy, Rose +15% gimmick, Chaotix +30% physical Ring, Eggman +20% Special charge, Sol/Future +20% combo duration, Ancients +25% bumper. Gimmicks explicitly cover switches/banks, spinner ticks/goals, lanes/sets, rack completion, score chutes and Loops. Virtual Rings remain counter-only. This supersedes historical character-specific profile/passive concepts below.
+Initial Team rates remain provisional: Sonic +5% all score, Dark +15% enemy, Rose +15% gimmick, Chaotix +30% physical Ring, Eggman +20% Special charge, Sol +20% combo duration, Ancients +25% bumper. Gimmicks explicitly cover switches/banks, spinner ticks/goals, lanes/sets, rack completion, score chutes and Loops. Virtual Rings remain counter-only. This supersedes historical character-specific profile/passive concepts below.
 
 ## Ring Bank and Buddy rerolls
 

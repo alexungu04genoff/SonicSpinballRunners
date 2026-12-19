@@ -9,6 +9,11 @@ const MAX_SETUP_WIDTH := 736.0
 const INK := Color("0a162b")
 const CYAN := Color("70e1ff")
 const GOLD := Color("ffda45")
+const TEAM_COLORS := {
+ "sonic": Color("70baff"), "dark": Color("bf9aff"), "rose": Color("ff94c8"),
+ "chaotix": Color("a6e66c"), "eggman": Color("ff7975"), "sol_future": Color("ffd057"),
+ "ancients": Color("53e5d1"),
+}
 static var faces := {}
 static var portraits := {}
 var screen := "results"

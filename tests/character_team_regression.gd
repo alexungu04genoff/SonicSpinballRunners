@@ -45,6 +45,8 @@ func _roster() -> void:
  for property: Dictionary in game_script.get_script_property_list():
   if property.name == "character_id": inspector = property.hint_string
  check(inspector == ",".join(CharacterSpecials.CHARACTERS.keys()), "Inspector lists all runners in picker order")
+ check(TEAMS.sol_future.id == "sol_future" and TEAMS.sol_future.display_name == "Sol", "Sol keeps its saved Team ID")
+ check(CharacterSpecials.CHARACTERS.tails.type_action.label() == "Flight", "Flight appears once in runner descriptions")
  for id: String in expected:
   var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
   var type: String = expected[id][0]
@@ -133,7 +135,7 @@ func _combo() -> void:
  scoring.team_combo_window_assigned.connect(telemetry.record_team_combo_window)
  var bumper := Node.new()
  scoring.award_bumper(bumper)
- check(is_equal_approx(scoring.remaining, 3.6), "Sol/Future applies 20% to initial builder window")
+ check(is_equal_approx(scoring.remaining, 3.6), "Sol applies 20% to initial builder window")
  scoring.remaining = 1.0
  scoring.award_bumper(bumper)
  check(scoring.remaining == 1.0 and telemetry.team_contributions.combo_windows == 1, "Repeated bumper cannot manufacture extra combo time")
@@ -154,7 +156,7 @@ func _combo() -> void:
  check(scoring.remaining == 0.0 and scoring.protected_rail.is_empty() and scoring.team == TEAMS.sol_future, "Act reset clears active combo and rail without dropping Team")
  scoring.team = TEAMS.sonic
  scoring.award_bumper(bumper)
- check(scoring.remaining == 3.0, "Changing Team removes Sol/Future duration without residual stacking")
+ check(scoring.remaining == 3.0, "Changing Team removes Sol duration without residual stacking")
  scoring.free()
  bumper.free()
 

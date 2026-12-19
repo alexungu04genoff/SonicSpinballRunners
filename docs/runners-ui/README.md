@@ -6,7 +6,7 @@ The [Godot theme](../../assets/ui/runners/runners_theme.tres) supplies flat butt
 
 [View all character portraits and Team bonuses](core-roster.png)
 
-The [21 runners](../CHARACTER_TYPES_AND_TEAMS.md) appear in seven Team columns and three Type rows. Hover over a Team name at the top or focus its gold info icon to see the passive bonus. The cyan info icons beside Speed, Fly and Power explain what each Special does. Click or confirm to pin an explanation. Select the same heading again or press Escape or **B** to close it. Reading an explanation leaves the current runner selected.
+The [21 runners](../CHARACTER_TYPES_AND_TEAMS.md) appear in seven Team columns and three Type rows. Each Team has its own color on the heading, bonus panel and runner card. Hover over a Team name or focus its info icon to see the bonus. The icons beside the roster identify Speed, Flight and Power. Hover over a Type or focus it to see its Special. Click or confirm to pin an explanation. Select the same heading again or press Escape or **B** to close it. Reading an explanation leaves the current runner selected.
 
 Select a face with the pointer or move focus with the arrow keys or D-pad and confirm. A white border tracks focus. Cyan marks the selected runner, game mode and Zone count. Gold marks Play. The selected runner's Type, Special and Team bonus appear under the portrait. On narrow screens the portrait moves above the roster. Playtest builds show only their enabled runners.
 
@@ -30,7 +30,7 @@ Open **Keywords** from setup, pause or a Buddy draft for examples and shared rul
 
 ## In play
 
-The bottom-left action bar repeats the Type silhouette from setup. Speed uses a blue shoe, Fly an amber wing and Power a red spiked glove. The bar shows the equipped Special and its charge percentage. When the runner can spend the charge, the icon turns white, the bar turns gold and the percentage changes to **READY**. Spending the charge restores the Type color.
+The bottom-left action bar repeats the Type silhouette from setup. Speed uses a blue shoe, Flight an amber wing and Power a red spiked glove. The bar shows the equipped Special and its charge percentage. When the runner can spend the charge, the icon turns white, the bar turns gold and the percentage changes to **READY**. Spending the charge restores the Type color.
 
 ![Type silhouettes and the charging and ready states of all three actions](type-badges.png)
 

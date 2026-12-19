@@ -43,6 +43,7 @@ func run() -> void:
  var team: Button = guide.teams[0]
  var speed: Button = guide.types[0]
  check(guide.teams.size() == 7 and guide.types.size() == 3, "Seven team headings and three type headings")
+ var colors: Array[Color] = []
  for i in guide.teams.size():
   var tile := roster.get_child(i) as Button
   var data: TeamDefinition = CharacterSpecials.CHARACTERS[tile.name].team
@@ -51,6 +52,9 @@ func run() -> void:
   for frame in 2: await process_frame
   check(button.caption == data.display_name and button.get_global_rect().get_center().x == tile.get_global_rect().get_center().x,
    "Team name centered over column " + data.id)
+  check(button.accent not in colors and guide.title.get_theme_color("font_color") == button.accent
+   and guide.style.border_color == button.accent, "Distinct Team color carries through to the bonus panel for " + data.id)
+  colors.append(button.accent)
   check(guide.panel.visible and guide.title.text.contains(data.passive_description()) and not guide.detail.get_parsed_text().is_empty()
    and session.overlay_root.get_global_rect().encloses(guide.panel.get_global_rect()), "Readable passive for " + data.id)
   check(guide.keywords.visible and guide.keywords.topics.size() > 0, "Team keyword help for " + data.id)
@@ -60,8 +64,11 @@ func run() -> void:
   var button := guide.types[i]
   button.grab_focus()
   for frame in 2: await process_frame
-  check(button.caption == action.type_id().capitalize() and button.get_global_rect().get_center().y == tile.get_global_rect().get_center().y,
+  check(button.caption == ["Speed", "Flight", "Power"][i] and button.type_id == action.type_id()
+   and button.get_global_rect().get_center().y == tile.get_global_rect().get_center().y,
    "Type name centered beside row " + action.type_id())
+  check(Session.Art.TypeIcon.ICONS.has(button.type_id) and button.accent == Session.Art.TypeIcon.COLORS[button.type_id]
+   and guide.style.border_color == button.accent, "Type icon and popup match the action bar for " + action.type_id())
   check(guide.panel.visible and guide.title.text == action.label() and action.meter_cost == action.meter_capacity
    and guide.detail.get_parsed_text() == action.description and not tile.tooltip_text.contains("100 meter"), "Only the unique action and effect appear for " + action.type_id())
   check(guide.keywords.visible and not guide.keywords.topics.has("Charge"), "Shared meter rule stays out of the " + action.type_id() + " preview")

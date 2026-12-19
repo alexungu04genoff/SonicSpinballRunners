@@ -3,5 +3,5 @@
 [resource]
 script = ExtResource("1")
 id = "sol_future"
-display_name = "Sol/Future"
+display_name = "Sol"
 combo_duration_bonus_percent = 0.20

@@ -10,7 +10,7 @@ class Heading extends Button:
  var effect: String
  var accent: Color
  var stacked := false
- var row_heading := false
+ var type_id := ""
 
  func _init(label: String, heading: String, detail: String, tint: Color) -> void:
   caption = label
@@ -24,19 +24,26 @@ class Heading extends Button:
 
  func _draw() -> void:
   var font := get_theme_font("font")
+  var tint := Art.INK if is_pressed() else accent
+  if not type_id.is_empty():
+   var pixels := 15 if size.y >= 52 else 13
+   var line := font.get_height(pixels)
+   var side := clampf(size.y - line - 1, 0.0, Art.TypeIcon.SIDE)
+   var origin := ((size - Vector2(side, side + line)) * 0.5).round()
+   draw_texture_rect(Art.TypeIcon.ICONS[type_id], Rect2(origin, Vector2.ONE * side), false, tint)
+   var baseline := origin.y + side + font.get_ascent(pixels)
+   draw_string(font, Vector2(0, baseline).round(), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, pixels, Art.INK if is_pressed() else Color("e2ecfe"))
+   return
   var pixels := 14 if stacked else 15
-  var space := size.x - (2 if stacked else (28 if row_heading else 23))
+  var space := size.x - (2 if stacked else 23)
   while pixels > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > space:
    pixels -= 1
   var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
   var x := (size.x - width - (0 if stacked else 20)) * 0.5
-  if row_heading and not stacked: x = size.x - width - 27
   var center := size.y * 0.5
   var baseline := center + (font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5
-  var ink := Art.INK if is_pressed() else Color("e2ecfe")
-  draw_string(font, Vector2(x, baseline + (9 if stacked else 0)).round(), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, ink)
+  draw_string(font, Vector2(x, baseline + (9 if stacked else 0)).round(), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, tint)
   var at := Vector2(size.x * 0.5, center - 10) if stacked else Vector2(x + width + 13, center)
-  var tint := Art.INK if is_pressed() else accent
   draw_arc(at, 6.5, 0, TAU, 28, tint, 1.5, true)
   draw_circle(at + Vector2.UP * 3, 1.05, tint, true, -1, true)
   draw_line(at, at + Vector2.DOWN * 3.5, tint, 1.8, true)
@@ -70,11 +77,14 @@ func _init(surface: Control, ids: Array) -> void:
   if not columns.has(team):
    columns[team] = teams.size()
    var heading := "Team %s · %s" % [team.display_name, team.passive_description()]
-   teams.append(_heading("TeamInfo_" + team.id, team.display_name, heading, _bonus_detail(team), Art.GOLD))
+   var tint: Color = Art.TEAM_COLORS.get(team.id, Art.GOLD)
+   teams.append(_heading("TeamInfo_" + team.id, team.display_name, heading, _bonus_detail(team), tint))
   if not rows.has(action):
    rows[action] = types.size()
-   var button := _heading("TypeInfo_" + action.type_id(), action.type_id().capitalize(), action.label(), action.description, Art.CYAN)
-   button.row_heading = true
+   var kind := action.type_id()
+   var button := _heading("TypeInfo_" + kind, action.type_name(), action.label(), action.description, Art.TypeIcon.COLORS[kind])
+   button.type_id = kind
+   button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
    types.append(button)
  roster.columns = teams.size()
  # A playtest can enable just part of a team. Keep those rows and columns
@@ -147,7 +157,6 @@ func _align_headings() -> void:
   var tile := roster.get_child(i * roster.columns) as Control
   types[i].position = Vector2(-left, tile.position.y)
   types[i].size = Vector2(left - 5, tile.size.y)
-  types[i].stacked = left < 80 and tile.size.y >= 44
   types[i].queue_redraw()
 
 func _build_panel(surface: Control) -> void:
@@ -200,7 +209,7 @@ func _show_info(button: Heading) -> void:
  detail.size.x = width - padding * 2
  title.text = button.title
  title.add_theme_color_override("font_color", button.accent)
- var terms := Help.Terms.highlight(detail, button.effect, ["Enemy", "Bumper"] if button.row_heading else [])
+ var terms := Help.Terms.highlight(detail, button.effect, [] if button.type_id.is_empty() else ["Enemy", "Bumper"])
  panel.reset_size()
  panel.show()
  set_process(true)

@@ -8,7 +8,7 @@ The [loader follow-up](LIFECYCLE_AUDIT.md) moves disk reads onto ordinary worker
 
 ## Core roster and portraits — 2026-12-19
 
-Alex's [seven-team roster](CHARACTER_TYPES_AND_TEAMS.md) is playable in the redesigned Run Setup. Each column holds a team. Speed, Fly and Power occupy the three rows. Keep this display order separate from the stable Ball shader indices. All seven team bonuses are live. Omega, Espio, Charmy, Vector, Silver and Tikal use local Runners rigs. Marine uses her custom study. Silver presents Flight with his airborne dash because the supplied controller has no dedicated Flight loop.
+Alex's [seven-team roster](CHARACTER_TYPES_AND_TEAMS.md) is playable in the redesigned Run Setup. Each column holds a team. Speed, Flight and Power use the same icons as the action bar. Each Team keeps its color across the heading, bonus panel and runner card. The player sees Sol, while saved runs keep the ID `sol_future`. Keep this display order separate from the stable Ball shader indices. All seven team bonuses are live. Omega, Espio, Charmy, Vector, Silver and Tikal use local Runners rigs. Marine uses her custom study. Silver presents Flight with his airborne dash because the supplied controller has no dedicated Flight loop.
 
 Alex wants every character looking toward the player, with consistent framing and outlines. The [portrait bake](runners-ui/README.md#artwork) builds both atlases in roster order. The HUD and combo display share the small icons. Run Setup and results share the large portraits.
 

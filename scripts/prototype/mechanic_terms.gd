@@ -35,7 +35,7 @@ const GROUPS := {
   "Spring": "Launches you in a fixed direction and can buy you more time on your combo."
  },
  "Specials": {
-  "Special": "Your runner’s move. Speed dashes, Fly glides and Power slams down.",
+  "Special": "Your runner’s move. Depending on your Type, you can dash, glide or slam down.",
   "Charge": "Fills your meter. Use your move when it says READY.",
   "Target Boost": "Dash to a nearby foe or bumper for 400 extra points. If nothing is in reach, you keep your meter.",
   "Flight": "Turn faster and fall more slowly for 1.6 seconds. Start while falling for a lift.",
