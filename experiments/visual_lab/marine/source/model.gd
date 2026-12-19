@@ -84,7 +84,11 @@ func _sneaker(s: int, suffix: String) -> void:
      [-1.128,.237,.235],[-.34,.286,.292],[.052,.318,.316],[.19,.281,.266]],
      [SOLE,SHORTS,SHORTS,SHORTS,SHORTS,SHORTS],10)
  thighs.append(finish(hips,"Thigh_"+suffix,Vector3(s*HIP,0,0)))
- loft([[-SHIN,.223,.213],[-1.16,.22,.209],[-.071,.177,.172],[.159,.174,.17]],[FUR],10)
+ if field:
+  # Continue the shorts across the knee when the shin folds up into a curl.
+  loft([[-SHIN,.223,.213],[-1.16,.22,.209],[-.12,.18,.17],[.159,.166,.16]],[FUR,FUR,SHORTS],10)
+ else:
+  loft([[-SHIN,.223,.213],[-1.16,.22,.209],[-.071,.177,.172],[.159,.174,.17]],[FUR],10)
  knees.append(finish(thighs.back(),"Calf_"+suffix,Vector3.DOWN*THIGH))
  loft([[-ANKLE,.631,1.145,.431],[-1.03,.714,1.22,.433],
      [-.901,.733,1.24,.442],[-.838,.745,1.241,.445],[-.788,.754,1.254,.451],
@@ -104,10 +108,11 @@ func _sneaker(s: int, suffix: String) -> void:
 
 func _glove(i: int, s: int, suffix: String) -> void:
  oval(Vector3.ZERO,Vector3(.159,.168,.161),FUR,9,5)
- loft([[-SLEEVE-.05,.139,.139],[-.542,.138,.133],[.014,.151,.15]],[FUR],9)
+ var sleeve := .17 if field else .139
+ loft([[-SLEEVE-.05,sleeve,sleeve],[-.542,sleeve-.001,sleeve-.006],[.014,.151,.15]],[FUR],9)
  arms.append(finish(chest,"UpperArm_"+suffix,Vector3(.501*s,1.207,0)))
  oval(Vector3.ZERO,Vector3(.142,.153,.143),FUR,9,5)
- loft([[-.896,.161,.166],[0,.132,.136]],[FUR],9)
+ loft([[-.896,.161,.166],[0,sleeve-.007,sleeve-.003]],[FUR],9)
  loft([[-1.395,.211,.232],[-1.148,.327,.36],[-1.065,.282,.294],
      [-1.0,.326,.334],[-.711,.407,.409],[-.658,.411,.412],[-.635,.251,.254]],
      [CREAM,CREAM,CREAM,CREAM,CREAM,Color("d3934a")],11)

@@ -12,6 +12,18 @@ var skeleton := Skeleton3D.new()
 var atlas := Image.create_empty(128,128,false,Image.FORMAT_RGB8)
 var palette: Array[Color] = []
 
+# The gameplay palette shares the runners' ivory gloves and darker soles.
+# Keep the studio master and the animation library independent of this pass.
+func _field_paint(color: Color, part: String) -> Color:
+ match color.to_html(false):
+  "92cf20": return Color("58a534")
+  "599f19": return Color("287046")
+  "fc8c17": return Color("e57619")
+  "743b25": return Color("5b2a1b")
+  "ffdb88": return Color("ebbe6f") if part == "Head" else Color("e7e5df")
+  "322d40": return Color("292b44")
+ return color
+
 func _initialize() -> void:
  _bake.call_deferred()
 
@@ -48,6 +60,7 @@ func _bake() -> void:
   for k in arrays[Mesh.ARRAY_INDEX]:
    var n: Vector3 = part.global_basis*arrays[Mesh.ARRAY_NORMAL][k]
    var c: Color = arrays[Mesh.ARRAY_COLOR][k]
+   if model.field: c = _field_paint(c, part.name)
    if not palette.has(c):
     var cell := palette.size()
     palette.append(c)
@@ -70,7 +83,7 @@ func _bake() -> void:
  var mat := StandardMaterial3D.new()
  mat.resource_name = "Marine"
  mat.albedo_texture = ImageTexture.create_from_image(atlas)
- mat.roughness = .86
+ mat.roughness = .94 if model.field else .86
  surface.set_material(mat)
  body.mesh = surface.commit()
  skeleton.reset_bone_poses()

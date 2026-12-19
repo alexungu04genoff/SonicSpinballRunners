@@ -112,8 +112,10 @@ func make_head(parent: Node3D, at: Vector3) -> void:
    # Recess the hidden skull below the mask so a long cheek triangle
    # cannot expose orange fur during a wink.
    var x := absf(wrapf(uv.x,-PI,PI))
-   var under_mask := x > .20 and x < 1.18 and uv.y > -.8 and uv.y < minf(.60,x-.17)
-   ring.append(_face(uv,-.065 if field and under_mask else 0.0,false))
+   # Follow the same steep brow as the mask. A straight diagonal left the
+   # crown intersecting the cheek once the gameplay mesh was simplified.
+   var under_mask := x > .10 and x < 1.22 and uv.y > -.8 and uv.y < _brow(x / 1.24) + .04
+   ring.append(_face(uv,-.16 if field and under_mask else 0.0,false))
   skull.append(ring)
  skin(skull,[FUR])
  for s in [-1,1]:
@@ -125,7 +127,7 @@ func make_head(parent: Node3D, at: Vector3) -> void:
    for i in 23:
     var u := i/22.0
     var x := 1.24*u
-    var brow := -.118 + .863*smoothstep(.0,.54,u) - .579*pow(u,7)
+    var brow := _brow(u)
     var cut := minf(brow-.001,-.07+.148*smoothstep(.09,.59,u)+.05*sin(u*PI))
     var lower := -.827+.486*pow(u,4)
     var y := lerpf(lower,cut,j*.2) if j<=5 else lerpf(cut,brow,(j-5)*.25)
@@ -143,12 +145,21 @@ func make_head(parent: Node3D, at: Vector3) -> void:
   outline.append(Vector2(x,y))
  _patch(Vector2(0,-.8),outline,.062,MILK,1,true,.012,12)
  var nose := _face(Vector2(0,-.288),.127,true)
- oval(nose,Vector3(.143,.094,.12),INK,14)
- oval(nose+Vector3(-.033,.042,.089),Vector3(.046,.021,.022),WHITE,8,4)
+ if field:
+  # A single broad ink patch cannot lose a detached highlight or leave
+  # a triangular gap where a tiny sphere intersects the muzzle.
+  var center := Vector2(0,-.294)
+  _bands(center, _oval_points(center, Vector2(.088,.064), 0.0, 10), [.001,.68,1.0], [INK], .154, 1, true)
+ else:
+  oval(nose,Vector3(.143,.094,.12),INK,14)
+  oval(nose+Vector3(-.033,.042,.089),Vector3(.046,.021,.022),WHITE,8,4)
  head = finish(parent,"Head",at)
  _eye(-1,"R")
  _eye(1,"L")
  _smiles()
+
+func _brow(u: float) -> float:
+ return -.118 + .863*smoothstep(.0,.54,u) - .579*pow(u,7)
 
 func _ear(s: int) -> void:
  var shape := [Vector2(.86,1.32),Vector2(1.15,1.68),Vector2(1.74,2.087),
