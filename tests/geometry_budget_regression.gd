@@ -1,6 +1,7 @@
 extends SceneTree
 ## Offline inventory of shipped geometry. Requires current Prototype and Endless
-## bakes unless --characters-only is passed after the engine's -- separator.
+## bakes by default. A release snapshot can check only its staged Prototype
+## Acts with --prototype-only. Use --characters-only for a quick roster check.
 const Bake = preload("res://scripts/endless/geometry_bake.gd")
 const Plan = preload("res://scripts/prototype/run_plan.gd")
 const Endless = preload("res://scripts/endless/endless_plan.gd")
@@ -11,8 +12,12 @@ const Presenter = preload("res://experiments/visual_lab/sonic_presenter.gd")
 const Sage = preload("res://experiments/visual_lab/sage/gameplay_actor.gd")
 const Lab = preload("res://scripts/prototype/lab_character.gd")
 const Eggmobile = preload("res://experiments/character_reels/eggmobile_presenter.gd")
+const Badnik = preload("res://scripts/enemies/runners_badnik.gd")
+const Wildlife = preload("res://scripts/decor/island_flicky.gd")
 const ACT_LIMIT := 100_000
 const CHARACTER_LIMIT := 2_500
+const BADNIK_LIMIT := 1_000
+const ANIMAL_LIMIT := 220
 var failures := 0
 var acts := 0
 
@@ -158,19 +163,46 @@ func character_peak(id: String) -> int:
   actor.free()
  return peak
 
+func check_support_model(actor: Node3D, id: String, limit: int) -> void:
+ var cost := model_triangles(actor)
+ print("SUPPORT | %s | triangles=%d | limit=%d" % [id, cost, limit])
+ if cost <= 0 or cost > limit: fail("%s = %d" % [id, cost])
+ actor.free()
+
+func check_support_cast() -> void:
+ for id: String in Badnik.STYLES:
+  var body := Node3D.new()
+  root.add_child(body)
+  var entry := {"item": {"skin": id, "direction": 1.0}, "body": body}
+  if Badnik.bind(entry): Badnik.advance(entry, true, 0.1)
+  else: fail("Cannot bind " + id)
+  check_support_model(body, id, BADNIK_LIMIT)
+ for id: String in Wildlife.SPECIES:
+  var animal := Wildlife.new()
+  root.add_child(animal)
+  animal.species = id
+  animal.bind_model()
+  check_support_model(animal, id, ANIMAL_LIMIT)
+
 func run() -> void:
  for id: String in CharacterSpecials.CHARACTERS:
   var cost := character_peak(id)
   print("CHARACTER | %s | peak=%d" % [id, cost])
   if cost <= 0 or cost > CHARACTER_LIMIT: fail("%s = %d" % [id, cost])
- if "--characters-only" not in OS.get_cmdline_user_args():
+ check_support_cast()
+ var args := OS.get_cmdline_user_args()
+ if "--characters-only" not in args:
   var paths: Array = Plan.source_paths()
-  paths.append_array(Endless.PATHS)
+  var themes: Array = Themes.IDS
+  if "--prototype-only" in args:
+   themes = Array(Plan.Configuration.Profile.theme_ids())
+  else:
+   paths.append_array(Endless.PATHS)
   var documents := {}
   for path: String in paths: documents[path] = Doc.load_document(path).document
-  for theme: String in Themes.IDS:
+  for theme: String in themes:
    check_zone(theme, documents)
    await process_frame
-  if acts != paths.size() * Themes.IDS.size() or acts == 0: fail("Incomplete Act matrix")
+  if acts != paths.size() * themes.size() or acts == 0: fail("Incomplete Act matrix")
  print("RESULT | Geometry budgets | %d characters | %d Act pairs | %d failures" % [CharacterSpecials.CHARACTERS.size(), acts, failures])
  quit(1 if failures else 0)

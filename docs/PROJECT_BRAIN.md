@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Zone materials and gameplay geometry — 2026-12-20
+
+The [geometry guide](GEOMETRY_STYLE.md) records all 16 surface treatments and the before-and-after peaks. The limits are 100,000 triangles for a complete baked Act plus its shared scenery and 2,500 for one playable character. The export check also covers the three Badniks and seven small animals. Rebuild Prototype and Endless caches after presentation changes.
+
+Rooftop Run uses neutral Default reds, repeating masonry, grass cut around launchers and a paved bank beneath its houses. The shared street fits the joined courts while local scenery keeps its world scale. Marine's revised field model keeps all nine expression joints. Studio masters remain separate.
+
 ## One shared project — 2026-12-19
 
 Run Setup, the 30-board player rotation and the 39-Act development pool share the same `main` checkout. The 16 Zones have 131 saved appearances across the editor catalogs. Run Settings shows the authored choices, including all seven for Crisis City. Older saves drop retired Zone and variant IDs while retaining valid selections.

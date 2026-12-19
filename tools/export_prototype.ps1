@@ -133,6 +133,7 @@ try {
         Invoke-BuildStep 'bake' $bake
         Invoke-BuildStep 'import-bakes' ($common + @('--import'))
     }
+    Invoke-BuildStep 'verify-geometry' ($common + @('--fixed-fps', '120', '--script', 'res://tests/geometry_budget_regression.gd', '--', '--prototype-only'))
     Invoke-BuildStep 'export' ($common + @('--export-release', 'Prototype', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.exe'))))
     Invoke-BuildStep 'verify-package' @('--headless', '--main-pack', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.pck')), '--script', 'res://tests/prototype_package_regression.gd')
     Invoke-BuildStep 'verify-models' @('--headless', '--main-pack', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.pck')), '--script', 'res://tests/runtime_models_regression.gd')
