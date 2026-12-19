@@ -7,11 +7,15 @@ static var strips := {}
 var vertices := PackedVector3Array()
 var normals := PackedVector3Array()
 var indices := PackedInt32Array()
+var gameplay := false
 
 
 func sweep(path: Array, radii: Array, axis := Vector3.RIGHT, aspect := 1.0, sides := 12) -> void:
     # Cut the corners of long contours once. Keep the pointed fingertips sharp.
-    if path.size() >= 6:
+    if gameplay:
+        # Keep every authored joint and reserve the broadest sections for the torso.
+        sides = 8 if sides >= 14 else (6 if sides >= 12 else 4)
+    elif path.size() >= 6:
         var curve := [path.front()]
         var widths := [radii.front()]
         for i in range(1, path.size()-1):
@@ -49,7 +53,7 @@ func crown(head: Transform3D, bend: float, flick: float) -> void:
         Vector4(.609,.061,.071,.044), Vector4(.64,.046,.054,.044),
         Vector4(.653,0,0,.044)]
     var start := vertices.size()
-    var sides := 28
+    var sides := 12 if gameplay else 28
     for ring: Vector4 in rings:
         var lean := smoothstep(.19,.65,ring.x)
         var brow := exp(-pow((ring.x-.08)/.09,2))

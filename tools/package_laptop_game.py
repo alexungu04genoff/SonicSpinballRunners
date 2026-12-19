@@ -63,7 +63,9 @@ def game_files():
         if character in {"chaos", "eggman", "metal_sonic"}:
             continue  # Procedural Chaos and the two shared guest rigs are included below.
         files.add(MODELS / character / "motion.glb")
-        if character not in {"sage", "emerl", "marine"}:
+        if character in {"sage", "emerl", "marine"}:
+            files.add(MODELS / character / "motion.low.glb")
+        else:
             files.update((MODELS / character / "poses.glb", MODELS / character / "poses.png"))
     for badnik in ("beeton", "eggpawn", "ganigani"):
         files.add(MODELS / badnik / "motion.glb")

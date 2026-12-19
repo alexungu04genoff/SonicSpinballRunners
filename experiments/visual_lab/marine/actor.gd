@@ -18,10 +18,10 @@ var clip := ""
 var expression := 0
 var features: Array[int] = []
 
-func prepare() -> bool:
+func prepare(model_path := MODEL) -> bool:
  var doc := GLTFDocument.new()
  var state := GLTFState.new()
- if doc.append_from_file(MODEL,state) != OK: return false
+ if doc.append_from_file(model_path,state) != OK: return false
  var rig := doc.generate_scene(state,60.0,false,false)
  if not rig: return false
  add_child(rig)

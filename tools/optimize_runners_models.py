@@ -14,6 +14,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FRACTION = 0.35
+PLAYABLE_FRACTIONS = {"marine": 0.24, "emerl": 0.47, "sage": 0.64}
+MARINE_FACE = {"Eye_R", "Iris_R", "Wink_R", "Eye_L", "Iris_L", "Wink_L", "Smirk", "Laugh", "Gasp"}
 ORIGINAL_FIELD_MODELS = {"beeton", "ganigani", "eggpawn", "flicky"}
 DTYPES = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
@@ -42,7 +44,9 @@ def read_glb(path):
         raise ValueError(f"Invalid GLB header in {path}")
     document = json.loads(data[20:20 + json_size])
     length, kind = struct.unpack_from("<I4s", data, 20 + json_size)
-    if kind != b"BIN\0" or len(document["buffers"]) != 1 or document.get("extensionsUsed"):
+    # Godot's scene root marker contains no buffer references.
+    unsupported = set(document.get("extensionsUsed", [])) - {"GODOT_single_root"}
+    if kind != b"BIN\0" or len(document["buffers"]) != 1 or unsupported:
         raise ValueError("Expected a self-contained, uncompressed Runners GLB")
     return document, memoryview(data)[28 + json_size:28 + json_size + length]
 
@@ -59,7 +63,7 @@ def accessor_array(document, binary, index):
                       strides=(view.get("byteStride", width * dtype.itemsize), dtype.itemsize))
 
 
-def reduce_surface(simplify, indices, attributes, targets, fraction):
+def reduce_surface(simplify, indices, attributes, targets, fraction, locked_joints=()):
     triangles = len(indices) // 3
     # Keep small eye, mouth and accessory surfaces legible in close-up.
     target = max(80, round(triangles * fraction))
@@ -67,6 +71,7 @@ def reduce_surface(simplify, indices, attributes, targets, fraction):
         return indices
     positions = np.ascontiguousarray(attributes["POSITION"], dtype=np.float32)
     features = [attributes["NORMAL"] * 0.2, attributes["TEXCOORD_0"] * 0.6]
+    locks = None
     if "JOINTS_0" in attributes:
         joints = attributes["JOINTS_0"]
         weights = attributes["WEIGHTS_0"]
@@ -74,6 +79,8 @@ def reduce_surface(simplify, indices, attributes, targets, fraction):
             weights = weights / np.iinfo(weights.dtype).max
         influences = np.zeros((len(positions), int(joints.max()) + 1), dtype=np.float32)
         np.add.at(influences, (np.arange(len(positions))[:, None], joints), weights)
+        if locked_joints:
+            locks = np.any(np.isin(joints, locked_joints) & (weights > 0), axis=1).astype(np.uint8)
         important = np.argsort(influences[indices].sum(axis=0))[-16:]
         features.append(influences[:, important] * 0.7)
     if targets:
@@ -99,14 +106,15 @@ def reduce_surface(simplify, indices, attributes, targets, fraction):
     for error in (0.08, 0.04, 0.02, 0.01, 0.005, 0.0025):
         count = simplify(result.ctypes.data, source.ctypes.data, len(source), positions.ctypes.data,
                          len(positions), positions.strides[0], values.ctypes.data, values.strides[0],
-                         weights.ctypes.data, len(weights), None, target * 3, error, 0, None)
+                         weights.ctypes.data, len(weights), locks.ctypes.data if locks is not None else None,
+                         target * 3, error, 0, None)
         if count and count % 3 == 0 and all(
                 np.all(dimensions(pose, result[:count]) >= limit) for pose, limit in zip(poses, minimum)):
             return result[:count]
     return indices
 
 
-def bake(path, simplify, fraction):
+def bake(path, simplify, fraction, dest=None, protect=()):
     doc, binary = read_glb(path)
     accessors, views, buffer = [], [], bytearray()
     copied_views, copied_accessors = {}, {}
@@ -144,6 +152,13 @@ def bake(path, simplify, fraction):
         return len(accessors) - 1
 
     before = after = 0
+    # The area test cannot detect loss of a small, detached expression.
+    locked = []
+    if protect:
+        locked = [i for i, node in enumerate(doc["skins"][0]["joints"])
+                  if doc["nodes"][node].get("name") in protect]
+        if len(locked) != len(protect):
+            raise ValueError(f"Missing facial bones in {path}")
     for mesh in doc["meshes"]:
         for primitive in mesh["primitives"]:
             if primitive.get("mode", 4) != 4:
@@ -152,7 +167,7 @@ def bake(path, simplify, fraction):
             bindings = [primitive["attributes"], *primitive.get("targets", [])]
             arrays = [{key: accessor_array(doc, binary, idx) for key, idx in binding.items()}
                       for binding in bindings]
-            reduced = reduce_surface(simplify, indices, arrays[0], arrays[1:], fraction)
+            reduced = reduce_surface(simplify, indices, arrays[0], arrays[1:], fraction, locked)
             retained, compact = np.unique(reduced, return_inverse=True)
             before += len(indices) // 3
             after += len(reduced) // 3
@@ -176,7 +191,7 @@ def bake(path, simplify, fraction):
     header = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode()
     header += b" " * (-len(header) % 4)
     buffer.extend(bytes(-len(buffer) % 4))
-    dest = path.with_suffix(".low.glb")
+    dest = dest or path.with_suffix(".low.glb")
     temporary = tempfile.NamedTemporaryFile(dir=dest.parent, delete=False)
     try:
         with temporary as stream:
@@ -229,7 +244,20 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sources", nargs="*", type=Path, help="Defaults to all available gameplay models")
     parser.add_argument("--fraction", type=float, default=DEFAULT_FRACTION, help="Target fraction per large surface")
+    parser.add_argument("--playable", type=Path, metavar="MARINE_FIELD_GLB",
+                        help="Rebuild Marine, Emerl and Sage with the Marine field bake")
     args = parser.parse_args()
+    if args.playable:
+        if args.sources:
+            parser.error("--playable takes only the Marine field bake")
+        simplify = load_simplifier()
+        for actor, fraction in PLAYABLE_FRACTIONS.items():
+            path = ROOT / "assets/models" / actor / "motion.glb"
+            source = args.playable if actor == "marine" else path
+            before, after = bake(source, simplify, fraction, path.with_suffix(".low.glb"),
+                                 MARINE_FACE if actor == "marine" else ())
+            print(f"{actor}: {before:,} -> {after:,} triangles")
+        parser.exit()
     if not 0 < args.fraction <= 1:
         parser.error("--fraction must be greater than zero and at most one")
     sources = args.sources or list(gameplay_sources())

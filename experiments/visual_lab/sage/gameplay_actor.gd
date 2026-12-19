@@ -7,9 +7,12 @@ var victory_index := -1
 var victory_hold := 0.0
 var victory_reveal := 0.0
 
-func prepare_gameplay(model_path := MODEL) -> void:
+func prepare_gameplay(model_path := "res://assets/models/sage/motion.low.glb") -> void:
  animated = FileAccess.file_exists(model_path) and prepare(model_path)
  if not ball_root: prepare_ball()
+ var ball_mesh := sphere.mesh as SphereMesh
+ ball_mesh.radial_segments = 16
+ ball_mesh.rings = 7
  play(BALL)
 
 func celebrate(duration: float) -> void:

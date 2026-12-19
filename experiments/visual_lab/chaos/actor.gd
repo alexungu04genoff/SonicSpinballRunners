@@ -20,6 +20,7 @@ var brain: Array[MeshInstance3D] = []
 var bubbles: Array[MeshInstance3D] = []
 var drops: Array[MeshInstance3D] = []
 var bubble_count := 0
+var gameplay := false
 var focus := Vector3.ZERO
 var ripple := 0.0
 var submersion := 0.0
@@ -41,12 +42,12 @@ func _ready() -> void:
     add_child(body)
     shell = _part(body, null, water)
     puddle = _part(self, null, water)
-    ball = _part(self, _sphere(48, 28), vortex)
+    ball = _part(self, _sphere(20, 9) if gameplay else _sphere(48, 28), vortex)
     var eye_mat := _inside(1)
     var brain_mat := _inside(0)
     var air_mat := _inside(2)
-    var lens := _sphere(24, 14)
-    var bead := _sphere(12, 6)
+    var lens := _sphere(8, 3) if gameplay else _sphere(24, 14)
+    var bead := _sphere(4, 1) if gameplay else _sphere(12, 6)
     for i in 2:
         eyes.append(_part(body, lens, eye_mat))
         brain.append(_part(body, lens, brain_mat))
@@ -168,6 +169,7 @@ func _figure(clip: int, phase: float, gather: float, melt: float, orb_y: float) 
     if clip == Clip.STRIKE:
         pull = smoothstep(.03,.208,t) - smoothstep(.22,.31,t)
         strike = smoothstep(.235,.347,t) - smoothstep(.47,.676,t)
+    pose.skin.gameplay = gameplay
     pose.build(phase,1.0 if clip == Clip.GLIDE else 0.0,strike,pull,gather,melt)
     if clip == Clip.STRIKE:
         _strike_spray((t-.338)/.145,pose.fingertip)

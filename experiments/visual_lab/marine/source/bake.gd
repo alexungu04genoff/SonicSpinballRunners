@@ -16,6 +16,11 @@ func _initialize() -> void:
  _bake.call_deferred()
 
 func _bake() -> void:
+ var output := OUTPUT
+ for arg in OS.get_cmdline_user_args():
+  if arg.begins_with("--field-source="):
+   output = arg.trim_prefix("--field-source=")
+   model.field = true
  var source := Node3D.new()
  root.add_child(source)
  model.build(source)
@@ -36,6 +41,9 @@ func _bake() -> void:
   bind.origin *= UNIT
   skeleton.set_bone_rest(id,bind)
   if not part is MeshInstance3D: continue
+  # The helm and spyglass only appear in the two studio scenes. Keep their
+  # transforms in the skeleton so the clip library and bone IDs stay identical.
+  if model.field and part in [model.wheel, model.scope]: continue
   var arrays: Array = part.mesh.surface_get_arrays(0)
   for k in arrays[Mesh.ARRAY_INDEX]:
    var n: Vector3 = part.global_basis*arrays[Mesh.ARRAY_NORMAL][k]
@@ -76,7 +84,7 @@ func _bake() -> void:
  var doc := GLTFDocument.new()
  var state := GLTFState.new()
  var err := doc.append_from_scene(rig,state)
- if err == OK: err = doc.write_to_filesystem(state,OUTPUT)
+ if err == OK: err = doc.write_to_filesystem(state,output)
  print("MARINE_BAKE | bones=",joints.size()," | triangles=",body.mesh.get_faces().size()/3,
      " | clips=",library.get_animation_list()," | ",error_string(err))
  quit(err)

@@ -23,6 +23,7 @@ var current_clip := ""
 func prepare(id: String) -> bool:
  if id == "chaos":
   chaos = Chaos.new()
+  chaos.gameplay = true
   add_child(chaos)
   chaos.configure(1, 0.68, 0.65)
   source_radius = Chaos.RADIUS
@@ -30,7 +31,7 @@ func prepare(id: String) -> bool:
   var marine := id == "marine"
   rig = Marine.new() if marine else Emerl.new()
   add_child(rig)
-  if not rig.prepare(): return false
+  if not rig.prepare("res://assets/models/%s/motion.low.glb" % id): return false
   clips = Marine.CLIPS if marine else rig.clips
   victories = Marine.VICTORIES if marine else Emerl.VICTORIES
   idle = "Ahoy!" if marine else "Battle Idle"

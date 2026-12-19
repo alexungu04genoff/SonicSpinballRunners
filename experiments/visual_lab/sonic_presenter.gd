@@ -71,6 +71,14 @@ func _connect_once(signal_value: Signal, callback: Callable) -> void:
  if not signal_value.is_connected(callback):
   signal_value.connect(callback)
 
+static func spin_shell(radius: float) -> SphereMesh:
+ var sphere := SphereMesh.new()
+ sphere.radius = radius
+ sphere.height = radius * 2.0
+ sphere.radial_segments = 16
+ sphere.rings = 7
+ return sphere
+
 func _build_visuals() -> void:
  process_mode = Node.PROCESS_MODE_ALWAYS
  if is_instance_valid(specials):
@@ -84,9 +92,7 @@ func _build_visuals() -> void:
  var spin_radius := ball.radius * TablePresentation.SCALE if table.authored_mode else 0.17
  spin_surface = ShaderMaterial.new()
  spin_surface.shader = preload("res://experiments/visual_lab/spin_ball.gdshader")
- var sphere := table.sphere(spin_radius)
- sphere.radial_segments = 32
- sphere.rings = 16
+ var sphere := spin_shell(spin_radius)
  rolling_mesh = table.mesh_node(sphere, spin_surface, Vector3.ZERO, spin_root)
  marker = Node3D.new()
  marker.name = "AuthoritativeBallContactMarker"
