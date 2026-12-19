@@ -9,7 +9,7 @@ Green Hill represents Sonic 1, Casino Night represents Sonic 2, Ice Cap represen
 - **Gameplay:** Act Geometry Editor → Play Act → Bake Prototype → Play Prototype.
 - **Graphics and performance:** theme/graphics work → Bake Endless → Play Endless.
 
-On a smaller PC, open **Play Prototype.cmd → Customize → Graphics profile → Low power · 75%**. To try it for one session from PowerShell, run `& ".\Play Prototype.cmd" -GraphicsProfile low`. For an older graphics driver, add `-Renderer compatibility`. The same switches work with **Play Act.cmd** and **Play Endless.cmd**. [Graphics profiles and benchmark](docs/DEVICE_SHADOW_QUALITY.md#graphics-profiles)
+On a smaller PC, open **Play Prototype.cmd → Settings → Options → Graphics profile → Low power · 75%**. To try it for one session from PowerShell, run `& ".\Play Prototype.cmd" -GraphicsProfile low`. For an older graphics driver, add `-Renderer compatibility`. The same switches work with **Play Act.cmd** and **Play Endless.cmd**. Under **Settings → Options**, you can also adjust 3D render scale, anti-aliasing, shadow resolution and shadow cascades individually. [Graphics profiles and benchmark](docs/DEVICE_SHADOW_QUALITY.md#graphics-profiles)
 
 **Play Prototype.cmd** opens the main game: choose from ten playable characters, Challenge or Practice, 1–7 Zones, and the Act/theme pools. Each Zone has three distinct authored Acts. A seed reproduces the course. Reach each score target, touch its Goal Ring, choose an SRA Buddy and continue. Challenge has finite Balls; Practice has unlimited retries. Soft retries preserve Act objectives and earned score. Results automatically archive telemetry v2 and optional Run feel notes locally, with Copy run data and Open telemetry folder controls. See [Prototype](docs/PLAYABLE_PROTOTYPE.md).
 
@@ -37,6 +37,8 @@ Two specialist launchers remain deliberately: **Authored Act Playtest.cmd** expo
 
 ## Controls
 
+Open **Controls** in Run Setup or Pause to choose Classic or Split keyboard. Select an action and press a key to customize it. A conflict names the action using that key. Press Esc to cancel. The table shows Classic defaults.
+
 | Action | Keyboard | Controller |
 | --- | --- | --- |
 | Left / right flipper | Z / C | LB / RB |
@@ -48,7 +50,7 @@ Two specialist launchers remain deliberately: **Authored Act Playtest.cmd** expo
 | Camera preset | V / Shift+V to cycle, or choose by name in Pause | Pause → Camera |
 | Fullscreen | F11 | — |
 
-Prototype, Editor Act tests and Endless share these gameplay bindings. In the Endless graphics tour, **T** toggles the tour, **N** jumps to the next ready Act and **F3** shows streaming statistics. **F4 / Shift+F4** control post-processing.
+Prototype and its Act tests remember keyboard changes. Endless uses the default bindings. In the Endless graphics tour, **T** toggles the tour, **N** jumps to the next ready Act and **F3** shows streaming statistics. **F4 / Shift+F4** control post-processing.
 
 ## Shared systems
 

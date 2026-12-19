@@ -3,11 +3,11 @@ extends HBoxContainer
 const Options := preload("res://scripts/rendering_options.gd")
 signal applied(error: Error)
 var persist := true
+var label := Label.new()
 var picker := OptionButton.new()
 var status := Label.new()
 
 func _ready() -> void:
- var label := Label.new()
  label.text = "Graphics profile"
  add_child(label)
  picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL

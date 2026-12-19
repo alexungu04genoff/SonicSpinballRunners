@@ -762,6 +762,7 @@ func jump_tour_boundary() -> void:
    return
 
 var camera_notice: Label
+var camera_cycle_key: Key = PlaygroundInput.CLASSIC_KEYS.camera
 var camera_notice_tween: Tween
 
 func select_play_camera(preset: int) -> void:
@@ -770,7 +771,8 @@ func select_play_camera(preset: int) -> void:
  play_camera_changed.emit(preset)
 
 func _cycle_play_camera(event: InputEvent) -> bool:
- if not event is InputEventKey or not event.pressed or event.echo or event.keycode != KEY_V: return false
+ if not event is InputEventKey or not event.pressed or event.echo: return false
+ if (event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode) != camera_cycle_key: return false
  if event.ctrl_pressed or event.alt_pressed or event.meta_pressed: return false
  if not started or closing or get_tree().paused or not is_instance_valid(presentation.camera): return false
  var direction := -1 if event.shift_pressed else 1

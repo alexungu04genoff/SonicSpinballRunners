@@ -20,6 +20,8 @@ var variant_buttons := {}
 var selected_theme := ""
 var random_description := ""
 var options := VBoxContainer.new()
+var controls := VBoxContainer.new()
+var controls_tab: Button
 var content := VBoxContainer.new()
 var header := HBoxContainer.new()
 var tabs := HBoxContainer.new()
@@ -57,13 +59,15 @@ func configure(config: RefCounted, paths: Array) -> void:
  tabs.size_flags_stretch_ratio = 2.0
  content.add_child(tabs)
  var group := ButtonGroup.new()
- var pages := [themes, acts, options]
+ var options_page := VBoxContainer.new()
+ var controls_page := VBoxContainer.new()
+ var pages := [themes, acts, options_page, controls_page]
  for i in pages.size():
   var page: Container = pages[i]
   content.add_child(page)
   page.size_flags_vertical = SIZE_EXPAND_FILL
   page.visible = i == 0
-  var tab := _button(tabs, ["Themes", "Acts", "Options"][i], func():
+  var tab := _button(tabs, ["Themes", "Acts", "Options", "Controls"][i], func():
    for item: Container in pages: item.visible = item == page)
   tab.theme_type_variation = &"SetupChoice"
   tab.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -71,6 +75,9 @@ func configure(config: RefCounted, paths: Array) -> void:
   tab.toggle_mode = true
   tab.button_group = group
   tab.button_pressed = i == 0
+  if page == controls_page: controls_tab = tab
+ _scroll(options_page, options)
+ _scroll(controls_page, controls)
  _build_themes()
  _build_acts(paths)
  options.add_theme_constant_override("separation", 14)
@@ -95,7 +102,7 @@ func _fit() -> void:
  content.add_theme_constant_override("separation", int(gap))
  var width := size.x - side * 2
  # Keep all four eras visible on a desktop. The tabs get their own line on narrow displays.
- var tab_parent: BoxContainer = header if width >= 920 else content
+ var tab_parent: BoxContainer = header if width >= 1020 else content
  if tabs.get_parent() != tab_parent:
   tabs.reparent(tab_parent)
   tab_parent.move_child(tabs, 1)

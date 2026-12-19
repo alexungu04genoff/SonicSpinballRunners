@@ -6,6 +6,10 @@ signal reset_requested
 signal pause_requested
 signal debug_requested
 signal special_requested
+const CLASSIC_KEYS := {
+ "left_flipper": KEY_Z, "right_flipper": KEY_C, "steer_left": KEY_LEFT, "steer_right": KEY_RIGHT,
+ "launch": KEY_X, "special": KEY_SPACE, "reset_ball": KEY_R, "pause": KEY_ENTER, "camera": KEY_V,
+}
 var steering: float = 0.0
 var raw_steering: float = 0.0
 var steering_block_reason: String = ""
@@ -23,14 +27,14 @@ func launch_held() -> bool:
 
 func _ready() -> void:
  process_mode = Node.PROCESS_MODE_ALWAYS
- _key_action("left_flipper", [KEY_Z], JOY_BUTTON_LEFT_SHOULDER)
- _key_action("right_flipper", [KEY_C], JOY_BUTTON_RIGHT_SHOULDER)
- _key_action("steer_left", [KEY_LEFT])
- _key_action("steer_right", [KEY_RIGHT])
- _key_action("special", [KEY_SPACE], JOY_BUTTON_A)
- _key_action("pause", [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE], JOY_BUTTON_START)
- _key_action("launch", [KEY_X], JOY_BUTTON_X)
- _key_action("reset_ball", [KEY_R], JOY_BUTTON_BACK)
+ _key_action("left_flipper", [CLASSIC_KEYS.left_flipper], JOY_BUTTON_LEFT_SHOULDER)
+ _key_action("right_flipper", [CLASSIC_KEYS.right_flipper], JOY_BUTTON_RIGHT_SHOULDER)
+ _key_action("steer_left", [CLASSIC_KEYS.steer_left])
+ _key_action("steer_right", [CLASSIC_KEYS.steer_right])
+ _key_action("special", [CLASSIC_KEYS.special], JOY_BUTTON_A)
+ _key_action("pause", [CLASSIC_KEYS.pause, KEY_KP_ENTER, KEY_ESCAPE], JOY_BUTTON_START)
+ _key_action("launch", [CLASSIC_KEYS.launch], JOY_BUTTON_X)
+ _key_action("reset_ball", [CLASSIC_KEYS.reset_ball], JOY_BUTTON_BACK)
  _key_action("toggle_debug", [KEY_F1])
  for direction: int in [-1, 1]:
   var event := InputEventJoypadMotion.new()
