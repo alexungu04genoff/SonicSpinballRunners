@@ -93,7 +93,8 @@ func primitive(kind: String) -> Mesh:
    cylinder.bottom_radius = 1.0
    cylinder.height = 1.0
    cylinder.radial_segments = 6 if kind == "coral_branch" else 8
-   cylinder.rings = 1
+   # A straight taper needs only the two end loops.
+   cylinder.rings = 0 if kind == "coral_branch" else 1
    result = cylinder
  meshes[kind] = result
  return result
@@ -150,8 +151,13 @@ func bar(root: Node3D, color: String, a: Vector3, b: Vector3, width: float) -> v
 func roof(root: Node3D, at: Vector3, width: float, depth: float) -> void:
  piece(root,"roof","roof_tiles",at,Vector3(width*0.51,width*0.48,depth*0.51))
 
-func lantern(root: Node3D, at: Vector3, radius: float) -> void:
+func lantern(root: Node3D, at: Vector3, radius: float, distant := false) -> void:
  piece(root,"orb","paper",at,Vector3(radius,radius*1.2,radius))
+ if distant:
+  # Share the palace's paper and gold batches. At this distance the top
+  # cap reads, while ribs and tassels merge with the glow.
+  piece(root,"pipe","gold",at+Vector3.UP*radius,Vector3(radius*0.65,radius*0.15,radius*0.65))
+  return
  for side: int in [-1,1]:
   piece(root,"pipe","gold",at+Vector3.UP*radius*side,Vector3(radius*0.65,radius*0.15,radius*0.65))
  for i in 4:
@@ -265,34 +271,40 @@ func tank(root: Node3D, at: Vector3, radius: float, height: float, jelly := fals
   fish(root,at+Vector3(-.08*radius,.14+height*.72,-.10*radius),radius*1.42,PI-.51,1.0,true,true)
   coral(root,at+Vector3(-radius*0.35,0.18,0),height*0.48)
 
-func pavilion(root: Node3D, at: Vector3, width: float, height: float, depth: float) -> void:
+func pavilion(root: Node3D, at: Vector3, width: float, height: float, depth: float, distant := false) -> void:
  box(root,"stone",at+Vector3.UP*0.07,Vector3(width,0.14,depth))
  box(root,"wood",at+Vector3.UP*0.16,Vector3(width*0.94,0.05,depth*0.94))
  for x: int in [-1,1]:
   for z: int in [-1,1]:
    var foot := at+Vector3(x*width*0.35,0.18,z*depth*0.35)
    bar(root,"wood",foot,foot+Vector3.UP*height,width*0.065)
-   lantern(root,foot+Vector3(0,height*0.80,0),width*0.065)
+   lantern(root,foot+Vector3(0,height*0.80,0),width*0.065,distant)
  roof(root,at+Vector3.UP*(height+0.18),width*1.12,depth*1.12)
  box(root,"wood",at+Vector3(0,height*0.84,-depth*0.35),Vector3(width*0.76,0.06,0.06))
 
-func bridge(root: Node3D, width: float, depth: float) -> void:
- for i in 12:
-  var x := (float(i)/11.0-0.5)*width*0.92
+func bridge(root: Node3D, width: float, depth: float, distant := false) -> void:
+ var spans := 6 if distant else 11
+ for i in spans + 1:
+  var x := (float(i)/spans-0.5)*width*0.92
   var y := 0.18+0.43*(1.0-pow(x/(width*0.5),2.0))
-  box(root,"wood",Vector3(x,y,0),Vector3(width/11.0,0.09,depth*0.72))
+  if not distant: box(root,"wood",Vector3(x,y,0),Vector3(width/spans,0.09,depth*0.72))
   for side: int in [-1,1]:
    var at := Vector3(x,y,side*depth*0.36)
    bar(root,"wood",at,at+Vector3.UP*0.33,0.035)
-   if i < 11:
-    var next_x := (float(i+1)/11.0-0.5)*width*0.92
+   if i < spans:
+    var next_x := (float(i+1)/spans-0.5)*width*0.92
     var next_y := 0.18+0.43*(1.0-pow(next_x/(width*0.5),2.0))
+    if distant and side == 1:
+     # A continuous timber arc avoids gaps between the wider steps.
+     var rise := Vector2(next_x-x,next_y-y)
+     var plank := box(root,"wood",Vector3((x+next_x)*0.5,(y+next_y)*0.5,0),Vector3(rise.length()+0.02,0.09,depth*0.72))
+     plank.rotation.z = rise.angle()
     bar(root,"gold",at+Vector3.UP*0.33,Vector3(next_x,next_y+0.33,side*depth*0.36),0.035)
  for side: int in [-1,1]:
   box(root,"stone",Vector3(side*width*0.42,0.10,0),Vector3(width*0.14,0.20,depth))
-  lantern(root,Vector3(side*width*0.42,0.75,depth*0.38),0.095)
+  lantern(root,Vector3(side*width*0.42,0.75,depth*0.38),0.095,distant)
 
-func build_variant(variant: String) -> Node3D:
+func build_variant(variant: String, distant := false) -> Node3D:
  var root := Node3D.new()
  root.name = variant.to_pascal_case()
  match variant:
@@ -305,13 +317,13 @@ func build_variant(variant: String) -> Node3D:
    piece(root,"pipe","water",Vector3(0,0.085,0),Vector3(0.155,0.01,0.155))
    for i in 6:
     var a := TAU*i/6.0
-    var petal := piece(root,"orb","coral",Vector3(cos(a)*0.055,0.11,sin(a)*0.055),Vector3(0.035,0.025,0.08))
+    var petal := piece(root,"tiny_orb","coral",Vector3(cos(a)*0.055,0.11,sin(a)*0.055),Vector3(0.035,0.025,0.08))
     petal.rotation = Vector3(-.19-.26*(i%2),-a+PI*.5,0)
    for i in 3:
     var angle := TAU*i/3.0+.45
-    var inner := piece(root,"orb","paper",Vector3(.026*cos(angle),.139,.026*sin(angle)),Vector3(.022,.023,.052))
+    var inner := piece(root,"tiny_orb","paper",Vector3(.026*cos(angle),.139,.026*sin(angle)),Vector3(.022,.023,.052))
     inner.rotation = Vector3(-.81,-angle+PI*.5,0)
-   piece(root,"orb","gold",Vector3(0,.152,0),Vector3.ONE*.025)
+   piece(root,"tiny_orb","gold",Vector3(0,.152,0),Vector3.ONE*.025)
   "coral_planter":
    box(root,"stone",Vector3(0,0.035,0),Vector3(0.30,0.07,0.23))
    box(root,"wood",Vector3(0,.068,0),Vector3(.326,.031,.247))
@@ -351,14 +363,14 @@ func build_variant(variant: String) -> Node3D:
     var x := (i-4)*0.064
     box(root,"cyan",Vector3(x,0.27+sin(i*0.6)*0.08,0.035),Vector3(0.032,0.11,0.008))
    roof(root,Vector3(0,0.53,0),0.72,0.29)
-  "waterside_pavilion": pavilion(root,Vector3.ZERO,0.87,0.75,0.72)
+  "waterside_pavilion": pavilion(root,Vector3.ZERO,0.87,0.75,0.72,distant)
   "reef_aquarium": tank(root,Vector3.ZERO,0.42,1.02)
   "moon_gate":
    box(root,"stone",Vector3(0,0.09,0),Vector3(1.01,0.18,0.53))
    var ring := piece(root,"gate_arch","wood",Vector3(0,0.61,0),Vector3(0.49,0.87,0.49))
    ring.rotation.x = PI*0.5
    roof(root,Vector3(0,1.05,0),1.15,0.59)
-   for side: int in [-1,1]: lantern(root,Vector3(side*0.44,0.83,0.13),0.085)
+   for side: int in [-1,1]: lantern(root,Vector3(side*0.44,0.83,0.13),0.085,distant)
   "lantern_palace":
    pavilion(root,Vector3.ZERO,2.66,0.82,0.87)
    pavilion(root,Vector3(0,1.05,0),1.75,0.67,0.76)
@@ -367,7 +379,7 @@ func build_variant(variant: String) -> Node3D:
    # It stays inside the existing roof/base footprint under authored rotations.
    for side: int in [-1,1]:
     fish(root,Vector3(0,0.55,side*0.39),1.55,0 if side > 0 else PI,0.45)
-  "moon_bridge": bridge(root,2.90,0.90)
+  "moon_bridge": bridge(root,2.90,0.90,distant)
   "jellyfish_rotunda":
    tank(root,Vector3.ZERO,0.76,1.05,true)
    roof(root,Vector3(0,1.21,0),1.55,1.55)

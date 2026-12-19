@@ -12,8 +12,11 @@ func _init() -> void:
  theme_id = "rooftop_run"
  display_name = "Rooftop Run"
  edge_trim_color = Color("e6c48e")
- floor_material = _texture_material("floor", Vector2(1.8, 1.8))
- top_material = _texture_material("top", Vector2(1.8, 1.5))
+ # Reserve the strongest seams for the boundary between the court and roofs.
+ floor_material = _texture_material("floor", Vector2(2.8, 2.8))
+ floor_material.set_shader_parameter("texture_tint", Color("e4dfd9"))
+ top_material = _texture_material("top", Vector2(2.4, 2.0))
+ top_material.set_shader_parameter("texture_tint", Color("ffdfd2"))
  side_material = _wall_material("wall")
  cliff_material = _wall_material("facade")
  cliff_material.set_shader_parameter("top_height", 0.0)
@@ -123,8 +126,8 @@ func build_background(p: Node3D) -> void:
   city.add_child(bridge)
   bridge.position = center + Vector3(canal_x, STREET_LEVEL - 0.40, side * length * 0.22)
   bridge.scale = Vector3(1.0, 0.7, 1.5)
- # Offset city blocks, rather than isolated towers in a blank plane. The near
- # row has broad shutters; the outer row reduces to three faceted masses.
+ # Courtyard houses keep their shutters. The second row reads as a roofline
+ # with occasional open squares and a belfry to break the repetition.
  for side: int in [-1, 1]:
   for layer in 2:
    var block_x := side * (width * 0.5 + 4.2 + layer * 3.4)
@@ -135,18 +138,17 @@ func build_background(p: Node3D) -> void:
     if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
     var at := center + Vector3(block_x, STREET_LEVEL + 0.18, (i - (block_count - 1) * 0.5) * 3.5 + layer * 1.65)
     var block := (i+side+1+layer*3)%7
+    if layer == 1 and block in [1, 5]: continue
     var roofline: float = [1.32,1.92,2.67,2.08,1.54,1.76,2.42][block]
     var size := Vector3(2.1 + (i % 2) * 0.45, roofline+layer*.47, 2.3)
-    var footing: MeshInstance3D = _library.box(city, "stone", at + Vector3.UP * 0.08, Vector3(size.x + 0.14, 0.16, size.z + 0.14))
-    footing.material_override = _district_material("foundation", Color("99866c"))
     if layer == 0:
+     var footing: MeshInstance3D = _library.box(city, "stone", at + Vector3.UP * 0.08, Vector3(size.x + 0.14, 0.16, size.z + 0.14))
+     footing.material_override = _district_material("foundation", Color("99866c"))
      _house(city, at, size, i)
     else:
      var body: MeshInstance3D = _library.box(city, "stone", at + Vector3.UP * size.y * 0.5, size)
      body.material_override = _district_material("wall", Color("a99f93"))
-     var cornice: MeshInstance3D = _library.box(city, "cream", at + Vector3.UP * size.y, Vector3(size.x * 1.08, 0.12, size.z * 1.08))
-     cornice.material_override = _district_material("trim", Color("beb4a1"))
-     var roof: MeshInstance3D = _library.piece(city, "roof", "roof", at + Vector3.UP * (size.y + 0.06), Vector3(size.x * 1.14, 0.65, size.z * 1.14))
+     var roof: MeshInstance3D = _library.piece(city, "roof", "roof", at + Vector3.UP * size.y, Vector3(size.x * 1.14, 0.65, size.z * 1.14))
      roof.material_override = _district_material("roof", Color("9d6959"))
      if block == 2:
       var belfry := at+Vector3.UP*(size.y+.51)
@@ -190,7 +192,6 @@ func _district_material(key: String, color: Color) -> Material:
  var id := "district_" + key
  if not _library.materials.has(id):
   var mat := material(color)
-  if key == "trim": mat.set_meta("atmosphere_city_role", "trim")
   Atmosphere.color(mat, "roof_tint" if key == "roof" else "architecture_tint", "tint")
   _library.materials[id] = mat
  return _library.materials[id]
@@ -213,9 +214,9 @@ func _house(root: Node3D, at: Vector3, size: Vector3, variation: int) -> void:
  _library.roof(group, Vector3(0, size.y, 0), Vector3(size.x * 1.12, 0.46, size.z * 1.12))
  # Fit rows inside the facade, including short buildings. Each visible layer
  # sits fully in front of the preceding face rather than intersecting it.
- var rows := 2 if size.y >= 1.2 else 1
- var window_height := minf(0.40, size.y * 0.28)
- var window_width := minf(0.26, size.x * 0.22)
+ var rows := 2 if size.y >= 2.0 else 1
+ var window_height := minf(0.56, size.y * 0.36)
+ var window_width := minf(0.38, size.x * 0.26)
  for x: float in [-0.28, 0.28]:
   for row in rows:
    var position := Vector3(x * size.x, size.y * (row + 0.5) / rows, size.z * 0.5 + 0.026)

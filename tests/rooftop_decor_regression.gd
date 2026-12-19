@@ -42,6 +42,18 @@ func _initialize() -> void:
    check(not skin.variant_warning(slot).is_empty() and skin.resolve("act", slot) == automatic, "Missing fixed index warns and retains deterministic fallback")
  check(built.size() == 12, "Twelve distinct original props")
  check(skin.primitive("roof") == skin.primitive("roof"), "Repeated roofs share one mesh")
+ # Every authored yaw needs a readable face. The hands rotate in the dial
+ # plane, so pitching the dial must also pitch the two animation pivots.
+ var tower: Node3D = skin.build_variant("clock_tower")
+ var dials := tower.find_children("ClockDial", "Node3D", true, false)
+ check(dials.size() == 4, "The clock provides a face on each side")
+ for dial: Node3D in dials:
+  var normal := dial.transform.basis.z
+  check(normal.y > 0.3 and normal.z > 0.8, "Each dial faces out and up toward the gameplay camera")
+  for hand: String in ["MinuteHand", "HourHand"]:
+   var pivot := dial.get_node_or_null(hand) as Node3D
+   check(pivot != null and pivot.has_meta("theme_motion") and pivot.get_meta("theme_motion").axis == Vector3.FORWARD, hand + " stays on its local spindle")
+ tower.free()
  # Exercise the actual placement path at a non-round authored angle.
  var p := Presentation.new()
  p.set_theme_definition(theme)

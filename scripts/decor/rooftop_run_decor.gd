@@ -40,6 +40,16 @@ func primitive(kind: String) -> Mesh:
  var result: Mesh
  match kind:
   "box": result = BoxMesh.new()
+  "clock_housing": result = _clock_housing()
+  "dial":
+   var dial := CylinderMesh.new()
+   dial.top_radius = 1.0
+   dial.bottom_radius = 1.0
+   dial.height = 1.0
+   dial.radial_segments = 8
+   dial.rings = 0
+   dial.cap_bottom = false
+   result = dial
   "pennant", "pennant_stripe": result = _cloth(kind == "pennant_stripe")
   "tiny_sphere":
    var density = preload("res://scripts/presentation_density.gd")
@@ -54,6 +64,8 @@ func primitive(kind: String) -> Mesh:
   "roof":
    var surface := SurfaceTool.new()
    surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+   # Keep the underside out of the lit normals on each pitched plane.
+   surface.set_smooth_group(-1)
    var a := Vector3(-0.5, 0, -0.5)
    var b := Vector3(0.5, 0, -0.5)
    var c := Vector3(-0.5, 0, 0.5)
@@ -258,33 +270,60 @@ func cypress(root: Node3D) -> void:
  piece(root, "cone", "leaf_light", Vector3(-0.1, 1.28, 0), Vector3(0.20, 0.59, 0.20))
  piece(root, "sphere", "leaf", Vector3(0.23, 0.59, 0.02), Vector3(0.15, 0.25, 0.15))
 
+# A tapered upper storey gives the dial a real upward-facing seat. All four
+# sides share the same pitch, even on rotated and mirrored authored slots.
+const CLOCK_BASE := 0.46
+const CLOCK_TOP := 0.23
+const CLOCK_HEIGHT := 0.52
+const CLOCK_Y := 1.36
+
+func _clock_housing() -> ArrayMesh:
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surface.set_smooth_group(-1)
+ for side in 4:
+  var turn := Basis(Vector3.UP, side * PI * 0.5)
+  var a := Vector3(-CLOCK_BASE, 0, CLOCK_BASE)
+  var b := Vector3(-CLOCK_TOP, CLOCK_HEIGHT, CLOCK_TOP)
+  var c := Vector3(CLOCK_TOP, CLOCK_HEIGHT, CLOCK_TOP)
+  var d := Vector3(CLOCK_BASE, 0, CLOCK_BASE)
+  for point: Vector3 in [a, b, c, a, c, d]:
+   surface.add_vertex(turn * point)
+ surface.generate_normals()
+ return surface.commit()
+
 func clock_tower(root: Node3D) -> void:
- box(root, "stone", Vector3(0, 0.78, 0), Vector3(0.65, 1.56, 0.62))
- for y: float in [0.08, 0.87, 1.42, 1.77]:
+ box(root, "stone", Vector3(0, 0.66, 0), Vector3(0.65, 1.32, 0.62))
+ for y: float in [0.08, 0.87]:
   box(root, "cream", Vector3(0, y, 0), Vector3(0.76, 0.09, 0.72))
- box(root, "ochre", Vector3(0, 1.59, 0), Vector3(0.70, 0.32, 0.66))
+ box(root, "cream", Vector3(0, CLOCK_Y - 0.05, 0), Vector3(0.96, 0.10, 0.96))
+ piece(root, "clock_housing", "ochre", Vector3.UP * CLOCK_Y, Vector3.ONE)
  for side in 4:
   var face := Node3D.new()
   face.rotation.y = side * PI * 0.5
   root.add_child(face)
   var wall_depth := 0.31 if side % 2 == 0 else 0.325
-  var clock_depth := 0.33 if side % 2 == 0 else 0.35
-  box(face, "shutter", Vector3(0, 1.12, wall_depth + 0.018), Vector3(0.22, 0.33, 0.018))
-  box(face,"cream",Vector3(0,.966,wall_depth+.026),Vector3(.304,.055,.085))
-  box(face,"dark",Vector3(0,1.126,wall_depth+.030),Vector3(.026,.275,.015))
-  var bezel := piece(face, "cylinder", "shutter", Vector3(0, 1.60, clock_depth + 0.012), Vector3(0.215, 0.022, 0.215))
-  bezel.rotation.x = PI * 0.5
-  var clock := piece(face, "cylinder", "cream", Vector3(0, 1.60, clock_depth + 0.030), Vector3(0.19, 0.018, 0.19))
-  clock.rotation.x = PI * 0.5
+  box(face, "shutter", Vector3(0, 1.09, wall_depth + 0.018), Vector3(0.26, 0.30, 0.018))
+  box(face, "cream", Vector3(0, 0.95, wall_depth + 0.026), Vector3(0.32, 0.055, 0.085))
+  var dial := Node3D.new()
+  dial.name = "ClockDial"
+  dial.position = Vector3(0, CLOCK_Y + CLOCK_HEIGHT * 0.5, (CLOCK_BASE + CLOCK_TOP) * 0.5)
+  dial.rotation.x = -atan2(CLOCK_BASE - CLOCK_TOP, CLOCK_HEIGHT)
+  face.add_child(dial)
+  piece(dial, "dial", "shutter", Vector3.BACK * 0.012, Vector3(0.28, 0.032, 0.28)).rotation.x = PI * 0.5
+  piece(dial, "dial", "cream", Vector3.BACK * 0.035, Vector3(0.228, 0.02, 0.228)).rotation.x = PI * 0.5
   for hand in 2:
    var pivot := Node3D.new()
    pivot.name = "MinuteHand" if hand == 0 else "HourHand"
-   pivot.position = Vector3(0, 1.60, clock_depth + 0.050 + hand * 0.001)
+   pivot.position = Vector3.BACK * (0.058 + hand * 0.004)
    pivot.set_meta("theme_motion", {"kind":"rotate", "candidate":"A", "axis":Vector3(0, 0, -1), "amplitude":TAU, "period":48.0 if hand == 0 else 576.0, "phase":0.0})
-   face.add_child(pivot)
-   bar(pivot, "dark", Vector3.ZERO, Vector3(0, 0.15, 0) if hand == 0 else Vector3(0.11, 0.06, 0), 0.028)
- roof(root, Vector3(0, 1.82, 0), Vector3(0.82, 0.32, 0.78))
- piece(root, "cone", "dark", Vector3(0, 2.24, 0), Vector3(0.10, 0.24, 0.10))
+   dial.add_child(pivot)
+   bar(pivot, "dark", Vector3.ZERO, Vector3(0, 0.19, 0) if hand == 0 else Vector3(0.13, 0.075, 0), 0.047)
+ box(root, "cream", Vector3(0, 1.91, 0), Vector3(0.57, 0.06, 0.57))
+ # One terracotta cap reads as a single shape above the four dials.
+ var cap := piece(root, "roof", "roof", Vector3(0, 1.94, 0), Vector3(0.68, 0.30, 0.64))
+ cap.material_override = materials.roof
+ piece(root, "cone", "dark", Vector3(0, 2.32, 0), Vector3(0.10, 0.24, 0.10))
 
 func aqueduct(root: Node3D, width := 1.8) -> void:
  for side: int in [-1, 1]:

@@ -1,5 +1,7 @@
 # Theme identity: one imaginary SEGA game
 
+The [geometry guide and camera comparisons](GEOMETRY_STYLE.md) cover the December 19 pass on Rooftop Run, Aquarium Park and Meridian Garden. The [interactive review](geometry-study/index.html) includes a 16-Zone snapshot, a searchable prop library and two synchronized camera checks.
+
 ## Scenery at the gameplay camera
 
 The [16-Zone comparison](dreamcast-art-audit/scenery.md) pairs a serve at zoom 1.3 with a wider view at 0.6. Use the first to judge the Ball, rings and rail contrast. Use the second to spot repeated rooflines, gaps between islands and scenery crowding the edge. The earlier counts and captures below describe their respective milestones. Egg Fleet now separates the six moving blades from the stationary engine sleeve on foreground models.

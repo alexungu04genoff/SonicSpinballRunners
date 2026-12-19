@@ -93,15 +93,15 @@ func build_background(p: Node3D) -> void:
    _library.box(buildings,"wood",at+Vector3.UP*0.26,Vector3(4.55,0.04,4.15))
    _water(root,"TerracePool",at+Vector3.UP*0.31,Vector2(3.8,3.2))
    var row := (i + side + 1)%5
-   var prop: Node3D = _library.build_variant(["waterside_pavilion","reef_aquarium","moon_gate","waterside_pavilion","reef_aquarium"][row])
+   var prop: Node3D = _library.build_variant(["waterside_pavilion","reef_aquarium","moon_gate","waterside_pavilion","reef_aquarium"][row],true)
    buildings.add_child(prop)
    prop.position = at+Vector3(side*0.9,0.33,-0.5)
    prop.rotation.y = -side*(.21 if row != 2 else PI*.32)
    prop.scale = Vector3.ONE*float([2.68,3.12,2.38,3.06,3.45][row])
    _library.coral(buildings,at+Vector3(-side*1.4,0.32,0.7),1.1)
-   _library.lantern(buildings,at+Vector3(-side*1.7,1.2,-1.3),0.22)
+   _library.lantern(buildings,at+Vector3(-side*1.7,1.2,-1.3),0.22,true)
    if i < terrace_count - 1:
-    var span: Node3D = _library.build_variant("moon_bridge")
+    var span: Node3D = _library.build_variant("moon_bridge",true)
     buildings.add_child(span)
     span.position = at+Vector3(0,0.1,terrace_spacing*0.5)
     span.rotation.y = PI*0.5
@@ -131,7 +131,7 @@ func build_background(p: Node3D) -> void:
    var at := center+Vector3(side*(width*0.5+1.6),-4.8,(float(i)/(marker_count-1)-0.5)*park_span)
    _library.box(buildings,"stone",at,Vector3(0.42,0.32,0.42))
    _library.bar(buildings,"wood",at,at+Vector3.UP*1.2,0.09)
-   _library.lantern(buildings,at+Vector3.UP*1.20,0.17)
+   _library.lantern(buildings,at+Vector3.UP*1.20,0.17,true)
  await _batch(buildings, p)
  # Two real spill lights with visible fixtures. Other lanterns use emissive paper.
  for side: int in [-1,1]:

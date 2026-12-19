@@ -26,6 +26,12 @@ func enclosed(act: RefCounted, meshes: Array[MeshInstance3D]) -> bool:
 func run() -> void:
  var maps := Maps.new()
  var materials := maps.grass_shells()
+ check(materials.size() == 3, "The solid curb needs only three cutout shells")
+ for i in materials.size():
+  var fraction := float(i + 1) / 4.0
+  check(is_equal_approx(materials[i].get_shader_parameter("shell_fraction"), fraction) and
+   is_equal_approx(materials[i].get_shader_parameter("shell_height"), maps.grass_height * fraction),
+   "Each shell samples the same height fraction as its cutout")
  var act := Act.new()
  act.recipe = Recipe.new()
  root.add_child(act.visual)
