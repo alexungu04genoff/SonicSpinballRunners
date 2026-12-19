@@ -542,9 +542,12 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
   var level: int = owned.levels[id]
   var stats := PackedStringArray()
   if entry.persistent: stats.append("Level %d" % level)
+  var status := owned.progress(id)
+  if not status.is_empty(): stats.append(status)
+  if owned.contributions.has(id) or entry.effects[0].id in ["score_percent", "copy", "amplify", "category"]:
+   stats.append("%+d points this run" % int(owned.contributions.get(id, 0)))
   for effect: Dictionary in entry.effects:
    match effect.id:
-    "score_percent": stats.append("+%d points this run" % int(owned.contributions.get(id, 0)))
     "enemy_rings", "physical_ring_cadence": stats.append("%d virtual Rings" % int(owned.run_counters.get("virtual_rings:" + id, 0)))
     "rescue": stats.append("Rescue used" if owned.rescues_used.has(id) else "Rescue ready")
     "next_act_balls": stats.append("Next Act" if owned.next_act_balls > 0 else "Used")
@@ -553,13 +556,37 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
   var detail := _label(list, str(entry.descriptions[level - 1]).replace("\n", " "), 15)
   detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
+static func buddy_portrait(offer: Dictionary) -> TextureRect:
+ var portrait := Art.icon(load(offer.art_path) if ResourceLoader.exists(offer.art_path) else null, Vector2(120, 110))
+ if offer.id == "yacker":
+  # The source portrait has a white matte. Multiply lets the blue paper show through it.
+  var blend := CanvasItemMaterial.new()
+  blend.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+  portrait.material = blend
+ if offer.has("emblem"):
+  var colors := {"froggy": "b9fa75", "pink_wisp": "ff9cd9", "blue_wisp": "76d8ff", "orange_wisp": "ffb453", "jade_wisp": "67fac7"}
+  var initials := Label.new()
+  initials.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  initials.theme_type_variation = &"RaceHeading"
+  initials.text = offer.emblem
+  initials.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  initials.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+  initials.add_theme_color_override("font_color", Color(colors.get(offer.id, "ffe374")))
+  portrait.add_child(initials)
+  initials.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  initials.anchor_top = 0.13
+  portrait.resized.connect(func():
+   var scale_factor := 0.22 if initials.text.length() == 3 else 0.29
+   initials.add_theme_font_size_override("font_size", maxi(14, roundi(portrait.size.y * scale_factor))))
+ return portrait
+
 func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> void:
  state = "draft"
  var next: Dictionary = game.pending_act.plan
  var next_theme: String = game.library.themes[next.theme].display_name
  var stack := _panel("CHOOSE A BUDDY", "%s · Act %d · Next target %d" % [next_theme, next.act + 1, Run.RunPlan.target(next.sequence)])
  var buddy_points: int = Run.Buddies.total(act_result.buddy_contributions)
- var earned := _label(stack, "Act cleared   %d points + %d from Team + %d from Buddies = %d" % [act_result.normal_score, act_result.team_contributions.score, buddy_points, act_result.score], 17)
+ var earned := _label(stack, "Act cleared   %d points + %d from Team  %+d from Buddies = %d" % [act_result.normal_score, act_result.team_contributions.score, buddy_points, act_result.score], 17)
  earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  _add_buddy_roster(stack)
  var cards := GridContainer.new()
@@ -569,7 +596,18 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
  var portraits: Array[TextureRect] = []
  for i in offers.size():
   var offer: Dictionary = offers[i]
-  var button := _action(cards, "", _choose_buddy.bind(str(offer.id)), i == 0)
+  var picker: OptionButton
+  if offer.has("options"):
+   picker = OptionButton.new()
+   picker.name = "BuddyChoice"
+   picker.accessibility_name = "Copy target" if offer.id == "lock_on_cartridge" else "Bonus category"
+   picker.fit_to_longest_item = false
+   picker.clip_text = true
+   picker.add_theme_font_size_override("font_size", 15)
+   for key: String in offer.options:
+    picker.add_item(offer.options[key])
+    picker.set_item_metadata(picker.item_count - 1, key)
+  var button := _action(cards, "", _pick_card.bind(str(offer.id), picker), i == 0)
   button.theme_type_variation = &"QuietButton"
   button.name = "Buddy_" + str(offer.id)
   button.tooltip_text = "%s · %s" % [offer.name, "Upgrade acquired Buddy" if offer.acquired else "Acquire Buddy"]
@@ -588,17 +626,7 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
   mat.material = preload("res://assets/ui/runners/buddy_ink.tres")
   mat.mouse_filter = Control.MOUSE_FILTER_IGNORE
   row.add_child(mat)
-  var portrait := TextureRect.new()
-  portrait.custom_minimum_size = Vector2(120, 110)
-  portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-  portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-  portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-  if ResourceLoader.exists(offer.art_path): portrait.texture = load(offer.art_path)
-  if offer.id == "yacker":
-   # The source portrait has a white matte. Multiply lets the blue paper show through it.
-   var blend := CanvasItemMaterial.new()
-   blend.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
-   portrait.material = blend
+  var portrait := buddy_portrait(offer)
   mat.add_child(portrait)
   portraits.append(portrait)
   var copy := VBoxContainer.new()
@@ -606,20 +634,22 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
   copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
   row.add_child(copy)
   var name_label := _label(copy, offer.name, 21, Color("ffe07a"))
+  name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var level := _label(copy, "ONE-SHOT" if offer.consumable else "LEVEL %d" % offer.level, 14, Color("a8e4ff"))
   level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var description := _label(copy, str(offer.description).replace("\n", " "), 16)
   description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-  var example: Dictionary = game.buddies.score_example(offer.id)
+  if picker: copy.add_child(picker)
+  var example: Dictionary = game.buddies.score_example(offer.id, _card_option(picker))
   if not example.is_empty():
-   var team_bonus: int = game.specials.definition.team.score_bonus(Scorecraft.score_category(str(example.kind)), 100)
-   example.before += team_bonus
-   example.after += team_bonus
-   var kind := str(example.kind).replace("_", " ")
-   var preview := _label(copy, "100-point %s\n%d now  →  %d with Buddy" % [kind, example.before, example.after], 15, Color("ffe07a"))
+   var preview := _label(copy, _preview_text(example), 15, Color("ffe07a"))
+   preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
    preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+   if picker:
+    picker.item_selected.connect(func(_index: int):
+     preview.text = _preview_text(game.buddies.score_example(offer.id, _card_option(picker))))
   var slot := _label(row, "Upgrade Buddy" if offer.acquired else ("No slot needed" if offer.consumable else "Uses 1 Buddy slot"), 14, Color("8fe9b1"))
   slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
   slot.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
@@ -631,15 +661,32 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> voi
   var width := minf(264, floorf((available - gap * (cards.columns - 1)) / cards.columns))
   var compact := width < 250 or overlay_root.size.y < 680
   for i in portraits.size():
-   (cards.get_child(i) as Button).custom_minimum_size = Vector2(width, 312 if compact else 348)
    portraits[i].custom_minimum_size.y = 82 if compact else 110
+   var button := cards.get_child(i) as Button
+   button.custom_minimum_size = Vector2(width, 312 if compact else 348)
  overlay_root.resized.connect(fit_cards)
  fit_cards.call()
- if offers.is_empty(): _action(stack, "All available Buddies maxed · Continue", _choose_buddy.bind(""), true)
+ for button: Button in cards.get_children():
+  var row := button.get_child(0) as VBoxContainer
+  var fit_height := func():
+   button.custom_minimum_size.y = maxf(row.get_combined_minimum_size().y + 24, 312 if overlay_root.size.y < 680 else 348)
+  row.minimum_size_changed.connect(fit_height)
+  fit_height.call()
+ if offers.is_empty(): _action(stack, "No eligible Buddies · Continue", _choose_buddy.bind(""), true)
  _action(stack, "Return to menu", return_to_menu)
 
-func _choose_buddy(id: String) -> void:
- if transitioning or not is_instance_valid(game) or not game.choose_buddy(id): return
+func _card_option(picker: OptionButton) -> String:
+ return str(picker.get_item_metadata(picker.selected)) if picker != null else ""
+
+func _preview_text(example: Dictionary) -> String:
+ var team_bonus: int = game.specials.definition.team.score_bonus(Scorecraft.score_category(str(example.kind)), 100)
+ return "100-point %s\n%d now  →  %d with Buddy" % [str(example.kind).replace("_", " "), example.before + team_bonus, example.after + team_bonus]
+
+func _pick_card(id: String, picker: OptionButton) -> void:
+ _choose_buddy(id, _card_option(picker))
+
+func _choose_buddy(id: String, selection := "") -> void:
+ if transitioning or not is_instance_valid(game) or not game.choose_buddy(id, selection): return
  state = "playing"
  overlay_root.hide()
 
@@ -691,12 +738,12 @@ func _on_completed(summary: Dictionary) -> void:
   var data: Dictionary = act.telemetry
   var target_time := "not reached" if data.time_to_target_seconds == null else _time_text(data.time_to_target_seconds)
   var goal_time := "not reached" if data.time_target_to_goal_seconds == null else "+" + _time_text(data.time_target_to_goal_seconds)
-  var act_line := _label(act_rows, "ZONE %d · ACT %d · %s%s\n%d / %d · target %s · goal %s · total %s · Buddies +%d" % [act.zone, act.zone_act, act.title, " · NOT CLEARED" if not act.cleared else "", act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
+  var act_line := _label(act_rows, "ZONE %d · ACT %d · %s%s\n%d / %d · target %s · goal %s · total %s · Buddies %+d" % [act.zone, act.zone_act, act.title, " · NOT CLEARED" if not act.cleared else "", act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
   act_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
- _label(details, "Scoring: %d base / combo / special + %d from Team + %d from Buddies" % [summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)], 17)
+ _label(details, "Scoring: %d base / combo / special + %d from Team  %+d from Buddies" % [summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)], 17)
  for id: String in summary.buddies:
   var level := " · One-shot" if not Run.Buddies.CATALOG[id].persistent else " Lv.%d" % summary.buddies[id]
-  _label(act_rows, "%s%s: +%d points" % [Run.Buddies.CATALOG[id].name, level, int(summary.buddy_contributions.get(id, 0))], 17, Color("8fe9b1"))
+  _label(act_rows, "%s%s: %+d points" % [Run.Buddies.CATALOG[id].name, level, int(summary.buddy_contributions.get(id, 0))], 17, Color("8fe9b1"))
  if summary.has("buddy_state"):
   var state_label := _label(details, summary.buddy_state.summary, 15)
   state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

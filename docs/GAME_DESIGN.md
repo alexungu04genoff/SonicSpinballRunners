@@ -6,6 +6,8 @@ The player menu now offers Endless alongside the one-to-seven-Zone courses. It k
 
 The Windows preview starts in Endless Challenge with the ten new tables and all 17 themes selected. Each shuffle uses every selected Act before repeating, with three different Acts per Zone. Themes also rotate without repeats until each has appeared. Player settings are separate from regular Prototype selections. The [graphics tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) remains available separately.
 
+**Buddy expansion, 2026-12-19.** Scored runs now draw from 44 Buddies. The original eleven retain their portraits and tuning. The [Rumble Party catalog](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md) adds 33 distinct choices after matching Chip, Dark Chao and Yacker. Three seeded offers and five persistent slots remain the rule. The remaining Acts determine which specialists can contribute. Open a card's selector before choosing Lock-On Cartridge or Death Egg. [Draft rules and artwork](ADVENTURE_BUDDIES_AND_BUZZ.md#expanded-roster) describe the choices, exceptions and provisional balance.
+
 Nine short flippers now catch returns partway up seven tables. Corkscrew Quay and Bell Tower Drop each have two. Latchkey Rise, Ribbon Viaduct, Moonpool Orbit, Switchyard Spiral and Windmill Weave each have one. They use the existing left and right controls. The medium flippers and their open drain remain in place.
 
 ## Authored Act rotation — 2026-12-18

@@ -4,6 +4,8 @@
 
 Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.
 
+**Buddy update.** Alex asked for the whole [36-name Rumble Party list](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md). Chip, Dark Chao and Yacker were already here, so we kept the eleven Adventure cards and added 33. That makes 44. The draft checks the remaining tables. For example, the ten-table rotation has no Bonus Racks, so try Cheese or Picky in the larger Prototype pool. The new effects and upgrade values still need human balance testing. See [the roster notes](ADVENTURE_BUDDIES_AND_BUZZ.md#expanded-roster) for the fourteen missing portraits.
+
 Bro added nine short flippers in the side lanes. On Moonpool Orbit a held left input could park the Ball on a sloping bank. Moving the short flipper up to the lip caught that return. The [route table](GAME_DESIGN.md#authored-act-rotation--2026-12-18) has the new launch charges.
 
 Seed 18 with Sonic and all ten tables gave us a real ten-Act Challenge clear in simulation. The run reached Act 11 with 47,850 points and a 6,000-point target. Yacker reached Level 2 after Bell Tower Drop. Bro used short steering taps and timed flipper presses without Specials. From Windmill Weave onward the test changed direction after losing a Ball and tried 94% charge, then 82% on the last Ball. Six clears came down to the last Ball. Human difficulty still needs testing. Watch Windmill Weave and the west bank in Moonpool Orbit in person.

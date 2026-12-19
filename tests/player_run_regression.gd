@@ -112,6 +112,9 @@ func run() -> void:
   deadline = Time.get_ticks_msec() + 20000
   while is_instance_valid(game.transfer) and Time.get_ticks_msec() < deadline: await process_frame
   check(game.buddies.levels.get(choice.id, 0) == level + 1 and not game.drafting, "Buddy selection carries into the next Act")
+  var tube: Node = game.ball.launch_tube
+  check(is_instance_valid(tube) and tube.contained and game.ball.serve_pending and not game.controls.input_blocked, "The next table accepts launch input after a Buddy pick")
+  check(game.ball.collision_layer == 0 and game.ball.collision_mask == 0 and not game.ring_field.scoring_enabled, "Docked Balls stay isolated until the player launches")
  check(upgraded and game.active_sequence == 6 and game.act_score_target == 4000, "Upgrades persist into Zone three")
  check(game.library.fallback_builds == 0, "Every streamed Act uses baked data")
  for loss in 12:

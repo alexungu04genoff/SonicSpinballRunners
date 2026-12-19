@@ -1,0 +1,175 @@
+{
+  "omochao": {
+    "buddy": "Omochao",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_0005.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/omochao.png",
+    "sha256": "6ee2b0d5c50c6808de3f7100ea447c6277cc0900e4c1760e84ba3aa3967bbc5e"
+  },
+  "orbot": {
+    "buddy": "Orbot",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_1046.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/orbot.png",
+    "sha256": "5ac2f5a91eee4cf243122728d7d4b71649d2fd194b644949b544c6e3afb3c8a4"
+  },
+  "orca": {
+    "buddy": "Orca",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_1033.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/orca.png",
+    "sha256": "775985d419a664411ea4fdfca8407f1d70d7107c204bcfd6ef7ab9d451c381a2"
+  },
+  "lock_on_cartridge": {
+    "buddy": "Lock-On Cartridge",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_1022.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/lock_on_cartridge.png",
+    "sha256": "186f338c97cfb8687bbbee3c3567e3cb22fa5fbb644e69efeec2d98c6216655d"
+  },
+  "shahra": {
+    "buddy": "Shahra",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_2004.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/shahra.png",
+    "sha256": "efd338299784579440d9ad59b06e8d210b52351c1d3cc1c60e8f5f893d06f553"
+  },
+  "caliburn": {
+    "buddy": "Caliburn",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_2005.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/caliburn.png",
+    "sha256": "a32a2809a5f39e5084099c3f882faf22185c445a7ca54be6529f764bb8713693"
+  },
+  "mini_mother_wisp": {
+    "buddy": "Mini Mother Wisp",
+    "source_variant": "Mother Wisp",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_2019.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/mini_mother_wisp.png",
+    "sha256": "cb8990d7266c628999d680be5ff03b201d70942282f849141a052638edd7f7c1"
+  },
+  "cubot": {
+    "buddy": "Cubot",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_1047.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/cubot.png",
+    "sha256": "cad9229f267d526151e67b7e8052101f82735877300cff22b29932056e7a7ddd"
+  },
+  "chao": {
+    "buddy": "Chao",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_0004.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/chao.png",
+    "sha256": "0dc7d3500d02279a564d9d90f3dfc3c8526f3159cb67d593131b254b2fafcb64"
+  },
+  "hero_chao": {
+    "buddy": "Hero Chao",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_0000.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/hero_chao.png",
+    "sha256": "bb94e93a232c4c0b500d674e0bd6364f5c79773abf3e770b9cf462b1250058a1"
+  },
+  "yellow_wisp": {
+    "buddy": "Yellow Wisp",
+    "source_variant": "Baby Yellow",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_0014.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/yellow_wisp.png",
+    "sha256": "1e31b22d2eb15d748af1583ea9a4a29d06a92448aa411b9dfbcdb49e7852b221"
+  },
+  "tornado": {
+    "buddy": "Tornado",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_2007.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/tornado.png",
+    "sha256": "76c13c05f73ab9c4483c243834ef77e687a2e2de973e8ce3ad775ea359559f6c"
+  },
+  "tornado_2": {
+    "buddy": "Tornado 2",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_2024.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/tornado_2.png",
+    "sha256": "04a07e4b7d6efb49d22ffbb9d78d429da64901d6a269d7bda30e8f71b65b7b94"
+  },
+  "death_egg": {
+    "buddy": "Death Egg",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Runners_2",
+    "asset_url": "res://experiments/visual_lab/local/runners-decomp/RunnersAssetBundleDecomp/Texture2D/ui_tex_chao_2015.png",
+    "source_revision": "1ddd372be38dbba7e17f7a53c055a51264693782",
+    "local_path": "assets/ui/buddies/runners/death_egg.png",
+    "sha256": "41e462123918c5a69016781b29655b23d7652dc97443ecd84b5162ba93d550c9"
+  },
+  "flicky": {
+    "buddy": "Flicky",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party",
+    "asset_url": "res://assets/models/flicky/idle.glb",
+    "pose": "ani_cmn_idle_loop at 0.13s",
+    "local_path": "assets/ui/buddies/runners/flicky.png",
+    "sha256": "61514ab9e92146c67d13895e026f77a750c951a45f215d53501a9e73f38a1c37"
+  },
+  "clucky": {
+    "buddy": "Clucky",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party",
+    "asset_url": "res://assets/models/cookie/idle.glb",
+    "pose": "ani_cmn_idle_loop at 0.13s",
+    "local_path": "assets/ui/buddies/runners/clucky.png",
+    "sha256": "417053435e5b25fae4b95e6608adc50c40c666c2b3de80abc87eed25857a0b4e"
+  },
+  "pecky": {
+    "buddy": "Pecky",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party",
+    "asset_url": "res://assets/models/pecky/idle.glb",
+    "pose": "ani_cmn_idle_loop at 0.13s",
+    "local_path": "assets/ui/buddies/runners/pecky.png",
+    "sha256": "80634c62aea6f8f1b301f6da3941775164522fc5b0ee96c4e041627d6d92a80f"
+  },
+  "picky": {
+    "buddy": "Picky",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party",
+    "asset_url": "res://assets/models/picky/idle.glb",
+    "pose": "ani_cmn_idle_loop at 0.13s",
+    "local_path": "assets/ui/buddies/runners/picky.png",
+    "sha256": "4d479da4d5531ea9a3d816dea6dd9e4879138346f47062ef05ffc7704710ef64"
+  },
+  "ricky": {
+    "buddy": "Ricky",
+    "source_game": "Sonic Runners",
+    "source_page": "https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party",
+    "asset_url": "res://assets/models/ricky/idle.glb",
+    "pose": "ani_cmn_idle_loop at 0.13s",
+    "local_path": "assets/ui/buddies/runners/ricky.png",
+    "sha256": "a3907329b1e662cfe92fade0a770f46e1a51ed59a27915e87f63652256bfc366"
+  }
+}

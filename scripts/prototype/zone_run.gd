@@ -57,6 +57,7 @@ func _ready() -> void:
  if not effective_configuration().single_act_test and not _uses_authoring_builder() and graphics.quality() == graphics.preset("low"):
   opening_act_count = RunPlan.ACTS_PER_ZONE
  buddies.virtual_rings_awarded.connect(func(amount: int, _id: String): award_virtual_rings(amount))
+ buddies.charge_requested.connect(_grant_buddy_charge)
  scorecraft_config = scorecraft_config.duplicate()
  scorecraft_config.multiplier_cap = 4
  scorecraft_config.tiered_decay = true
@@ -74,11 +75,14 @@ func _ready() -> void:
   button.button_index = JOY_BUTTON_X
   InputMap.action_add_event(controls.launch_hold_action, button)
  scorecraft.combo_advanced.connect(func(kind: StringName, id: String, tier: int, began: bool): telemetry.combo_advanced(kind, id, tier, began, elapsed))
+ scorecraft.combo_advanced.connect(buddies.combo_advanced)
+ scorecraft.resolve_buddy_award = _resolve_buddy_award
  scorecraft.combo_supported.connect(telemetry.combo_supported)
  scorecraft.combo_ended.connect(func(reason: String, chain: int, tier: int): telemetry.combo_ended(reason, chain, tier, elapsed))
  scorecraft.team_combo_window_assigned.connect(telemetry.record_team_combo_window)
  specials.team_charge_added.connect(telemetry.record_team_charge)
  specials.special_activated.connect(func(_id: String): telemetry.action_used(specials.definition.character_type))
+ specials.special_activated.connect(func(_id: String): buddies.special_used())
  specials.area_completed.connect(telemetry.area_completed)
  specials.homing_started.connect(func(target: Node2D, _direction: Vector2):
   telemetry.speed_started(ball.position.distance_to(target.global_position), specials.action.target_range))
@@ -194,7 +198,7 @@ func _activate(act: RefCounted, initial := false) -> void:
   drafting = true
   controls.input_blocked = true
   get_tree().paused = true
-  draft_started.emit(results.back().duplicate(true), buddies.offers())
+  draft_started.emit(results.back().duplicate(true), buddies.offers(draft_targets()))
   return
  _begin_act(act, initial)
 
@@ -218,11 +222,21 @@ func _begin_act(act: RefCounted, initial: bool) -> void:
  active.runtime.goal_ring.set_unlocked(exit_unlocked)
  if not initial: status_message = "ACT %d · NEW SCORE TARGET %d" % [active_sequence + 1, act_score_target]
 
-func choose_buddy(id: String) -> bool:
+func draft_targets() -> Dictionary:
+ var endless: bool = effective_configuration().endless
+ var remaining: Array = []
+ if endless:
+  remaining = library.documents
+ else:
+  for index in range(active_sequence + 1, run_plan.size()):
+   remaining.append(library.documents[run_plan[index].id])
+ return Buddies.Course.targets(remaining, practice_mode, specials.definition.character_type, endless, scorecraft.config.rings_per_link)
+
+func choose_buddy(id: String, selection := "") -> bool:
  if not drafting or finished or closing or pending_act == null: return false
  if id.is_empty():
   if not buddies.offers().is_empty(): return false
- elif not buddies.choose(id): return false
+ elif not buddies.choose(id, selection): return false
  _begin_act(pending_act, false)
  pending_act = null
  drafting = false
@@ -286,6 +300,7 @@ func _act_result(cleared: bool) -> Dictionary:
  return row
 
 func _record_act(cleared: bool) -> void:
+ if cleared: buddies.cleared_act(ball_number == act_start_ball, not practice_mode, _has_next_act())
  results.append(_act_result(cleared))
 
 func _observe_authored_motion(start: Vector2, finish: Vector2) -> void:
@@ -337,6 +352,9 @@ func _on_ball_drained() -> void:
  if _spend_ball(): _start_transfer(true)
 
 func _spend_ball() -> bool:
+ if buddies.ball_lost(not exit_unlocked, practice_mode):
+  status_message = "JADE WISP · Ball refunded"
+  return true
  if practice_mode: return true
  balls_remaining -= 1
  if balls_remaining > 0: return true
@@ -352,6 +370,26 @@ func _on_retry_requested() -> void:
  if ball.serve_pending or ball._teleport_pending or respawn_time >= 0.0: return
  ball_number += 1
  if _spend_ball(): _start_transfer(true)
+
+func _grant_buddy_charge(amount: float, id: String) -> void:
+ var before := special_meter
+ specials.charge(amount)
+ buddies.record_charge(id, special_meter - before)
+
+func _resolve_buddy_award(details: Dictionary, built: bool) -> void:
+ if finished or closing or drafting or is_instance_valid(transfer) or buddies.levels.is_empty(): return
+ var source_type := ""
+ if details.kind in ["switch", "switch_bank"]:
+  # Both drop targets and ordinary switches publish switch awards. Use the actual
+  # active mechanism, never an ID spelling or the displayed score category.
+  var key := str(details.object_id).trim_prefix(active_scoring_id + ":")
+  source_type = active.runtime.mechanics.by_id.get(key, {}).get("type", "")
+ buddies.resolve_award(details, built, scorecraft.award_bonuses, source_type, not practice_mode and balls_remaining == 1)
+
+func _on_ring_feature_completed(kind: StringName, object_id: String, bonus: int) -> void:
+ if not _accept_scoring() or not object_id.begins_with(active_scoring_id + ":"): return
+ super._on_ring_feature_completed(kind, object_id, bonus)
+ if kind == &"ring_rack": buddies.rack_cleared(object_id)
 
 func _on_score_awarded(details: Dictionary) -> void:
  if finished or closing or drafting or is_instance_valid(transfer): return
@@ -374,6 +412,10 @@ func _on_drop_target_event(bank_id: String, target_id: String, phase: StringName
 
 func _on_traversal_event(kind: StringName, object_id: String, phase: StringName, owner_id: String = "") -> void:
  super._on_traversal_event(kind, object_id, phase, owner_id)
+ if _accept_scoring(owner_id):
+  if kind == &"elevated_rail" and phase == &"completed": buddies.rail_completed(scorecraft)
+  if kind == &"spring" and phase == &"used" and active.runtime.mechanics.by_id.get(object_id, {}).get("type") == "spring":
+   buddies.spring_used()
  if phase == &"used" and kind == &"teleporter" and _accept_scoring(owner_id): telemetry.teleporter_used(object_id)
  # Slingshots retain Spring's existing combo contract; only the passive counter differs.
  if phase == &"used" and kind == &"spring" and _accept_scoring(owner_id) and telemetry.slingshots.get("by_object", {}).has(object_id):

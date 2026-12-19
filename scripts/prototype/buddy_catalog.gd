@@ -1,6 +1,19 @@
 extends RefCounted
-## Adventure identities; all effects and rarity here are adaptations for our game.
-const SOURCE_GAME := "Sonic Runners Adventure"
+## Portrait source and gameplay tuning are separate. All effects are pinball adaptations.
+const ADVENTURE := "Sonic Runners Adventure"
+const RUNNERS := "Sonic Runners"
+# Use the existing Runners medal and a short label until a portrait is supplied.
+const EMBLEMS := {
+ "froggy": "F", "dreamcast": "DC", "master_king_koco": "MK", "dooms_eye": "DE",
+ "cheese": "C", "pink_wisp": "PW", "blue_wisp": "BW", "orange_wisp": "OW",
+ "jade_wisp": "JW", "koco": "K", "hero_koco": "HK", "egg_golem": "EG",
+ "mini_ark": "ARK", "egg_carrier": "EC"
+}
+const CATEGORIES := {"physical_ring": "Rings", "bumper": "Bumpers", "enemy": "Enemies", "gimmick": "Gimmicks"}
+const ALTERNATIVES := {
+ "hero_chaos": "chao", "chao": "hero_chaos", "dark_chaos": "dooms_eye", "dooms_eye": "dark_chaos",
+ "rc_tornado": "shahra", "shahra": "rc_tornado"
+}
 const ENTRIES := {
  "chip": {"name": "Chip", "max_level": 1, "persistent": true, "effects": [{"id": "rescue", "values": [1]}], "descriptions": ["Once per run: rescue your final lost Ball.\nGrants 1 emergency Ball in the current Act."]},
  "dark_chao": {"name": "Dark Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["enemy"], "values": [0.25, 0.50]}, {"id": "enemy_rings", "values": [1, 2]}], "descriptions": ["+25% enemy score; +1 virtual Ring per enemy.", "+50% enemy score; +2 virtual Rings per enemy."]},
@@ -12,14 +25,58 @@ const ENTRIES := {
  "sonic_omochao": {"name": "Sonic Omochao", "max_level": 2, "persistent": true, "effects": [{"id": "physics", "values": [{"rolling_acceleration": 1.10, "max_rolling_speed": 1.08, "max_downward_speed": 1.02}, {"rolling_acceleration": 1.20, "max_rolling_speed": 1.16, "max_downward_speed": 1.04}]}], "descriptions": ["Speed+: rolling acceleration +10%, rolling cap +8%.\nDownward cap +2%.", "Speed+: rolling acceleration +20%, rolling cap +16%.\nDownward cap +4%."]},
  "tails_omochao": {"name": "Tails Omochao", "max_level": 2, "persistent": true, "effects": [{"id": "physics", "values": [{"gravity_scale": 0.92, "max_downward_speed": 0.94}, {"gravity_scale": 0.84, "max_downward_speed": 0.88}]}], "descriptions": ["Float+: gravity −8%, downward cap −6%.\nBall mass stays unchanged.", "Float+: gravity −16%, downward cap −12%.\nBall mass stays unchanged."]},
  "wizard_chao": {"name": "Wizard Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["ring_rack", "switch_bank", "spinner_goal", "lane_set"], "values": [0.25, 0.50]}], "descriptions": ["+25% completion score: Bonus Racks, Switch Banks,\nSpinner Goals and Lane Sets.", "+50% completion score: Bonus Racks, Switch Banks,\nSpinner Goals and Lane Sets."]},
- "yacker": {"name": "Yacker", "max_level": 2, "persistent": true, "effects": [{"id": "physics", "values": [{"ring_magnet_radius": 1.25}, {"ring_magnet_radius": 1.50}]}], "descriptions": ["Magnet+: +25% Ring magnet radius.", "Magnet+: +50% Ring magnet radius."]}
+ "yacker": {"name": "Yacker", "max_level": 2, "persistent": true, "effects": [{"id": "physics", "values": [{"ring_magnet_radius": 1.25}, {"ring_magnet_radius": 1.50}]}], "descriptions": ["Magnet+: +25% Ring magnet radius.", "Magnet+: +50% Ring magnet radius."]},
+ # The Rumble Party shortlist uses the proposed pinball effects. Keep event rewards at one level.
+ "froggy": {"name": "Froggy", "requires": "lane", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["lane"], "values": [0.20, 0.40]}], "descriptions": ["+20% on individual lanes.", "+40% on individual lanes."]},
+ "omochao": {"name": "Omochao", "requires": "switch", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["switch"], "source": "switch", "values": [0.15, 0.30]}], "descriptions": ["+15% on floor and wall switches.", "+30% on floor and wall switches."]},
+ "lock_on_cartridge": {"name": "Lock-On Cartridge", "max_level": 1, "persistent": true, "effects": [{"id": "copy"}], "descriptions": ["Copy one score bonus at its current level."]},
+ "dreamcast": {"name": "Dreamcast", "max_level": 1, "persistent": true, "effects": [{"id": "amplify", "values": [0.25]}], "descriptions": ["Boost fixed Buddy score rates by 25% before rounding."]},
+ "shahra": {"name": "Shahra", "requires": "challenge", "max_level": 1, "persistent": false, "effects": [{"id": "next_act_balls", "values": [1]}], "descriptions": ["Grant one extra Ball for the next Act only."]},
+ "caliburn": {"name": "Caliburn", "requires": "impact", "max_level": 1, "persistent": true, "effects": [{"id": "first_impact", "values": [150]}], "descriptions": ["+150 on the first Special impact each Act."]},
+ "master_king_koco": {"name": "Master King Koco", "requires": "later_bumper", "max_level": 1, "persistent": true, "effects": [{"id": "act_growth", "values": [0.02], "cap": 0.12}], "descriptions": ["Each clear adds 2% to Bumper score, up to 12%."]},
+ "mini_mother_wisp": {"name": "Mini Mother Wisp", "requires": "link", "max_level": 1, "persistent": true, "effects": [{"id": "link_charge", "values": [10]}], "descriptions": ["First Ring Link each Act grants 10 Special charge."]},
+ "dooms_eye": {"name": "Doom's Eye", "requires": "challenge", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["*"], "values": [0.10, 0.20]}, {"id": "starting_balls", "values": [-1, -1]}], "descriptions": ["+10% all score. Start each Act with one fewer Ball.", "+20% all score. Still only one fewer Ball per Act."]},
+ "orbot": {"name": "Orbot", "requires": "spinner_tick", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["spinner_tick"], "values": [0.25, 0.50]}], "descriptions": ["+25% on each spinner half-turn.", "+50% on each spinner half-turn."]},
+ "cubot": {"name": "Cubot", "requires": "four_switches", "max_level": 1, "persistent": true, "effects": [{"id": "distinct_switches", "every": 4, "values": [80]}], "descriptions": ["+80 every four distinct floor or wall switches per Act."]},
+ "orca": {"name": "Orca", "requires": "last_ball_bumper", "max_level": 1, "persistent": true, "effects": [{"id": "last_ball_bumper", "values": [0.25]}], "descriptions": ["On your last Ball, +25% per new Bumper in a combo."]},
+ "chao": {"name": "Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["*"], "values": [0.03, 0.06]}], "descriptions": ["+3% all score.", "+6% all score."]},
+ "cheese": {"name": "Cheese", "requires": "ring_rack", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["ring_rack"], "values": [0.20, 0.40]}], "descriptions": ["+20% on completed Bonus Racks.", "+40% on completed Bonus Racks."]},
+ "hero_chao": {"name": "Hero Chao", "requires": "later_challenge", "max_level": 1, "persistent": true, "effects": [{"id": "clean_act", "values": [1]}], "descriptions": ["Clear an Act without losing a Ball for +1 Ball next Act, once per run."]},
+ "yellow_wisp": {"name": "Yellow Wisp", "requires": "loop", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["loop"], "values": [0.25, 0.50]}], "descriptions": ["+25% on completed Loops.", "+50% on completed Loops."]},
+ "pink_wisp": {"name": "Pink Wisp", "requires": "rail", "max_level": 1, "persistent": true, "effects": [{"id": "rail_time", "values": [1.0]}], "descriptions": ["First rail finish each Act adds 1 second to an active combo."]},
+ "blue_wisp": {"name": "Blue Wisp", "requires": "drop_bank", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["switch_bank"], "source": "drop_bank", "values": [0.25, 0.50]}], "descriptions": ["+25% on completed Drop Target Banks.", "+50% on completed Drop Target Banks."]},
+ "orange_wisp": {"name": "Orange Wisp", "requires": "spring", "max_level": 1, "persistent": true, "effects": [{"id": "spring_charge", "values": [12]}], "descriptions": ["First Spring each Act grants 12 Special charge."]},
+ "jade_wisp": {"name": "Jade Wisp", "requires": "challenge", "max_level": 1, "persistent": true, "effects": [{"id": "refund"}], "descriptions": ["Refund the first Ball lost before reaching the Act target, once per run."]},
+ "flicky": {"name": "Flicky", "requires": "ring", "max_level": 2, "persistent": true, "effects": [{"id": "physical_ring_cadence", "every": 5, "values": [1, 2]}], "descriptions": ["Every 5 physical Rings grant 1 virtual Ring.", "Every 5 physical Rings grant 2 virtual Rings."]},
+ "clucky": {"name": "Clucky", "requires": "three_bumpers", "max_level": 1, "persistent": true, "effects": [{"id": "distinct_bumpers", "every": 3, "values": [50]}], "descriptions": ["+50 every three distinct Bumpers per Act."]},
+ "pecky": {"name": "Pecky", "requires": "spinner_goal", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["spinner_goal"], "values": [0.20, 0.40]}], "descriptions": ["+20% on completed Spinner Goals.", "+40% on completed Spinner Goals."]},
+ "picky": {"name": "Picky", "requires": "three_racks", "max_level": 1, "persistent": true, "effects": [{"id": "rack_growth", "every": 3, "values": [0.02]}], "descriptions": ["Clear 3 distinct Bonus Racks to earn +2% all score for the rest of the run."]},
+ "ricky": {"name": "Ricky", "requires": "link", "max_level": 1, "persistent": true, "effects": [{"id": "first_link", "values": [90]}], "descriptions": ["+90 on the first Ring Link each Act."]},
+ "koco": {"name": "Koco", "requires": "lane_set", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["lane_set"], "values": [0.25, 0.50]}], "descriptions": ["+25% on completed Lane Sets.", "+50% on completed Lane Sets."]},
+ "hero_koco": {"name": "Hero Koco", "requires": "ring", "max_level": 1, "persistent": true, "effects": [{"id": "special_growth", "every": 2, "values": [0.05], "cap": 0.20}], "descriptions": ["Every 2 Specials add 5% to physical Ring score, up to 20%."]},
+ "tornado": {"name": "Tornado", "requires": "rail", "max_level": 1, "persistent": true, "effects": [{"id": "rail_builder", "values": [100]}], "descriptions": ["Once per Act, +100 on the next combo builder after a rail finish."]},
+ "tornado_2": {"name": "Tornado 2", "requires": "tier_four", "max_level": 1, "persistent": true, "effects": [{"id": "tier_charge", "values": [15]}], "descriptions": ["First ×4 combo each Act grants 15 Special charge."]},
+ "egg_golem": {"name": "Egg Golem", "requires": "switch_bank", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["switch_bank"], "values": [0.25, 0.50]}], "descriptions": ["+25% on completed Switch Banks, including Drop Target Banks.", "+50% on completed Switch Banks, including Drop Target Banks."]},
+ "mini_ark": {"name": "Mini ARK", "requires": "max_enemy", "max_level": 1, "persistent": true, "effects": [{"id": "first_max_enemy", "values": [300]}], "descriptions": ["+300 for the first enemy defeated at ×4 each Act."]},
+ "egg_carrier": {"name": "Egg Carrier", "requires": "score_chute", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["score_chute"], "values": [0.20, 0.40]}], "descriptions": ["+20% on Score Chute awards.", "+40% on Score Chute awards."]},
+ "death_egg": {"name": "Death Egg", "max_level": 1, "persistent": true, "effects": [{"id": "category", "values": [0.35], "penalty": -0.10}], "descriptions": ["+35% in the chosen category. −10% in the other three."]}
 }
 
 static func definition(id: String) -> Dictionary:
  if not ENTRIES.has(id): return {}
  var item: Dictionary = ENTRIES[id].duplicate(true)
- item.merge({"id": id, "display_name": item.name, "source_game": SOURCE_GAME, "art_path": "res://assets/ui/buddies/sra/" + id + ".png", "source_art_url": "", "prototype_rarity": "unweighted", "consumable": not item.persistent})
- var path := "res://assets/ui/buddies/sra/sources.json"
+ var folder := "res://assets/ui/buddies/sra/"
+ if ResourceLoader.exists("res://assets/ui/buddies/runners/" + id + ".png"):
+  folder = "res://assets/ui/buddies/runners/"
+ var source := ADVENTURE if folder.ends_with("sra/") else RUNNERS
+ item.merge({"id": id, "display_name": item.name, "source_game": source, "art_path": folder + id + ".png", "source_art_url": "", "prototype_rarity": "unweighted", "consumable": not item.persistent})
+ if EMBLEMS.has(id) and source != RUNNERS:
+  item.art_path = "res://assets/ui/runners/star_medallion.png"
+  item.source_game = RUNNERS
+  item.source_art_url = item.art_path
+  item["emblem"] = EMBLEMS[id]
+  return item
+ var path := folder + "sources.json"
  if FileAccess.file_exists(path):
   var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
   if manifest is Dictionary and manifest.has(id): item.source_art_url = manifest[id].get("asset_url", "")

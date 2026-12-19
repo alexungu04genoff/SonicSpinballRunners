@@ -46,6 +46,13 @@ func run() -> void:
  session = Session.new()
  session.settings_path = "user://buddy-budget-regression.cfg"
  var legacy := ConfigFile.new()
+ # This fixture asserts automatic launch and restored collisions at arrival.
+ # A Launch Tube deliberately holds the Ball without collisions until release.
+ var tubes := []
+ for path: String in Session.Run.RunPlan.source_paths():
+  var document: Resource = Session.Run.RunPlan.Document.load_document(path).document
+  if document.gameplay_objects.any(func(item): return item.type == "launch_tube"): tubes.append(path)
+ legacy.set_value("run_setup", "excluded_acts", tubes)
  legacy.set_value("challenge_records", "score", 2468)
  legacy.set_value("records", "score", 9999)
  legacy.save(session.settings_path)
@@ -70,7 +77,7 @@ func run() -> void:
  for draft_seed in 100:
   var probe := Session.Run.Buddies.new()
   probe.run_seed = draft_seed
-  if probe.offers().any(func(offer): return offer.id == "wizard_chao"):
+  if probe.offers(game.draft_targets()).any(func(offer): return offer.id == "wizard_chao"):
    game.buddies.run_seed = draft_seed
    break
  var at: Vector2 = game.active.runtime.goal_ring.center
