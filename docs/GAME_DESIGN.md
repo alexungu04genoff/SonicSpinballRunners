@@ -1,5 +1,9 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Every enemy defeat builds the combo — 2026-12-19
+
+Each defeated enemy counts once, including respawns during the same chain, Target Boost hits and every enemy caught in a Table Smash. At the cap, each defeat adds a hit and refreshes the timer. Normal contact pays at the new tier. Target Boost pays at the pre-hit tier plus 400 and only cashes out on bumpers. Table Smash keeps its fixed base awards. This updates the earlier Homing and once-per-source rules below. [Scoring rules](ACT_SCORING.md)
+
 ## Selectable guest characters — 2026-12-19
 
 Metal Sonic, Emerl, Chaos 0 and Eggman join the playable roster, bringing it to fourteen. Metal Sonic is Speed / Team Eggman; Emerl is Speed / Team Ancients; Chaos 0 is Power / Team Ancients; Eggman is Power / Team Eggman. They reuse the existing Type actions, meter rules and permanent Team passives. Metal Sonic uses his local Runners rig, Emerl and Chaos reuse their Visual Labs, and Eggman keeps his Eggmobile and cosmetic bomb. Menu portraits, combo presentation and protected Ball retries use their own visuals. The Buddy roster remains eleven. Gameplay feel and visual tuning still require human playtesting.

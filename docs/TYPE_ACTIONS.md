@@ -14,7 +14,7 @@ The authoritative ball integrates a bounded approach each physics tick. It follo
 
 Provisional shared tuning: 400 px acquisition range, 520 px/s maximum approach speed, 2,600 px/s² guidance acceleration, 180 px/s contact speed and 240 px/s exit cap. Distance increases the allotted approach time, capped at 1.6 seconds. Excessive incoming speed is braked to the cap at entry; subsequent guidance is acceleration-limited. On a hit, a small outward recoil replaces inward enemy pass-through while preserving bounded tangent/rebound motion. Misses return to ordinary physics with bounded velocity. These are initial feel values, not a guarantee against falling off an edge.
 
-Scoring is the former Homing cash-out for all Speed characters: pre-hit base × visible combo + 400, then end the chain. Base is 100 for a bumper and 200 for an enemy. Ordinary physical bumper recharge remains. Existing `homing_*` presentation hooks and the `homing` score/telemetry key remain as internal compatibility names; they now describe shared Speed, not a Sonic signature.
+Target Boost pays base × pre-hit combo + 400. Defeating an enemy (200 base) builds the combo once. Hitting a bumper (100 base) cashes out the combo and gives ordinary physical bumper recharge. The shared Speed action retains the `homing_*` presentation hooks and `homing` score/telemetry key for compatibility.
 
 ## Fly: Flight
 
@@ -29,13 +29,13 @@ The radius is provisionally 300 px, with a hard 600 px tuning ceiling. Like the 
 | Object | Result |
 |---|---|
 | Ordinary physical Rings | Claim once through RingField; base 15 each |
-| Living enemies | Destroy once through their atomic lifecycle; authored base points (Buzz: 200) |
+| Living enemies | Each defeat builds the combo once and pays authored base points (200 for Buzz) |
 | Round and triangle bumpers | Award base 100 and flash, without inventing a ball contact |
 | Elevated rail Rings | Excluded; require authoritative travel on their own rail |
 | Switches, Wall Switches, Drop Targets | Excluded; no existing safe area activation contract |
 | Gates, diverters, slingshots, springs, rails, Dash Panels, spinners, lanes | Excluded; physical/directional state remains authoritative |
 
-Direct area awards do not build/refresh combos, multiply by the combo tier or recharge Special. Enemy area awards now use the same fixed-base area rule as bumpers/Rings rather than accidentally taking the ordinary contact builder path. Existing Buddy callbacks and legitimate Bonus Rack completion remain: a completed rack still pays its normal fixed reward and may refresh an existing combo. Duplicate descriptors, overlapping Ring claims and immediate remote/contact bumper callbacks cannot duplicate awards.
+Direct area awards pay fixed base points and grant no Special charge. Each defeated enemy contributes one hit, even at the combo cap. Remote bumpers and Rings leave the combo alone. Buddy callbacks still apply, and a completed Bonus Rack pays its fixed reward and may refresh an existing combo. Duplicate descriptors, overlapping Ring claims and immediate remote/contact bumper callbacks cannot duplicate awards.
 
 ## Telemetry and focused checks
 
@@ -48,7 +48,7 @@ All eleven passed locally on Godot 4.7.2; authored gameplay also passed 72 check
 Manual checks for Alex:
 
 1. Replay the same Act as Sonic, then Shadow. Both use identical base movement and Speed · Target Boost; their permanent Team passives differ.
-2. Dash at a barely separated bumper/enemy, a medium target and a near-400 px target. Try moving toward and away, a closing/blocked route and a target beside a drain. Look for bounded approach, one cash-out and readable recoil.
+2. Dash at a barely separated bumper/enemy, a medium target and a near-400 px target. Try moving toward and away, a closing/blocked route and a target beside a drain. Check for one award and readable recoil. Enemies build the combo and bumpers cash it out.
 3. Use Flight during a fall, steer both ways, pause/resume and drain/retry. Check rescue usefulness and smooth return to normal gravity/control.
 4. Smash while stationary near Rings, enemies and bumpers. Check that targets react once on landing, two seconds after pressing Special, and that remote hits grant no meter. Switches, Drop Targets and directional mechanisms must remain unchanged.
 5. For the separate first-Buzz-kill issue, run **Buzz Death Diagnostic.cmd** on the work laptop. Compare legacy, opaque and off; see [measurements and report paths](BUZZ_FIRST_KILL.md).

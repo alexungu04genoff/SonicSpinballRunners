@@ -124,7 +124,7 @@ func run() -> void:
  var enemy: Dictionary = enemies.by_id.enemy
  before = game.score
  check(enemies.destroy("enemy") and game.score - before == 420 and scoring.multiplier == 2, "Enemy destruction builds one visible tier and pays 200x2 plus Team Sonic")
- check(not enemies.destroy("enemy"), "Enemy destruction is atomic")
+ check(not enemies.destroy("enemy") and scoring.builder_hits == 2 and game.score - before == 420, "A second hit on a defeated enemy adds neither combo nor score")
  enemies.tick(5.0)
  var remaining: float = enemy.respawn_remaining
  manager.reset_for_retry()
@@ -152,11 +152,12 @@ func run() -> void:
  enemies.tick(0.01)
  enemies.tick(0.35)
  check(enemy.alive and enemy.position == enemy.anchor and enemy.direction == 1.0 and enemy.pause_remaining == enemies.PATROL_PAUSE_SECONDS, "Safe respawn restores deterministic authored start and hover")
+ check(scoring.builder_hits == 2 and game.score - before == 420, "Respawning alone adds neither hits nor points")
  scoring.remaining = 0.25
  before = game.score
- check(enemies.destroy("enemy") and game.score - before == 420 and scoring.multiplier == 2 and scoring.remaining == 0.25, "Same respawned source scores with Team bonus without rebuilding its still-active chain")
+ check(enemies.destroy("enemy") and game.score - before == 630 and scoring.multiplier == 3 and scoring.builder_hits == 3 and scoring.remaining == 3.0, "Defeating the respawned enemy advances the active chain, refreshes the window and pays 200x3 plus Team Sonic")
 
- # Both finishers consume a pre-hit x4 without an ordinary target award.
+ # Both targets pay the pre-hit tier. Only a bumper ends the combo.
  scoring.chain = 4
  scoring.multiplier = 4
  game.specials.pending_target = body_for("bumper_a")
@@ -167,15 +168,30 @@ func run() -> void:
  check(game.score - before == 840 and scoring.last_award.normal_total == 800 and scoring.chain == 0, "Already-used bumper Homing cashes out 100x4 + 400 plus Team exactly once")
  enemies.tick(15.0)
  enemies.tick(0.35)
- scoring.chain = 4
- scoring.multiplier = 4
+ scoring.award_bumper(body_for("bumper_a"))
+ scoring.award_bumper(body_for("bumper_b"))
+ scoring.remaining = 0.25
  game.specials.pending_target = body_for("enemy")
  game.specials.homing_remaining = 1.0
  game.specials.homing_direction = Vector2.UP
  before = game.score
  var event_count := awards.size()
  enemies.destroy("enemy")
- check(game.score - before == 1260 and scoring.last_award.normal_total == 1200 and scoring.chain == 0 and awards.size() == event_count + 1 and not enemy.alive, "Enemy Homing destroys once and cashes out 200x4 + 400 plus Team through one score event")
+ check(game.score - before == 840 and scoring.last_award.normal_total == 800 and awards.size() == event_count + 1 and not enemy.alive, "Target Boost on an enemy pays pre-hit 200x2 + 400 plus Team through one score event")
+ check(scoring.chain == 3 and scoring.builder_hits == 3 and scoring.remaining == 3.0, "Target Boost advances the active combo exactly once and refreshes the window")
+ for i in 3: scoring.award_ring()
+ check(scoring.chain == 4 and scoring.builder_hits == 4, "A Ring Link can continue the combo after Target Boost")
+ enemies.tick(15.0)
+ enemies.tick(0.35)
+ game.specials.pending_target = body_for("enemy")
+ game.specials.homing_remaining = 1.0
+ game.specials.homing_direction = Vector2.UP
+ before = game.score
+ event_count = awards.size()
+ enemies.destroy("enemy")
+ check(game.score - before == 1260 and scoring.last_award.normal_total == 1200 and awards.size() == event_count + 1 and not enemy.alive, "Boosting into the same enemy after respawn pays 200x4 + 400 plus Team once")
+ check(scoring.chain == 4 and scoring.builder_hits == 5, "A second Boost on the respawned target adds one capped hit")
+ scoring.reset("Virtual-ring lane")
  scoring.award_bumper(body_for("bumper_a"))
  manager.tick(1.5)
  manager.by_id.lanes.properties.reward_type = "rings"
@@ -220,8 +236,10 @@ func run() -> void:
  body_for("bumper_b").set_meta("scoring_owner", owner)
  scoring.award_bumper(body_for("bumper_b"))
  check(game.specials.find_target() == body_for("enemy"), "Fresh clear enemy outranks already-used bumpers")
- scoring.award_mechanic(&"enemy", str(body_for("enemy").get_meta("scoring_source")), 200)
- check(game.specials.find_target() == body_for("enemy"), "Already-used enemy remains preferable to already-used bumpers")
+ enemies.destroy("enemy")
+ enemies.tick(15.0)
+ enemies.tick(0.35)
+ check(game.specials.find_target() == body_for("enemy"), "A respawned enemy still outranks already-used bumpers")
  game.ball.freeze = false
  game.ball.teleport_to(Vector2(950, 50), Vector2.ZERO, false)
  await frames(3)

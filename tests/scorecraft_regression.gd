@@ -68,6 +68,8 @@ func run() -> void:
  combo.reset("Baseline")
  combo.enabled = false
  check(combo.award_bumper(a) == 100 and combo.award_bumper(b) == 100 and combo.award_ring() == 15 and combo.award_bumper(c, 5) == 500 and combo.chain == 0, "Baseline mode uses V1 base awards without combos")
+ check(combo.award_mechanic(&"enemy", "contact", 200) == 200 and combo.award_homing(&"enemy", "boost", 200) == 600 and combo.award_area("enemy", "table_smash", 1, null, "smash", 200) == 200, "With combos disabled, enemy defeats retain normal and Special payouts")
+ check(combo.chain == 0 and combo.builder_hits == 0 and combo.remaining == 0.0, "Enemy defeats respect the combo toggle")
  combo.free()
  a.free()
  b.free()

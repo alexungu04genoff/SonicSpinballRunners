@@ -1818,7 +1818,7 @@ There should be no hidden secret chain level lurking under ×2 waiting to jumpsc
 
 # COMBO BUILDERS
 
-Builders can start or advance combo once per source during one active chain.
+Most Builders start or advance the combo once per source during one active chain. Enemies count once per life.
 
 Current Builders:
 
@@ -1947,12 +1947,9 @@ Base score:
 
 **200**
 
-Enemy destruction:
+Every enemy defeat builds the combo. At ×4 in a run, it adds a hit and refreshes the timer. Below the cap it can arm a Ring Link. Each defeat reaches enemy telemetry once.
 
-- uses visible combo;
-- acts as Builder once per source per chain;
-- supports Ring Link;
-- contributes to enemy telemetry.
+Ordinary contact pays at the new tier. Target Boost uses the pre-hit tier plus 400. Table Smash pays fixed base points for every enemy in the wave. Catch two enemies and you get two combo hits.
 
 Default respawn:
 
@@ -1966,7 +1963,7 @@ Respawn:
 - has a short noninteractive appearance;
 - returns to deterministic authored patrol state.
 
-If the same enemy respawns while the original combo still exists, it may score again but should not grant another free tier if that source already built the chain.
+A respawn on its own adds nothing. Defeat that enemy again and it builds the combo again, even in the same chain.
 
 
 # CHARACTERS
@@ -2005,7 +2002,7 @@ target base × current combo
 + 400
 ```
 
-Then combo ends.
+Hitting a Bumper ends the combo. Defeating an enemy builds it.
 
 Examples:
 

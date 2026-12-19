@@ -51,7 +51,7 @@ total = normal_total + team_bonus + sum(buddy_bonus)
 
 Each contribution uses Godot `roundi` independently: positive halves round up, with no fractional carry. A 300-point bumper with Team Sonic, Hero Chaos Lv.1 and Knuckles Omochao Lv.1 pays `300 + 15 + 6 + 75 = 396`. A 15-point Ring with Chaotix and Hero Chaos pays `15 + 5 + 0 = 20`. Nonpositive normal awards produce no points or receipt.
 
-Target Boost's +400 belongs to the normal award and receives the target category. It still uses the pre-hit combo and ends the chain. Table Smash still pays fixed base awards without building, refreshing or charging Special; Team/Buddy additions apply afterward. Fixed completions never inherit combo multiplication. Virtual Rings never call Scorecraft or charge Special. Buddy draft rules, slots, upgrades, virtual Ring cadence, rescues and one-shot lifecycle stay unchanged. Draft examples include the same Team addition on both sides.
+Target Boost uses the pre-hit combo. Its +400 belongs to the normal award and receives the target category. Bumper hits end the chain. Every enemy defeated by Target Boost or Table Smash builds the combo once. Table Smash pays fixed base awards without charging Special. Team and Buddy additions apply afterward. Fixed completions never inherit combo multiplication. Virtual Rings never call Scorecraft or charge Special. Buddy draft rules, slots, upgrades, virtual Ring cadence, rescues and one-shot lifecycle stay unchanged. Draft examples include the same Team addition on both sides.
 
 ## Charge, combo and resets
 

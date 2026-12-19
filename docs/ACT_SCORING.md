@@ -11,7 +11,7 @@ Amounts below exclude Buddies and use modern defaults. Explicit authored feature
 | Physical Ring | 15 | Multiplied; an available three-Ring Link can build |
 | Fresh Bumper | 100 | Builder, multiplied |
 | Already-used Bumper | 100 | Flat; no advance or refresh |
-| Enemy destruction | 200 | Multiplied; builder once per source per chain |
+| Enemy destruction | 200 | Every defeat builds. Contact pays at the new tier, Target Boost uses the pre-hit tier plus 400, and Table Smash pays base. |
 | Floor / Wall Switch | 25 | Multiplied; extender |
 | Spinner half-turn | 5 | Multiplied; never builds or refreshes |
 | Individual lane | 50 | Multiplied; extender |
@@ -30,7 +30,9 @@ Buddy percentages apply independently to the completed normal award, including a
 
 Challenge retains a ×4 cap and a three-second window. Each timeout drops ×4 to ×3, then ×3 to ×2, then ends the chain; each retained tier gets a new window. Standalone's existing configurable cap/decay profile remains available.
 
-Fresh bumpers, enemy destruction, Switch Bank completion, Spinner Goal completion and Lane Set completion build once per stable source in the current chain. A builder starts an inactive combo at ×1, otherwise advances one visible tier. At the cap an unused builder refreshes the window without storing another tier. Repeat sources still pay their normal award but do not build, refresh, or arm a Link. Source eligibility survives tier decay and clears only when the chain fully ends (including drain, reset, Act activation and successful Homing).
+A builder starts an inactive combo at ×1 or advances an active combo one tier. At the cap it counts as another hit and refreshes the window without storing another tier. Every enemy defeat builds, including each enemy in a single Table Smash and each new life at a previously cleared spawn.
+
+Bumpers, Switch Banks, Spinner Goals and Lane Sets build once per stable source in the current chain. Repeat sources still pay their normal award but do not build, refresh or arm a Link. Their eligibility resets when the chain fully ends, including on drain, reset, Act activation or a successful Target Boost on a bumper.
 
 Switches, individual lanes, Springs, Dash Panels and successfully completed Rails refresh an active window once per source per chain. They cannot start or advance it. Lanes use `<object_id>:lane:<index>` for scoring/support while retaining the authored object ID and `lane` category. Zero-score switches and lanes still support. Virtual-ring lane rewards retain counter-only semantics; the lane crossing itself can support.
 
@@ -51,22 +53,22 @@ A completed Bonus Rack can refresh any active chain, including on subsequent rac
 
 The existing combo meter shows Link progress and brief advance/support feedback. It does not enqueue per-frame notifications.
 
-Physical pickups retain +5 base Special charge and their existing lifecycle. Bumpers retain their existing +2 base charge, including repeated and Homing contacts. Mechanic awards and enemy deaths do not charge Special. Lane/Buddy virtual Rings never score as physical pickups, progress Links/racks, charge Special or recursively trigger Ring Buddies. Existing Knuckles/Shadow remote ring and bumper awards retain their area-ability semantics; their enemy hits use generic enemy scoring.
+Physical pickups retain +5 base Special charge and their existing lifecycle. Bumpers retain their existing +2 base charge, including repeated and Target Boost contacts. Mechanic awards, enemy deaths and remote Table Smash hits do not charge Special. Lane/Buddy virtual Rings never score as physical pickups, progress Links/racks, charge Special or recursively trigger Ring Buddies.
 
-## Enemy lifecycle and Homing
+## Enemy lifecycle and Specials
 
 The generic enemy runtime owns the Buzz Bomber definition's 200-point base. Placement `respawn_delay` defaults to 15 seconds and is exposed in the normal object inspector (0.1–300 seconds). No placement-level score field is introduced.
 
 Destruction marks the enemy dead before signals, awards once, and starts an Act-owned countdown. Soft retry preserves the clock. Inactive owners, serve, loading and protected transfer states pause it. At expiry the enemy resets to its authored anchor, starting direction and normal 0.65-second patrol pause, then waits for safety. The entire patrol region is expanded by 128 px plus Ball/enemy radii; current and previous Ball positions and the intervening sweep must clear. A 0.35-second appearance remains noninteractive. Returning Ball cancels the appearance until clear. Only then does the enemy become targetable and emit one respawn event. No RNG or presentation collision controls the lifecycle.
 
-A respawned enemy still scores at the current multiplier but cannot build again in the same chain. A later chain restores eligibility.
+The respawn itself adds nothing. Defeating the enemy again counts once, even during the same chain. Table Smash pays the fixed base for each enemy regardless of processing order. Remote bumper and Ring hits do not build.
 
-Sonic Homing uses the **pre-hit** tier, including on an already-used target:
+Speed's Target Boost uses the **pre-hit** tier, including on an already-used bumper.
 
 - Bumper: `100 × multiplier + 400` (500 / 600 / 700 / 800).
 - Enemy: `200 × multiplier + 400` (600 / 800 / 1000 / 1200).
 
-The successful hit produces one normal award, applies Buddy bonuses, then ends the combo. Enemy Homing passes through generic destruction exactly once. Acquisition prefers fresh/eligible enemies or bumpers, then used enemies, then used bumpers. Within a class it selects the nearest clear target using the existing full-Ball sweep. No target retains meter. Capacity/cost and all other ability behavior remain unchanged.
+An enemy hit builds the combo through the same destruction event as ordinary contact. A bumper hit ends the combo. Both produce one award with the usual Team and Buddy bonuses. Acquisition prefers living enemies and fresh bumpers over used bumpers. Within a class it selects the nearest clear target using the existing full-Ball sweep. If no target is available, the player keeps the meter.
 
 ## Clean editor defaults and warnings
 

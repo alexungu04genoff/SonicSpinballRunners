@@ -83,7 +83,10 @@ func builder_eligible(kind: StringName, object_id: String) -> bool:
 
 func _build(kind: StringName, object_id: String) -> bool:
  if not builder_eligible(kind, object_id): return false
- _builders_seen[String(kind) + ":" + object_id] = true
+ # EnemyRuntime consumes each life before signaling. A respawn reuses the
+ # placement ID, so only other builders need a once-per-chain restriction.
+ if kind != &"enemy":
+  _builders_seen[String(kind) + ":" + object_id] = true
  _advance(kind, object_id)
  if multiplier < clampi(config.multiplier_cap, 1, 4) and not ring_link_available:
   ring_link_available = true
@@ -109,9 +112,12 @@ func award_bumper(body: Node, special_multiplier: int = 1) -> int:
  return points
 
 func award_homing(kind: StringName, object_id: String, base: int, target_id := 0) -> int:
- # Cash out the pre-hit tier, including on an already-used target. No builder.
- var amount := _award(String(kind), base, multiplier if enabled else 1, 400, false, target_id, object_id, "homing", true)
- reset("Homing finish")
+ # Both targets pay the pre-hit tier. Only a bumper cashes out the combo.
+ var applied := multiplier if enabled else 1
+ var built := kind == &"enemy" and _build(kind, object_id)
+ var amount := _award(String(kind), base, applied, 400, false, target_id, object_id, "homing", true)
+ if built: builder_hit_resolved.emit(builder_hits, amount)
+ if kind == &"bumper": reset("Homing finish")
  return amount
 
 func award_ring(object_id: String = "") -> int:
@@ -157,12 +163,15 @@ func award_rack() -> int:
  return award_mechanic(&"ring_rack", "", RACK_POINTS)
 
 func award_area(kind: String, source: String, scale: int, body: Node = null, object_id: String = "", base_points: int = -1) -> int:
- # Area abilities pay fixed base awards. They neither advance nor refresh a
- # chain, and their bonus never receives the current combo multiplier.
+ # Each defeated enemy builds once. All area payouts stay independent of tier
+ # so simultaneous defeats pay the same amount in any order.
  var base := BUMPER_POINTS if kind == "bumper" else RING_POINTS
  if base_points >= 0: base = base_points
  if is_instance_valid(body): object_id = str(body.get_meta("scoring_source", body.get_instance_id()))
- return _award(kind, base, clampi(scale, 1, 2), 0, false, body.get_instance_id() if is_instance_valid(body) else 0, object_id, source)
+ var built := kind == "enemy" and _build(&"enemy", object_id)
+ var amount := _award(kind, base, clampi(scale, 1, 2), 0, false, body.get_instance_id() if is_instance_valid(body) else 0, object_id, source)
+ if built: builder_hit_resolved.emit(builder_hits, amount)
+ return amount
 
 static func buddy_bonus(kind: String, normal_total: int, modifier: Dictionary) -> int:
  if normal_total <= 0 or (kind not in modifier.kinds and "*" not in modifier.kinds): return 0

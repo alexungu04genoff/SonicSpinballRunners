@@ -123,7 +123,12 @@ func run() -> void:
  print("EDITOR_INPUT | display=", DisplayServer.get_name(), " | route=", "viewport" if viewport_input else "canvas", " | screen=", root.current_screen)
  editor = EditorScene.instantiate()
  root.add_child(editor)
+ # The editor may have reopened a previous Act from workspace preferences.
+ editor.new_document()
  await process_frame
+ # Wait for layout before picking endpoints whose hit area is in screen pixels.
+ await process_frame
+ editor.canvas.fit_view()
  editor.choose_gameplay("buzz_bomber")
  var patrol_anchor := Vector2(200, 300)
  pointer(patrol_anchor, true)
@@ -348,7 +353,7 @@ func run() -> void:
   await physics_frame
   await process_frame
   if not game.authored_runtime.mechanics.enemies.by_id.easy_top.alive: break
- check(not game.authored_runtime.mechanics.enemies.by_id.easy_top.alive and game.score == 630 and game.scorecraft.last_award.normal_total == 600 and game.specials.homing_remaining == 0 and game.scorecraft.chain == 0, "Real Homing destroys once for 200 + 400 plus Team Sonic and clears target/combo")
+ check(not game.authored_runtime.mechanics.enemies.by_id.easy_top.alive and game.score == 630 and game.scorecraft.last_award.normal_total == 600 and game.specials.homing_remaining == 0 and game.scorecraft.chain == 1 and game.scorecraft.ring_link_available, "Real Target Boost defeats one enemy for 200 + 400 plus Team Sonic and starts a combo with Ring Link")
  game.ball.freeze = true
  game.ball.serve_pending = false
  game.ball._teleport_pending = false
@@ -356,10 +361,15 @@ func run() -> void:
  var ability_enemies: RefCounted = game.authored_runtime.mechanics.enemies
  var alive_before: int = ability_enemies.items.filter(func(enemy): return enemy.alive).size()
  var enemy_points_before: int = game.act_score_breakdown.get("enemy", 0)
+ var hits: Array[int] = []
+ game.scorecraft.builder_hit_resolved.connect(func(count: int, _points: int): hits.append(count))
  game.specials._release_area("table_smash", Vector2(300, 780))
  var destroyed: int = alive_before - ability_enemies.items.filter(func(enemy): return enemy.alive).size()
  var team_enemy_score := 210 * destroyed
- check(not ability_enemies.by_id.bottom_target.alive and game.act_score_breakdown.get("enemy", 0) - enemy_points_before == team_enemy_score and game.scorecraft.chain == 0, "Power awards each enemy base plus Team Sonic once, without building a combo")
+ check(destroyed == 2 and not ability_enemies.by_id.bottom_target.alive and game.act_score_breakdown.get("enemy", 0) - enemy_points_before == team_enemy_score, "Table Smash pays fixed base plus Team Sonic once per defeated enemy")
+ check(hits == [1, 2] and game.scorecraft.chain == 2 and game.special_meter == 0, "Two enemies in one Smash produce two combo hits and no Special charge")
+ game.specials._release_area("table_smash", Vector2(300, 780))
+ check(hits == [1, 2] and game.act_score_breakdown.get("enemy", 0) - enemy_points_before == team_enemy_score, "A second Smash over defeated enemies adds neither combo nor enemy points")
  game.free()
  await process_frame
  print("RESULT | Enemy integration | %d checks | %d failures" % [checks, failures])

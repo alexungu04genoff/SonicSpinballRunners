@@ -92,9 +92,10 @@ func _score_passives() -> void:
  check(scoring._award("bumper", 0, 1, 0, false) == 0 and scoring._award("bumper", -10, 1, 0, false) == 0 and received.is_empty(), "Nonpositive awards emit no receipt and manufacture no passive points")
  scoring.award_bonuses = {}
  scoring.team = TEAMS.dark
+ scoring.config.multiplier_cap = 4
  scoring.chain = 4
  scoring.multiplier = 4
- check(scoring.award_homing(&"enemy", "target", 200) == 1380 and scoring.last_award.normal_total == 1200 and scoring.last_award.team_bonus == 180 and scoring.chain == 0, "Dark applies to whole pre-hit cash-out; finisher still resets combo")
+ check(scoring.award_homing(&"enemy", "target", 200) == 1380 and scoring.last_award.normal_total == 1200 and scoring.last_award.team_bonus == 180 and scoring.chain == 4 and scoring.remaining == scoring.combo_window(), "Dark applies to the complete Target Boost award and the enemy refreshes the capped combo")
  scoring.team = TEAMS.ancients
  scoring.chain = 4
  scoring.multiplier = 4
