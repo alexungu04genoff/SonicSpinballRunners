@@ -161,6 +161,26 @@ func _next_hand() -> Array[String]:
  if not next.any(func(id): return id not in previous): next.clear()
  return next
 
+## Roll once for the slot's tier, then uniformly within it. Empty tiers carry
+## no weight. Every draw, including a paid hand or a correction, uses this rule.
+static func _weighted_pick(pool: Array, rng: RandomNumberGenerator) -> String:
+ var tiers := {}
+ var weight := 0
+ for id: String in pool:
+  var rarity := Catalog.gameplay_rarity(id)
+  if not tiers.has(rarity):
+   tiers[rarity] = []
+   weight += int(Catalog.DRAW_WEIGHTS[rarity])
+  tiers[rarity].append(id)
+ var ticket := rng.randi_range(1, weight)
+ for rarity: String in Catalog.DRAW_WEIGHTS:
+  if not tiers.has(rarity): continue
+  ticket -= int(Catalog.DRAW_WEIGHTS[rarity])
+  if ticket <= 0:
+   var choices: Array = tiers[rarity]
+   return choices[rng.randi_range(0, choices.size() - 1)]
+ return ""
+
 func _draw_ids(roll: int, previous: Array) -> Array[String]:
  var valid: Array[String] = []
  var replacements: Array[String] = []
@@ -182,14 +202,15 @@ func _draw_ids(roll: int, previous: Array) -> Array[String]:
  if not held.is_empty() and _draft_targets.has("next_act") and not valid.any(_useful_next) and not replacements.any(_useful_next):
   var helpful := held.filter(_useful_next)
   if not helpful.is_empty():
-   var keep: String = helpful[rng.randi_range(0, helpful.size() - 1)]
+   var keep := _weighted_pick(helpful, rng)
    held.erase(keep)
    if can_acquire(keep): valid.append(keep)
    else: replacements.append(keep)
  var drawn: Array[String] = []
  while drawn.size() < 3 and (not valid.is_empty() or not replacements.is_empty()):
   var pool := replacements if valid.is_empty() or (drawn.size() == 2 and not replacements.is_empty()) else valid
-  var id: String = pool.pop_at(rng.randi_range(0, pool.size() - 1))
+  var id := _weighted_pick(pool, rng)
+  pool.erase(id)
   if Catalog.ALTERNATIVES.has(id): pool.erase(Catalog.ALTERNATIVES[id])
   drawn.append(id)
  if _draft_targets.has("next_act"):
@@ -197,8 +218,9 @@ func _draw_ids(roll: int, previous: Array) -> Array[String]:
   # its own pool so a full roster keeps both its upgrades and a replacement.
   if not _ensure_next_pick(drawn, valid, true, rng):
    _ensure_next_pick(drawn, replacements, false, rng)
- for id: String in held:
-  if drawn.size() == 3: break
+ while drawn.size() < 3 and not held.is_empty():
+  var id := _weighted_pick(held, rng)
+  held.erase(id)
   if Catalog.ALTERNATIVES.get(id, "") not in drawn: drawn.append(id)
  return drawn
 
@@ -220,7 +242,7 @@ func _ensure_next_pick(drawn: Array[String], remaining: Array[String], fits: boo
  var matches := remaining.filter(_useful_next)
  if matches.is_empty(): return false
  var index := slots[rng.randi_range(0, slots.size() - 1)]
- drawn[index] = matches[rng.randi_range(0, matches.size() - 1)]
+ drawn[index] = _weighted_pick(matches, rng)
  return true
 
 func _append_offer(id: String) -> void:

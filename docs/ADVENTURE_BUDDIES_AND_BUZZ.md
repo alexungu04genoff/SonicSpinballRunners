@@ -61,11 +61,41 @@ The [score tests](../tests/buddy_expansion_regression.gd) use identical awards a
 
 Both Ring effects can trigger on the same pickup. The counters advance only while equipped. Twenty distinct sources together pay nine virtual Rings at level one or eighteen at level two. Either way, they bank exactly twenty on clear.
 
+### Gameplay rarity and weighted draws
+
+The [catalog](../scripts/prototype/buddy_catalog.gd) keeps the original Rumble Party tier in `source_rarity`. The Spinball Runners tier in `rarity` drives the draw, card label, frame, tooltip and roster. RC Fighter Jet has a blank source tier and retains its provisional Rare gameplay tier.
+
+Ten Buddies move from Rare to Common for gameplay. Chao provides steady points and Yacker extends magnet range. Flicky, Ricky and Clucky reward the recurring Ring and Bumper encounters. Omochao, Orange Wisp, Pecky, Yellow Wisp and Koco provide accessible routes into Switch, Spring, Spinner, Loop and Lane builds. For example, a level-two Yacker still extends magnet range by 50% when a player can afford to replace it with a Legendary. No effects changed with the tier assignments.
+
+Each slot draws a tier from those present in its eligible pool, then a Buddy uniformly within that tier. Drawing a card removes it and its incompatible counterpart from contention. Empty tiers drop out automatically. With only Common and Epic available, the Common chance becomes 50/66. Upgrades, one-shots, replacements and any correction for the next Act use the same rule within their respective pools. A paid reroll gets fresh candidates and the same weights. Neither spending nor missing a Legendary increases the weight of the next Legendary.
+
+| Gameplay tier | Frame | Buddies | Slot weight | Initial slots | Paid slots |
+|---|---|---:|---:|---:|---:|
+| Common | Mint | 10 | 50% | 50.40% | 49.70% |
+| Rare | Cyan | 10 | 30% | 29.96% | 30.50% |
+| Epic | Violet | 18 | 16% | 15.66% | 15.63% |
+| Legendary | Gold | 6 | 4% | 3.97% | 4.17% |
+
+These are 10,000 seeded first hands and one paid reroll each, or 30,000 slots per column. Both had an empty roster and no table restrictions. A newly dealt Legendary receives a brief gold glow. Freeing a slot preserves the hand without replaying the glow.
+
+#### Run simulation
+
+Run `godot --headless --path . --script res://tests/buddy_rarity_regression.gd -- --simulate` to reproduce both samples. Each course type uses seeds 0 through 999 with two matched spending policies. Both use the same ten tables, Speed in Challenge, three Rings per Link and one of the five measured pickup patterns per seed. Each simulates all clears. The six-Act course uses the finite planner and remaining tables. The twelve-Act sample uses four Zones of scored Endless. The final Act has no draft in either sample.
+
+One player saves all Rings. The other rerolls as often as the bank allows, even if a Legendary is already visible. Both take the first unlocked card, keeping their roster when every offer needs a slot. The averages count **cards shown**, including upgrades, replacements and discarded hands. The last column counts runs with at least one Legendary offer.
+
+| Acts | Spending | Rerolls | Common | Rare | Epic | Legendary | Saw a Legendary |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 6 | Save | 0 | 7.50 | 4.45 | 2.44 | 0.61 | 46.5% |
+| 6 | Spend | 2.95 | 11.91 | 7.06 | 3.86 | 1.00 | 64.9% |
+| 12 | Save | 0 | 15.28 | 9.82 | 6.70 | 1.20 | 65.1% |
+| 12 | Spend | 7.18 | 25.72 | 16.30 | 10.55 | 1.98 | 83.7% |
+
+All 42,126 simulated course hands offered three distinct, compatible cards and an option for the next Act. Of those, 14,853 appeared with all five slots occupied. Late upgrade pools can have fewer available tiers, so the observed percentages change with the roster. A 4% Legendary weight gives nearly half of six-Act savers at least one sighting. Keep it for playtesting. The simulation cannot predict survival, how often a player chooses a replacement or whether they keep the Legendary.
+
 ### Artwork
 
-All 44 portraits come from the supplied **Sonic Rumble Party Buddy Portraits.zip**. The [manifest](../assets/ui/buddies/rumble_party/sources.json) records each original file page, asset URL and SHA-256 checksum. Godot fits the visible part of each local PNG on a light blue mat. The draft uses the shared menu theme over the paused level. The gameplay HUD returns after the player makes a choice. No artwork is fetched at runtime.
-
-Rarity colors and labels follow the [Rumble Party table](https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party). Rare is cyan, Epic is purple and Legendary is gold. RC Fighter Jet retains the project's provisional Rare tier because its table cell was blank. Rarity has no weight in the draw.
+All 44 portraits come from the supplied **Sonic Rumble Party Buddy Portraits.zip**. The [manifest](../assets/ui/buddies/rumble_party/sources.json) records each original file page, asset URL and SHA-256 checksum. The [Rumble Party table](https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party) provides the source rarity metadata. Godot fits each visible portrait on a light blue mat, or pale gold for a Legendary. The draft uses the shared menu theme over the paused level. The gameplay HUD returns after the player makes a choice. No artwork is fetched at runtime.
 
 The original effect IDs stay stable for telemetry. The display names for `hero_chaos` and `dark_chaos` now include “Chao”. RC Fighter Jet (`rc_tornado`), RC Spaceship (`rc_ufo`) and Magician Chao (`wizard_chao`) keep the original Ball, Ring and completion bonuses.
 

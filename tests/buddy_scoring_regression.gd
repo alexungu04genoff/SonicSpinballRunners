@@ -37,7 +37,7 @@ func _initialize() -> void:
  var sources: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Buddies.Catalog.PORTRAITS + "sources.json"))
  var reference: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/buddy_candidates.json"))
  for entry in reference.candidates:
-  check(Buddies.Catalog.RARITIES[entry.id] == entry.rumble_rarity, "Catalog rarity for " + entry.name)
+  check(Buddies.Catalog.definition(entry.id).source_rarity == entry.rumble_rarity, "Preserved Rumble Party rarity for " + entry.name)
  for id: String in Buddies.CATALOG:
   var definition := Buddies.Catalog.definition(id)
   check(definition.source_game == "Sonic Rumble Party" and load(definition.art_path) is Texture2D and definition.source_art_url.begins_with("https://static.wikia.nocookie.net/sonic/"), "Rumble Party artwork and source metadata: " + id)

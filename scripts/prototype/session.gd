@@ -578,7 +578,7 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
  for id: String in owned.levels:
   var entry: Dictionary = Run.Buddies.CATALOG[id]
   var level: int = owned.levels[id]
-  var stats := PackedStringArray([Run.Buddies.Catalog.RARITIES[id]])
+  var stats := PackedStringArray([Run.Buddies.Catalog.gameplay_rarity(id)])
   if entry.persistent: stats.append("Level %d" % level)
   var status := owned.progress(id)
   if not status.is_empty(): stats.append(status)
@@ -610,7 +610,7 @@ func _refresh_draft(change: int) -> void:
  if change == 0:
   for option: OptionButton in overlay_root.find_children("BuddyChoice", "OptionButton", true, false):
    choices[option.get_meta("buddy_id")] = _card_option(option)
- _show_draft(game.results.back(), game.buddies.draft_cards(), choices, change)
+ _show_draft(game.results.back(), game.buddies.draft_cards(), choices, change, change < 0)
  var details := overlay_root.find_child("BuddySlots", true, false) as Button
  details.button_pressed = expanded and details.visible
 
@@ -622,7 +622,7 @@ static func buddy_portrait(offer: Dictionary) -> TextureRect:
 func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> void:
  _show_draft(act_result, offers, {}, game.buddies.act_counters.get("rings_deposited", 0))
 
-func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: Dictionary, change: int) -> void:
+func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: Dictionary, change: int, reveal := true) -> void:
  state = "draft"
  var next: Dictionary = game.pending_act.plan
  var next_theme: String = game.library.themes[next.theme].display_name
@@ -672,7 +672,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   button.name = "Buddy_" + str(offer.id)
   var status := "Upgrade Buddy" if offer.acquired else ("No slot needed" if offer.consumable else "Uses 1 Buddy slot")
   if locked: status = "Use − above to free a slot"
-  button.tooltip_text = "%s · %s" % [offer.name, status]
+  button.tooltip_text = "%s · %s · %s" % [offer.name, offer.rarity, status]
   button.accessibility_name = "%s. %s. %s %s" % [offer.name, offer.rarity, str(offer.description).replace("\n", " "), status]
   var row := VBoxContainer.new()
   row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -684,7 +684,9 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   row.add_theme_constant_override("separation", 6)
   button.add_child(row)
   var portrait := buddy_portrait(offer)
-  row.add_child(BuddyCards.mat(portrait))
+  var mat := BuddyCards.mat(portrait, offer.rarity)
+  row.add_child(mat)
+  if reveal and offer.rarity == "Legendary": BuddyCards.reveal_legendary(mat)
   portraits.append(portrait)
   var copy := VBoxContainer.new()
   copy.alignment = BoxContainer.ALIGNMENT_CENTER

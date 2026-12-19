@@ -2,9 +2,9 @@ extends RefCounted
 ## Portrait source and gameplay tuning are separate. All effects are pinball adaptations.
 const PORTRAITS := "res://assets/ui/buddies/rumble_party/"
 const SOURCE_GAME := "Sonic Rumble Party"
-# RC Fighter Jet retains the project's Rare tier while its roster entry is blank.
-const RARITIES := {
- "hero_chaos": "Legendary", "dark_chaos": "Legendary", "rc_tornado": "Rare",
+# The source table leaves RC Fighter Jet blank. Its gameplay tier is provisional.
+const SOURCE_RARITIES := {
+ "hero_chaos": "Legendary", "dark_chaos": "Legendary", "rc_tornado": "",
  "knuckles_omochao": "Epic", "sonic_omochao": "Epic", "tails_omochao": "Epic",
  "rc_ufo": "Epic", "wizard_chao": "Epic",
  "omochao": "Rare", "orca": "Rare", "chao": "Rare", "cheese": "Rare",
@@ -17,6 +17,12 @@ const RARITIES := {
  "hero_koco": "Epic", "tornado": "Epic", "tornado_2": "Epic", "egg_carrier": "Epic",
  "death_egg": "Epic", "dreamcast": "Legendary", "caliburn": "Legendary",
  "master_king_koco": "Legendary", "mini_ark": "Legendary"
+}
+const DRAW_WEIGHTS := {"Common": 50, "Rare": 30, "Epic": 16, "Legendary": 4}
+const GAMEPLAY_OVERRIDES := {
+ "rc_tornado": "Rare",
+ "chao": "Common", "yacker": "Common", "flicky": "Common", "clucky": "Common", "ricky": "Common",
+ "omochao": "Common", "orange_wisp": "Common", "pecky": "Common", "yellow_wisp": "Common", "koco": "Common",
 }
 const CATEGORIES := {"physical_ring": "Rings", "bumper": "Bumpers", "enemy": "Enemies", "gimmick": "Gimmicks"}
 const ALTERNATIVES := {
@@ -72,6 +78,9 @@ const ENTRIES := {
 
 static var _sources := {}
 
+static func gameplay_rarity(id: String) -> String:
+ return GAMEPLAY_OVERRIDES.get(id, SOURCE_RARITIES[id])
+
 static func definition(id: String) -> Dictionary:
  if not ENTRIES.has(id): return {}
  if _sources.is_empty() and FileAccess.file_exists(PORTRAITS + "sources.json"):
@@ -79,5 +88,5 @@ static func definition(id: String) -> Dictionary:
  var item: Dictionary = ENTRIES[id].duplicate(true)
  item.merge({"id": id, "display_name": item.name, "source_game": SOURCE_GAME,
   "art_path": PORTRAITS + id + ".png", "source_art_url": _sources.get(id, {}).get("asset_url", ""),
-  "rarity": RARITIES[id], "consumable": not item.persistent})
+  "source_rarity": SOURCE_RARITIES[id], "rarity": gameplay_rarity(id), "consumable": not item.persistent})
  return item

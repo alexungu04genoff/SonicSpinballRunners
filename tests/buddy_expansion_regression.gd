@@ -67,7 +67,7 @@ func _drafts() -> void:
  for key in ["switch","challenge","later_bumper","impact","spring","rail","spinner_tick","spinner_goal","last_ball_bumper","three_racks"]:
   check(not limited.get(key, false), "Unavailable on this course: " + key)
  var offered := {}
- for seed_value in 160:
+ for seed_value in 1024:
   var probe := Buddies.new()
   probe.run_seed = seed_value
   var cards := probe.offers(targets)
@@ -83,7 +83,7 @@ func _drafts() -> void:
  check(not build.can_acquire("chao") and not build.can_acquire("dooms_eye") and build.can_acquire("shahra"), "Only equivalent rewards exclude one another")
  # One owned specialist has no targets left. Only the second rate can be previewed or bound.
  var seen := {}
- for seed_value in 160:
+ for seed_value in 512:
   var probe := Buddies.new()
   probe.run_seed = seed_value
   probe.choose("orbot")
