@@ -54,6 +54,12 @@ func pool(b: Stone, at: Vector3, radius: float, seed_value: float) -> void:
   b.face("water",edge[i],edge[j],middle[j],middle[i],Vector3.UP)
   b.triangle("spring_deep",at+Vector3.UP*.043*radius,middle[i],middle[j],Vector3.UP,Vector2(.5,.5),Vector2.ZERO,Vector2.ONE)
 
+func vent_shelf() -> MeshInstance3D:
+ var b := Stone.new(art.finishes)
+ shelf(b,Vector3.ZERO,Vector2(.85,.56),1.2,0.)
+ art.chimneys(b,Vector3.ZERO,1.45)
+ return mesh_node(b,"Sulfur outcrop")
+
 func near_group(kind: int) -> MeshInstance3D:
  var b := Stone.new(art.finishes)
  shelf(b,Vector3.ZERO,Vector2(1.16,1.56),1.2,float(kind))

@@ -17,18 +17,21 @@ The November 2026 Zone Default pass makes Showcase the shared default for settin
 
 The sidecar is authored project data: commit it with the Act. Prototype and portable-editor export filters include these files under `data/`. When manually renaming, copying or using Save As on an Act, copy/rename the sidecar too if that new Act should inherit its compositions. The geometry editor's Save As remains a geometry operation. No theme-specific gameplay Act duplicates are needed. Atmosphere presets remain separate lab data under `user://`; saving scenery does not publish an atmosphere variant.
 
-Green Hill, Chemical Plant, Rooftop Run, Casino Night, Sky Sanctuary and Ice Cap support composition changes. Aquarium Park and Lava Reef retain their accepted fixed compositions. Seed 0 uses authored default choices. Other seeds derive independent per-role RNG streams from the seed and theme. Selecting a saved seed is independent of wall-clock time and never consumes the gameplay RNG. Randomize uses a separate RNG only to choose the next seed.
+Green Hill, Rooftop Run, Casino Night, Ice Cap, Chaos Island, Crazy Gadget and Crisis City support composition changes. Seed 0 uses authored default choices. Other seeds derive independent per-role RNG streams from the seed and theme. Selecting a saved seed is independent of wall-clock time and never consumes the gameplay RNG. Randomize uses a separate RNG only to choose the next seed.
 
 ## Bounded composition
 
-Density adjusts up to five landmark candidates and small optional accents. Packed (2.00) and Showcase (2.50) add candidates in separate longitudinal bands and search the nearest available gap. Extra ruins, ridges, facades and casino clusters use half-size secondary groups; the full transformed footprint is measured after scaling. Settings through 1.50 retain their previous placement policy. It does not multiply every prop. Rotated/scaled group footprints clear the real course contour, remain inside the Act's longitudinal bounds and keep a 30-pixel minimum gap from another group on the same side. Short Acts can reject extra candidates, so higher density need not increase every view's draw count.
+Density settings through Showcase allow up to five landmark candidates and small optional accents. Packed (2.00) and Showcase (2.50) add candidates in separate longitudinal bands and search the nearest available gap. Extra groups use half scale. Placement measures their full footprint after rotation and scaling. The [higher frequency settings](LIGHTING_LAB.md) distribute up to 20 candidates along both sides.
+
+Each group must clear the course contour, stay inside the Act's longitudinal bounds and leave at least 30 pixels between neighbors on the same side. Packed and Showcase try a compact fifth group in Chaos Island and Crazy Gadget only when the usual model fails to fit. Earlier groups keep their positions. Short Acts can still reject the compact model. Check both the Lighting Lab preview and the baked Act because the baker excludes the red gutter.
 
 - Green Hill varies headland sides/widths, one loop choice, up to two palms, flowers/rocks and up to two small islets.
-- Chemical Plant varies nearby tank type, radius, height and short pipe groups.
 - Rooftop Run varies facade/garden combinations and modest group rotation.
 - Casino Night uses existing lantern/reel/pylon landmarks with optional neon palms.
-- Sky Sanctuary varies broken ruin choice, rotation, scale and up to five fragments while retaining cloud gaps.
 - Ice Cap varies ridges, shelves, pines/crystals and one optional arch. Its two aurora ribbons continue to follow the actual contour and do not randomize.
+- Chaos Island can replace the extra geothermal shelf with a smaller outcrop that retains the sulfur vents and seeded rotation.
+- Crazy Gadget can replace the extra service bay with a single warp socket on a short platform. It tries the planned edge first, then the opposite edge.
+- Crisis City places street sections with damaged buildings, taxis and trestles.
 
 The preview reports local group, mesh-instance and mesh-surface counts, shadow casters and lights. Surface counts are estimates, not GPU draw calls. Local scenery stays shadowless and adds no lights. Existing theme batching and offline spatial batching remain in use.
 

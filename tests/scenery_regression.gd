@@ -84,6 +84,8 @@ func run() -> void:
   game.set_theme(theme)
   await frames()
   var p: Node3D = game.presentation
+  if theme in ["chaos_island", "crazy_gadget"]:
+   check_baked_edges(p.theme_definition, document.terrain_bounds())
   var terrain: int = p.terrain_root.get_instance_id()
   var runtime: int = game.playfield.authored_runtime.root.get_instance_id()
   var document_hash: String = game.playfield.document.fingerprint()
@@ -113,7 +115,7 @@ func run() -> void:
      signatures.append(first)
      print("SCENERY_CASE | ", theme, " seed=", seed_value, " groups=", p.scenery_group_count, " hash=", first.substr(0, 12))
     if density == 1.0: normal_groups = p.scenery_group_count
-    if density == 2.5 and seed_value == 183742:
+    if density == 2.5 and (seed_value == 183742 or theme in ["chaos_island", "crazy_gadget"]):
      check(p.scenery_group_count > normal_groups, theme + " Showcase adds groups on the representative Act")
     var maximum := 7 if theme in ["green_hill", "ice_cap"] else 5
     check(p.scenery_group_count <= maximum, theme + " sensible group cap")
@@ -145,6 +147,37 @@ func run() -> void:
  game.free()
  print("SCENERY_REGRESSION | checks=%d failures=%d" % [checks, failures])
  quit(1 if failures else 0)
+
+func check_baked_edges(theme: RefCounted, bounds: Rect2) -> void:
+ # The baker excludes the red gutter. Measure the actual models again on that
+ # shorter span, including the compact socket when only the other side fits.
+ var preview := preload("res://scripts/themes/themed_presentation.gd").new()
+ preview.theme_definition = theme
+ preview.table_bounds = bounds
+ preview.scenery_root = Node3D.new()
+ preview.add_child(preview.scenery_root)
+ for seed_value: int in [0, 183742, 9127]:
+  var normal: Array[AABB] = []
+  for density: float in [1.0, 2.0, 2.5]:
+   preview.rebuild_local_scenery({"seed": seed_value, "density": density})
+   var label := "%s seed=%d density=%.1f" % [theme.theme_id, seed_value, density]
+   var groups := preview.scenery_root
+   if theme.theme_id == "crazy_gadget": groups = groups.get_child(0)
+   var boxes: Array[AABB] = []
+   for group: Node3D in groups.get_children():
+    var box := Layout.group_bounds(group)
+    check(box.size.z > 0 and box.position.z >= 0 and box.end.z <= bounds.size.y * preview.SCALE, label + " fits inside the Act")
+    for other: AABB in boxes:
+     if signf(box.position.x) == signf(other.position.x):
+      var gap := maxf(box.position.z - other.end.z, other.position.z - box.end.z)
+      check(gap / preview.SCALE >= 30.0 - 0.001, label + " retains 30 px between groups")
+    boxes.append(box)
+   check(boxes.size() == preview.scenery_group_count, label + " counts only placed groups")
+   if density == 1.0:
+    normal = boxes
+   else:
+    check(boxes.size() == normal.size() + 1 and boxes.slice(0, normal.size()) == normal, label + " adds one accent without moving the primary groups")
+ preview.free()
 
 func signature(root_node: Node) -> String:
  var data := []

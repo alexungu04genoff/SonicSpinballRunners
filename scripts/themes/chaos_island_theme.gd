@@ -94,10 +94,18 @@ func build_edges(p: Node3D) -> void:
  var stations := [{"side":-1,"at":.15,"kind":0},{"side":1,"at":.36,"kind":1},
   {"side":-1,"at":.62,"kind":2},{"side":1,"at":.85,"kind":3}]
  for plan: Dictionary in layout.plans(stations):
+  var yaw: float = plan.side*layout.varied("yaw/"+str(plan.id),.26,.24)
   var group := landscape.near_group(plan.kind)
-  group.rotation.y = plan.side*layout.varied("yaw/"+str(plan.id),.26,.24)
+  group.rotation.y = yaw
   p.scenery_root.add_child(group)
-  if not layout.place_group(p,group,plan.side,plan.at,27.,-.48): group.free()
+  if layout.place_group(p,group,plan.side,plan.at,27.,-.48): continue
+  group.free()
+  # On short Acts the extra geothermal shelf can lose its pool but keep the vents.
+  if plan.id == layout.primary_count and layout.density > 1.5 and layout.density <= 2.5:
+   var vent := landscape.vent_shelf()
+   vent.rotation.y = yaw
+   p.scenery_root.add_child(vent)
+   if not layout.place_group(p,vent,plan.side,plan.at,27.,-.48): vent.free()
  p.scenery_group_count = layout.occupied.size()
 
 func build_background(p: Node3D) -> void:

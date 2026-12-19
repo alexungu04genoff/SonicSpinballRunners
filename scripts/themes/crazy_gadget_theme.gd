@@ -100,7 +100,18 @@ func build_edges(p: Node3D) -> void:
    for i in 3:
     kit.slab(bay,"green_field",Vector3(side*.50,.18+.12*i,0),Vector3(.065,.057,1.12))
    kit.arrow(bay,Vector3(-side*.23,.26,.23),.53)
-  if not layout.place_group(p,bay,side,plan.at,27.0,-.91): bay.free()
+  if layout.place_group(p,bay,side,plan.at,27.0,-.91): continue
+  bay.free()
+  # Keep a single warp socket when the extra service bay cannot clear its neighbors.
+  if plan.id == layout.primary_count and layout.density > 1.5 and layout.density <= 2.5:
+   # The freestanding socket faces the camera on either edge. Each attempt owns
+   # a fresh model because placement applies the secondary scale in place.
+   for edge: int in [side,-side]:
+    var pod := kit.build_variant("warp_socket")
+    local.add_child(pod)
+    kit.slab(pod,"shell",Vector3(0,-.17,0),Vector3(1.,.34,.70))
+    if layout.place_group(p,pod,edge,plan.at,27.0,-.91): break
+    pod.free()
  p.scenery_group_count = layout.occupied.size()
 
 func build_background(p: Node3D) -> void:
