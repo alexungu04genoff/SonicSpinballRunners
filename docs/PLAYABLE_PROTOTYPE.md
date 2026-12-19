@@ -98,7 +98,7 @@ At the bottom of the drain zone, the ball stops immediately, shrinks away, and g
 
 | Action | Keyboard | Controller |
 | --- | --- | --- |
-| Flippers | Q / E | LB / RB |
+| Left / right flipper | Z / C | LB / RB |
 | Steer | Left / right arrows | Left stick |
 | Launch | X | X |
 | Character special | Space | A |

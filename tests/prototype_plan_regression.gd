@@ -24,9 +24,20 @@ func _initialize() -> void:
  var targets: Array = []
  for i in 6: targets.append(RunPlan.target(i))
  check(targets == [1000, 1500, 2000, 2500, 3000, 3500] and RunPlan.target(20) == 11000, "Targets extend the unchanged progression through Act 21")
+ var player_themes := RunPlan.Configuration.Registry.IDS.duplicate()
+ player_themes.erase("space_colony_ark")
+ check(player_themes == RunPlan.Configuration.Profile.theme_ids(), "The full player pool includes every active theme")
+ configuration.selected_theme_ids = RunPlan.Configuration.Registry.IDS.duplicate()
+ check(not configuration.validation_error().is_empty() and RunPlan.build(documents, 18, configuration).is_empty(), "Archived themes are unavailable in player runs")
+ configuration = RunPlan.Configuration.new(paths.slice(0, 1))
+ configuration.single_act_test = true
+ configuration.zone_count = 1
+ configuration.selected_theme_ids = ["space_colony_ark"]
+ var preview := RunPlan.build(documents.slice(0, 1), 18, configuration)
+ check(preview.size() == 1 and preview[0].theme == "space_colony_ark", "An Act test can still preview Space Colony ARK")
  for count in [1, 2, 7]:
   for pool_size in range(3, paths.size() + 1):
-   for themes: Array in [["ice_cap"], ["green_hill", "casino_night"], RunPlan.Configuration.Registry.IDS.duplicate()]:
+   for themes: Array in [["ice_cap"], ["green_hill", "casino_night"], player_themes]:
     configuration = RunPlan.Configuration.new(paths.slice(0, pool_size))
     configuration.zone_count = count
     configuration.selected_theme_ids = themes

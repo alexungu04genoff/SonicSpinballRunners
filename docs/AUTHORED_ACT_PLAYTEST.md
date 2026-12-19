@@ -8,7 +8,7 @@ The standalone scene below remains a low-level geometry, scale and lifecycle dia
 
 ## Diagnostic launch
 
-On Windows, double-click **Authored Act Playtest.cmd**. Choose **Example** for the curve showcase, **Compare** for a simple scale-reference Act, or **Load Act** for a saved `.tres` file. Loading leaves the ball waiting at its authored Spawn; press **Enter** or **Serve** to release it into normal gravity.
+On Windows, double-click **Authored Act Playtest.cmd**. Choose **Example** for the curve showcase, **Compare** for a simple scale-reference Act, or **Load Act** for a saved `.tres` file. Loading leaves the ball waiting at its authored Spawn; press **X** or click **Serve** to release it into normal gravity.
 
 In Godot, open `scenes/authored_act_playtest.tscn` and press **F6**. F5 continues to launch the project's usual main scene.
 
@@ -31,12 +31,12 @@ Use the [Act Geometry Editor](ACT_GEOMETRY_EDITOR.md) to create or change the fi
 
 | Action | Keyboard | Gamepad |
 | --- | --- | --- |
-| Release the waiting ball | Enter | X |
-| Left flipper | Q | LB |
-| Right flipper | E | RB |
+| Release the waiting ball | X | X |
+| Left flipper | Z | LB |
+| Right flipper | C | RB |
 | Horizontal steering | Left / Right | Left stick |
 | Reset to Spawn and wait | R | Back / View |
-| Pause / resume | Escape | Menu / Start |
+| Pause / resume | Enter or Escape | Menu / Start |
 | Green Hill / underlying 2D debug view | F2 | Toolbar |
 | Construction grid and lifecycle guides in Green Hill | F3 | Toolbar |
 
@@ -94,7 +94,7 @@ Its 14 terrain placements include mirrored open L walls, rotated straight roof r
 | Entry / Exit | Start cell 5, width 2 |
 | Drain threshold | Ball-center Y≥1300 |
 
-Press Enter, then time Q as the ball approaches the left paddle. Use arrows to steer and Q/E to recover falling shots. The sample is a repeatable geometry and interaction showcase, not a completed Zone or a scored objective.
+Press X, then time Z as the ball approaches the left paddle. Use the arrow keys to steer and Z or C to recover falling shots. The sample is a repeatable geometry and interaction showcase, not a completed Zone or a scored objective.
 
 ## Loading baseline and verification
 

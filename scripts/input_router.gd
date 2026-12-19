@@ -17,35 +17,35 @@ var virtual_steering: float = 0.0
 var virtual_left: bool = false
 var virtual_right: bool = false
 var virtual_launch: bool = false
-var launch_hold_action: StringName = &"launch"
 
 func launch_held() -> bool:
- return virtual_launch if virtual_enabled else Input.is_action_pressed(launch_hold_action)
+ return virtual_launch if virtual_enabled else Input.is_action_pressed("launch")
 
 func _ready() -> void:
  process_mode = Node.PROCESS_MODE_ALWAYS
- _key_action("left_flipper", KEY_Q, JOY_BUTTON_LEFT_SHOULDER)
- _key_action("right_flipper", KEY_E, JOY_BUTTON_RIGHT_SHOULDER)
- _key_action("steer_left", KEY_LEFT)
- _key_action("steer_right", KEY_RIGHT)
- _key_action("special", KEY_SPACE, JOY_BUTTON_A)
- _key_action("pause", KEY_ESCAPE, JOY_BUTTON_START)
- _key_action("launch", KEY_ENTER, JOY_BUTTON_X)
- _key_action("reset_ball", KEY_R, JOY_BUTTON_BACK)
- _key_action("toggle_debug", KEY_F1)
+ _key_action("left_flipper", [KEY_Z], JOY_BUTTON_LEFT_SHOULDER)
+ _key_action("right_flipper", [KEY_C], JOY_BUTTON_RIGHT_SHOULDER)
+ _key_action("steer_left", [KEY_LEFT])
+ _key_action("steer_right", [KEY_RIGHT])
+ _key_action("special", [KEY_SPACE], JOY_BUTTON_A)
+ _key_action("pause", [KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE], JOY_BUTTON_START)
+ _key_action("launch", [KEY_X], JOY_BUTTON_X)
+ _key_action("reset_ball", [KEY_R], JOY_BUTTON_BACK)
+ _key_action("toggle_debug", [KEY_F1])
  for direction: int in [-1, 1]:
   var event := InputEventJoypadMotion.new()
   event.axis = JOY_AXIS_LEFT_X
   event.axis_value = float(direction)
   InputMap.action_add_event("steer_left" if direction < 0 else "steer_right", event)
 
-func _key_action(action: String, key: Key, button: int = -1) -> void:
+func _key_action(action: String, keys: Array[Key], button: int = -1) -> void:
  if InputMap.has_action(action):
   return
  InputMap.add_action(action, 0.18)
- var event := InputEventKey.new()
- event.physical_keycode = key
- InputMap.action_add_event(action, event)
+ for key: Key in keys:
+  var event := InputEventKey.new()
+  event.physical_keycode = key
+  InputMap.action_add_event(action, event)
  if button >= 0:
   var joy := InputEventJoypadButton.new()
   joy.button_index = button as JoyButton

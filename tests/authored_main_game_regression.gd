@@ -355,7 +355,7 @@ func check_main_controls() -> void:
 	await click(game.load_act_button)
 	check(game.act_picker.visible and paused and game.controls.input_blocked, "Main HUD Load Act button opens the picker and suspends the existing game")
 	var snapshot: String = game.authored_document.fingerprint()
-	await key(KEY_ENTER)
+	await key(KEY_X)
 	check(game.ball.serve_pending, "The source picker blocks gameplay serve input")
 	game.act_picker.hide()
 	game.act_picker.canceled.emit()

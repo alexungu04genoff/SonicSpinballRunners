@@ -6,7 +6,7 @@ Implemented 2026-10-25 in the existing Act Editor and main game. Gates, cannons 
 
 ## Try the sandbox
 
-Open `data/acts/pinball_mechanics_sandbox.tres` in the Act Editor. In **Play Green Hill**, use **Load Act…** to choose the same file. Save edits, then **Reload Act** or F5 in the game. Enter releases the ball, Q/E operate the flippers, arrow keys steer, R resets and Escape pauses. O switches follow/overview. All themes use identical physics.
+Open `data/acts/pinball_mechanics_sandbox.tres` in the Act Editor. In **Play Green Hill**, use **Load Act…** to choose the same file. Save edits, then **Reload Act** or F5 in the game. X releases the ball, Z and C operate the flippers, the arrow keys steer, R resets, and Enter pauses. O switches follow/overview. All themes use identical physics.
 
 The sandbox has a spinner, an attracting field, a raised curved route over a lower ring lane and its collision rails, and a return onto the table. It deliberately uses primitive scenery. Shot timing and attraction strength remain playtest tuning.
 

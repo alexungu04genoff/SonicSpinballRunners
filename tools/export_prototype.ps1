@@ -42,7 +42,7 @@ if ($StartFullscreen) {
     $project = $project.Replace('[display]', "[display]`n`nwindow/size/mode=3")
 }
 if ($PlayerRun) {
-    # Stage only the ten selected tables. The package check below validates every
+    # Stage only the selected tables. The package check below validates every
     # source, theme, collision receipt and material manifest in the finished PCK.
     $plan = Get-Content -LiteralPath (Join-Path $build 'scripts\endless\endless_plan.gd') -Raw
     $rotation = [regex]::Match($plan, '(?s)const ROTATION_PATHS := \[(.*?)\]').Groups[1].Value

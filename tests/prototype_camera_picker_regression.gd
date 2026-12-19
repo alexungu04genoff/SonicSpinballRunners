@@ -26,7 +26,7 @@ func run() -> void:
   return
  check(session.game.presentation.camera_preset == TablePresentation.CameraPreset.DRAMATIC_PINBALL, "A new editor preview starts with its own default")
  var key := InputEventKey.new()
- key.keycode = KEY_C
+ key.keycode = KEY_V
  key.pressed = true
  root.push_input(key, true)
  var pause_button: Button = session.game.hud.get_node("Pause")
@@ -67,7 +67,7 @@ func run() -> void:
  session.game.toggle_pause()
  await process_frame
  root.push_input(key, true)
- check(session.game.presentation.camera_preset == TablePresentation.CameraPreset.DRAMATIC_PINBALL, "C continues from the menu selection")
+ check(session.game.presentation.camera_preset == TablePresentation.CameraPreset.DRAMATIC_PINBALL, "V continues from the menu selection")
  root.push_input(key, true)
  check(session._read_play_camera() == TablePresentation.CameraPreset.WIDE_PINBALL, "The live shortcut saves its selection")
  await session._close_run("finished")

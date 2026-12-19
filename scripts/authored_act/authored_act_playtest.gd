@@ -145,7 +145,7 @@ func _build_ui() -> void:
  status_label.custom_minimum_size.y = 24
  column.add_child(status_label)
  var help := Label.new()
- help.text = "Q / E: flippers   ← / →: steer   Enter / gamepad X: serve   R: reset   Esc: pause   F2: view   F3: guides\nShared editor/runtime proportions · Exact saved positions · Authoritative 2D physics · Green Hill presentation"
+ help.text = "Z / C: flippers   ← / →: steer   X / gamepad X: serve   R: reset   Enter: pause   F2: view   F3: guides\nShared editor/runtime proportions · Exact saved positions · Authoritative 2D physics · Green Hill presentation"
  help.add_theme_font_size_override("font_size", 13)
  help.add_theme_color_override("font_color", Color("a5bbcb"))
  column.add_child(help)
@@ -368,7 +368,7 @@ func launch_ball() -> void:
   return
  ball.launch()
  _auto_launch = -1.0
- _set_status("Playing this authored Act. Q/E flip; arrow keys steer.")
+ _set_status("Playing this authored Act. Z and C flip. Left and Right steer.")
 
 func reset_ball(relaunch: bool = false) -> void:
  if not is_instance_valid(ball):

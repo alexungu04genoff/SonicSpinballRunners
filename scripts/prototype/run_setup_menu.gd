@@ -4,7 +4,6 @@ signal changed
 signal validation_frame
 signal validation_draw
 const Plan = preload("res://scripts/prototype/run_plan.gd")
-const Art = preload("res://scripts/prototype/menu_style.gd")
 const Registry = preload("res://scripts/themes/theme_registry.gd")
 const Bake = preload("res://scripts/endless/geometry_bake.gd")
 var configuration: RefCounted
@@ -14,12 +13,12 @@ var reason: Label
 var validation_progress: ProgressBar
 var recheck_button: Button
 var zones: ZonePicker
-var theme_checks := {}
-var act_checks := {}
-var atmosphere_choices := {}
+var advanced := preload("res://scripts/prototype/run_settings.gd").new()
+var theme_checks := advanced.theme_checks
+var act_checks := advanced.act_checks
 var run_length: Label
 var footer: HBoxContainer
-var advanced: VBoxContainer
+var customize: Button
 var bake_errors := {}
 var theme_fingerprints := {}
 var theme_validity := {}
@@ -88,79 +87,11 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
   configuration.endless = count == 0
   if count > 0: configuration.zone_count = count
   _changed())
- var extras_start := get_child_count()
- _label("Themes and atmospheres")
- _selection_actions(theme_checks)
- var themes := GridContainer.new()
- themes.columns = 2
- add_child(themes)
- for id: String in Plan.Configuration.Profile.theme_ids():
-  var check := CheckBox.new()
-  check.text = Registry.NAMES[Registry.IDS.find(id)]
-  check.tooltip_text = preload("res://scripts/themes/theme_roster.gd").GAMES[Registry.IDS.find(id)]
-  check.button_pressed = id in configuration.selected_theme_ids
-  theme_checks[id] = check
-  themes.add_child(check)
-  check.toggled.connect(func(_selected: bool): _changed())
-  var choice := OptionButton.new()
-  choice.fit_to_longest_item = false
-  # A full list can cover the opener and select a row on the same mouse release.
-  choice.get_popup().max_size = Vector2i(Art.SETUP_WIDTH, 320)
-  choice.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
-  choice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-  choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-  choice.add_item("Random atmosphere")
-  choice.set_item_metadata(0, "")
-  for record: Dictionary in preload("res://scripts/atmosphere/variants.gd").new().choices(id):
-   choice.add_item(Art.atmosphere_label(record.name))
-   choice.set_item_metadata(choice.item_count - 1, record.id)
-   if configuration.atmosphere_overrides.get(id, "") == record.id: choice.select(choice.item_count - 1)
-  choice.tooltip_text = "Random uses saved variant weights. A named atmosphere stays fixed for this theme."
-  atmosphere_choices[id] = choice
-  themes.add_child(choice)
-  choice.item_selected.connect(func(index: int):
-   var variant_id: String = choice.get_item_metadata(index)
-   if variant_id.is_empty(): configuration.atmosphere_overrides.erase(id)
-   else: configuration.atmosphere_overrides[id] = variant_id
-   _changed())
- _label("Levels · choose at least 3")
- _selection_actions(act_checks)
- var scroll := ScrollContainer.new()
- scroll.custom_minimum_size.y = 170
- scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
- scroll.follow_focus = true
- add_child(scroll)
- var acts := VBoxContainer.new()
- acts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- scroll.add_child(acts)
- for path: String in paths:
-  var check := CheckBox.new()
-  check.text = path.get_file().get_basename()
-  if not Plan.Configuration.Profile.player_run(): check.tooltip_text = path
-  check.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-  check.button_pressed = path in configuration.selected_act_paths
-  act_checks[path] = check
-  acts.add_child(check)
-  check.toggled.connect(func(_selected: bool): _changed())
- var reset := Button.new()
- reset.text = "Reset run setup"
- reset.theme_type_variation = &"SetupChoice"
- reset.custom_minimum_size.y = 40
- reset.pressed.connect(func():
-  configuration.zone_count = 2
-  configuration.endless = Plan.Configuration.Profile.player_run()
-  zones.value = 0 if configuration.endless else configuration.zone_count
-  for id: String in theme_checks: theme_checks[id].set_pressed_no_signal(configuration.endless or id in Plan.Configuration.Profile.default_themes())
-  configuration.atmosphere_overrides.clear()
-  for choice: OptionButton in atmosphere_choices.values(): choice.select(0)
-  for path: String in act_checks: act_checks[path].set_pressed_no_signal(true)
-  _changed())
- add_child(reset)
- advanced = VBoxContainer.new()
- advanced.add_theme_constant_override("separation", 8)
- for child: Node in get_children().slice(extras_start):
-  remove_child(child)
-  advanced.add_child(child)
+ advanced.configure(configuration, paths)
+ advanced.selection_changed.connect(_changed)
+ advanced.variants_changed.connect(changed.emit)
+ advanced.reset_requested.connect(_reset)
+ add_child(advanced)
  reason = _label("")
  reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -183,17 +114,16 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  add_child(recheck_button)
  footer = HBoxContainer.new()
  add_child(footer)
- var customize := Button.new()
- customize.text = "Customize"
+ customize = Button.new()
+ customize.text = "Settings"
  customize.theme_type_variation = &"SetupSecondary"
  customize.custom_minimum_size.y = 42
  customize.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  customize.pressed.connect(func():
-  advanced.visible = not advanced.visible
-  customize.text = "Done" if advanced.visible else "Customize")
+  advanced.show()
+  for tab: Button in advanced.tabs.get_children():
+   if tab.button_pressed: tab.grab_focus())
  footer.add_child(customize)
- add_child(advanced)
- advanced.hide()
  _changed()
 
 func _label(text: String) -> Label:
@@ -202,29 +132,25 @@ func _label(text: String) -> Label:
  add_child(label)
  return label
 
-func _selection_actions(checks: Dictionary) -> void:
- var row := HBoxContainer.new()
- row.add_theme_constant_override("separation", 10)
- add_child(row)
- for selected: bool in [true, false]:
-  var button := Button.new()
-  button.text = "Select all" if selected else "Select none"
-  button.theme_type_variation = &"SetupChoice"
-  button.custom_minimum_size = Vector2(114, 36)
-  button.pressed.connect(func():
-   for check: CheckBox in checks.values(): check.set_pressed_no_signal(selected)
-   _changed())
-  row.add_child(button)
+func _reset() -> void:
+ configuration.zone_count = 2
+ configuration.endless = Plan.Configuration.Profile.player_run()
+ zones.value = 0 if configuration.endless else configuration.zone_count
+ for id: String in theme_checks:
+  theme_checks[id].set_pressed_no_signal(configuration.endless or id in Plan.Configuration.Profile.default_themes())
+ configuration.atmosphere_overrides.clear()
+ for check: CheckBox in act_checks.values(): check.set_pressed_no_signal(true)
+ _changed()
 
 func _changed() -> void:
  run_length.text = "∞ Acts" if configuration.endless else "%d Acts" % (configuration.zone_count * Plan.ACTS_PER_ZONE)
- for id: String in atmosphere_choices: atmosphere_choices[id].disabled = not theme_checks[id].button_pressed
  configuration.selected_theme_ids = []
  configuration.selected_act_paths = []
  for id: String in Registry.IDS:
   if theme_checks.has(id) and theme_checks[id].button_pressed: configuration.selected_theme_ids.append(id)
  for path: String in paths:
   if act_checks.has(path) and act_checks[path].button_pressed: configuration.selected_act_paths.append(path)
+ advanced.refresh()
  changed.emit()
  generation += 1
  start_button.disabled = true

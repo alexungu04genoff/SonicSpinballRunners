@@ -20,6 +20,33 @@ func run() -> void:
  print("ENDLESS_REGRESSION | checks=%d failures=%d" % [checks, failures])
  quit(1 if failures else 0)
 
+func check_rotation(documents: Array) -> void:
+ # Count tables, not individual devices. A switch bank and its gate form one feature.
+ var features := ["spinner", "score_chute", "slingshot", "lane_barrier", "sonic_loop",
+  "moving_bumper", "elevated_rail", "one_way_gate", "magnetic_field", "drop_target_bank",
+  "spring", "dash_panel"]
+ var counts := {}
+ var pairs := {}
+ var titles := {}
+ for doc: Resource in documents:
+  check(doc.title == "Board %d" % (titles.size() + 1) and doc.resource_path.get_file().get_basename() == doc.title, "Numbered board matches its source and rotation slot")
+  var types: Array = doc.gameplay_objects.map(func(item): return item.type)
+  check("teleporter" not in types, doc.title + " has no teleporters")
+  check(types.count("buzz_bomber") in [2, 3], doc.title + " has two or three enemies")
+  check(not doc.ring_trails.is_empty(), doc.title + " has a ring trail")
+  check(("one_way_gate" in types) == ("switch_target" in types), doc.title + " pairs switches with gates")
+  titles[doc.title] = true
+  var pair := features.filter(func(feature): return feature in types)
+  check(pair.size() == 2, doc.title + " has exactly two featured mechanics")
+  var key := ",".join(pair)
+  check(not pairs.has(key), doc.title + " has a unique pair of mechanics")
+  pairs[key] = true
+  for feature: String in pair:
+   counts[feature] = counts.get(feature, 0) + 1
+ check(documents.size() == 30 and titles.size() == 30, "The rotation contains 30 distinct Acts")
+ for feature: String in features:
+  check(counts.get(feature, 0) == 5, "Five Acts feature " + feature)
+
 func check_pool(paths: Array, rotate: bool) -> void:
  var documents: Array = []
  var fingerprints: Array[String] = []
@@ -31,6 +58,7 @@ func check_pool(paths: Array, rotate: bool) -> void:
    return
   documents.append(loaded.document)
   fingerprints.append(loaded.document.fingerprint())
+ if rotate: check_rotation(documents)
  check(Plan.pool_error(documents).is_empty(), "The whole pool has compatible connectors and checkpoints")
  var a := Plan.new(79, rotate)
  var b := Plan.new(79, rotate)
@@ -50,7 +78,7 @@ func check_pool(paths: Array, rotate: bool) -> void:
    zone_ids[entry.id] = true
    seen_acts[entry.id] = true
    if rotate:
-    check(not act_bag.has(entry.id), "Every rotation visits all ten Acts before repeating")
+    check(not act_bag.has(entry.id), "Every rotation visits all Acts before repeating")
     act_bag[entry.id] = true
     if act_bag.size() == documents.size(): act_bag.clear()
    check(entry.theme == zone_a[0].theme and entry.theme in theme_pool, "Every Act uses the Zone's selected theme")
@@ -104,11 +132,14 @@ func check_pool(paths: Array, rotate: bool) -> void:
    var next: Resource = documents[upper]
    for i in runtimes.size(): runtimes[i].root.position = Vector2(10000, 10000)
    runtimes[lower].root.position = Vector2.ZERO
-   var second := Compiler.compile(next, tuning, controls, ball)
-   second.mechanics.bind_ball_on_ready = false
+   # Reuse the compiled, disabled body unless both ends need the same Act.
+   var second: Dictionary = runtimes[upper]
+   if lower == upper:
+    second = Compiler.compile(next, tuning, controls, ball)
+    second.mechanics.bind_ball_on_ready = false
+    second.root.process_mode = Node.PROCESS_MODE_DISABLED
+    root.add_child(second.root)
    second.root.position = Plan.aligned_offset(previous, Vector2.ZERO, next)
-   second.root.process_mode = Node.PROCESS_MODE_DISABLED
-   root.add_child(second.root)
    await physics_frame
    await physics_frame
    var clear := 0
@@ -121,7 +152,7 @@ func check_pool(paths: Array, rotate: bool) -> void:
     if not PhysicsServer2D.body_test_motion(ball.get_rid(), query): clear += 1
    check(clear > 0, "Connector %d to %d has ball-width clearance" % [lower, upper])
    print("ENDLESS_JOIN | %d to %d | clear probes=%d/9" % [lower, upper, clear])
-   second.root.free()
+   if lower == upper: second.root.free()
  for i in documents.size():
   check(documents[i].fingerprint() == fingerprints[i], "Streaming plan and compilation preserve authored data")
   runtimes[i].root.free()

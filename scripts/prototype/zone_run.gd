@@ -65,17 +65,6 @@ func _ready() -> void:
  scorecraft_config.tiered_decay = true
  super._ready()
  if not last_source_error.is_empty(): return
- # Prototype's existing X launch differs from shared Enter (pause in Session).
- # A separate held action preserves both ordinary input paths and their bindings.
- controls.launch_hold_action = &"prototype_launch_hold"
- if not InputMap.has_action(controls.launch_hold_action):
-  InputMap.add_action(controls.launch_hold_action)
-  var key := InputEventKey.new()
-  key.keycode = KEY_X
-  InputMap.action_add_event(controls.launch_hold_action, key)
-  var button := InputEventJoypadButton.new()
-  button.button_index = JOY_BUTTON_X
-  InputMap.action_add_event(controls.launch_hold_action, button)
  scorecraft.combo_advanced.connect(func(kind: StringName, id: String, tier: int, began: bool): telemetry.combo_advanced(kind, id, tier, began, elapsed))
  scorecraft.combo_advanced.connect(buddies.combo_advanced)
  scorecraft.resolve_buddy_award = _resolve_buddy_award
@@ -145,7 +134,7 @@ func _next_planned_zone(documents: Array) -> Array[Dictionary]:
  if config.endless:
   # Stream one more Zone on demand. The same run owns score, Balls and Buddies.
   planner.act_rotation = true
-  var zone: Array[Dictionary] = planner.next_zone(documents, config.selected_theme_ids, config.atmosphere_overrides)
+  var zone: Array[Dictionary] = planner.next_zone(documents, config.selected_theme_ids, config.atmosphere_overrides, true)
   run_plan.append_array(zone)
   return zone
  if _planned: return []

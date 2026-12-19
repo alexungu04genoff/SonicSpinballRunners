@@ -39,11 +39,11 @@ func run() -> void:
  check(session.run_configuration.snapshot().selected_themes == Session.Run.RunPlan.Configuration._unique(THEMES) and session.selected_character == "sonic" and not session.practice_mode, "Fresh package defaults to all allowed themes, Sonic and Challenge")
  var setup: VBoxContainer = session.setup_menu
  check(session.available_act_paths.size() == 8 and "res://data/acts/Authored/Clover Scoop.tres" in setup.act_checks and setup.act_checks.values().all(func(checkbox): return checkbox.button_pressed), "All eight Acts, including Clover Scoop, start enabled")
- check(session.run_configuration.atmosphere_overrides.is_empty() and not setup.advanced.visible, "Random atmospheres and a collapsed Customize panel are the defaults")
+ check(session.run_configuration.atmosphere_overrides.is_empty() and not setup.advanced.visible, "Random atmospheres and closed settings are the defaults")
  var menu_deadline := Time.get_ticks_msec() + 180000
  while setup.checking and Time.get_ticks_msec() < menu_deadline: await process_frame
  await capture("startup")
- check(setup.theme_checks.size() == 6 and setup.atmosphere_choices.size() == 6, "Theme and variant selectors use the packaged catalogue")
+ check(setup.theme_checks.keys() == THEMES and setup.advanced.theme_buttons.size() == THEMES.size() and setup.advanced.theme_buttons.has_all(THEMES), "Theme and variant selectors use the packaged catalogue")
  var roster := session.overlay_root.find_child("RunnerRoster", true, false)
  check(roster != null and roster.get_child_count() == 2 and roster.has_node("sonic") and roster.has_node("tails"), "Character menu offers exactly Sonic and Tails")
  if roster and roster.has_node(character):
@@ -55,12 +55,9 @@ func run() -> void:
  for id: String in setup.theme_checks: setup.theme_checks[id].set_pressed_no_signal(id == theme)
  var sources := ["GateDash.tres", "DropTarget-SW-SP-DT.tres", "First Try Smooth Decor.tres"]
  for path: String in setup.act_checks: setup.act_checks[path].set_pressed_no_signal(path.get_file() in sources)
- var variant := "look_cherry_jackpot" if theme == "casino_night" else "default"
- var picker: OptionButton = setup.atmosphere_choices[theme]
- for index in picker.item_count:
-  if picker.get_item_metadata(index) == variant:
-   picker.select(index)
-   picker.item_selected.emit(index)
+ var variant := "CN1" if theme == "casino_night" else "default"
+ setup.advanced.select_theme(theme)
+ setup.advanced.variant_buttons[variant].pressed.emit()
  setup._changed()
  var deadline := Time.get_ticks_msec() + 180000
  while setup.checking and Time.get_ticks_msec() < deadline: await process_frame

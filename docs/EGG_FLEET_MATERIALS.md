@@ -61,7 +61,7 @@ Run from the project directory:
 ./scripts/prototype/launch.ps1 -ActPath 'data/acts/Authored/First Try Smooth Decor.tres' -Theme egg_fleet -Screen 0 -Position '80,80' -RenderingDriver d3d12
 ```
 
-This opens `scenes/prototype_run.tscn`. C/Shift+C cycle cameras; F8 opens the
+This opens `scenes/prototype_run.tscn`. V/Shift+V cycle cameras; F8 opens the
 existing inspection controls; X serves. Egg Fleet is selectable but excluded
 from the five canonical default pools. Disk bakes and promotion remain pending.
 

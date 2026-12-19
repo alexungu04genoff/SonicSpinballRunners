@@ -18,7 +18,9 @@ Metal Sonic and Emerl use Speed. Chaos 0 and Eggman use Power. Metal Sonic uses 
 
 The player menu now offers Endless alongside the one-to-seven-Zone courses. It keeps the Prototype rules. Start at 1,000 points and add 500 per Act. Shoot the unlocked Goal Ring to draft or upgrade a Buddy. Each new Zone adds three Acts to the same run. Challenge starts each Act with three Balls before Buddy modifiers and records an Endless best on Ball exhaustion. Practice has unlimited retries. There is no final Zone or score cap in this mode. Targets far beyond Act 21 still need playtesting.
 
-The Windows preview starts in Endless Challenge with the ten new tables and all 17 themes selected. Each shuffle uses every selected Act before repeating, with three different Acts per Zone. Themes also rotate without repeats until each has appeared. Player settings are separate from regular Prototype selections. The [graphics tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) remains available separately.
+The Windows preview starts in Endless Challenge with 30 tables and all 16 player themes selected. Each shuffle uses every selected Act before repeating, with three different Acts per Zone. Themes also rotate without repeats until each has appeared. Player settings are separate from regular Prototype selections. The [graphics tour](ENDLESS_MODE.md#thirty-act-rotation--2026-12-19) retains the full scenery catalogue, including Space Colony ARK.
+
+The [Settings screen](runners-ui/README.md) groups themes by era and lets players choose authored variants separately for each theme. Random uses the saved weights of enabled authored variants. A single selection fixes the variant. Multiple selections each get an equal chance once per Zone. Replaying a seed with the same settings repeats these choices.
 
 The bottom-right HUD identifies the active Act, theme and atmosphere variant. The Windows preview and scored Endless prepare all three Acts of each Zone together. Crossing the unlocked third Goal pauses the Ball and shows the incoming Zone and Act while the graphics load. The Buddy draft opens when the Zone is ready. This keeps first-use graphics work between Zones. The graphics tour retains continuous streaming.
 
@@ -26,13 +28,44 @@ The bottom-right HUD identifies the active Act, theme and atmosphere variant. Th
 
 The remaining course determines specialist eligibility. Whenever possible, the draft includes at least one choice that can help on the upcoming Act. A full roster gets priority for a matching upgrade or one-shot, then a replacement. Practice excludes limited-Ball rewards. Lock-On Cartridge cannot copy bonuses with a Ball cost. See [draft rules and seeded comparisons](ADVENTURE_BUDDIES_AND_BUZZ.md#next-act-draft-checks).
 
-Nine short flippers now catch returns partway up seven tables. Corkscrew Quay and Bell Tower Drop each have two. Latchkey Rise, Ribbon Viaduct, Moonpool Orbit, Switchyard Spiral and Windmill Weave each have one. They use the existing left and right controls. The medium flippers and their open drain remain in place.
+## Thirty-Act rotation — 2026-12-19
+
+The [editable pool](../data/acts/Authored/) has 39 Acts. The player rotation uses Board 1 through Board 30, enough for ten complete Zones before a repeat. These are stable identifiers, independent of the order in a run. Seven layouts return from the original rotation. Boards 3, 7 and 10 replace the three portal tables. Boards 11–30 are new. Keep teleporters out of this rotation.
+
+Each board pairs two featured mechanics with a launcher, two starting bumpers, two or three enemies and short ring trails. The lower flippers stay medium length with space to drain. The short flippers share the normal left and right controls. Mount them on exposed returns and leave the shot above them clear. Gates guard bonus pockets except on Board 4, where two switches open the summit gate. The score target and the switches are independent.
+
+Each pairing is unique. Count each feature once per board, even when it has several devices. A linked switch bank and gate count together.
+
+| Feature | Board numbers |
+| --- | --- |
+| Spinner | 3, 4, 15, 22, 29 |
+| Score chute | 3, 13, 17, 21, 28 |
+| Slingshot | 7, 14, 18, 24, 29 |
+| Lane barrier | 7, 9, 15, 23, 27 |
+| Loop | 2, 10, 14, 19, 25 |
+| Moving bumper | 9, 10, 16, 22, 26 |
+| Elevated rail | 5, 11, 16, 21, 27 |
+| Switch bank and gate | 4, 11, 17, 20, 26 |
+| Magnetic field | 6, 12, 19, 23, 24 |
+| Drop targets | 8, 12, 18, 25, 30 |
+| Spring | 1, 5, 8, 13, 20 |
+| Dash panel | 1, 2, 6, 28, 30 |
+
+Boards 11 and 21 use terrain ramps. Boards 5, 16 and 27 use suspended rails. Spring strengths range from 405 to 626 in this revision. Goal centers sit 108–159 pixels from the top. These are tuning values for this rotation.
+
+Smoothed inside banks feed the flippers. The outer contours widen into shoulders for three or four landmarks. Fit the full landmark footprint on solid ground, clear of the launch cut, and turn long models to follow the bank. Smaller groups can accent the tighter bends. Review the projected height in the game camera as well as the top-down footprint.
+
+The [graphics tour](ENDLESS_MODE.md#thirty-act-rotation--2026-12-19) uses the same rotation. The default streaming test keeps its seven snapshots and five themes.
+
+Single-Act checks in Green Hill use Sonic, three Balls, timed flippers and no Buddies or Specials. Test left and right with taps lasting 8 of every 144 free-play ticks and with steering held. Vary launch charge. Record the time from the score unlock to contact with the Goal separately from time spent earning points. A connected ball-width path is a geometry check. Test the timing of the shot in play.
+
+The numbered rotation cleared all four steering patterns on each board at 1,000 points. Across the 30 boards, the fastest tested tap route on each took less than 12 seconds from unlock to Goal. The fastest held route on each took less than 10 seconds. Each also cleared a separate 11,000-point test with taps. The tests varied launch charge and included retries. Check human timing on the side flippers of Boards 29 and 30 and both downward chutes on Board 3.
 
 ## Authored Act rotation — 2026-12-18
 
-Kitefall Bend and nine more editable Acts bring the [Prototype pool](../data/acts/Authored/) to 19. Each of the nine pairs two featured mechanics with a launch tube, two starting bumpers, varied upper bumpers, medium flippers and an open drain. Three landmarks anchor each layout. Short ring lines guide the main shots, with occasional halos around a bumper. The existing seeded course planner determines the order.
+In the original rotation, Kitefall Bend and nine more editable Acts brought the [Prototype pool](../data/acts/Authored/) to 19. Each of the nine pairs two featured mechanics with a launch tube, two starting bumpers, varied upper bumpers, medium flippers and an open drain. Three landmarks anchor each layout. Short ring lines guide the main shots, with occasional halos around a bumper. The existing seeded course planner determines the order.
 
-The [graphics tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) can also stream these ten Acts with unlimited checkpoint retries. The default graphics test keeps its seven snapshots and five themes.
+These routes were recorded on the original ten tables. The current rotation replaces all three portal tables.
 
 | Act | Main shot | Rings | Enemies | Tested 11,000-point route |
 | --- | --- | ---: | ---: | --- |
@@ -126,7 +159,7 @@ Seven included themes share a Zone-owned motion controller and a disk-backed Pro
 
 ## Moving bumper, score chute and gameplay views — 2026-11-18
 
-The oval bumper travels horizontally between authored endpoints and keeps its orientation. It uses the ordinary physical bumper scoring path. Enter the three-bar chute from above to step through the bars and drop back into play. The starting tune is three fixed 25-point awards over half a second. Prototype and Endless cycle Dramatic, Wide, Real Pinball and Top-down with C or reverse with Shift+C. Wide keeps the default angle and uses 0.75× follow zoom.
+The oval bumper travels horizontally between authored endpoints and keeps its orientation. It uses the ordinary physical bumper scoring path. Enter the three-bar chute from above to step through the bars and drop back into play. The starting tune is three fixed 25-point awards over half a second. Prototype and Endless cycle Dramatic, Wide, Real Pinball and Top-down with V or reverse with Shift+V. Wide keeps the default angle and uses 0.75× follow zoom.
 
 **Confirmed editor workspace and recovery copies — 2026-11-17:** The approved eight-part authoring pass adds a searchable object/group browser with per-item visibility and locks, axis-constrained movement, exact transforms, paste-in-place and repeat/grid duplication, mixed-selection mirroring, selection filters and marquee modes, separate autosaves/named recovery checkpoints, and persistent editor/view preferences. Groups stay whole when a member is hidden or locked. Recovery never overwrites authored Acts and restores an unsaved copy. Actual mirrored geometry changes collision and presentation together; visibility metadata does not affect gameplay. Tests and Godot runs remain deferred at Alex's request. See [Workspace controls and recovery behavior](ACT_GEOMETRY_EDITOR.md#workspace-precision-and-recovery-copies--2026-11-17).
 
@@ -473,9 +506,11 @@ Configurable physics should cover steering acceleration, steering deceleration, 
 
 | Action | Controller | Keyboard fallback |
 | --- | --- | --- |
-| Left / right flipper | LB / RB | Q / E |
+| Left / right flipper | LB / RB | Z / C |
 | Limited lateral steering | Left analog stick | Left / right arrows |
 | Character special when READY | A | Space |
+| Launch | X | X |
+| Pause / resume | Menu / Start | Enter or Escape |
 
 Steering should resemble slight air control in traditional Sonic games. It should not provide full character movement. Responsiveness, acceleration, deceleration, and maximum contribution must be independently configurable.
 

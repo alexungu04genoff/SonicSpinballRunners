@@ -24,7 +24,7 @@ static func setup_left(width: float) -> float:
  return minf(width * 0.74 - panel * 0.5, width - panel - 36.0)
 
 static func atmosphere_label(title: String) -> String:
- return title.trim_suffix(" · Authored")
+ return title.trim_suffix(" · Authored").trim_prefix("Space Colony ARK · ")
 
 static func runner_stage(view: Vector2) -> Rect2:
  var left := setup_left(view.x)
@@ -72,35 +72,29 @@ class LoadingScreen extends ColorRect:
   var extent := TITLE.get_size() * (radius * 1.62 / TITLE.get_width())
   draw_texture_rect(TITLE, Rect2(center - extent * 0.5, extent), false)
 
-class TypeIcon extends Control:
+class TypeIcon extends TextureRect:
+ const ICONS := {
+  "speed": preload("res://assets/ui/runners/types/speed.svg"),
+  "fly": preload("res://assets/ui/runners/types/fly.svg"),
+  "power": preload("res://assets/ui/runners/types/power.svg"),
+ }
+ const COLORS := {"speed": Color("4cafff"), "fly": Color("ffbf30"), "power": Color("ff5966")}
+ const SIDE := 32.0
  var kind := ""
- var tint := CYAN
 
  func _init() -> void:
-  custom_minimum_size = Vector2(24, 24)
+  custom_minimum_size = Vector2.ONE * SIDE
+  expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+  stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+  texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
   size_flags_vertical = Control.SIZE_SHRINK_CENTER
   mouse_filter = Control.MOUSE_FILTER_IGNORE
 
- func show_type(next: String, color := CYAN) -> void:
-  if kind == next and tint == color: return
-  kind = next
-  tint = color
-  queue_redraw()
-
- func _draw() -> void:
-  match kind:
-   "speed":
-    for x in [3, 12]:
-     draw_polyline(PackedVector2Array([Vector2(x, 4), Vector2(x + 7, 12), Vector2(x, 20)]), tint, 4, true)
-   "fly":
-    # The leading edge and three swept feathers form one wing.
-    draw_colored_polygon(PackedVector2Array([Vector2(2, 13), Vector2(4, 10), Vector2(23, 3),
-     Vector2(20, 9), Vector2(9, 12), Vector2(19, 11), Vector2(16, 15),
-     Vector2(8, 16), Vector2(14, 17), Vector2(10, 21), Vector2(5, 21), Vector2(2, 18)]), tint)
-   "power":
-    draw_rect(Rect2(1, 10, 22, 4), tint)
-    for x in [3, 16]:
-     draw_rect(Rect2(x, 5, 5, 14), tint)
+ func show_type(next: String, charged := false) -> void:
+  if kind != next:
+   kind = next
+   texture = ICONS.get(kind)
+  self_modulate = Color.WHITE if charged else COLORS.get(kind, Color.WHITE)
 
 class PauseButton extends Button:
  func _draw() -> void:

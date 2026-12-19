@@ -16,15 +16,23 @@ Alex likes the simple navy, cyan and gold setup. Keep the project logo and runne
 
 The Special bar repeats the runner’s Type icon and action name. The charge percentage changes to READY in gold. The Act name matches the translucent Ring counter. Hide “· Authored” in the player interface while keeping the saved atmosphere IDs. [Current captures](runners-ui/README.md)
 
+Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The player rotation now has 16 themes. Space Colony ARK stays in the tools. Show only authored variants in player runs. Crisis City and the eight previously unmarked themes use all their saved versions. Keep old single-variant preferences readable. More than one selection means an equal chance per selected variant each Zone. Clearing the selection restores the enabled authored entries and their weights.
+
+## Thirty Acts and a clear climb — 2026-12-19
+
+Alex wants room to play for score and a clean shot at the Goal once it opens. The [rotation chart](GAME_DESIGN.md#thirty-act-rotation--2026-12-19) uses Board 1 through Board 30. Each board gets a different pair. Each feature appears five times. We kept seven layouts, replaced the three portal boards and added 20. No teleporters in the player pool. The ten-table run below is a historical result.
+
+Keep the medium pair and drain open. A short flipper tucked under a wall can look good in the editor and still waste the shot. Put the hinge on the shoulder and trace the whole exit. On Board 3 the three bars score on a downward crossing, so leave room to fall through them. Board 28 aims both dashes at open court. Check both steering extremes as well as tiny taps. Long landmarks follow the outside curves and leave the playfield clear.
+
 ## Endless with Buddies — 2026-12-19
 
 The draft now has a [run-local Ring Bank](ADVENTURE_BUDDIES_AND_BUZZ.md#ring-bank-and-paid-rerolls). Clear the Act to deposit each physical Ring location once. Spend 20, 30, 40 and so on for new hands. The next Act resets the price. Respawns still score, and virtual Rings stay out of the bank.
 
-Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.
+Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** opens the player menu with 30 Acts and all active player themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. The graphics tour also uses X to launch. Z and C flip, the arrow keys steer, Space triggers the special, and Enter pauses.
 
 The preview log caught a 4.77-second frame while Casino Night was warming up in the previous Zone. Bro moved the player build and scored Endless to one whole Zone per loading screen. The third Goal parks the Ball while the next three Acts load, then the Buddy draft opens. The bottom-right plate names the current Act and its theme and atmosphere.
 
-**Buddy update.** Alex supplied the Rumble Party portraits for all 44 effects, including the whole [36-name list](BUDDY_CATALOG.md). Chip, Dark Chao and Yacker were already here. The draft checks the remaining tables. For example, the ten-table rotation has no Bonus Racks, so try Cheese or Picky in the larger Prototype pool. Rarity is visual. The new effects and upgrades still need human balance testing. See [the roster notes](ADVENTURE_BUDDIES_AND_BUZZ.md#expanded-roster) for the naming changes and slot rules.
+**Buddy update.** Alex supplied the Rumble Party portraits for all 44 effects, including the whole [36-name list](BUDDY_CATALOG.md). Chip, Dark Chao and Yacker were already here. The draft checks the remaining tables. Specialists such as Cheese and Picky need matching mechanics in the remaining course. Rarity is visual. The new effects and upgrades still need human balance testing. See [the roster notes](ADVENTURE_BUDDIES_AND_BUZZ.md#expanded-roster) for the naming changes and slot rules.
 
 Bro added nine short flippers in the side lanes. On Moonpool Orbit a held left input could park the Ball on a sloping bank. Moving the short flipper up to the lip caught that return. The [route table](GAME_DESIGN.md#authored-act-rotation--2026-12-18) has the new launch charges.
 
@@ -32,7 +40,7 @@ Seed 18 with Sonic and all ten tables gave us a real ten-Act Challenge clear in 
 
 ## Nine more Acts after Kitefall Bend — 2026-12-18
 
-For a quick look with the [camera tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19), seed 18 starts in Stardust Speedway.
+For a quick look with the [camera tour](ENDLESS_MODE.md#thirty-act-rotation--2026-12-19), seed 18 starts in Stardust Speedway.
 
 The [19-Act Prototype pool](GAME_DESIGN.md#authored-act-rotation--2026-12-18) now has enough distinct tables for the first six full Zones. Alex wanted small steering taps and long holds to work on the same layout. Keep the medium flippers and leave the drain open. On Parallax Pier the low portal feeds the spinner from below so it cannot shoot straight back into itself. On Latchkey Rise the gate stays open and players can light the two switches again for points after five seconds.
 
@@ -461,7 +469,7 @@ The final supported baseline passes all 32 suites, up from 29 before qualificati
 
 ## Horizontal bumper and score chute experiment — 2026-11-18
 
-Use Act Geometry Editor → open Side to Side in Experiments → Play. Drag the moving bumper patrol endpoints and tune patrol speed in the inspector. Shoot up through the chute, then drop into its top to score. C cycles the live camera and Shift+C goes back. The November 17 laptop package predates these features.
+Use Act Geometry Editor → open Side to Side in Experiments → Play. Drag the moving bumper patrol endpoints and tune patrol speed in the inspector. Shoot up through the chute, then drop into its top to score. V cycles the live camera and Shift+V goes back. The November 17 laptop package predates these features.
 
 ## Measure grounding before adding shadows — 2026-11-17
 

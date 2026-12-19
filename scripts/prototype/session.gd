@@ -36,6 +36,7 @@ var available_act_paths: Array = []
 var run_configuration: RefCounted
 var setup_menu: VBoxContainer
 var start_button: Button
+var pause_resume_button: Button
 var pause_camera_picker: OptionButton
 var spin_lab: PanelContainer
 var start_spin_lab := false
@@ -337,7 +338,7 @@ func _show_menu() -> void:
   if not run_configuration.atmosphere_preview.is_empty():
    _label(stack, "Lab atmosphere: " + Art.atmosphere_label(run_configuration.atmosphere_preview.get("name", "Preview")), 16)
   var themes := OptionButton.new()
-  for id: String in Run.RunPlan.Configuration.Profile.theme_ids():
+  for id: String in Run.RunPlan.Configuration.Profile.theme_ids(true):
    themes.add_item(Run.RunPlan.Configuration.Registry.NAMES[Run.RunPlan.Configuration.Registry.IDS.find(id)])
    themes.set_item_metadata(themes.item_count - 1, id)
    if id == run_configuration.selected_theme_ids[0]: themes.select(themes.item_count - 1)
@@ -356,23 +357,29 @@ func _show_menu() -> void:
   stack.add_child(setup_menu)
   setup_menu.changed.connect(_save_settings)
   setup_menu.configure(run_configuration, available_act_paths, start_button)
-  setup_menu.advanced.add_child(sound)
+  setup_menu.advanced.reparent(overlay_root, false)
+  setup_menu.advanced.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  setup_menu.advanced.options.add_child(sound)
   footer = setup_menu.footer
   start_button.reparent(setup_menu, false)
   setup_menu.move_child(start_button, footer.get_index())
-  setup_menu.advanced.visibility_changed.connect(_reveal_below.bind(setup_menu.advanced, footer))
+  setup_menu.advanced.visibility_changed.connect(_settings_visibility_changed.bind(setup_menu))
  else:
   stack.add_child(sound)
   footer = HBoxContainer.new()
- var graphics_parent: Node = stack if testing else setup_menu.advanced
+ var graphics_parent: Node = stack if testing else setup_menu.advanced.options
  graphics_parent.add_child(preload("res://scripts/rendering/graphics_profile_picker.gd").new())
  if testing: stack.add_child(footer)
  footer.add_theme_constant_override("separation", 8)
  _add_controls(footer, stack if testing else setup_menu)
- if not testing: setup_menu.move_child(setup_menu.advanced, -1)
  var quit_button := _action(footer, "Quit", _quit)
  quit_button.theme_type_variation = &"SetupSecondary"
  quit_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func _settings_visibility_changed(menu: Control) -> void:
+ if menu != setup_menu or not menu.is_inside_tree() or not overlay_root.is_visible_in_tree(): return
+ panel_scroll.visible = not menu.advanced.visible
+ if panel_scroll.visible: menu.customize.grab_focus()
 
 func _reveal_below(section: Control, opener: Control) -> void:
  if not section.is_visible_in_tree(): return
@@ -386,13 +393,13 @@ func _add_controls(button_row: Container, panel: Container) -> void:
  help.columns = 2
  help.add_theme_constant_override("h_separation", 20)
  for binding in [
-  ["Q / E or LB / RB", "Flippers"],
+  ["Z / C or LB / RB", "Flippers"],
   ["Left / Right or left stick", "Steer"],
-  ["X", "Hold and release at a plunger to launch"],
+  ["X or gamepad X", "Hold and release at a plunger to launch"],
   ["Space or A", "Use a charged Special"],
   ["R or Back", "Retry (costs a Ball in Challenge)"],
   ["Enter / Esc or Menu", "Pause"],
-  ["C / Shift+C", "Next / previous camera"],
+  ["V / Shift+V", "Next / previous camera"],
   ["F11", "Fullscreen"],
  ]:
   _label(help, binding[0], 16, Color("ffdf47"))
@@ -482,7 +489,8 @@ func return_to_menu() -> void:
 func _show_pause() -> void:
  state = "paused"
  var stack := _panel("PAUSED", "%s · %d points" % [game.act_title(game.active), game.score])
- _action(stack, "Resume", func(): game.toggle_pause(), true).theme_type_variation = &"PrimaryButton"
+ pause_resume_button = _action(stack, "Resume", func(): game.toggle_pause(), true)
+ pause_resume_button.theme_type_variation = &"PrimaryButton"
  _add_buddy_roster(stack)
  pause_camera_picker = OptionButton.new()
  pause_camera_picker.custom_minimum_size.y = 42
@@ -942,13 +950,10 @@ func _input(event: InputEvent) -> void:
  if not event is InputEventKey or state not in ["playing", "paused"] or not is_instance_valid(game) or not game.started: return
  if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
   var focus := get_viewport().gui_get_focus_owner()
-  if state == "paused" and focus != null and overlay_root.is_ancestor_of(focus): return
-  # Consume Enter before UI accept or the shared launch binding can also fire.
+  if state == "paused" and focus != null and focus != pause_resume_button and overlay_root.is_ancestor_of(focus): return
+  # Give pause priority over UI accept during gameplay.
   get_viewport().set_input_as_handled()
   if event.pressed and not event.echo: game.toggle_pause()
- elif event.keycode == KEY_X and event.pressed and not event.echo and state == "playing":
-  get_viewport().set_input_as_handled()
-  game.launch_ball()
 
 func _unhandled_key_input(event: InputEvent) -> void:
  if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:

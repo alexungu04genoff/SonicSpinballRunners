@@ -774,7 +774,7 @@ func select_play_camera(preset: int) -> void:
  play_camera_changed.emit(preset)
 
 func _cycle_play_camera(event: InputEvent) -> bool:
- if not event is InputEventKey or not event.pressed or event.echo or event.keycode != KEY_C: return false
+ if not event is InputEventKey or not event.pressed or event.echo or event.keycode != KEY_V: return false
  if event.ctrl_pressed or event.alt_pressed or event.meta_pressed: return false
  if not started or closing or get_tree().paused or not is_instance_valid(presentation.camera): return false
  var direction := -1 if event.shift_pressed else 1
@@ -832,7 +832,7 @@ func _build_hud() -> void:
  tour_button = _button("Camera tour [T]", toggle_tour, buttons)
  _button("Tour jump [N]", jump_tour_boundary, buttons)
  _button("Tour speed", func(): tour_speed = 400.0 if tour_speed == 100.0 else 100.0, buttons)
- _button("Pause [Esc]", toggle_pause, buttons)
+ _button("Pause [Enter]", toggle_pause, buttons)
  _button("Checkpoint [R]", func():
   if started and not touring: reset_ball(false), buttons)
  if retro_filter != null:
@@ -840,8 +840,8 @@ func _build_hud() -> void:
   add_child(retro_controls)
   retro_controls.install(retro_filter, buttons, buttons)
  var hint := Label.new()
- var launch_hint := "Hold Enter to charge" if act_rotation else "Enter: roll in"
- hint.text = launch_hint + " · Q/E: flippers · Arrows: steer · Space: special · C: camera · F3: stats · F4: filters · F11: fullscreen"
+ var launch_hint := "Hold X and release to launch" if act_rotation else "X: roll in"
+ hint.text = launch_hint + " · Z/C: flippers · Arrows: steer · Space: special · V: camera · F3: stats · F4: filters · F11: fullscreen"
  panel.add_child(hint)
  diagnostics = Label.new()
  diagnostics.visible = "--frame-timing" in OS.get_cmdline_user_args()

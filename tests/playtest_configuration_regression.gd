@@ -17,6 +17,8 @@ func check(value: bool, label: String) -> void:
 func _initialize() -> void: run.call_deferred()
 
 func run() -> void:
+ var player_themes := Profile.theme_ids()
+ check("space_colony_ark" not in player_themes and player_themes.size() == 16, "Player runs omit the archived ARK theme")
  var old_themes: Variant = ProjectSettings.get_setting("playtest/themes")
  var old_characters: Variant = ProjectSettings.get_setting("playtest/characters")
  ProjectSettings.set_setting("playtest/themes", THEMES)
@@ -25,7 +27,7 @@ func run() -> void:
  check(Profile.default_themes() == THEMES, "Playtest defaults include every allowed theme")
  var paths := Plan.source_paths()
  var config := Plan.Configuration.new(paths)
- config.atmosphere_overrides = {"casino_night": "look_cherry_jackpot", "green_hill": "look_sunset"}
+ config.atmosphere_overrides = {"casino_night": "CN1", "green_hill": "GH1"}
  config.selected_theme_ids = THEMES.duplicate()
  var settings := ConfigFile.new()
  config.write_preferences(settings, paths)
@@ -52,6 +54,10 @@ func run() -> void:
    if config.atmosphere_overrides.has(entry.theme):
     check(entry.atmosphere.id == config.atmosphere_overrides[entry.theme], "Course uses the player's named atmosphere")
  var registry := Variants.new()
+ for invalid: Dictionary in [{"palette/castle_stone": 0.4}, {"palette/castle_sky_strength": 1.1}, {"palette/flower_petals": Color.WHITE}]:
+  var castle := Variants.baseline()
+  castle.values = invalid
+  check(not Variants.validate("cryptic_castle", [castle]).is_empty(), "Castle palette validation rejects invalid types, ranges and unrelated slots")
  for theme: String in Variants.THEMES:
   var records := registry.read(theme)
   check(registry.error.is_empty(), "Imported atmospheres validate: " + theme)
@@ -64,11 +70,40 @@ func run() -> void:
    for field: Array in Palette.HARDWARE_FIELDS:
     var key: String = "palette/" + field[1]
     check(not preset.values.has(key), "Preset preserves authored hardware colors: " + theme + "/" + choice.name + "/" + key)
-  check(registry.choices(theme).any(func(record): return record.id == "look_sunset"), theme + " offers Sunset in the run picker")
+  check(registry.choices(theme).any(func(record): return record.id == "look_sunset"), theme + " retains the stock Sunset look for the Lab")
+  if theme in player_themes:
+   var allowed := registry.choices(theme, true)
+   var expected := records.filter(func(record: Dictionary): return record.name.ends_with(" · Authored"))
+   check(not allowed.is_empty() and allowed.size() == expected.size() and allowed.all(func(choice): return choice.name.ends_with(" · Authored")), theme + " offers only the marked versions")
+   if theme in ["amber_archive", "chaos_island", "crazy_gadget", "crisis_city", "cryptic_castle", "meridian_garden", "prism_foundry", "stardust_speedway", "tapestry_heights"]:
+    check(allowed.size() == (7 if theme == "crisis_city" else 6), theme + " includes every saved version")
+ for zone in 12:
+  check(registry.choose("emerald_coast", 18, zone, "", true).name.ends_with(" · Authored"), "Weighted rotation cannot pick an unmarked Emerald Coast")
  for name: String in ["GateDash", "DropTarget-SW-SP-DT"]:
   var path: String = Plan.SOURCE_DIRECTORY.path_join(name + ".tres")
   var loaded := Plan.Document.load_document(path)
   check(path in paths and loaded.document != null and loaded.document.validation_errors().is_empty(), "Imported Act remains valid and discoverable: " + name)
+ config.set_variants("green_hill", ["GH1", "default", "GH1"])
+ var pool := ["GH1", "default"]
+ check(config.atmosphere_overrides.green_hill == pool, "A variant pool is sorted and deduplicated")
+ config.selected_theme_ids = ["green_hill"]
+ config.write_preferences(settings, paths)
+ restored.read_preferences(settings, paths)
+ check(restored.fingerprint() == config.fingerprint(), "A mixed pool survives a settings round trip")
+ settings.set_value("run_setup", "atmosphere_overrides", {"green_hill": ["missing", "default", "GH1", "GH4", "look_sunset"]})
+ restored.read_preferences(settings, paths)
+ check(restored.selected_variants("green_hill") == pool, "Removing an obsolete variant preserves the other selections")
+ var finite := Plan.build(documents, 18, config)
+ var stream := Plan.StreamPlan.new(18, true)
+ var seen := {}
+ for zone in config.zone_count:
+  var batch := stream.next_zone(documents, config.selected_theme_ids, config.atmosphere_overrides, true)
+  var chosen: String = batch[0].atmosphere.id
+  seen[chosen] = true
+  check(chosen in pool and batch.all(func(act): return act.atmosphere.id == chosen), "Endless uses one selected variant for the whole Zone")
+  check(finite.slice(zone * 3, zone * 3 + 3).all(func(act): return act.atmosphere.id == chosen), "Finite and Endless runs reproduce the same seeded selection")
+ check(seen.has_all(pool), "The two choices both appear in the seeded rotation")
+ config.selected_theme_ids = THEMES.duplicate()
  var menu := Menu.new()
  var button := Button.new()
  root.add_child(menu)
@@ -76,21 +111,28 @@ func run() -> void:
  # Empty source selection makes validation synchronous; this test needs no bakes.
  config.selected_act_paths = []
  menu.configure(config, [], button)
- check(not menu.advanced.visible, "Customization starts collapsed")
- check(menu.theme_checks.size() == THEMES.size() and menu.atmosphere_choices.size() == THEMES.size(), "Menu only shows the five allowed themes and their atmosphere pickers")
- var picker: OptionButton = menu.atmosphere_choices.casino_night
- check(picker.get_item_text(1) == "Default" and picker.get_item_metadata(1) == "default", "The player sees a clean Default label while the saved atmosphere ID stays intact")
- check(picker.get_selected_metadata() == "look_cherry_jackpot", "Shortening atmosphere names preserves the saved selection")
- picker.select(1)
- picker.item_selected.emit(1)
+ var panel := menu.advanced
+ check(not panel.visible, "Settings start closed")
+ check(menu.theme_checks.size() == THEMES.size() and panel.theme_buttons.size() == THEMES.size(), "Menu only shows the five allowed themes and their variant selectors")
+ panel.theme_buttons.casino_night.pressed.emit()
+ check(panel.variant_buttons.default.text == "Default", "The player sees a clean Default label while the saved atmosphere ID stays intact")
+ check(panel.random_description.contains("only Default") and not panel.random_description.contains("Authored"), "Random explains the single enabled authored choice using the player label")
+ check(panel.variant_buttons.CN1.button_pressed, "Shortening atmosphere names preserves the saved selection")
+ panel.variant_buttons.default.pressed.emit()
+ check(config.selected_variants("casino_night") == ["CN1", "default"], "Another click adds a variant to the existing selection")
+ panel.theme_buttons.green_hill.pressed.emit()
+ check(panel.variant_buttons.GH1.button_pressed and panel.variant_buttons.default.button_pressed, "Each theme retains its own variant selections")
+ panel.theme_buttons.casino_night.pressed.emit()
+ panel.variant_buttons.CN1.pressed.emit()
  check(config.atmosphere_overrides.casino_night == "default", "UI selects Default explicitly")
- picker.select(0)
- picker.item_selected.emit(0)
+ panel.all_button.pressed.emit()
+ check(config.selected_variants("casino_night").size() == panel.variant_buttons.size(), "All variants selects exactly the authored pool")
+ panel.random_button.pressed.emit()
  check(not config.atmosphere_overrides.has("casino_night"), "Random restores weighted selection")
  menu.zones.value = 1
  check("3 Acts" in menu.run_length.text, "Run length updates immediately")
  menu.theme_checks.casino_night.button_pressed = false
- check(picker.disabled, "Atmosphere picker follows theme selection")
+ check(panel.theme_buttons.casino_night.disabled and panel.selected_theme != "casino_night", "Atmosphere picker follows theme selection")
  menu.free()
  button.free()
  ProjectSettings.set_setting("playtest/themes", old_themes)

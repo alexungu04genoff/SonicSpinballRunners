@@ -4,12 +4,11 @@ Sonic momentum, pinball physics and a configurable roguelite run, built with God
 
 ## Current state
 
-- **Implemented.** Prototype is the main game. Choose Challenge or Practice, an Act and Zone pool, and a course length of 1–7 Zones with three distinct Acts per Zone. A seed reproduces the course. Reach the score target, touch the Goal Ring, then draft a Buddy between Acts. Challenge limits Balls and Practice allows unlimited retries. Soft retries preserve earned score and Act objectives.
-- **Zones and appearances.** The registry contains **17 Zones and 149 saved atmosphere appearances**, including each Zone's Default. Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park form the default rotation. Egg Fleet, Emerald Coast, Space Colony ARK, Stardust Speedway, Meridian Garden, Prism Foundry, Amber Archive, Tapestry Heights, Cryptic Castle, Chaos Island, Crazy Gadget and Crisis City are opt-in. Saved appearances include manually selectable drafts with random rotation disabled. [Environment integration and catalog audit](docs/environment-integration-20261201/README.md)
-- **Characters and progression.** Ten playable runners share three Types that own movement, Special and meter tuning. **Speed** gives Sonic, Shadow and Amy Target Boost. **Fly** gives Tails, Rouge, Cream and Sage Flight. **Power** gives Knuckles, Big and Blaze Table Smash. The seven configurable Team passives are Sonic, Dark, Rose, Chaotix, Eggman, Sol/Future and Ancients. Chaotix and Ancients have no playable members yet. Team percentages remain provisional. Prototype drafts from the eleven existing Sonic Runners Adventure Buddies.
+- **Play the current game** by opening `Play Prototype.cmd` in the shared `main` checkout. Godot F5 opens the same [Run Setup menu](docs/runners-ui/README.md). Choose Challenge or Practice, then select 1–7 Zones or Endless. Each Zone has three Acts. The player rotation includes 30 numbered boards.
+- **Themes and variants** are in Settings. Choose from 16 player themes grouped by era and select one or more authored variants for each. The authoring tools retain all 17 environments, including Space Colony ARK.
+- **Characters and progression** include [21 runners across seven Teams](docs/CHARACTER_TYPES_AND_TEAMS.md). The three Types share their icons between Run Setup and the Special meter. Reach the target and enter the Goal Ring to draft from [44 Buddies](docs/ADVENTURE_BUDDIES_AND_BUZZ.md). Cleared Acts deposit physical Rings into the run's Ring Bank for rerolls.
 - **Telemetry.** Prototype archives **v6** run data locally with separate Team and Buddy contributions, including Team charge and combo-window attribution. Results offer **Copy run data**, **Open telemetry folder** and optional **Run feel** notes.
 - **Experiments and review.** Editor Play can open the [Loop Workshop](docs/LOOP_WORKSHOP.md) and other experimental Acts. Atmosphere Lab previews unsaved lighting, and Endless serves as a separate streaming and graphics stress test. Opt-in Zone content and manually selected atmosphere drafts can be reviewed through Prototype.
-- **Planned.** The Buddy overhaul is at the research stage. The candidate catalog contains proposals for effects, rarity and artwork review for a future sprint.
 
 ## Two workflows
 
@@ -52,18 +51,18 @@ The project defaults to **Forward+ / Vulkan**. For a smaller PC, use **Play Prot
 
 ## Controls
 
-| Action | Prototype keyboard | Controller |
+| Action | Keyboard | Controller |
 | --- | --- | --- |
-| Flippers | Q / E | LB / RB |
+| Left / right flipper | Z / C | LB / RB |
 | Steer | Arrow keys | Left stick |
 | Launch | X | X |
 | Special | Space | A |
 | Retry | R | Back / View |
 | Pause / resume | Enter or Escape | Menu / Start |
-| Camera preset | C / Shift+C to cycle, or choose by name in Pause | Pause → Camera |
+| Camera preset | V / Shift+V to cycle, or choose by name in Pause | Pause → Camera |
 | Fullscreen | F11 | — |
 
-Editor Act tests use the Prototype controls above, including **X** to launch and **Enter / Escape** to pause. Endless retains **Enter** to launch, **Escape** to pause, **T** for its camera tour, **N** for a diagnostic boundary jump and **F3** for streaming statistics. **F4 / Shift+F4** control post-processing.
+Prototype, Editor Act tests and Endless share these gameplay bindings. In the Endless graphics tour, **T** toggles the tour, **N** jumps to the next ready Act and **F3** shows streaming statistics. **F4 / Shift+F4** control post-processing.
 
 ## Build and checks
 

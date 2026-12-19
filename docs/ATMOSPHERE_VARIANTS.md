@@ -15,7 +15,9 @@ Every theme offers **Default**, fourteen common starting looks and three signatu
 | Aquarium Park | Lantern Parade, Koi Moon, Sea Glass Morning |
 | Egg Fleet (material preview) | Signal Flare, Searchlight Watch, Cloudbreak Convoy |
 
-Choose a baseline in **Atmosphere Lab → Try an atmosphere…** or **Prototype → Customize → Themes and atmospheres**. The recipes start from the source art, including the character and hardware colors. Saved edits to Default and user-local drafts cannot change a starting look. Random Zones use saved variant weights. All presets share the baked Act and theme geometry.
+Choose a baseline in **Atmosphere Lab → Try an atmosphere…**. The recipes start from the source art, including the character and hardware colors. Saved edits to Default and user-local drafts cannot change a starting look. All presets share the baked Act and theme geometry.
+
+**Run Setup → Settings → Themes** lists saved variants with an authored marker. Random uses the enabled entries and their saved weights within that list. Players can also select a subset to sample uniformly once per Zone. The full stock recipe collection remains available in the Lab. Castle and Original Zone palettes retain the material colors from the environment branch. Individual colors apply when the loaded scenery exposes the corresponding material binding.
 
 ## Smooth shadows on approved appearances — 2026-12-01
 

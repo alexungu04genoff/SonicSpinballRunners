@@ -7,16 +7,36 @@ const TITLES := ["Second Simple", "Third Complex", "First Try Smooth Decor", "Ra
  "Reverse C Spring", "Secret Entry", "SpringUp"]
 ## The optional playtest reads the editable Acts directly. The snapshot pool stays fixed.
 const ROTATION_PATHS := [
- "res://data/acts/Authored/Kitefall Bend.tres",
- "res://data/acts/Authored/Corkscrew Quay.tres",
- "res://data/acts/Authored/Parallax Pier.tres",
- "res://data/acts/Authored/Latchkey Rise.tres",
- "res://data/acts/Authored/Ribbon Viaduct.tres",
- "res://data/acts/Authored/Moonpool Orbit.tres",
- "res://data/acts/Authored/Bell Tower Drop.tres",
- "res://data/acts/Authored/Picket Pass.tres",
- "res://data/acts/Authored/Windmill Weave.tres",
- "res://data/acts/Authored/Switchyard Spiral.tres",
+ "res://data/acts/Authored/Board 1.tres",
+ "res://data/acts/Authored/Board 2.tres",
+ "res://data/acts/Authored/Board 3.tres",
+ "res://data/acts/Authored/Board 4.tres",
+ "res://data/acts/Authored/Board 5.tres",
+ "res://data/acts/Authored/Board 6.tres",
+ "res://data/acts/Authored/Board 7.tres",
+ "res://data/acts/Authored/Board 8.tres",
+ "res://data/acts/Authored/Board 9.tres",
+ "res://data/acts/Authored/Board 10.tres",
+ "res://data/acts/Authored/Board 11.tres",
+ "res://data/acts/Authored/Board 12.tres",
+ "res://data/acts/Authored/Board 13.tres",
+ "res://data/acts/Authored/Board 14.tres",
+ "res://data/acts/Authored/Board 15.tres",
+ "res://data/acts/Authored/Board 16.tres",
+ "res://data/acts/Authored/Board 17.tres",
+ "res://data/acts/Authored/Board 18.tres",
+ "res://data/acts/Authored/Board 19.tres",
+ "res://data/acts/Authored/Board 20.tres",
+ "res://data/acts/Authored/Board 21.tres",
+ "res://data/acts/Authored/Board 22.tres",
+ "res://data/acts/Authored/Board 23.tres",
+ "res://data/acts/Authored/Board 24.tres",
+ "res://data/acts/Authored/Board 25.tres",
+ "res://data/acts/Authored/Board 26.tres",
+ "res://data/acts/Authored/Board 27.tres",
+ "res://data/acts/Authored/Board 28.tres",
+ "res://data/acts/Authored/Board 29.tres",
+ "res://data/acts/Authored/Board 30.tres",
 ]
 const Registry = preload("res://scripts/themes/theme_registry.gd")
 var act_rotation := false
@@ -63,7 +83,7 @@ func _zone_order(count: int) -> Array:
   order.append(_remaining_acts.pop_at(index))
  return order
 
-func next_zone(documents: Array, selected_themes: Array = [], overrides: Dictionary = {}) -> Array[Dictionary]:
+func next_zone(documents: Array, selected_themes: Array = [], overrides: Dictionary = {}, authored_only := false) -> Array[Dictionary]:
  if themes.is_empty():
   var pool := Registry.IDS if act_rotation else Registry.DEFAULT_IDS
   themes = shuffled(pool if selected_themes.is_empty() else selected_themes)
@@ -72,7 +92,7 @@ func next_zone(documents: Array, selected_themes: Array = [], overrides: Diction
    themes[0] = themes[-1]
    themes[-1] = swap
  var theme: String = themes.pop_back()
- var atmosphere := preload("res://scripts/atmosphere/variants.gd").new().choose(theme, run_seed, sequence / 3, overrides.get(theme, ""))
+ var atmosphere := preload("res://scripts/atmosphere/variants.gd").new().choose(theme, run_seed, sequence / 3, overrides.get(theme, ""), authored_only)
  previous_theme = theme
  var result: Array[Dictionary] = []
  for id: int in _zone_order(documents.size()):

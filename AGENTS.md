@@ -1,5 +1,7 @@
 # Repository working agreements
 
+- Use the shared `main` checkout for development, tests, screenshots and game launches. On Alex's Windows machine the project is `E:\Sonic Spinball Runners`. Open its `project.godot` or run `Play Prototype.cmd` there to check the player interface.
+- Keep chats on the same checkout. Create a separate worktree only when Alex requests one. For isolated tests, use a separate user data and output directory. Check for concurrent edits and preserve other sessions' files and staging.
 - Build with Godot 4 and GDScript. Target Windows first; Android is a possible later platform.
 - Read `docs/GAME_DESIGN.md` before major gameplay features or architectural changes. Keep it current with agreed decisions, and distinguish confirmed direction from tentative mechanics and tuning values.
 - Gameplay workflow: **Act Geometry Editor → Play Act → Bake Prototype → Play Prototype**. Prototype is the supported roguelite run, with 1–7 Zones, selected Act/theme pools, score targets, finite Balls, SRA Buddy drafts and local telemetry.

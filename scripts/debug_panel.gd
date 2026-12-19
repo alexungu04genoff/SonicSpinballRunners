@@ -48,14 +48,14 @@ func _ready() -> void:
  hud_stack.add_child(message_label)
  var help := Label.new()
  help.position = Vector2(25, 843)
- help.text = "Q / E  FLIPPERS     ← / →  STEER     ENTER  ROLL IN     R  RESET\nLB / RB  FLIPPERS     LEFT STICK  STEER     X  ROLL IN     MENU  PAUSE"
+ help.text = "Z / C  FLIPPERS     ← / →  STEER     X  ROLL IN     SPACE  SPECIAL     ENTER  PAUSE     R  RESET\nLB / RB  FLIPPERS     LEFT STICK  STEER     X  ROLL IN     A  SPECIAL     MENU  PAUSE"
  help.add_theme_font_size_override("font_size", 13)
  help.modulate = Color("9bb7c9")
  help.mouse_filter = Control.MOUSE_FILTER_IGNORE
  add_child(help)
  pause_label = Label.new()
  pause_label.position = Vector2(600, 48)
- pause_label.text = "PAUSED\nEscape / Menu to resume"
+ pause_label.text = "PAUSED\nEnter / Menu to resume"
  pause_label.add_theme_font_size_override("font_size", 14)
  pause_label.visible = false
  add_child(pause_label)
