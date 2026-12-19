@@ -2,7 +2,7 @@ extends Control
 ## Display-only counters share a translucent backdrop and leave the table clear.
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const PLATE_COLOR := Color("0d2868c4")
-const ACTION_WIDTH := 254.0
+const ACTION_WIDTH := 266.0
 var rings: Label
 var lives: Label
 var progress: Label
@@ -45,14 +45,14 @@ func _ready() -> void:
  add_child(action_icon)
  action_icon.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
  action_icon.offset_left = 22
- action_icon.offset_top = -66
+ action_icon.offset_top = -71
  action_name = _label(Vector2.ZERO, 18)
  action_status = _label(Vector2.ZERO, 15)
  action_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
  for line: Label in [action_name, action_status]:
   line.theme_type_variation = &"RaceHeading"
   line.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
- action_name.offset_left = 50
+ action_name.offset_left = action_icon.offset_left + Art.TypeIcon.DIAMETER + 6
  action_name.offset_top = -68
  action_status.offset_left = ACTION_WIDTH - 72
  action_status.offset_right = ACTION_WIDTH - 5

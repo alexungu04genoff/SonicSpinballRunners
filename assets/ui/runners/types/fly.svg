@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="58" fill="#ffb512"/>
+  <path fill="#f58a07" d="M22 104Q79 80 103 21A58 58 0 0 1 22 104Z"/>
+  <g transform="translate(-2 4)">
+    <!-- One continuous silhouette keeps the feather tips round at HUD size. -->
+    <path fill="#f9ffff" stroke="#093354" stroke-width="6" stroke-linejoin="round"
+          d="M27 93C10 76 18 54 40 44C58 36 77 25 91 13Q98 10 98 20Q97 33 81 47L102 36Q110 33 107 44Q104 55 90 64L105 59Q114 57 109 68Q101 82 66 91C58 109 39 107 27 93Z"/>
+    <path fill="#95deef" d="M21 76Q31 93 47 90Q60 89 62 81Q91 76 108 64Q100 80 63 88C55 107 26 101 21 76Z"/>
+    <path fill="#68bddc" d="M56 93C68 86 63 69 50 68C36 67 32 84 48 84C36 91 25 80 31 68C40 49 76 61 67 86Z"/>
+  </g>
+</svg>

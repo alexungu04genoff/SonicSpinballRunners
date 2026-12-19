@@ -68,11 +68,18 @@ class LoadingScreen extends ColorRect:
   draw_texture_rect(TITLE, Rect2(center - extent * 0.5, extent), false)
 
 class TypeIcon extends Control:
+ const BADGES := {
+  "speed": preload("res://assets/ui/runners/types/speed.svg"),
+  "fly": preload("res://assets/ui/runners/types/fly.svg"),
+  "power": preload("res://assets/ui/runners/types/power.svg"),
+ }
+ const DIAMETER := 32.0
  var kind := ""
  var tint := CYAN
 
  func _init() -> void:
-  custom_minimum_size = Vector2(24, 24)
+  custom_minimum_size = Vector2.ONE * DIAMETER
+  texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
   size_flags_vertical = Control.SIZE_SHRINK_CENTER
   mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -83,19 +90,13 @@ class TypeIcon extends Control:
   queue_redraw()
 
  func _draw() -> void:
-  match kind:
-   "speed":
-    for x in [3, 12]:
-     draw_polyline(PackedVector2Array([Vector2(x, 4), Vector2(x + 7, 12), Vector2(x, 20)]), tint, 4, true)
-   "fly":
-    # The leading edge and three swept feathers form one wing.
-    draw_colored_polygon(PackedVector2Array([Vector2(2, 13), Vector2(4, 10), Vector2(23, 3),
-     Vector2(20, 9), Vector2(9, 12), Vector2(19, 11), Vector2(16, 15),
-     Vector2(8, 16), Vector2(14, 17), Vector2(10, 21), Vector2(5, 21), Vector2(2, 18)]), tint)
-   "power":
-    draw_rect(Rect2(1, 10, 22, 4), tint)
-    for x in [3, 16]:
-     draw_rect(Rect2(x, 5, 5, 14), tint)
+  if not BADGES.has(kind): return
+  # Keep the Type colors intact while the rim follows the Special meter.
+  var side := minf(size.x, size.y)
+  var center := size * 0.5
+  draw_circle(center, side * 0.5 - 0.5, tint, true, -1, true)
+  var extent := Vector2.ONE * side
+  draw_texture_rect(BADGES[kind], Rect2(center - extent * 0.5, extent), false)
 
 class PauseButton extends Button:
  func _draw() -> void:

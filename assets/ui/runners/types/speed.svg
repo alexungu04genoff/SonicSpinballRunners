@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <circle cx="64" cy="64" r="58" fill="#0876f4"/>
+  <path fill="#0352c9" d="M22 104Q79 80 103 21A58 58 0 0 1 22 104Z"/>
+  <g transform="translate(0 3)">
+    <!-- Sole and the red upper, seen from the buckle side. -->
+    <path fill="#e1edff" stroke="#092352" stroke-width="6" stroke-linejoin="round"
+          d="M34 104Q26 94 39 75L53 50L52 33L73 19Q112 27 112 50Q112 62 96 81Q67 116 44 111Q38 110 34 104Z"/>
+    <path fill="#ef1f38" stroke="#74152f" stroke-width="3"
+          d="M33 103Q25 95 36 76L51 51L50 32L72 18Q102 22 104 45Q105 57 90 76Q62 109 40 106Q35 106 33 103Z"/>
+    <path fill="#b60e30" d="M32 98Q63 98 88 60Q99 44 92 28Q116 43 90 76Q57 116 33 103Z"/>
+    <path fill="#ff6372" d="M35 88Q37 74 51 59L57 66Q44 71 35 88Z"/>
+    <path fill="#fff" d="M50 49Q61 60 91 73L76 91Q49 77 43 62Z"/>
+    <path fill="#ffcb10" stroke="#9e420a" stroke-width="3" stroke-linejoin="round"
+          d="M74 63L93 75L77 94L59 82Z"/>
+    <path fill="#fff9dc" d="M75 72L83 77L76 85L68 80Z"/>
+    <!-- Rolled ankle cuff. -->
+    <path fill="#f8fcff" stroke="#092352" stroke-width="5" stroke-linejoin="round"
+          d="M34 34Q30 29 43 17Q58 3 65 9L77 21Q81 27 67 41Q53 54 46 48Z"/>
+    <path fill="#afc7e9" d="M39 37Q57 36 68 15L74 21Q68 38 47 45Z"/>
+    <path fill="#365387" d="M41 31Q43 21 59 14Q53 26 41 31Z"/>
+  </g>
+</svg>
