@@ -1,12 +1,18 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Seven complete teams — 2026-12-19
+
+The [core roster](CHARACTER_TYPES_AND_TEAMS.md) now offers all 21 characters. Omega completes Team Dark. Espio, Charmy and Vector form Team Chaotix. Marine and Silver join Blaze, and Tikal joins Emerl and Chaos 0. Each team has one Speed, one Fly and one Power runner. The existing seven Team passives apply to every member, including Chaotix's 30% physical Ring score bonus.
+
+Run Setup groups teammates vertically and Types horizontally. Every runner faces the player in both the picker and the large portrait. The same artwork carries through the HUD, combo display and results. Silver's airborne dash represents Flight. His controls and charge rules match the other Fly characters.
+
 ## Every enemy defeat builds the combo — 2026-12-19
 
 Each defeated enemy counts once, including respawns during the same chain, Target Boost hits and every enemy caught in a Table Smash. At the cap, each defeat adds a hit and refreshes the timer. Normal contact pays at the new tier. Target Boost pays at the pre-hit tier plus 400 and only cashes out on bumpers. Table Smash keeps its fixed base awards. This updates the earlier Homing and once-per-source rules below. [Scoring rules](ACT_SCORING.md)
 
 ## Selectable guest characters — 2026-12-19
 
-Metal Sonic, Emerl, Chaos 0 and Eggman join the playable roster, bringing it to fourteen. Metal Sonic is Speed / Team Eggman; Emerl is Speed / Team Ancients; Chaos 0 is Power / Team Ancients; Eggman is Power / Team Eggman. They reuse the existing Type actions, meter rules and permanent Team passives. Metal Sonic uses his local Runners rig, Emerl and Chaos reuse their Visual Labs, and Eggman keeps his Eggmobile and cosmetic bomb. Menu portraits, combo presentation and protected Ball retries use their own visuals. The original eleven Adventure cards retain their effects. Gameplay feel and visual tuning still require human playtesting.
+Metal Sonic and Emerl use Speed. Chaos 0 and Eggman use Power. Metal Sonic uses his local Runners rig, Emerl and Chaos reuse their Visual Labs, and Eggman keeps his Eggmobile and cosmetic bomb. Combo presentation and protected Ball retries use each runner's own visuals.
 
 ## Scored Endless and the Windows preview — 2026-12-19
 

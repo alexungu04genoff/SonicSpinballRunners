@@ -1,6 +1,8 @@
 # Character Types and Teams
 
-Implemented 2026-12-01. Architecture and assignments are confirmed; passive percentages remain provisional.
+Updated 2026-12-19. The roster follows the seven confirmed team assignments and their current bonuses.
+
+![All 21 full portraits, face icons, Type actions and Team bonuses](runners-ui/core-roster.png)
 
 ## Ownership and roster
 
@@ -8,25 +10,25 @@ Implemented 2026-12-01. Architecture and assignments are confirmed; passive perc
 
 | Type | Shared movement | Special | Existing characters |
 | --- | --- | --- | --- |
-| Speed | `data/balanced.tres` (Sonic) | Target Boost | Sonic, Shadow, Amy, Metal Sonic, Emerl |
-| Fly | `data/tails.tres` | Flight | Tails, Rouge, Cream, Sage |
-| Power | `data/knuckles.tres` | Table Smash | Knuckles, Big, Blaze, Chaos 0, Eggman |
+| Speed | `data/balanced.tres` (Sonic) | Target Boost | Sonic, Shadow, Amy, Espio, Metal Sonic, Marine, Emerl |
+| Fly | `data/tails.tres` | Flight | Tails, Rouge, Cream, Charmy, Sage, Silver, Tikal |
+| Power | `data/knuckles.tres` | Table Smash | Knuckles, Omega, Big, Vector, Eggman, Blaze, Chaos 0 |
 
 `PhysicsTuning` still resolves profile, session overrides and centralized temporary/Buddy modifiers with existing clamps. Floaty and historical experimental profile files remain available. Playable definitions no longer use individual Shadow/Amy/Rouge/Cream/Sage/Big/Blaze profiles. Character changes use the existing profile reset; same-character replay preserves session tuning. Presentation identity stays individual.
 
 Each resource in `data/teams/` is the authoritative configurable passive. Selection copy derives from its values.
 
-| Resource | Initial passive | Existing characters |
-| --- | --- | --- |
-| `sonic.tres` | +5% all score | Sonic, Tails, Knuckles |
-| `dark.tres` | +15% enemy score | Shadow, Rouge |
-| `rose.tres` | +15% gimmick score | Amy, Cream, Big |
-| `chaotix.tres` | +30% physical Ring score | None yet |
-| `eggman.tres` | +20% Special charge | Sage, Metal Sonic, Eggman |
-| `sol_future.tres` | +20% combo duration | Blaze |
-| `ancients.tres` | +25% bumper score | Emerl, Chaos 0 |
+| Team | Speed | Fly | Power | Passive |
+| --- | --- | --- | --- | --- |
+| Sonic | Sonic | Tails | Knuckles | +5% all scoring |
+| Dark | Shadow | Rouge | Omega | +15% enemy score |
+| Rose | Amy | Cream | Big | +15% gimmick score |
+| Chaotix | Espio | Charmy | Vector | +30% physical Ring score |
+| Eggman | Metal Sonic | Sage | Eggman | +20% Special charge gained |
+| Sol / Future | Marine | Silver | Blaze | +20% combo duration |
+| Ancients | Emerl | Tikal | Chaos 0 | +25% bumper score |
 
-The roster contains fourteen selectable characters. Chaotix has a working passive resource but no selectable characters yet. Metal Sonic retains his Runners animations; Emerl and Chaos 0 reuse their Visual Lab models. Eggman uses his Eggmobile and the existing Power action, with a cosmetic bomb during the dive. All four use the same authoritative 2D Ball and shared Type resources as the original roster.
+The [runner picker](runners-ui/README.md) shows one column per Team. The three rows select Speed, Fly and Power. All 21 characters use the authoritative 2D Ball. Marine, Emerl, Sage and Chaos 0 reuse their Visual Lab studies. Eggman rides the Eggmobile and drops a cosmetic bomb during his dive. Silver uses his airborne dash loop to present the shared Flight action.
 
 ## Categories and award order
 

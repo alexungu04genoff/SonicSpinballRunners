@@ -1,6 +1,8 @@
 # Gameplay models and historical source records
 
-The current gameplay files live in [assets/models](../../assets/models). Nine playable characters use animated rigs, baked roll and trick meshes, and a directional spin texture. The three Badniks use their full-detail rigs. The seven animals use their original textured idle animations. These models come from *Sonic Runners* by SEGA / Sonic Team. [Asset bundle source at the reviewed revision](https://github.com/itsmattkc/RunnersAssetBundleDecomp/tree/1ddd372be38dbba7e17f7a53c055a51264693782)
+The current gameplay files live in [assets/models](../../assets/models). Sixteen playable characters, including Metal Sonic, use animated Runners rigs, baked roll and trick meshes, and a directional spin texture. The three Badniks use their full-detail rigs. The seven animals use their original textured idle animations. These models come from *Sonic Runners* by SEGA / Sonic Team. [Asset bundle source at the reviewed revision](https://github.com/itsmattkc/RunnersAssetBundleDecomp/tree/1ddd372be38dbba7e17f7a53c055a51264693782)
+
+Marine and Emerl use the custom rigs and animations from their studies. Chaos 0 uses the procedural water study. The [portrait bake](../../docs/runners-ui/README.md#artwork) poses the rigs independently of gameplay.
 
 Sage comes from *Sonic Frontiers* by SEGA / Sonic Team. HiGuys920 extracted the model and A b i l ported it to Source Filmmaker. The game uses the flight study's reduced mesh and seven authored animations. [Workshop source](https://steamcommunity.com/sharedfiles/filedetails/?id=2887936823)
 

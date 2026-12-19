@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Core roster and portraits — 2026-12-19
+
+Alex's [seven-team roster](CHARACTER_TYPES_AND_TEAMS.md) is playable in the redesigned Run Setup. Each column holds a team. Speed, Fly and Power occupy the three rows. Keep this display order separate from the stable Ball shader indices. All seven team bonuses are live. Omega, Espio, Charmy, Vector, Silver and Tikal use local Runners rigs. Marine uses her custom study. Silver presents Flight with his airborne dash because the supplied controller has no dedicated Flight loop.
+
+Alex wants every character looking toward the player, with consistent framing and outlines. The [portrait bake](runners-ui/README.md#artwork) builds both atlases in roster order. The HUD and combo display share the small icons. Run Setup and results share the large portraits.
+
 ## Four more runners — 2026-12-19
 
 Alex asked to make Metal Sonic, Emerl and Chaos 0 selectable, then remembered Eggman too. All four now join the ten existing runners. Metal Sonic and Emerl use Speed. Chaos and Eggman use Power; Eggman keeps the Eggmobile preview and its cosmetic bomb. Metal Sonic and Eggman share Team Eggman with Sage. Emerl and Chaos activate the existing Ancients passive. The labs still stand on their own, and the eleven original Adventure Buddies keep their current rules. See [the roster assignments](CHARACTER_TYPES_AND_TEAMS.md).

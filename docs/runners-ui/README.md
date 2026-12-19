@@ -4,7 +4,9 @@ The [Godot theme](../../assets/ui/runners/runners_theme.tres) supplies flat butt
 
 ## Run setup
 
-Select a portrait with the pointer or move focus with the arrow keys or D-pad and confirm. A white border tracks focus. Cyan marks the selected runner, game mode and Zone count. Gold marks Play. The selected runner's Type, Special and Team bonus appear under the portrait. On narrow screens the portrait moves above the roster. Playtest builds show only their enabled runners.
+[View all character portraits and Team bonuses](core-roster.png)
+
+The [21 runners](../CHARACTER_TYPES_AND_TEAMS.md) appear in seven Team columns. Read down each column for Speed, Fly and Power. Select a face with the pointer or move focus with the arrow keys or D-pad and confirm. A white border tracks focus. Cyan marks the selected runner, game mode and Zone count. Gold marks Play. The selected runner's Type, Special and Team bonus appear under the portrait. On narrow screens the portrait moves above the roster. Playtest builds show only their enabled runners.
 
 Choose **Challenge** or **Practice**, then pick 1–7 Zones or **Endless**. The Act total updates above the numbered buttons. **Customize** opens the theme, atmosphere and Act choices. Long atmosphere lists scroll. The Act data check uses the space reserved for Play. During a load, the moving ball indicates activity while the text reports progress.
 
@@ -24,10 +26,12 @@ The captures show Sage in Godot 4.7.2 with Forward+ and Vulkan. A scripted Green
 
 ## Artwork
 
-The title combines the English Sonic and Runners marks and star trail from SEGA's `ui_title_Atlas` with the project's Spinball lettering. The first nine faces come from the local `ui_result_Atlas`. Each face occupies a 96-pixel cell. The shared portrait helper pads each silhouette according to its visible area so wider ears and taller hair fit alongside compact faces.
+The title combines the English Sonic and Runners marks and star trail from SEGA's `ui_title_Atlas` with the project's Spinball lettering. Sixteen faces come from the local `ui_result_Atlas`. The [portrait renderer](../../tools/bake_runner_portraits.gd) uses the project models for Marine, Emerl, Sage, Eggman and Chaos 0. Each face occupies a 96-pixel cell. Wide silhouettes get extra room to keep the faces readable at HUD scale.
 
-The full-body artwork comes from `RunnersAssetBundleDecomp/Texture2D/ui_tex_player_*` in the local asset bundle at revision `1ddd372b`. The two rows of the lineup atlas contain Sonic, Tails, Knuckles, Amy, Shadow, then Blaze, Rouge, Big, Cream and Sage. Each cell is 288 pixels square.
+The 384-pixel full-body cells use an orthographic front view, shared lighting and a dark outline. The renderer samples each [gameplay model](../../experiments/visual_lab/ASSETS.md) and adjusts its pose only for the portrait. The lineup and face atlases follow the full `CharacterSpecials.CHARACTERS` order, even when a playtest build enables fewer characters.
 
-Sage's full portrait and face crop share one transparent Godot render of the local flight study. The portrait uses an orthographic front view of Hover at 0.39 seconds with the head turned toward the camera. Broader shading and a dark silhouette outline match the rest of the lineup. These pose and material changes apply only to the roster artwork. The source is the Sonic Team / SEGA model from *Sonic Frontiers*, extracted by HiGuys920 and ported by A b i l. [Flight study source](https://steamcommunity.com/sharedfiles/filedetails/?id=2887936823)
+To refresh the sheets, run Godot 4.7.2 on the secondary screen with `--path . --script res://tools/bake_runner_portraits.gd`. The default source is `experiments/visual_lab/local/runners-decomp/RunnersDecomp/Assets`. To preview an alternate checkout, append `-- "path/to/RunnersDecomp/Assets" --preview`. Inspect the sheets in `test-results/roster-art`. Omit `--preview` to update the game files, then reimport them.
+
+Sage's flight study uses the Sonic Team / SEGA model from *Sonic Frontiers*, extracted by HiGuys920 and ported by A b i l. [Flight study source](https://steamcommunity.com/sharedfiles/filedetails/?id=2887936823)
 
 The draft places the [Adventure Buddy portraits](../../assets/ui/buddies/sra/sources.json) on flat, light blue backgrounds. The [interface assets](../../assets/ui/runners) directory retains the earlier artwork for reference.
