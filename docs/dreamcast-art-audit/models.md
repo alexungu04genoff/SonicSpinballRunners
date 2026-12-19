@@ -2,7 +2,7 @@
 
 [Original audit](README.md) · [Earlier model sheets](zones.md) · [Act composition](acts.md) · [Geometry budgets](../GEOMETRIC_DENSITY.md)
 
-The December model pass covers all 17 Zone sets. The table names 63 scenery variants that use changed geometry. A shared part counts once per named variant that uses it. For example, the new antenna appears on its own, on the bridge tower and on the command platform. A repeated prop on the same board counts only once. The count excludes background assemblies and pinball hardware.
+The December model pass covers all 16 Zone sets. The table names 60 scenery variants that use changed geometry. A shared part counts once per named variant that uses it. For example, the new antenna appears on its own, on the bridge tower and on the command platform. A repeated prop on the same board counts only once. The count excludes background assemblies and pinball hardware.
 
 The original model sheets predate this work. This is a source inventory. The [next pass](scenery.md) includes gameplay views and further work on the models and their surroundings.
 
@@ -17,7 +17,6 @@ The original model sheets predate this work. This is a source inventory. The [ne
 | [Aquarium Park](../../scripts/decor/aquarium_park_decor.gd) | Paper lantern, lotus bowl, lantern trio, tide basin, waterside pavilion, moon gate, lantern palace, moon bridge | Twin tassels hang from a gold knot. The lotus has cupped outer petals, a pale inner whorl and a gold centre. |
 | [Egg Fleet](../../scripts/decor/egg_fleet_decor.gd) | Vent box, signal panel, antenna mast, bridge tower, command platform, engine gantry | Vent slats turn onto the roof. A hub and two splayed receivers distinguish the mast. Steel end castings and yellow tabs frame the platforms. |
 | [Emerald Coast](../../scripts/decor/emerald_coast_decor.gd) | Beach flag, mooring post, jetty, beach hut | The folded pennant has a pale hem. Rope winds around bevelled posts. The hut gains a serving window, counter and ridge cap. |
-| [Space Colony ARK](../../scripts/decor/space_colony_ark_decor.gd) | Guide skid, hooded beacon, coolant stack | Recessed runner, sloping visor and an exposed return line on the fin stack. |
 | [Stardust Speedway](../../scripts/decor/stardust_speedway_decor.gd) | Speaker beacon, valve wheel | A short flare on the speaker back repeats the brass horn motif. A hand crank breaks the wheel outline. |
 | [Meridian Garden](../../scripts/decor/meridian_garden_decor.gd) | Sundial, dial bed, reading bench | A raised copper pointer casts a recognizable profile. A little open book rests on one end of the bench. |
 | [Prism Foundry](../../scripts/decor/prism_foundry_decor.gd) | Lens, cooling basin, ribbon bridge | The painted optic wraps over two convex faces inside a brass rim. A copper spout and two glass blanks sit in the cooling bath. |

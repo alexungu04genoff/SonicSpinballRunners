@@ -6,7 +6,7 @@ Each pair shows the same two views of the review Act. The left image holds the B
 
 **First** marks the opening art pass. **Refine** identifies a local follow-up. **Keep** marks a reference design with a small optional experiment. All changes below are proposals.
 
-[Green Hill](#green-hill) · [Casino Night](#casino-night) · [Ice Cap](#ice-cap) · [Rooftop Run](#rooftop-run) · [Aquarium Park](#aquarium-park) · [Egg Fleet](#egg-fleet) · [Emerald Coast](#emerald-coast) · [Space Colony ARK](#space-colony-ark) · [Stardust Speedway](#stardust-speedway) · [Meridian Garden](#meridian-garden) · [Prism Foundry](#prism-foundry) · [Amber Archive](#amber-archive) · [Tapestry Heights](#tapestry-heights) · [Cryptic Castle](#cryptic-castle) · [Chaos Island](#chaos-island) · [Crazy Gadget](#crazy-gadget) · [Crisis City](#crisis-city)
+[Green Hill](#green-hill) · [Casino Night](#casino-night) · [Ice Cap](#ice-cap) · [Rooftop Run](#rooftop-run) · [Aquarium Park](#aquarium-park) · [Egg Fleet](#egg-fleet) · [Emerald Coast](#emerald-coast) · [Stardust Speedway](#stardust-speedway) · [Meridian Garden](#meridian-garden) · [Prism Foundry](#prism-foundry) · [Amber Archive](#amber-archive) · [Tapestry Heights](#tapestry-heights) · [Cryptic Castle](#cryptic-castle) · [Chaos Island](#chaos-island) · [Crazy Gadget](#crazy-gadget) · [Crisis City](#crisis-city)
 
 ## Green Hill
 
@@ -107,20 +107,6 @@ The red flag, timber deck and blue water read immediately. At the serve, the sea
 Cut an asymmetric notch into one leg of `sea_arch` and step the grass cap so its profile works from the end. Paint two broad bedding planes and a cool lower band into [rock swatch 3A](../../experiments/emerald_coast_texture_choices/swatches/3A.png). Keep the timber and umbrella colours.
 
 **Check** · Compare the shot with the prop plate. The opening should remain clear from the front, and the side should have an unmistakable sea-worn profile. Check every other use of 3A.
-
-## Space Colony ARK
-
-**First · An orbital landmark kit**
-
-Empty scenery pool · [Zone code](../../scripts/themes/space_colony_ark_theme.gd) · [Floor · 1A.png](../../assets/textures/space_colony_ark/1A.png)
-
-![Space Colony ARK at launch and at the upper island](zones/space_colony_ark.jpg)
-
-[Earth](../../assets/textures/space_colony_ark/11B.png) makes the serve memorable. Move up the table and the island is bare. The Zone implements `create_decor()` with an empty `DecorSkin`. All 211 authored slots resolve to no scenery here. The space in the lane is worth keeping.
-
-Prototype four pieces with the existing alloy and [amber](../../assets/textures/space_colony_ark/6A.png) and [cyan](../../assets/textures/space_colony_ark/8B.png) lenses. Start with a low hatch latch, a hooded beacon, a forked docking arm and a split orbital collar with a large opening. Prove the collar on one island before filling out landmark roles.
-
-**Check** · Hide the planet by moving up the board. The cut-out collar and one amber beacon should be enough to identify the station. Protect the view of Earth at the serve.
 
 ## Stardust Speedway
 

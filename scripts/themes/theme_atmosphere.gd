@@ -58,10 +58,6 @@ const FIELDS := {
   ["Ocean tint", "coast_water"], ["Sky panorama tint", "coast_sky"],
   ["Sand tint", "coast_sand"], ["Coastal structures tint", "coast_structures"],
  ],
- "space_colony_ark": [
-  ["Earth and starfield tint", "orbital_sky"], ["Deck alloy tint", "deck_alloy"],
-  ["Guide light color", "guide_light"], ["Warning light color", "warning_light"],
- ],
  "green_hill": [
   ["Nearby sand", "local_sand"], ["Rock tint", "rock_tint"],
   ["Ocean deep", "ocean_deep"], ["Ocean wave", "ocean_wave"],

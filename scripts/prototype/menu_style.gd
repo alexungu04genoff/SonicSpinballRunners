@@ -24,7 +24,7 @@ static func setup_left(width: float) -> float:
  return minf(width * 0.74 - panel * 0.5, width - panel - 36.0)
 
 static func atmosphere_label(title: String) -> String:
- return title.trim_suffix(" · Authored").trim_prefix("Space Colony ARK · ")
+ return title.trim_suffix(" · Authored")
 
 static func runner_stage(view: Vector2) -> Rect2:
  var left := setup_left(view.x)

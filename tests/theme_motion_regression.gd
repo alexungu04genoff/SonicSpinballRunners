@@ -18,7 +18,7 @@ func check(ok: bool, label: String) -> void:
 
 func check_native_scenery() -> void:
  for sample: Array in [["egg_fleet","rotate",TAU], ["emerald_coast","sway",.14],
-   ["space_colony_ark","sway",.12], ["ice_cap","drift",.4]]:
+   ["ice_cap","drift",.4]]:
   var owner := Motion.new()
   owner.configure(sample[0])
   var hinge := Node3D.new()

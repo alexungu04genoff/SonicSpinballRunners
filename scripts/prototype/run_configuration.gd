@@ -66,9 +66,9 @@ func validation_error() -> String:
  if zone_count < 1 or zone_count > 7: return "Choose 1–7 Zones."
  if selected_theme_ids.is_empty(): return "Select at least one theme."
  for id: String in selected_theme_ids:
-  if id not in Profile.theme_ids(single_act_test): return "Theme unavailable in this build: " + id
+  if id not in Profile.theme_ids(): return "Theme unavailable in this build: " + id
  for theme: String in atmosphere_overrides:
-  if theme not in Profile.theme_ids(single_act_test): return "Override theme unavailable in this build."
+  if theme not in Profile.theme_ids(): return "Override theme unavailable in this build."
   var variants := Variants.new().choices(theme, not single_act_test).map(func(record: Dictionary): return record.id)
   var pool := selected_variants(theme)
   if pool.is_empty() or not pool.all(func(id): return id in variants): return "Unknown atmosphere override."

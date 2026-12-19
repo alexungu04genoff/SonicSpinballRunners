@@ -2,7 +2,7 @@
 
 ## Scenery at the gameplay camera
 
-The [17-Zone comparison](dreamcast-art-audit/scenery.md) pairs a serve at zoom 1.3 with a wider view at 0.6. Use the first to judge the Ball, rings and rail contrast. Use the second to spot repeated rooflines, gaps between islands and scenery crowding the edge. The earlier counts and captures below describe their respective milestones. Egg Fleet now separates the six moving blades from the stationary engine sleeve on foreground models.
+The [16-Zone comparison](dreamcast-art-audit/scenery.md) pairs a serve at zoom 1.3 with a wider view at 0.6. Use the first to judge the Ball, rings and rail contrast. Use the second to spot repeated rooflines, gaps between islands and scenery crowding the edge. The earlier counts and captures below describe their respective milestones. Egg Fleet now separates the six moving blades from the stationary engine sleeve on foreground models.
 
 ## Egg Fleet and Ice Cap
 
@@ -14,17 +14,13 @@ These are the first two changes from the [December art audit](dreamcast-art-audi
 
 **Ice Cap** reserves the brightest snow for raised shelves. The [offline painter](../experiments/terrain_detail/paint.gdshader) groups the lower drifts into two tapered clusters that wrap at the tile edges. The original guide still locates the polished patches. The floor keeps its repeat size, relief and reflection maps. Review both the launch lane and the upper court before adjusting the snow coverage.
 
-## Amber Archive, Emerald Coast and Space Colony ARK
+## Amber Archive and Emerald Coast
 
-These are the remaining three experiments from the [December art audit](dreamcast-art-audit/README.md). Compare the same camera crops on First Try Smooth Decor at serve and at the upper island. Emerald Coast uses two crops of the serve to show the cliff and the arch together. Both sets use seed 18, Default lighting, zoom 1.3, production Retro and the disk-baked Prototype.
-
-![Before and after views of the amber inclusion, petrified wood, sea arch, cliff and orbital docks](dreamcast-art-audit/landmarks.jpg)
+These are two experiments from the [December art audit](dreamcast-art-audit/README.md). Compare the same camera crops on First Try Smooth Decor at serve and at the upper island. Emerald Coast uses two crops of the serve to show the cliff and the arch together. Both sets use seed 18, Default lighting, zoom 1.3, production Retro and the disk-baked Prototype.
 
 **Amber Archive** folds the painted dragonfly across two facets of the [large amber shard](../scripts/decor/amber_archive_decor.gd). From the launch lane the player sees the insect through the turn. The small specimen retains its original mount. The fallen trunk has two oblique cuts with off-centre mineral rings.
 
 **Emerald Coast** uses opposing undercuts on the [arch feet](../scripts/decor/emerald_coast_decor.gd) and a stepped grass cap. Two limestone beds replace the diagonal pebble pattern on the walls, arch and track sides. Rebuild only [3A](../experiments/emerald_coast_texture_choices/swatches/3A.png) by running Godot with `--script res://experiments/emerald_coast_texture_choices/bake.gd -- 3A`. The [offline brush](../experiments/emerald_coast_texture_choices/brushes.gdshaderinc) retains the other choices. The existing sand, timber, turf and sea textures are unchanged.
-
-**Space Colony ARK** has [13 docking props](dreamcast-art-audit/models/orbital-docks.jpg). The low collar clears the line of rings, while the larger dock frames the edge of Earth. Each [design](../scripts/decor/space_colony_ark_decor.gd) shares a single mesh across instances. Its metal follows the deck alloy tint and its lamps sample the existing guide and warning lenses. All 211 slots across the nine authored Acts now select a design. The count measures selection before terrain checks, independent of how many props appear in a given view.
 
 ## Second art pass across the other twelve Zones
 
@@ -57,7 +53,7 @@ Prototype and Endless store local bakes in each checkout. Rebuild them after pul
 
 ## Scenery and pinball models
 
-The [model inventory](dreamcast-art-audit/models.md) traces the next pass through all 17 Zone sets. Small props should have a distinct profile when viewed from above or behind. The return pipe on ARK’s coolant stack, the folded beach pennant and the hand crank on Stardust’s valve wheel each show a way to do that with the existing palette.
+The [model inventory](dreamcast-art-audit/models.md) traces the next pass through all 16 Zone sets. Small props should have a distinct profile when viewed from above or behind. The folded beach pennant and the hand crank on Stardust’s valve wheel each show a way to do that with the existing palette.
 
 Keep the outer rubber of each flipper and bumper aligned with contact. Put taper, corner cuts and stamped marks on the inset faces. At a serve, split brackets frame the Ball until launch. The goal has a continuous hoop with four single clasps. The lock state controls their colour.
 

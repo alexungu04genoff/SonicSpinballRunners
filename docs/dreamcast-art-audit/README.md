@@ -1,10 +1,10 @@
 # Dreamcast art audit
 
-**14 December 2026** · [17 Zone reviews](zones.md) · [9 Prototype Acts and 7 Endless layouts](acts.md) · [Scenery counts by model](assignments.csv)
+**14 December 2026** · [16 Zone reviews](zones.md) · [9 Prototype Acts and 7 Endless layouts](acts.md) · [Scenery counts by model](assignments.csv)
 
-The [model pass](models.md) lists 63 scenery variants across all 17 Zones and the shared pinball hardware. The [December 18 follow-up](scenery.md) covers the backgrounds, additional models, landmark sizes and motion. The original images and counts below remain the baseline.
+The [model pass](models.md) lists 60 scenery variants across all 16 Zones and the shared pinball hardware. The [December 18 follow-up](scenery.md) covers the backgrounds, additional models, landmark sizes and motion. The original images and counts below remain the baseline.
 
-**Follow-up** · All five experiments below are implemented. Compare [Egg Fleet and Ice Cap](benchmark.jpg) and [Amber Archive, Emerald Coast and Space Colony ARK](landmarks.jpg). See the [ARK prop sheet](models/orbital-docks.jpg) and [production notes](../THEME_IDENTITY.md#amber-archive-emerald-coast-and-space-colony-ark). The audit, counts and original model sheets retain the pre-polish state for reference.
+**Follow-up** · Compare [Egg Fleet and Ice Cap](benchmark.jpg) and see the [Amber Archive and Emerald Coast notes](../THEME_IDENTITY.md#amber-archive-and-emerald-coast). The counts and original model sheets retain the pre-polish state for reference.
 
 The [second art pass](../THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) covers the other twelve Zones. The [placement follow-up](acts.md#placement-follow-up) brings the nine Prototype Acts to 214 saved slots and refines the shared ramp supports. These changes and Ice Cap’s new cliff layers await visual review. The suggestions below describe the original audit.
 
@@ -22,9 +22,8 @@ Several of the best details already exist. The fans, fossil and arch below are e
 | 2 | [Ice Cap](zones.md#ice-cap) · texture | The broad white streaks run across the cues a player follows. | The ring line and launch lane read first. Snow still reads on the ledge. |
 | 3 | [Amber Archive](zones.md#amber-archive) · model and UVs | A doubled display hides the insect when turned sideways. | A split amber silhouette and dark inclusion survive the side view. |
 | 4 | [Emerald Coast](zones.md#emerald-coast) · profile and rock tile | The same mottled rock appears on the cliff and the end of the arch. | Daylight and a broken outline separate the arch from the wall. |
-| 5 | [Space Colony ARK](zones.md#space-colony-ark) · new scenery | The planet carries the serve. The upper court loses it, and the Zone has **no slot models**. | One open orbital shape identifies the station with the planet out of view. |
 
-The positions above rank the proposed experiments by likely return for the work involved. ARK has the largest gap and the most new work. For a pass confined to the five default Zones, start with **Ice Cap**, then the [Rooftop Run paving](zones.md#rooftop-run) and [Aquarium Park fish](zones.md#aquarium-park).
+The positions above rank the proposed experiments by likely return for the work involved. For a pass confined to the five default Zones, start with **Ice Cap**, then the [Rooftop Run paving](zones.md#rooftop-run) and [Aquarium Park fish](zones.md#aquarium-park).
 
 ## What makes the sets feel related
 
@@ -42,10 +41,10 @@ Use [Green Hill](zones.md#green-hill) for silhouette, [Casino Night](zones.md#ca
 
 ## Evidence and limits
 
-- Reviewed the [registered roster](../../scripts/themes/theme_roster.gd) at `a8daa33`. The [production capture](../PRODUCTION_APPEARANCE.md) used the same [review Act](../../data/acts/Experiments/atmosphere_review.tres) for all 17 Zones, seed 18, Default atmosphere, zoom 1.3, production Retro, Forward+ Vulkan and 4× MSAA. The 1440 × 1000 frames contain a 692 × 480 game view. The camera targets were the serve and `(340, 280)`. JPEG plates are reduced for review. Enemy appearances and water patterns varied between repeat captures, so compare the terrain, models and framing.
+- Reviewed the [registered roster](../../scripts/themes/theme_roster.gd) at `a8daa33`. The [production capture](../PRODUCTION_APPEARANCE.md) used the same [review Act](../../data/acts/Experiments/atmosphere_review.tres) for the 16 Zones shown here, seed 18, Default atmosphere, zoom 1.3, production Retro, Forward+ Vulkan and 4× MSAA. The 1440 × 1000 frames contain a 692 × 480 game view. The camera targets were the serve and `(340, 280)`. JPEG plates are reduced for review. Enemy appearances and water patterns varied between repeat captures, so compare the terrain, models and framing.
 - Checked **50 views** in total. The 34 Zone frames isolate materials and silhouette. The other 16 frame every supported layout individually in Green Hill. The seven Endless files were loaded as single Acts through the same Prototype fixture. This covers the default look and serve composition. Other atmospheres, every Zone–Act pairing, movement and streaming transitions remain outside these stills.
 - Each camera set returned **285 source texture matches**, including ten for Emerald Coast. Every linked floor tile matched pixels in the runtime bake. The [capture fixture](../../tests/prototype_appearance_fixture.gd) now checks the active Emerald Coast swatch directory. All other art paths, the renderer and the game are unchanged. The assessment concerns visible repetition, legibility and art direction. It makes no claim about how the assets were produced.
-- The [model sheets](zones.md) show **202 distinct Zone and variant pairs** across 16 populated pools, framed independently under each Zone’s environment. They cover slot models only. The [CSV](assignments.csv) counts each saved Prototype slot once per Zone using the Act’s decor seed and [slot resolver](../../scripts/decor/decor_skin.gd). It measures potential reuse before runtime placement checks or camera culling. Empty ARK has a zero row. Slot angles use saved rotation modulo 360°, measured against the model’s reference axis.
+- The [model sheets](zones.md) show **202 distinct Zone and variant pairs** across 16 populated pools, framed independently under each Zone’s environment. They cover slot models only. The [CSV](assignments.csv) counts each saved Prototype slot once per Zone using the Act’s decor seed and [slot resolver](../../scripts/decor/decor_skin.gd). It measures potential reuse before runtime placement checks or camera culling. Slot angles use saved rotation modulo 360°, measured against the model’s reference axis.
 
 ## Review the first edit
 

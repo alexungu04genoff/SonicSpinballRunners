@@ -12,7 +12,7 @@ Select a face with the pointer or move focus with the arrow keys or D-pad and co
 
 Choose **Challenge** or **Practice**, then pick 1–7 Zones or **Endless**. The Act total updates above the numbered buttons. The Act data check uses the space reserved for Play. During a load, the moving ball indicates activity while the text reports progress.
 
-**Settings** fills the game window. In **Themes**, check the themes to include and select a name to edit its variants. The 16 player themes are grouped into Classic, Adventure, Modern and Originals. Space Colony ARK remains available to the authoring tools.
+**Settings** fills the game window. In **Themes**, check the themes to include and select a name to edit its variants. The 16 player themes are grouped into Classic, Adventure, Modern and Originals. The editor and Atmosphere Lab use the same list.
 
 The picker lists only saved variants marked as authored. **Random** uses the weights of enabled authored entries. Select one variant to keep it fixed, or select several to give each an equal chance per Zone. **All variants** includes every authored choice, even those outside the weighted rotation. Deselecting the last choice restores Random. Changing a theme's checkbox preserves its variant choices.
 

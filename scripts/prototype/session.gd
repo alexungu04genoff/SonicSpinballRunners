@@ -338,7 +338,7 @@ func _show_menu() -> void:
   if not run_configuration.atmosphere_preview.is_empty():
    _label(stack, "Lab atmosphere: " + Art.atmosphere_label(run_configuration.atmosphere_preview.get("name", "Preview")), 16)
   var themes := OptionButton.new()
-  for id: String in Run.RunPlan.Configuration.Profile.theme_ids(true):
+  for id: String in Run.RunPlan.Configuration.Profile.theme_ids():
    themes.add_item(Run.RunPlan.Configuration.Registry.NAMES[Run.RunPlan.Configuration.Registry.IDS.find(id)])
    themes.set_item_metadata(themes.item_count - 1, id)
    if id == run_configuration.selected_theme_ids[0]: themes.select(themes.item_count - 1)

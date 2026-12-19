@@ -21,7 +21,7 @@ Choose a baseline in **Atmosphere Lab → Try an atmosphere…**. The recipes st
 
 ## Smooth shadows on approved appearances — 2026-12-01
 
-The 43 reviewed Defaults and named appearances use zero for both `shadow/levels` and `ssao/levels`. With **Use atmosphere** selected, this gives smooth cast shadows and native SSAO on Forward+. Strength, radius, contrast and sun settings vary by appearance. The [lighting review](lighting-consistency-20261201/README.md) records the current values, the two matched court views and the Space Colony ARK Zone exclusion.
+The 43 reviewed Defaults and named appearances use zero for both `shadow/levels` and `ssao/levels`. With **Use atmosphere** selected, this gives smooth cast shadows and native SSAO on Forward+. Strength, radius, contrast and sun settings vary by appearance. The [lighting review](lighting-consistency-20261201/README.md) records the values and the two matched court views from that review.
 
 ## Five base-game Defaults as authored on 2026-11-28
 

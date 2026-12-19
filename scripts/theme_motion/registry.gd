@@ -4,7 +4,7 @@ const IDS := preload("res://scripts/themes/theme_roster.gd").DEFAULT_IDS
 const THEMES := IDS
 # Keep the five-way comparison roster separate from the additional scenery
 # that uses only the native motion clock.
-const SCENERY_IDS := IDS + ["emerald_coast", "egg_fleet", "space_colony_ark"]
+const SCENERY_IDS := IDS + ["emerald_coast", "egg_fleet"]
 const PRODUCTION := {"green_hill":"C", "casino_night":"B", "ice_cap":"C", "rooftop_run":"C", "aquarium_park":"C"}
 const TIERS := ["NATIVE", "STATIC", "SIGNATURE", "FULL"]
 const SYSTEMS := {

@@ -2,7 +2,7 @@
 
 Open `index.html` in a browser. The report, game frames and model previews work offline. The optional links in Evidence open the third-party source pages. For a single portable copy, run `python pack.py path/to/review.html` with a new destination file.
 
-The snapshot combines 30 numbered boards from the 3482c044 rotation, nine editor layouts and 30 earlier rotation layouts captured from the working tree based on 3acda2bc. All 17 themes were measured on each layout. The common frame uses First Try Smooth Decor. The 149 saved atmosphere looks include disabled settings. See Evidence for method, limits and references.
+The snapshot combines 30 numbered boards from the 3482c044 rotation, nine editor layouts and 30 earlier rotation layouts captured from the working tree based on 3acda2bc. All 16 current themes were measured on each layout. The common frame uses First Try Smooth Decor. The 131 saved atmosphere looks include disabled settings. See Evidence for method, limits and references.
 
 - **Zones** has the matched camera, variants, construction groups and art direction for each theme.
 - **Acts** distinguishes the photographed theme from the theme selected for measurements.

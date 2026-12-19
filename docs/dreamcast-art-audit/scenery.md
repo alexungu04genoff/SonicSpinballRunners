@@ -25,7 +25,6 @@ The two views use **First Try Smooth Decor**, seed 18, Default atmosphere and pr
 | Aquarium Park | Staggered gates and pavilions, raised planter trim and framed tank ends. |
 | Egg Fleet | Openings between squadrons and banked escorts. On the table the blades turn inside fixed collars. Distant engines stay batched. |
 | Emerald Coast | A hut on the shoals, palms at the arch, board fins, mooring posts and fabric turning around a fixed pole. |
-| Space Colony ARK | Paired solar panels frame a pale survey module. Only the nearer satellites rock. The docking fork and beacon flank different decks. |
 | Stardust Speedway | Taller pipe banks alternate with low workshops. Each flue has a mouth, and the keyboard has a pair of brass pedals. |
 | Meridian Garden | Recessed courts and uneven herb borders. The hourflower has a second leaf, and a copper float sits beside the cup gauge. |
 | Prism Foundry | Offset kilns, a dial on the upward branch of the pipe junction, strapped glass bins and axles on the standing crucibles. |
@@ -40,12 +39,12 @@ The two views use **First Try Smooth Decor**, seed 18, Default atmosphere and pr
 
 [All 51 landmarks at the same scale](landmark-roles.png) show the three fixed choices per Zone. The first two occupy roughly three cells by one. The third fits a circular footprint about 1.6 cells across. The eleven newer sets use [shared mounting code](../../scripts/decor/landmark_setting.gd) and each Zone’s own finishes and companion props. Only placed landmarks receive these adjustments. Districts can reuse the original full-size models.
 
-The [motion controller](../../scripts/theme_motion/controller.gd) drives the local pivots. It derives poses from elapsed time and the rest transform so repeated seeks land on the same frame. The Static setting holds the zero-time pose. The five original comparison themes keep their candidate choices. Egg Fleet, Emerald Coast and Space Colony ARK use the same controller for native movement.
+The [motion controller](../../scripts/theme_motion/controller.gd) drives the local pivots. It derives poses from elapsed time and the rest transform so repeated seeks land on the same frame. The Static setting holds the zero-time pose. The five original comparison themes keep their candidate choices. Egg Fleet and Emerald Coast use the same controller for native movement.
 
 ## Review notes
 
 The review build covered nine Prototype Acts and seven Endless layouts across 17 Zones. The [disk audit](../../tests/endless_bake_audit.gd) passed for 153 Prototype and 119 Endless variants. The [editor footprint comparison](../../tests/decor_footprint_regression.gd) matched 215 variants. The [Endless crossfade test](../../tests/theme_motion_endless.gd) loaded six Acts in two Zones without fallback builds. It released both controllers and produced the [known exit warning](../ENDLESS_MODE.md) for two native objects.
 
-The wide camera caught a second full-size pumpkin gate covering the bridge and chapel in Cryptic Castle. The smaller edge lantern now leaves both visible. The open water between Emerald Coast’s islands and the empty space around the ARK satellites keep those two backgrounds especially easy to separate from the table. On pale sand the ring shadows carry much of the contrast. Egg Fleet has the busiest right edge, where the red hulls echo the rail.
+The wide camera caught a second full-size pumpkin gate covering the bridge and chapel in Cryptic Castle. The smaller edge lantern now leaves both visible. The open water between Emerald Coast’s islands keeps the background easy to distinguish from the table. On pale sand the ring shadows carry much of the contrast. Egg Fleet has the busiest right edge, where the red hulls echo the rail.
 
 These views cover two positions in one Act. For a playtest, follow a fast shot across the sand, skim the outside rail on Egg Fleet and watch one Zone transition. The fixed views do not measure performance or flipper timing.

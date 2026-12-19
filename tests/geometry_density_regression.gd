@@ -111,11 +111,12 @@ func _initialize() -> void:
  check(triangles(bough) <= 32 and valid_flat_faces(bough), "Snow boughs retain a small, finite, outward flat-shaded mesh")
  check(bough == ice.primitive("bough"), "Snow and foliage reuse the same branch geometry")
  var fleet := preload("res://scripts/decor/egg_fleet_decor.gd").new()
- for part: String in ["collar", "engine_steel", "engine_trim"]:
+ for part: String in ["collar", "engine_steel", "engine_trim", "rotor"]:
   var mesh: Mesh = fleet.primitive(part)
   check(valid_flat_faces(mesh), "Engine part has finite, outward flat faces: " + part)
   check(mesh == fleet.primitive(part), "Engine pods reuse " + part)
- check(triangles(fleet.primitive("engine_steel")) == 2 * triangles(fleet.primitive("collar")) + 6 * triangles(fleet.primitive("box")), "Steel assembly keeps both collars and all six blades")
+ check(triangles(fleet.primitive("engine_steel")) == 2 * triangles(fleet.primitive("collar")), "The fixed engine housing keeps both collars")
+ check(triangles(fleet.primitive("rotor")) == 6 * triangles(fleet.primitive("box")), "The moving rotor keeps all six blades")
  var twins := fleet.build_variant("twin_engines")
  check(twins.find_children("*", "MeshInstance3D", true, false).size() <= 31, "Rear detail stays within the original twin engine instance count")
  twins.free()
@@ -124,20 +125,6 @@ func _initialize() -> void:
  for part: MeshInstance3D in arch.get_children():
   check(valid_flat_faces(part.mesh), "Both limestone and grass retain finite, flat faces")
  arch.free()
- var station := preload("res://scripts/themes/theme_registry.gd").create("space_colony_ark")
- var dock: RefCounted = station.create_decor(null)
- for size: String in ["small","medium","large","landmark"]:
-  var variants: Array = dock.variants_for({"slot_type":size,"placement_hint":"either"})
-  check(variants.size() >= (4 if size=="medium" else 3), "ARK supports the authored indices for " + size)
-  for variant: String in variants:
-   var prop: MeshInstance3D = dock.slot_model(size,variant)
-   var copy: MeshInstance3D = dock.slot_model(size,variant)
-   var valid := prop.mesh == copy.mesh and prop.mesh.get_surface_count() > 0
-   for surface in prop.mesh.get_surface_count():
-    valid = valid and valid_flat_faces(prop.mesh,surface)
-   check(valid, "Shared ARK mesh with valid flat faces on every finish: " + variant)
-   prop.free()
-   copy.free()
  presentation.free()
  print("GEOMETRY_DENSITY | flower_triangles=%d checks=%d failures=%d" % [total, checks, failures])
  quit(1 if failures else 0)

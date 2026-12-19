@@ -34,7 +34,6 @@ func run() -> void:
  expected["aquarium_park"] = ["lantern_palace", "moon_bridge", "jellyfish_rotunda"]
  expected["egg_fleet"] = ["command_platform", "engine_gantry", "turbine_ring"]
  expected["emerald_coast"] = ["sea_arch", "jetty", "beach_hut"]
- expected["space_colony_ark"] = ["orbital_dock", "transfer_gantry", "relay_crown"]
  expected["stardust_speedway"] = ["organ_spire", "octave_gantry", "shell_bandstand"]
  expected["meridian_garden"] = ["garden_terrace", "sighting_arch", "water_clock"]
  expected["prism_foundry"] = ["glasshouse", "cooling_aqueduct", "annealing_tower"]

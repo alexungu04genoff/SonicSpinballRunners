@@ -16,7 +16,7 @@ Alex likes the simple navy, cyan and gold setup. Keep the project logo and runne
 
 The Special bar repeats the runner’s Type icon and action name. The charge percentage changes to READY in gold. The Act name matches the translucent Ring counter. Hide “· Authored” in the player interface while keeping the saved atmosphere IDs. [Current captures](runners-ui/README.md)
 
-Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The player rotation now has 16 themes. Space Colony ARK stays in the tools. Show only authored variants in player runs. Crisis City and the eight previously unmarked themes use all their saved versions. Keep old single-variant preferences readable. More than one selection means an equal chance per selected variant each Zone. Clearing the selection restores the enabled authored entries and their weights.
+Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The player rotation now has 16 themes. The game, editor, graphics tour and Atmosphere Lab all use the same 16-Zone roster and 131 saved appearances. Discard retired theme and variant IDs when reading settings. The Mini ARK Buddy remains a separate gameplay item. Show only authored variants in player runs. Crisis City and the eight previously unmarked themes use all their saved versions. Keep old single-variant preferences readable. More than one selection means an equal chance per selected variant each Zone. Clearing the selection restores the enabled authored entries and their weights.
 
 ## Thirty Acts and a clear climb — 2026-12-19
 
@@ -54,13 +54,13 @@ Alex picked the 2×2 blend after trying smooth transparency and a few sizes of d
 
 ## What sits beyond the rails — 2026-12-18
 
-The [scenery review](dreamcast-art-audit/scenery.md) pairs the serve with a wider look across all 17 Zones. Those tiny panels drifting over Earth belong to the ARK background. Bro also found that the landmark check ran out of names at Egg Fleet. It now covers 51 fixed landmarks and all three placement hints. The newer sets use their own little supporting props to fill the shared slot, so a change of Zone keeps the anchor and span. Look for the specimen markers beside the ribs and the yarn basket by the mill.
+The [scenery review](dreamcast-art-audit/scenery.md) pairs the serve with a wider look across the 16 current Zones. Bro also found that the landmark check ran out of names at Egg Fleet. It now covers 48 fixed landmarks and all three placement hints. The newer sets use their own little supporting props to fill the shared slot, so a change of Zone keeps the anchor and span. Look for the specimen markers beside the ribs and the yarn basket by the mill.
 
-The five original motion comparisons still have their own roster. Emerald Coast, Egg Fleet and the ARK use the same Zone clock for scenery. Keep a moving part under its own pivot when batching. The hull, pier and pole should stay still. Rebuild both local bake pools after pulling these changes.
+The five original motion comparisons still have their own roster. Emerald Coast and Egg Fleet use the same Zone clock for scenery. Keep a moving part under its own pivot when batching. The hull, pier and pole should stay still. Rebuild both local bake pools after pulling these changes.
 
 ## Model details at play height — 2026-12-14
 
-The [model inventory](dreamcast-art-audit/models.md) covers 63 named scenery variants across the 17 Zones, including models that share parts. The ice bridge finally has a flat span of its own. Look for loose yarn, a book on the garden bench and a crank on the brass valve. The hardware pass keeps the rubber outlines and moving parents intact. The four pairs of marks at a free serve disappear on launch. Tube starts use their own dock. The goal clasps follow the existing lock state. No new gameplay captures for this pass.
+The [model inventory](dreamcast-art-audit/models.md) covers 60 named scenery variants across the 16 Zones, including models that share parts. The ice bridge finally has a flat span of its own. Look for loose yarn, a book on the garden bench and a crank on the brass valve. The hardware pass keeps the rubber outlines and moving parents intact. The four pairs of marks at a free serve disappear on launch. Tube starts use their own dock. The goal clasps follow the existing lock state. No new gameplay captures for this pass.
 
 ## The outer shelves and ramp supports — 2026-12-14
 
@@ -68,19 +68,19 @@ The [Act follow-up](dreamcast-art-audit/acts.md#placement-follow-up) brings the 
 
 ## The other twelve Zones got their art pass — 2026-12-14
 
-The [second pass](THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) carries the audit through all 17 Zones. Look for the pale mortar on Rooftop Run, the vermilion koi and the way each landmark reads from the side. The original audit is still our before set. Alex asked to skip checks for this batch, so the twelve updates still need a gameplay look.
+The [second pass](THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) covers all 16 current Zones. Look for the pale mortar on Rooftop Run, the vermilion koi and the way each landmark reads from the side. The original audit is still our before set. Alex asked to skip checks for this batch, so the twelve updates still need a gameplay look.
 
 ## The first five art audit picks are in — 2026-12-14
 
-The [17-Zone audit](dreamcast-art-audit/README.md) keeps the original cameras and counts. We changed Egg Fleet’s engine backs, Ice Cap’s snow, the amber shard and log in Amber Archive, and Emerald Coast’s limestone and arch. ARK now has 13 docking props in the existing slots. Its empty column in the audit is historical. Check the [launch and upper views](dreamcast-art-audit/landmarks.jpg) before adjusting the collars. The tall one needs room for Earth and the low one sits close to the rings. No Act edits, physics changes or new atmosphere settings.
+The [December audit](dreamcast-art-audit/README.md) keeps the original cameras and counts. We changed Egg Fleet’s engine backs, Ice Cap’s snow, the amber shard and log in Amber Archive, and Emerald Coast’s limestone and arch. No Act edits, physics changes or new atmosphere settings.
 
 ## Type and Team foundation joins the completed environment work — 2026-12-01
 
-The character foundation now shares main with the environment consolidation and Compatibility correction. All 17 Zones, 149 appearances and 59 tracked Act resources/sidecars stay unchanged, as do the renderer and Buddy implementations. The focused integration checks pass; comparing the parent and merge isolates the remaining editor gesture failures and missing local bake/test fixtures as existing issues. [Milestone verification and preservation](type-team-integration-20261201/README.md) keep the details. This closes the integration milestone, not the still-open passive-balance and movement-feel review. All recent development notes below remain intact.
+The character foundation now shares main with the environment consolidation and Compatibility correction. At that checkpoint, the 17 Zones, 149 appearances and 59 tracked Act resources/sidecars stayed unchanged, as do the renderer and Buddy implementations. The focused integration checks pass; comparing the parent and merge isolates the remaining editor gesture failures and missing local bake/test fixtures as existing issues. [Milestone verification and preservation](type-team-integration-20261201/README.md) keep the details. This closes the integration milestone, not the still-open passive-balance and movement-feel review. All recent development notes below remain intact.
 
 ## Environment branches consolidated into main — 2026-12-01
 
-The completed Three-Zone integration and Castle/Original Era atmosphere work now share main. The registry has 17 physical Zones and 149 saved appearances, including Defaults. Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park retain the same default rotation. Every saved catalog is retained from its completed source branch, including weights, enabled flags and approved smooth lighting. The shared atmosphere vocabulary keeps both branches' palette and sky bindings. The 25 Castle/Original Era drafts and sixteen Three-Zone alternates remain manual selections pending approval. Existing galleries remain the appearance evidence; this merge does not retune artwork. Authored Acts, their sidecars and the separate Compatibility renderer work are outside this consolidation. [Combined verification and preservation audit](environment-integration-20261201/README.md).
+The completed Three-Zone integration and Castle/Original Era atmosphere work now share main. That revision had 17 physical Zones and 149 saved appearances, including Defaults. Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park retain the same default rotation. Every saved catalog is retained from its completed source branch, including weights, enabled flags and approved smooth lighting. The shared atmosphere vocabulary keeps both branches' palette and sky bindings. The 25 Castle/Original Era drafts and sixteen Three-Zone alternates remain manual selections pending approval. Existing galleries remain the appearance evidence; this merge does not retune artwork. Authored Acts, their sidecars and the separate Compatibility renderer work are outside this consolidation. [Combined verification and preservation audit](environment-integration-20261201/README.md).
 
 ## Types own gameplay, Teams own passives — 2026-12-01
 
@@ -156,7 +156,7 @@ Alex requested stronger Speed Highway neon while keeping other presets isolated,
 
 Searchlights reuse the surface-weather depth sample for soft light pools on upward-facing playable surfaces. The separate backdrop camera explicitly excludes these pools. A shared shader layout staggers up to six targets and keeps sources outside the frame; air beams are softer and floor intensity was reduced after Alex's review. Existing hue, saturation, speed, width, reach, sweep and aiming controls remain available. No real-time light nodes, shadow passes, raycasts or per-lamp CPU updates were added. This is simulated screen-space illumination, so beams do not occlude behind walls. Static weather controllers stop processing; White Acropolis retains moving neutral lights.
 
-Native review captures: `speed-balanced-*`, `white-balanced-*`, `rooftop-isolated-*`, `egg-isolated-*`, `ark-isolated-*`. The full-mechanics Rooftop, Ice Cap and Egg Fleet review bakes were refreshed. Searchlight lifecycle/background isolation (20), city-material isolation (17), Rooftop track (12) and variant validation (451) checks pass. Egg Fleet's pre-ARK comparison confirms that only the new ARK section was added; all prior presets are unchanged. Matched ABBA samples with moving lights on an RTX 4060, Forward+/D3D12, 768×480 world rendering and the production retro stack added one draw call and about 0.05 ms measured GPU time; render CPU samples varied with background load and showed no consistent increase. These paused-gameplay measurements are not a low-end hardware guarantee. Report: `test-results/atmosphere-showcase/searchlight-cost.json`.
+Native review captures: `speed-balanced-*`, `white-balanced-*`, `rooftop-isolated-*`, `egg-isolated-*`. The full-mechanics Rooftop, Ice Cap and Egg Fleet review bakes were refreshed. Searchlight lifecycle/background isolation (20), city-material isolation (17), Rooftop track (12) and variant validation (451) checks pass. Matched ABBA samples with moving lights on an RTX 4060, Forward+/D3D12, 768×480 world rendering and the production retro stack added one draw call and about 0.05 ms measured GPU time; render CPU samples varied with background load and showed no consistent increase. These paused-gameplay measurements are not a low-end hardware guarantee. Report: `test-results/atmosphere-showcase/searchlight-cost.json`.
 
 ## Wing Fortress daylight, Final Fortress cloud depth and rounded cloud patches — 2026-11-30
 
@@ -242,7 +242,7 @@ Alex selected Apotos / Windmill Isle next and liked the existing white-and-blue 
 
 ## Default atmosphere approval — 2026-11-29
 
-Alex marked every stage's existing Default preset as Authored: Green Hill, Casino Night, Ice Cap, Rooftop Run, Emerald Coast, Aquarium Park, Egg Fleet and Space Colony ARK. This is a title-only approval; appearance settings, weights and enabled states are unchanged. Together with the approved variants, the local catalog now contains 25 Authored presets. All eight defaults passed registry validation.
+Alex marked every stage's existing Default preset as Authored: Green Hill, Casino Night, Ice Cap, Rooftop Run, Emerald Coast, Aquarium Park and Egg Fleet. This is a title-only approval; appearance settings, weights and enabled states are unchanged. Together with the approved variants, the local catalog now contains 25 Authored presets. All eight defaults passed registry validation.
 
 ## Emerald Coast: Misty Lake and Burning Angel Island trials — 2026-11-29
 
@@ -270,9 +270,9 @@ Alex corrected the aurora direction: Default Ice Cap should follow Sonic 3. Its 
 
 ## Background coverage across themes — 2026-11-29
 
-Alex asked to carry the Casino side-coverage fix across every current theme except Space Colony ARK, whose direction may change. Rooftop city blocks, Ice Cap ridges, Aquarium terraces, Green Hill offshore bluffs, Emerald Coast shoals and Egg Fleet supporting rows now continue through the tall four-court Atmosphere Lab review. Casino keeps its already-spaced hotels and frontage. The field uses at least 72 world units, accounting for the shared backdrop's 1200-pixel upstream offset. Existing scenery, palettes, local-density settings, lights and gameplay remain separate; there are no new models, textures or tint controls. Rooftop's rows sit slightly farther out to clear the local house terraces. This is broader coverage at the existing row spacing, not a higher local-density preset.
+Alex asked to carry the Casino side-coverage fix across every current theme in the current roster. Rooftop city blocks, Ice Cap ridges, Aquarium terraces, Green Hill offshore bluffs, Emerald Coast shoals and Egg Fleet supporting rows now continue through the tall four-court Atmosphere Lab review. Casino keeps its already-spaced hotels and frontage. The field uses at least 72 world units, accounting for the shared backdrop's 1200-pixel upstream offset. Existing scenery, palettes, local-density settings, lights and gameplay remain separate; there are no new models, textures or tint controls. Rooftop's rows sit slightly farther out to clear the local house terraces. This is broader coverage at the existing row spacing, not a higher local-density preset.
 
-The coverage regression checks all registered themes except ARK on both sides of all four courts, excluding broad ground/water planes from the count. It also checks collision isolation and the existing light budget. Actual baked Prototype captures remain the appearance check; this finite backdrop field is not an unbounded streaming guarantee.
+The coverage regression checks all registered themes on both sides of all four courts, excluding broad ground/water planes from the count. It also checks collision isolation and the existing light budget. Actual baked Prototype captures remain the appearance check; this finite backdrop field is not an unbounded streaming guarantee.
 
 ## Casino scenery and raised-edge glow — 2026-11-29
 

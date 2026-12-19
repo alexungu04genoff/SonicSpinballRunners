@@ -1,5 +1,5 @@
 extends "res://scripts/themes/theme_definition.gd"
-## Gravity laboratory aboard the ARK. The 2D Act remains authoritative.
+## Gravity laboratory. The 2D Act remains authoritative.
 const Materials := preload("res://scripts/themes/crazy_gadget_materials.gd")
 const Library := preload("res://scripts/decor/crazy_gadget_decor.gd")
 const Contour := preload("res://scripts/themes/egg_fleet_selected_materials.gd")

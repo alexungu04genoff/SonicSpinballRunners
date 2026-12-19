@@ -35,8 +35,6 @@ static func _create(theme_id: String) -> RefCounted:
   return load("res://scripts/themes/meridian_garden_theme.gd").new()
  if theme_id == "stardust_speedway":
   return load("res://scripts/themes/stardust_speedway_theme.gd").new()
- if theme_id == "space_colony_ark":
-  return load("res://scripts/themes/space_colony_ark_theme.gd").new()
  if theme_id == "emerald_coast":
   return load("res://scripts/themes/emerald_coast_theme.gd").new()
  if theme_id == "egg_fleet":

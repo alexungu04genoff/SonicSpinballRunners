@@ -37,13 +37,13 @@ func is_controller_material(material: Material) -> bool:
   "res://scripts/atmosphere/weather_wet_surface.gdshader"]
 
 func run() -> void:
- check(Themes.IDS.size() == 17 and Themes.IDS.size() == Themes.NAMES.size() and Themes.IDS.size() == Roster.GAMES.size(), "All 17 registered Zones have aligned labels and games")
+ check(Themes.IDS.size() == 16 and Themes.IDS.size() == Themes.NAMES.size() and Themes.IDS.size() == Roster.GAMES.size(), "All 16 registered Zones have aligned labels and games")
  check(Themes.DEFAULT_IDS == DEFAULTS and Profile.default_themes() == DEFAULTS, "Five-Zone default rotation is unchanged")
  var editor = load("res://scenes/act_geometry_editor.tscn").instantiate()
  root.add_child(editor)
  editor.workspace_tools.autosave_enabled.button_pressed = false
  var fingerprint: String = editor.document.fingerprint()
- check(editor.decor_theme_field.item_count == 17, "Act editor exposes all 17 Zones")
+ check(editor.decor_theme_field.item_count == Themes.IDS.size(), "Act editor exposes all 16 Zones")
  for index in Themes.IDS.size():
   editor.decor_theme_field.select(index)
   editor.decor_theme_field.item_selected.emit(index)
@@ -66,10 +66,10 @@ func run() -> void:
  var appearance_count := 0
  for theme: String in Themes.IDS:
   appearance_count += registry.read(theme).size()
- check(appearance_count == 149, "Combined catalog contains 149 appearances, including Defaults")
+ check(appearance_count == 131, "Combined catalog contains 131 appearances, including Defaults")
  var world_id: int = game.world.get_instance_id()
  var act_hash: String = game.authored_document.fingerprint()
- check(game.theme_selector.item_count == 17, "Atmosphere Lab exposes all 17 Zones")
+ check(game.theme_selector.item_count == Themes.IDS.size(), "Atmosphere Lab exposes all 16 Zones")
  var test_themes: Array = Themes.IDS.duplicate()
  for argument: String in OS.get_cmdline_user_args():
   if argument.begins_with("--themes="): test_themes = Array(argument.trim_prefix("--themes=").split(","))
