@@ -40,6 +40,11 @@ func _roster() -> void:
  var profiles := {"speed": PhysicsTuning.BALANCED, "fly": PhysicsTuning.TAILS, "power": PhysicsTuning.KNUCKLES}
  check(CharacterSpecials.CHARACTER_IDS.size() == expected.size() and CharacterSpecials.CHARACTERS.size() == expected.size(), "Roster contains all 21 playable characters")
  check(expected.has_all(CharacterSpecials.CHARACTER_IDS) and expected.keys().all(func(id): return id in CharacterSpecials.CHARACTER_IDS), "Editor and player offer the same 21 characters")
+ var inspector := ""
+ var game_script: Script = preload("res://scripts/game.gd")
+ for property: Dictionary in game_script.get_script_property_list():
+  if property.name == "character_id": inspector = property.hint_string
+ check(inspector == ",".join(CharacterSpecials.CHARACTERS.keys()), "Inspector lists all runners in picker order")
  for id: String in expected:
   var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
   var type: String = expected[id][0]

@@ -26,7 +26,11 @@ var special_meter: float = 0.0
 @export var scorecraft_enabled := true
 @export var scorecraft_config: ScorecraftConfig = preload("res://data/scorecraft.tres")
 var scorecraft: Scorecraft
-@export_enum("sonic", "tails", "knuckles", "shadow", "rouge", "amy", "blaze", "cream", "big", "sage") var character_id := "sonic"
+@export_enum(
+ "sonic", "shadow", "amy", "espio", "metal_sonic", "marine", "emerl",
+ "tails", "rouge", "cream", "charmy", "sage", "silver", "tikal",
+ "knuckles", "omega", "big", "vector", "eggman", "blaze", "chaos"
+) var character_id := "sonic"
 var _target_awards: Dictionary = {}
 var specials: CharacterSpecials
 var status_message: String = "Press Enter / gamepad X to launch"

@@ -208,7 +208,9 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
    scroll.offset_right = left + Art.SETUP_WIDTH + 12 - width if left > 0 else 0.0
    var height := scroll.get_parent_control().size.y
    header.visible = height >= (540 if left > 0 else 680) or run_configuration.single_act_test
-   stack.add_theme_constant_override("separation", clampi(int((height - 540) / 12), 7, 18))
+   # On narrow screens the runner card shares the column with the controls.
+   var available := height if left > 0 else height - 125
+   stack.add_theme_constant_override("separation", clampi(int((available - 540) / 12), 7, 18))
   card.custom_minimum_size.x = minf(Art.SETUP_WIDTH if menu else 600.0, maxf(0.0, width - 48.0))
  overlay_root.resized.connect(fit_panel)
  fit_panel.call()
@@ -249,11 +251,12 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
   card.layout_setup(stage, surface.size.y < 700)
   # Keep teams in columns and Types in rows as the window changes size.
   roster.columns = clampi(roster.get_child_count(), 1, Art.TEAM_COUNT)
-  var compact := surface.size.y < 680 or surface.size.x < 520
+  var available: float = surface.size.y if stage.has_area() else surface.size.y - card.custom_minimum_size.y
+  var compact := available < 680 or surface.size.x < 520
   var gap := 5 if compact else 8
   roster.add_theme_constant_override("h_separation", gap)
   roster.add_theme_constant_override("v_separation", gap)
-  var tile_height := clampi(roundi((surface.size.y - 430) / 5.0), 38, 64)
+  var tile_height := clampi(roundi((available - 430) / 5.0), 44 if not stage.has_area() else 38, 64)
   for tile: Button in roster.get_children():
    tile.custom_minimum_size.y = tile_height
  card.show_runner(selected_character)
