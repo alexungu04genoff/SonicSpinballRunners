@@ -20,6 +20,10 @@ const TYPE_BADGES := {
 }
 const FACES = preload("res://assets/ui/runners/faces.png")
 const FACE_IDS := ["sonic", "tails", "knuckles", "amy", "shadow", "blaze", "rouge", "big", "cream", "sage"]
+const GUEST_FACES := {
+ "metal_sonic": Rect2(88, 65, 116, 116), "emerl": Rect2(110, 80, 85, 85),
+ "chaos": Rect2(88, 51, 110, 110), "eggman": Rect2(110, 60, 104, 104),
+}
 const SETUP_WIDTH := 580.0
 static var faces := {}
 var screen := "loading"
@@ -47,6 +51,16 @@ class Heading extends HBoxContainer:
   draw_colored_polygon(PackedVector2Array([edge, edge + Vector2(tip, 0), edge + Vector2(tip - 6, 6), edge + Vector2(0, 6)]), Color("fc3340"))
 
 static func face(character: String) -> Texture2D:
+ if GUEST_FACES.has(character):
+  if not faces.has(character):
+   var portrait := guest_portrait(character)
+   if portrait:
+    var crop := AtlasTexture.new()
+    crop.atlas = portrait
+    crop.region = GUEST_FACES[character]
+    crop.filter_clip = true
+    faces[character] = crop
+  return faces.get(character)
  var index := FACE_IDS.find(character)
  if index < 0: return null
  if not faces.has(character):
@@ -56,6 +70,10 @@ static func face(character: String) -> Texture2D:
   image.filter_clip = true
   faces[character] = image
  return faces[character]
+
+static func guest_portrait(character: String) -> Texture2D:
+ var path := "res://assets/ui/runners/guests/%s.png" % character
+ return load(path) if ResourceLoader.exists(path) else null
 
 static func icon(texture: Texture2D, dimensions: Vector2) -> TextureRect:
  var view := TextureRect.new()

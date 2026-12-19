@@ -24,18 +24,23 @@ var loop_side := Vector3.ZERO
 var trick_index := -1
 var elapsed := 0.0
 var clip_elapsed := 0.0
+var controller: Node
+var animated := false
+var victory_hold := 0.0
+var victory_duration := 0.0
 
-func setup(owner_game: Node, directory: String) -> bool:
+func setup(owner_game: Node, directory: String, pose_controller: Node = null) -> bool:
  set_process(false)
  game = owner_game
- var pose = game.combo_celebration.character_pose
+ controller = pose_controller
+ var pose: Node = controller if controller else game.combo_celebration.character_pose
  radius = pose.radius
  add_child(art)
  model = load_model(directory.path_join("eggmobile.glb"))
  bomb = load_model(directory.path_join("bomb.glb"))
  if not model or not bomb: return false
  art.add_child(model)
- game.presentation.add_child(bomb)
+ add_child(bomb)
  bomb.hide()
  player = model.find_child("AnimationPlayer", true, false)
  if not player: return false
@@ -51,13 +56,25 @@ func setup(owner_game: Node, directory: String) -> bool:
     mounts[mount] = [skeleton, index]
     break
   if not mounts.has(mount): return false
- for root: Node in [pose, game.character.spin_root, pose.motion_rig, pose.action_shell]:
-  if root is GeometryInstance3D: root.layers = 0
-  for part: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false): part.layers = 0
- game.scorecraft.builder_hit_resolved.connect(_on_builder_hit)
+ if not controller:
+  for root: Node in [pose, game.character.spin_root, pose.motion_rig, pose.action_shell]:
+   if not is_instance_valid(root): continue
+   if root is GeometryInstance3D: root.layers = 0
+   for part: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false): part.layers = 0
+  game.scorecraft.builder_hit_resolved.connect(_on_builder_hit)
  process_priority = 100
- set_process(true)
+ animated = true
+ set_process(controller == null)
  return true
+
+func celebrate(duration: float) -> void:
+ trick_index = (trick_index + 1) % TRICKS.size()
+ victory_duration = duration
+ victory_hold = duration
+
+func advance_on_ball(_pose: Node, delta: float) -> void:
+ _process(delta)
+ victory_hold = maxf(0.0, victory_hold - delta)
 
 func _on_builder_hit(hits: int, _points: int) -> void:
  if hits in [2, 3, 4, 5, 8] or (hits >= 10 and hits % 5 == 0):
@@ -113,13 +130,16 @@ func _process(delta: float) -> void:
  var scale_factor := 1.0
  var clip := "egm_move_fast_loop" if velocity.length() > 240 else ("egm_move_loop" if velocity.length() > MIN_SPEED else "egm_idle_loop")
  var time := -1.0
- var card = game.combo_celebration
+ var card: Node = game.get("combo_celebration")
+ var trick_remaining: float = victory_hold if controller else card.trick_remaining
+ var trick_duration: float = victory_duration if controller else card.trick_duration
  var trick := false
  var remaining: float = game.specials.smash_remaining
  bomb.hide()
- if is_instance_valid(game.transfer):
-  if game.transfer.proxy: game.transfer.proxy.hide()
-  var progress: float = game.transfer.elapsed / game.transfer.DURATION
+ var transfer: Node = game.get("transfer")
+ if is_instance_valid(transfer):
+  if not controller and transfer.proxy: transfer.proxy.hide()
+  var progress: float = transfer.elapsed / transfer.DURATION
   scale_factor = 1.0 - smoothstep(0.0, 0.35, progress) if progress < 0.35 else smoothstep(0.65, 1.0, progress)
   at = TablePresentation.map_point(ball.position, game.presentation.ball_height())
  elif ball.in_loop:
@@ -136,19 +156,19 @@ func _process(delta: float) -> void:
   time = fmod(beat, 1.0)
   at = TablePresentation.map_point(game.specials.smash_origin, game.presentation.ball_height())
   lift += radius * 6.0 * smoothstep(0, 1, beat)
- elif card.trick_remaining > 0 and trick_index >= 0:
+ elif trick_remaining > 0 and trick_index >= 0:
   trick = true
   clip = TRICKS[trick_index]
   time = TRICK_FRAMES[trick_index] / 60.0
  if not ball.in_loop: loop_side = Vector3.ZERO
- if remaining <= 0 and not is_instance_valid(game.transfer): steer(velocity, delta)
+ if remaining <= 0 and not is_instance_valid(transfer): steer(velocity, delta)
  clip_elapsed = clip_elapsed + delta if player.current_animation == clip else 0.0
  sample_clip(clip, clip_elapsed if time < 0 else time)
  # Convert the authored nose into local space before composing the world steering.
  var local_nose := art.global_basis.inverse() * nose()
  var facing := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, bank) * Basis(Vector3.UP, -atan2(local_nose.x, local_nose.z))
  if trick:
-  var progress: float = 1.0 - card.trick_remaining / card.trick_duration
+  var progress: float = 1.0 - trick_remaining / trick_duration
   facing = VictoryTurn.basis(game.presentation.camera.global_basis, progress) * Basis(Vector3.UP, deg_to_rad(TRICK_YAWS[trick_index]))
  global_position = at + Vector3.UP * lift
  art.basis = facing.scaled(Vector3.ONE * radius * 1.23 * maxf(0.001, scale_factor))

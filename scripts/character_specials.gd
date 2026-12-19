@@ -34,8 +34,12 @@ const CHARACTERS := {
  "cream": preload("res://data/characters/cream.tres"),
  "big": preload("res://data/characters/big.tres"),
  "sage": preload("res://data/characters/sage.tres"),
+ "metal_sonic": preload("res://data/characters/metal_sonic.tres"),
+ "emerl": preload("res://data/characters/emerl.tres"),
+ "chaos": preload("res://data/characters/chaos.tres"),
+ "eggman": preload("res://data/characters/eggman.tres"),
 }
-const CHARACTER_IDS: Array[String] = ["sonic", "tails", "knuckles", "shadow", "rouge", "amy", "blaze", "cream", "big", "sage"]
+const CHARACTER_IDS: Array[String] = ["sonic", "tails", "knuckles", "shadow", "rouge", "amy", "blaze", "cream", "big", "sage", "metal_sonic", "emerl", "chaos", "eggman"]
 const FLIGHT_KEY := "type_flight"
 const SMASH_RISE := 1.0
 const SMASH_DIVE := 1.0

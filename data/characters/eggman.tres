@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterDefinition" load_steps=4 format=3]
+[ext_resource type="Script" path="res://scripts/character_definition.gd" id="1"]
+[ext_resource type="Resource" path="res://data/teams/eggman.tres" id="2"]
+[ext_resource type="Resource" path="res://data/types/power.tres" id="3"]
+[resource]
+script = ExtResource("1")
+display_name = "Eggman"
+team = ExtResource("2")
+type_action = ExtResource("3")
+color = Color(1, 0.25, 0.2, 1)
+boost_color = Color(1, 0.8, 0.12, 1)
+ball_color = Color(0.7, 0.08, 0.07, 1)

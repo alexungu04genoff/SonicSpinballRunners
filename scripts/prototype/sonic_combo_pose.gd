@@ -5,6 +5,8 @@ const LEGACY_POSE := "res://experiments/visual_lab/local/runtime/sonic_sa1_combo
 const Presenter = preload("res://experiments/visual_lab/sonic_presenter.gd")
 const ShellFade = preload("res://experiments/visual_lab/round_shell_fade.gd")
 const Sage = preload("res://experiments/visual_lab/sage/gameplay_actor.gd")
+const Ancient = preload("res://scripts/prototype/ancient_character.gd")
+const Eggmobile = preload("res://experiments/character_reels/eggmobile_presenter.gd")
 const FLIGHT_TURN := PI / 6.0
 const VictoryTurn = preload("res://scripts/prototype/victory_turn.gd")
 const DEFAULTS := {"model": 1.0, "ball": 1.0, "blur": 1.0, "speed": Presenter.RUNNERS_ROLL_SPEED, "opacity": 0.45}
@@ -37,6 +39,7 @@ var inspecting := false
 var shell_fade := ShellFade.new()
 var action_shell: MeshInstance3D
 var sage: Sage
+var guest: Node3D
 
 func prepare(actor: Node3D, fallback: Texture2D, path := Assets.SONIC_POSES) -> void:
  presenter = actor
@@ -86,6 +89,9 @@ func _select_roll(id: String, sonic_path := Assets.SONIC_POSES) -> void:
  if sage:
   sage.victory_hold = 0.0
   sage.hide()
+ if guest:
+  guest.victory_hold = 0.0
+  guest.hide()
  if trailing_tails: trailing_tails.hide()
  if id == "sage" and not sets.has(id):
   var actor := Sage.new()
@@ -95,11 +101,19 @@ func _select_roll(id: String, sonic_path := Assets.SONIC_POSES) -> void:
   var sage_settings := DEFAULTS.duplicate()
   sage_settings.opacity = Sage.CORE_OPACITY
   sets[id] = {"sage": actor, "settings": sage_settings}
+ elif id in ["emerl", "chaos", "eggman"] and not sets.has(id):
+  var actor: Node3D = Eggmobile.new() if id == "eggman" else Ancient.new()
+  actor.name = id.capitalize() + "Presentation"
+  presenter.add_child(actor)
+  var loaded: bool = actor.setup(presenter.specials.game, "res://assets/models/guests", self) if id == "eggman" else actor.prepare(id)
+  if loaded: sets[id] = {"guest": actor, "settings": DEFAULTS.duplicate()}
+  else: actor.queue_free()
  elif Assets.BOOST.has(id) and not sets.has(id):
   sets[id] = _load_character(id, sonic_path)
  character = id
  var selected: Dictionary = sets.get(id, {})
  sage = selected.get("sage")
+ guest = selected.get("guest")
  if sage: sage.play(Sage.BALL)
  var markings: Texture2D = selected.get("shell_markings")
  presenter.spin_surface.set_shader_parameter("use_shell_markings", markings != null)
@@ -114,14 +128,14 @@ func _select_roll(id: String, sonic_path := Assets.SONIC_POSES) -> void:
  trick_index = selected.get("trick_index", -1)
  mesh = tricks[maxi(trick_index, 0)] if not tricks.is_empty() else sonic_fallback
  if runners_roll: runners_roll.show()
- set_process(runners_roll != null or sage != null)
+ set_process(runners_roll != null or sage != null or guest != null)
  _apply_roll_settings()
  _sync_visibility(false)
 
 func _load_character(id: String, sonic_path: String) -> Dictionary:
  var poses := {}
  if Assets.CURLS.has(id):
-  var path := sonic_path if id == "sonic" else Assets.POSES_PATH % id
+  var path := sonic_path if id == "sonic" else Assets.poses_path(id)
   poses = Assets.load_set(path, presenter.spin_surface, id)
   if poses.is_empty(): return poses
   presenter.rolling_mesh.add_child(poses.roll)
@@ -165,6 +179,9 @@ func _apply_roll_settings() -> void:
   presenter.rolling_mesh.cast_shadow = original_shadow
 
 func _process(delta: float) -> void:
+ if guest:
+  if not inspecting: guest.advance_on_ball(self, 0.0 if get_tree().paused else delta)
+  return
  if sage:
   if not inspecting: sage.advance_on_ball(self, 0.0 if get_tree().paused else delta)
   return
@@ -204,13 +221,13 @@ func _play_motion(kind: StringName, clip: String) -> void:
  _sync_visibility()
 
 func _start_common_motion(kind: StringName, clips: Dictionary) -> void:
- if sage:
+ if sage or guest:
   motion = kind
   set_physics_process(kind in [&"spring", &"dash_panel"])
  elif clips.has(character): _play_motion(kind, clips[character])
 
 func _on_traversal_launch(kind: StringName, velocity: Vector2) -> void:
- if (not motion_rig and not sage) or presenter.ball.in_loop or motion == &"target_boost" or presenter.specials.smash_remaining > 0.0: return
+ if (not motion_rig and not sage and not guest) or presenter.ball.in_loop or motion == &"target_boost" or presenter.specials.smash_remaining > 0.0: return
  launch_serial = presenter.ball.transfer_serial
  motion_direction = velocity.normalized()
  if kind == &"spring":
@@ -221,7 +238,7 @@ func _on_traversal_launch(kind: StringName, velocity: Vector2) -> void:
   _start_common_motion(kind, Assets.BOOST)
 
 func _on_loop_changed(riding: bool) -> void:
- if riding and (motion_rig or sage):
+ if riding and (motion_rig or sage or guest):
   _start_common_motion(&"loop", Assets.BOOST)
  elif motion == &"loop": _stop_motion()
 
@@ -247,6 +264,10 @@ func _start_flight() -> void:
  _start_common_motion(&"flight", Assets.FLIGHT_CLIPS)
 
 func _start_target_boost(_target: Node2D, direction: Vector2) -> void:
+ if guest and presenter.specials.action.kind == TypeAction.Kind.SPEED:
+  motion_direction = direction
+  motion = &"target_boost"
+  return
  if motion_rig and presenter.specials.action.kind == TypeAction.Kind.SPEED:
   motion_direction = direction
   _play_motion(&"target_boost", Assets.BOOST[character])
@@ -326,7 +347,7 @@ func _stop_motion() -> void:
  motion = &""
  boost_remaining = 0.0
  if motion_player: motion_player.stop()
- set_process(runners_roll != null or sage != null)
+ set_process(runners_roll != null or sage != null or guest != null)
  set_physics_process(false)
  _sync_visibility()
 
@@ -341,8 +362,9 @@ func _sync_visibility(animate := true) -> void:
  elif runners_roll and presenter.rolling_mesh.visible != rolling:
   var base := float(settings.opacity)
   shell_fade.start(shell_fade.opacity(base if presenter.rolling_mesh.visible else 0.0, base))
- presenter.rolling_mesh.visible = rolling and not sage
+ presenter.rolling_mesh.visible = rolling and not sage and not guest
  if sage: sage.visible = not inspecting
+ if guest: guest.visible = not inspecting
  if trailing_tails: trailing_tails.visible = presenter.rolling_mesh.visible
  if motion_rig: motion_rig.visible = regular and motion != &""
  _draw_shell()
@@ -365,6 +387,15 @@ func finish_shell_fade() -> void:
  shell_fade.elapsed = ShellFade.DURATION
  _draw_shell()
 
+func guest_snapshot() -> Node3D:
+ var snapshot := guest.duplicate(0) as Node3D
+ snapshot.set_script(null)
+ for child: Node in snapshot.find_children("*", "", true, false):
+  if child.get_script(): child.set_script(null)
+ snapshot.position = guest.global_position - presenter.spin_root.global_position
+ snapshot.show()
+ return snapshot
+
 func apply_settings(values: Dictionary, boost_scale: float) -> void:
  settings.merge(values, true)
  boost_speed = boost_scale
@@ -373,6 +404,9 @@ func apply_settings(values: Dictionary, boost_scale: float) -> void:
  _apply_roll_settings()
 
 func start_trick(duration := 0.40) -> void:
+ if guest:
+  if motion not in [&"loop", &"target_boost"] and presenter.specials.smash_remaining <= 0.0: guest.celebrate(duration)
+  return
  if sage:
   if motion != &"loop": sage.celebrate(duration)
   return
@@ -396,6 +430,7 @@ func place_trick(progress: float) -> void:
 
 func restore_ball() -> void:
  if sage: sage.victory_hold = 0.0
+ if guest: guest.victory_hold = 0.0
  if not visible: return
  hide()
  _sync_visibility()

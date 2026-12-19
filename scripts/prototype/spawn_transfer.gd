@@ -14,6 +14,7 @@ var cyber_ball: SageActor
 var start_cyber_time := 0.0
 var start_roll_angle := 0.0
 var start_tail_time := 0.0
+var guest_visual: Node3D
 const DURATION := 1.25
 
 func begin(owner_game: Node, target: Vector2, drained: bool) -> void:
@@ -24,9 +25,12 @@ func begin(owner_game: Node, target: Vector2, drained: bool) -> void:
  process_mode = Node.PROCESS_MODE_PAUSABLE
  var pose = game.combo_celebration.character_pose
  pose.finish_shell_fade()
- proxy = Node3D.new() if pose.sage else game.character.spin_root.duplicate()
+ proxy = Node3D.new() if pose.sage or pose.guest else game.character.spin_root.duplicate()
  game.presentation.add_child(proxy)
- if pose.sage:
+ if pose.guest:
+  guest_visual = pose.guest_snapshot()
+  proxy.add_child(guest_visual)
+ elif pose.sage:
   cyber_ball = SageActor.new()
   proxy.add_child(cyber_ball)
   cyber_ball.prepare_ball()
@@ -74,7 +78,9 @@ func _draw(progress: float) -> void:
  proxy.position = TablePresentation.map_point(point, game.presentation.ball_height() + lift)
  proxy.scale = Vector3.ONE * maxf(0.001, size)
  proxy.visible = size > 0.001
- if cyber_ball:
+ if guest_visual:
+  return
+ elif cyber_ball:
   cyber_ball.sample(start_cyber_time + elapsed)
  elif upright_roll:
   var angle := start_roll_angle + progress * TAU * float(game.character.roll_speed_scale)

@@ -3,13 +3,13 @@ extends RefCounted
 const SONIC_POSES := "res://assets/models/sonic/poses.glb"
 const POSES_PATH := "res://assets/models/%s/poses.glb"
 const MOTION_PATH := "res://assets/models/%s/motion.glb"
-const CURLS := {"sonic": "sn_ball_loop", "tails": "tl_jump_ball_loop", "knuckles": "kn_jump_ball_loop", "shadow": "sh_jump_ball_loop", "rouge": "ru_jump_ball_loop", "amy": "am_jump_ball_loop", "blaze": "bl_jump_ball_loop", "cream": "cr_jump_ball_loop", "big": "bg_jump_ball_loop"}
-const PREFIX := {"sonic": "sn", "tails": "tl", "knuckles": "kn", "shadow": "sh", "rouge": "ru", "amy": "am", "blaze": "bl", "cream": "cr", "big": "bg"}
+const CURLS := {"sonic": "sn_ball_loop", "tails": "tl_jump_ball_loop", "knuckles": "kn_jump_ball_loop", "shadow": "sh_jump_ball_loop", "rouge": "ru_jump_ball_loop", "amy": "am_jump_ball_loop", "blaze": "bl_jump_ball_loop", "cream": "cr_jump_ball_loop", "big": "bg_jump_ball_loop", "metal_sonic": "ms_jump_ball_loop"}
+const PREFIX := {"sonic": "sn", "tails": "tl", "knuckles": "kn", "shadow": "sh", "rouge": "ru", "amy": "am", "blaze": "bl", "cream": "cr", "big": "bg", "metal_sonic": "ms"}
 const POWER_DIVE := {"knuckles": "kn_jump_bunk_loop", "blaze": "bl_jump_bunk_loop", "big": "bg_jump_bunk_loop"}
 const FLIGHT := "tl_jump_bunk_loop"
 const FLIGHT_CLIPS := {"tails": FLIGHT, "rouge": "ru_jump_bunk_loop", "cream": "cr_jump_bunk_loop"}
-const DASH_RING := {"sonic": "sn_dashring_loop", "tails": "tl_dashring_loop", "knuckles": "kn_dashring_loop", "shadow": "sh_dashring_loop", "rouge": "ru_dashring_loop", "amy": "am_dashring_loop", "blaze": "bl_dashring_loop", "cream": "cr_dashring_loop", "big": "bg_dashring_loop"}
-const BOOST := {"sonic": "sn_boost_loop", "tails": "tl_boost_loop", "shadow": "sh_boost_loop", "knuckles": "kn_boost_loop", "rouge": "ru_boost_loop", "amy": "am_boost_loop", "blaze": "bl_boost_loop", "cream": "cr_boost_loop", "big": "bg_boost_loop"}
+const DASH_RING := {"sonic": "sn_dashring_loop", "tails": "tl_dashring_loop", "knuckles": "kn_dashring_loop", "shadow": "sh_dashring_loop", "rouge": "ru_dashring_loop", "amy": "am_dashring_loop", "blaze": "bl_dashring_loop", "cream": "cr_dashring_loop", "big": "bg_dashring_loop", "metal_sonic": "ms_dashring_loop"}
+const BOOST := {"sonic": "sn_boost_loop", "tails": "tl_boost_loop", "shadow": "sh_boost_loop", "knuckles": "kn_boost_loop", "rouge": "ru_boost_loop", "amy": "am_boost_loop", "blaze": "bl_boost_loop", "cream": "cr_boost_loop", "big": "bg_boost_loop", "metal_sonic": "ms_boost_loop"}
 const BOOST_SPEED := 1.25
 const DEFAULT_LOOP_CYCLES_PER_SECOND := 3.125
 # Sonic's reference stride is 80 frames at 60 Hz, played at 3x on boost entry.
@@ -68,7 +68,7 @@ static func sample_roll_tails(tails: MeshInstance3D, seconds: float) -> void:
   tails.set_blend_shape_value(i, maxf(0.0, 1.0 - absf(frame - (i + 1))))
 
 static func animated_scene(id: String) -> Node3D:
- var path := MOTION_PATH % id
+ var path := "res://assets/models/guests/metal.glb" if id == "metal_sonic" else MOTION_PATH % id
  var document := GLTFDocument.new()
  # Playable rigs use reduced meshes. Badniks keep their original eyes and appendages.
  var state := read_state(path, document, PREFIX.has(id))
@@ -95,6 +95,9 @@ static func static_meshes(path: String) -> Dictionary:
   part.set_meta("bake", definitions[i].get("extras", {}))
   meshes[definitions[i].get("name", str(i))] = part
  return meshes
+
+static func poses_path(id: String) -> String:
+ return "res://assets/models/guests/metal_runners_poses.glb" if id == "metal_sonic" else POSES_PATH % id
 
 static func load_set(path: String, painted: ShaderMaterial, id: String) -> Dictionary:
  var poses := static_meshes(path)

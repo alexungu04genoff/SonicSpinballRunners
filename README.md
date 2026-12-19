@@ -67,7 +67,7 @@ Editor Act tests use the Prototype controls above, including **X** to launch and
 
 ## Build and checks
 
-The ten playable characters, three Badniks and seven wildlife species load their models from [assets/models](assets/models). A fresh checkout and the Windows package include their animations and textures. The [model sources and refresh instructions](experiments/visual_lab/ASSETS.md) describe the art workflow.
+The fourteen playable characters include Metal Sonic, Emerl, Chaos 0 and Eggman in his Eggmobile. Character, Badnik and wildlife rigs live under [assets/models](assets/models); Chaos 0 uses procedural water geometry. A fresh checkout and the Windows package include the required animations, textures and shaders. The [model sources and refresh instructions](experiments/visual_lab/ASSETS.md) describe the art workflow.
 
 Use Godot **4.7.2**. Windows launchers, the Godot project and new exports default to Forward+ / Vulkan. Keep authored sources and current art in Git; `.bake` sidecars and `test-results/` are ignored. Re-bake after source, art or pipeline changes. Normal streaming validates existing bakes instead of silently rebuilding them during play.
 

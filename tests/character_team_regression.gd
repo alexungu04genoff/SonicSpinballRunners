@@ -32,10 +32,11 @@ func _initialize() -> void:
 func _roster() -> void:
  var expected := {"sonic": ["speed", "sonic"], "tails": ["fly", "sonic"], "knuckles": ["power", "sonic"],
   "shadow": ["speed", "dark"], "rouge": ["fly", "dark"], "amy": ["speed", "rose"],
-  "cream": ["fly", "rose"], "big": ["power", "rose"], "sage": ["fly", "eggman"], "blaze": ["power", "sol_future"]}
+  "cream": ["fly", "rose"], "big": ["power", "rose"], "sage": ["fly", "eggman"], "blaze": ["power", "sol_future"],
+  "metal_sonic": ["speed", "eggman"], "emerl": ["speed", "ancients"], "chaos": ["power", "ancients"], "eggman": ["power", "eggman"]}
  var representatives := {"speed": "sonic", "fly": "tails", "power": "knuckles"}
  var profiles := {"speed": PhysicsTuning.BALANCED, "fly": PhysicsTuning.TAILS, "power": PhysicsTuning.KNUCKLES}
- check(CharacterSpecials.CHARACTER_IDS.size() == 10 and CharacterSpecials.CHARACTERS.size() == 10, "Roster stays at ten existing characters")
+ check(CharacterSpecials.CHARACTER_IDS.size() == expected.size() and CharacterSpecials.CHARACTERS.size() == expected.size(), "Roster contains all fourteen playable characters")
  for id: String in expected:
   var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
   var type: String = expected[id][0]

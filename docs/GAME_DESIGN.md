@@ -1,5 +1,9 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Selectable guest characters — 2026-12-19
+
+Metal Sonic, Emerl, Chaos 0 and Eggman join the playable roster, bringing it to fourteen. Metal Sonic is Speed / Team Eggman; Emerl is Speed / Team Ancients; Chaos 0 is Power / Team Ancients; Eggman is Power / Team Eggman. They reuse the existing Type actions, meter rules and permanent Team passives. Metal Sonic uses his local Runners rig, Emerl and Chaos reuse their Visual Labs, and Eggman keeps his Eggmobile and cosmetic bomb. Menu portraits, combo presentation and protected Ball retries use their own visuals. The Buddy roster remains eleven. Gameplay feel and visual tuning still require human playtesting.
+
 ## Scored Endless and the Windows preview — 2026-12-19
 
 The player menu now offers Endless alongside the one-to-seven-Zone courses. It keeps the Prototype rules. Start at 1,000 points and add 500 per Act. Shoot the unlocked Goal Ring to draft or upgrade a Buddy. Each new Zone adds three Acts to the same run. Challenge starts each Act with three Balls before Buddy modifiers and records an Endless best on Ball exhaustion. Practice has unlimited retries. There is no final Zone or score cap in this mode. Targets far beyond Act 21 still need playtesting.

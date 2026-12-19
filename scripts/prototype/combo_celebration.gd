@@ -17,6 +17,8 @@ const INK := {
  "knuckles": Color("#ff9778"), "shadow": Color("#ff8498"),
  "rouge": Color("#ff9bd2"), "amy": Color("#ff729e"), "blaze": Color("#c99aff"),
  "cream": Color("#ffd49d"), "big": Color("#c3a5ef"), "sage": Color("#ff657a"),
+ "metal_sonic": Color("#70b5ff"), "emerl": Color("#ffbd39"),
+ "chaos": Color("#45d9ff"), "eggman": Color("#ff6850"),
 }
 const CARD := Vector2(316, 116)
 const MARGIN := Vector2(18, 18)
@@ -74,7 +76,7 @@ func reset_combo() -> void:
 
 func _on_ball(id: String) -> bool:
  if not is_instance_valid(character_pose) or character_pose.character != id: return false
- return id == "sonic" or character_pose.runners_roll != null or (character_pose.sage != null and character_pose.sage.animated)
+ return id == "sonic" or character_pose.runners_roll != null or (character_pose.sage != null and character_pose.sage.animated) or (character_pose.guest != null and character_pose.guest.animated)
 
 func dismiss() -> void:
  trick_remaining = 0.0

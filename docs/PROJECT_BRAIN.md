@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Four more runners — 2026-12-19
+
+Alex asked to make Metal Sonic, Emerl and Chaos 0 selectable, then remembered Eggman too. All four now join the ten existing runners. Metal Sonic and Emerl use Speed. Chaos and Eggman use Power; Eggman keeps the Eggmobile preview and its cosmetic bomb. Metal Sonic and Eggman share Team Eggman with Sage. Emerl and Chaos activate the existing Ancients passive. The labs still stand on their own, and the eleven Buddies keep their current rules. See [the roster assignments](CHARACTER_TYPES_AND_TEAMS.md).
+
 ## Endless with Buddies — 2026-12-19
 
 Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.

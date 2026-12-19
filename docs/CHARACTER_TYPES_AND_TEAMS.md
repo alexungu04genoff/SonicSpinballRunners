@@ -8,9 +8,9 @@ Implemented 2026-12-01. Architecture and assignments are confirmed; passive perc
 
 | Type | Shared movement | Special | Existing characters |
 | --- | --- | --- | --- |
-| Speed | `data/balanced.tres` (Sonic) | Target Boost | Sonic, Shadow, Amy |
+| Speed | `data/balanced.tres` (Sonic) | Target Boost | Sonic, Shadow, Amy, Metal Sonic, Emerl |
 | Fly | `data/tails.tres` | Flight | Tails, Rouge, Cream, Sage |
-| Power | `data/knuckles.tres` | Table Smash | Knuckles, Big, Blaze |
+| Power | `data/knuckles.tres` | Table Smash | Knuckles, Big, Blaze, Chaos 0, Eggman |
 
 `PhysicsTuning` still resolves profile, session overrides and centralized temporary/Buddy modifiers with existing clamps. Floaty and historical experimental profile files remain available. Playable definitions no longer use individual Shadow/Amy/Rouge/Cream/Sage/Big/Blaze profiles. Character changes use the existing profile reset; same-character replay preserves session tuning. Presentation identity stays individual.
 
@@ -22,11 +22,11 @@ Each resource in `data/teams/` is the authoritative configurable passive. Select
 | `dark.tres` | +15% enemy score | Shadow, Rouge |
 | `rose.tres` | +15% gimmick score | Amy, Cream, Big |
 | `chaotix.tres` | +30% physical Ring score | None yet |
-| `eggman.tres` | +20% Special charge | Sage |
+| `eggman.tres` | +20% Special charge | Sage, Metal Sonic, Eggman |
 | `sol_future.tres` | +20% combo duration | Blaze |
-| `ancients.tres` | +25% bumper score | None yet |
+| `ancients.tres` | +25% bumper score | Emerl, Chaos 0 |
 
-Chaotix and Ancients have working passive resources and tests. They add no selectable characters; the roster remains exactly ten.
+The roster contains fourteen selectable characters. Chaotix has a working passive resource but no selectable characters yet. Metal Sonic retains his Runners animations; Emerl and Chaos 0 reuse their Visual Lab models. Eggman uses his Eggmobile and the existing Power action, with a cosmetic bomb during the dive. All four use the same authoritative 2D Ball and shared Type resources as the original roster.
 
 ## Categories and award order
 
