@@ -5,7 +5,7 @@ const LEGACY_POSE := "res://experiments/visual_lab/local/runtime/sonic_sa1_combo
 const Presenter = preload("res://experiments/visual_lab/sonic_presenter.gd")
 const ShellFade = preload("res://experiments/visual_lab/round_shell_fade.gd")
 const Sage = preload("res://experiments/visual_lab/sage/gameplay_actor.gd")
-const Ancient = preload("res://scripts/prototype/ancient_character.gd")
+const LabCharacter = preload("res://scripts/prototype/lab_character.gd")
 const Eggmobile = preload("res://experiments/character_reels/eggmobile_presenter.gd")
 const FLIGHT_TURN := PI / 6.0
 const VictoryTurn = preload("res://scripts/prototype/victory_turn.gd")
@@ -101,8 +101,8 @@ func _select_roll(id: String, sonic_path := Assets.SONIC_POSES) -> void:
   var sage_settings := DEFAULTS.duplicate()
   sage_settings.opacity = Sage.CORE_OPACITY
   sets[id] = {"sage": actor, "settings": sage_settings}
- elif id in ["emerl", "chaos", "eggman"] and not sets.has(id):
-  var actor: Node3D = Eggmobile.new() if id == "eggman" else Ancient.new()
+ elif id in ["emerl", "marine", "chaos", "eggman"] and not sets.has(id):
+  var actor: Node3D = Eggmobile.new() if id == "eggman" else LabCharacter.new()
   actor.name = id.capitalize() + "Presentation"
   presenter.add_child(actor)
   var loaded: bool = actor.setup(presenter.specials.game, "res://assets/models/guests", self) if id == "eggman" else actor.prepare(id)

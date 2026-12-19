@@ -28,6 +28,12 @@ PREFIX, CURL, ANGLES = {
     "blaze": ("bl", "bl_jump_ball_loop", (-40, -45, -25)),
     "cream": ("cr", "cr_jump_ball_loop", (-40, -45, -25)),
     "big": ("bg", "bg_jump_ball_loop", (-40, -45, -25)),
+    "omega": ("om", "om_jump_ball_loop", (-40, -45, -25)),
+    "espio": ("es", "es_jump_ball_loop", (-40, -45, -25)),
+    "charmy": ("cb", "cb_jump_ball_loop", (-40, -45, -25)),
+    "vector": ("vt", "vt_jump_ball_loop", (-40, -45, -25)),
+    "silver": ("sv", "sv_jump_ball_loop", (-40, -45, -25)),
+    "tikal": ("chr_tikal", "chr_tikal_jump_ball_loop", (-40, -45, -25)),
 }[CHARACTER]
 SOURCE = ROOT / "runners-decomp" / CHARACTER / f"{CHARACTER.title()} Runners - original animations.glb"
 OUTPUT = ROOT / "runtime" / f"{CHARACTER}_runners_poses.glb"
@@ -181,7 +187,7 @@ def bake():
         if name == CURL:
             mesh["preview_centers"] = centers
             mesh["pose_center_tracks"] = center_tracks
-            if CHARACTER in ["knuckles", "blaze", "big"]:
+            if CHARACTER in ["knuckles", "blaze", "big", "omega", "vector"]:
                 attack_name = f"{PREFIX}_jump_bunk_loop"
                 mesh["slam_front"] = fronts[attack_name]
             bake_roll_map(mesh)

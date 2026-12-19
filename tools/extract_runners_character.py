@@ -269,6 +269,10 @@ def export(character):
         raise ValueError(f"No renderable mesh found for {title}")
     controller = assets[animator["m_Controller"]["guid"]].read_text(encoding="utf-8")
     clips = sorted({assets[g] for g in GUID.findall(controller) if g in assets and assets[g].suffix == ".anim"})
+    # These controllers also reference another rig's version of the same action.
+    # Keep the character's own clip, with the correct wrist and jaw hierarchy.
+    foreign_clip = {"espio": "sn_springjump_loop", "charmy": "vt_jump_ball_loop"}.get(character)
+    clips = [path for path in clips if path.stem != foreign_clip]
     animations = [animation(path, paths, buf) for path in clips]
     output = LOCAL / character / f"{title} Runners - original animations.glb"
     if animal:
@@ -289,7 +293,10 @@ def export(character):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("character", choices=["amy", "big", "blaze", "cream", "rouge", "sonic", "knuckles", "shadow", "tails", "beeton", "ganigani", "eggpawn", "animals", *ANIMALS])
+    parser.add_argument("character", choices=[
+        "amy", "big", "blaze", "charmy", "cream", "espio", "knuckles", "omega",
+        "rouge", "shadow", "silver", "sonic", "tails", "tikal", "vector",
+        "beeton", "ganigani", "eggpawn", "animals", *ANIMALS])
     selected = parser.parse_args().character
     for actor in ANIMALS if selected == "animals" else (selected,):
         export(actor)

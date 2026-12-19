@@ -19,6 +19,9 @@ const INK := {
  "cream": Color("#ffd49d"), "big": Color("#c3a5ef"), "sage": Color("#ff657a"),
  "metal_sonic": Color("#70b5ff"), "emerl": Color("#ffbd39"),
  "chaos": Color("#45d9ff"), "eggman": Color("#ff6850"),
+ "omega": Color("#ff786c"), "espio": Color("#da8bff"), "charmy": Color("#ffcf41"),
+ "vector": Color("#94e851"), "marine": Color("#ffad64"), "silver": Color("#c4efff"),
+ "tikal": Color("#ffb781"),
 }
 const CARD := Vector2(316, 116)
 const MARGIN := Vector2(18, 18)

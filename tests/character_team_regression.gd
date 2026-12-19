@@ -33,10 +33,13 @@ func _roster() -> void:
  var expected := {"sonic": ["speed", "sonic"], "tails": ["fly", "sonic"], "knuckles": ["power", "sonic"],
   "shadow": ["speed", "dark"], "rouge": ["fly", "dark"], "amy": ["speed", "rose"],
   "cream": ["fly", "rose"], "big": ["power", "rose"], "sage": ["fly", "eggman"], "blaze": ["power", "sol_future"],
-  "metal_sonic": ["speed", "eggman"], "emerl": ["speed", "ancients"], "chaos": ["power", "ancients"], "eggman": ["power", "eggman"]}
+  "metal_sonic": ["speed", "eggman"], "emerl": ["speed", "ancients"], "chaos": ["power", "ancients"], "eggman": ["power", "eggman"],
+  "omega": ["power", "dark"], "espio": ["speed", "chaotix"], "charmy": ["fly", "chaotix"], "vector": ["power", "chaotix"],
+  "marine": ["speed", "sol_future"], "silver": ["fly", "sol_future"], "tikal": ["fly", "ancients"]}
  var representatives := {"speed": "sonic", "fly": "tails", "power": "knuckles"}
  var profiles := {"speed": PhysicsTuning.BALANCED, "fly": PhysicsTuning.TAILS, "power": PhysicsTuning.KNUCKLES}
- check(CharacterSpecials.CHARACTER_IDS.size() == expected.size() and CharacterSpecials.CHARACTERS.size() == expected.size(), "Roster contains all fourteen playable characters")
+ check(CharacterSpecials.CHARACTER_IDS.size() == expected.size() and CharacterSpecials.CHARACTERS.size() == expected.size(), "Roster contains all 21 playable characters")
+ check(expected.has_all(CharacterSpecials.CHARACTER_IDS) and expected.keys().all(func(id): return id in CharacterSpecials.CHARACTER_IDS), "Editor and player offer the same 21 characters")
  for id: String in expected:
   var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
   var type: String = expected[id][0]

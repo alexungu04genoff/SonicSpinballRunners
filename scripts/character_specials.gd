@@ -23,23 +23,36 @@ signal meter_spent(amount: float)
 signal meter_replenished(amount: float)
 ## Only the extra charge actually retained after capacity clipping.
 signal team_charge_added(amount: float)
+## Full menu order. Each row has one runner per team, from Sonic to Ancients.
 const CHARACTERS := {
  "sonic": preload("res://data/characters/sonic.tres"),
- "tails": preload("res://data/characters/tails.tres"),
- "knuckles": preload("res://data/characters/knuckles.tres"),
  "shadow": preload("res://data/characters/shadow.tres"),
- "rouge": preload("res://data/characters/rouge.tres"),
  "amy": preload("res://data/characters/amy.tres"),
- "blaze": preload("res://data/characters/blaze.tres"),
- "cream": preload("res://data/characters/cream.tres"),
- "big": preload("res://data/characters/big.tres"),
- "sage": preload("res://data/characters/sage.tres"),
+ "espio": preload("res://data/characters/espio.tres"),
  "metal_sonic": preload("res://data/characters/metal_sonic.tres"),
+ "marine": preload("res://data/characters/marine.tres"),
  "emerl": preload("res://data/characters/emerl.tres"),
- "chaos": preload("res://data/characters/chaos.tres"),
+ "tails": preload("res://data/characters/tails.tres"),
+ "rouge": preload("res://data/characters/rouge.tres"),
+ "cream": preload("res://data/characters/cream.tres"),
+ "charmy": preload("res://data/characters/charmy.tres"),
+ "sage": preload("res://data/characters/sage.tres"),
+ "silver": preload("res://data/characters/silver.tres"),
+ "tikal": preload("res://data/characters/tikal.tres"),
+ "knuckles": preload("res://data/characters/knuckles.tres"),
+ "omega": preload("res://data/characters/omega.tres"),
+ "big": preload("res://data/characters/big.tres"),
+ "vector": preload("res://data/characters/vector.tres"),
  "eggman": preload("res://data/characters/eggman.tres"),
+ "blaze": preload("res://data/characters/blaze.tres"),
+ "chaos": preload("res://data/characters/chaos.tres"),
 }
-const CHARACTER_IDS: Array[String] = ["sonic", "tails", "knuckles", "shadow", "rouge", "amy", "blaze", "cream", "big", "sage", "metal_sonic", "emerl", "chaos", "eggman"]
+## Stable editor and spin_ball.gdshader indices. Append new entries here.
+const CHARACTER_IDS: Array[String] = [
+ "sonic", "tails", "knuckles", "shadow", "rouge", "amy", "blaze", "cream", "big",
+ "sage", "metal_sonic", "emerl", "chaos", "eggman",
+ "omega", "espio", "charmy", "vector", "marine", "silver", "tikal",
+]
 const FLIGHT_KEY := "type_flight"
 const SMASH_RISE := 1.0
 const SMASH_DIVE := 1.0

@@ -63,7 +63,7 @@ def game_files():
         if character in {"chaos", "eggman", "metal_sonic"}:
             continue  # Procedural Chaos and the two shared guest rigs are included below.
         files.add(MODELS / character / "motion.glb")
-        if character not in {"sage", "emerl"}:
+        if character not in {"sage", "emerl", "marine"}:
             files.update((MODELS / character / "poses.glb", MODELS / character / "poses.png"))
     for badnik in ("beeton", "eggpawn", "ganigani"):
         files.add(MODELS / badnik / "motion.glb")
@@ -133,8 +133,8 @@ X             Launch                     Space         Character special
 R             Retry checkpoint           Enter / Esc   Pause
 
 The game includes the authored Acts, theme bakes, character rigs and wildlife.
-The menu has fourteen playable characters, including Metal Sonic, Emerl,
-Chaos 0 and Eggman in his Eggmobile. Forward+ uses Vulkan, and the game has a
+The menu has 21 playable characters. Each of the seven teams has one Speed,
+Fly and Power character. Forward+ uses Vulkan, and the game has a
 laptop quality preset. The first run may take longer while the driver warms up.
 Settings and run history are saved in your normal Godot user-data folder.
 """

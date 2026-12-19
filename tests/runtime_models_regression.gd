@@ -14,13 +14,19 @@ func run() -> void:
  var surface := ShaderMaterial.new()
  surface.shader = preload("res://experiments/visual_lab/spin_ball.gdshader")
  for id: String in Assets.CURLS:
-  var poses := Assets.load_set(Assets.POSES_PATH % id, surface, id)
+  var poses := Assets.load_set(Assets.poses_path(id), surface, id)
   check(not poses.is_empty() and poses.roll.mesh.get_meta("bake", {}).get("runners_source_radius", 0.0) > 0.0 and poses.tricks.size() == 3, id + " roll and tricks")
+  var fit: Dictionary = poses.roll.mesh.get_meta("bake", {}) if poses.has("roll") else {}
   if poses.has("roll"): poses.roll.free()
   if poses.has("trailing_tails"): poses.trailing_tails.free()
   var rig := Assets.animated_scene(id)
   var player := rig.find_child("AnimationPlayer", true, false) as AnimationPlayer if rig else null
   check(player != null and player.has_animation(Assets.BOOST[id]), id + " animated rig")
+  var clips := [Assets.DASH_RING[id], Assets.BOOST[id]]
+  if Assets.FLIGHT_CLIPS.has(id): clips.append(Assets.FLIGHT_CLIPS[id])
+  if Assets.POWER_DIVE.has(id): clips.append(Assets.POWER_DIVE[id])
+  for clip: String in clips:
+   check(player != null and player.has_animation(clip) and fit.get("preview_centers", {}).has(clip), id + " animation and placement data for " + clip)
   if rig: rig.free()
  var sage := Sage.new()
  root.add_child(sage)

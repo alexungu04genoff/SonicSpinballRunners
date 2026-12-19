@@ -3,19 +3,38 @@ extends RefCounted
 const SONIC_POSES := "res://assets/models/sonic/poses.glb"
 const POSES_PATH := "res://assets/models/%s/poses.glb"
 const MOTION_PATH := "res://assets/models/%s/motion.glb"
-const CURLS := {"sonic": "sn_ball_loop", "tails": "tl_jump_ball_loop", "knuckles": "kn_jump_ball_loop", "shadow": "sh_jump_ball_loop", "rouge": "ru_jump_ball_loop", "amy": "am_jump_ball_loop", "blaze": "bl_jump_ball_loop", "cream": "cr_jump_ball_loop", "big": "bg_jump_ball_loop", "metal_sonic": "ms_jump_ball_loop"}
-const PREFIX := {"sonic": "sn", "tails": "tl", "knuckles": "kn", "shadow": "sh", "rouge": "ru", "amy": "am", "blaze": "bl", "cream": "cr", "big": "bg", "metal_sonic": "ms"}
-const POWER_DIVE := {"knuckles": "kn_jump_bunk_loop", "blaze": "bl_jump_bunk_loop", "big": "bg_jump_bunk_loop"}
+const PREFIX := {
+ "sonic": "sn", "tails": "tl", "knuckles": "kn", "shadow": "sh", "rouge": "ru",
+ "omega": "om", "amy": "am", "cream": "cr", "big": "bg", "espio": "es",
+ "charmy": "cb", "vector": "vt", "metal_sonic": "ms", "silver": "sv",
+ "blaze": "bl", "tikal": "chr_tikal",
+}
+const POWER_DIVE := {
+ "knuckles": "kn_jump_bunk_loop", "blaze": "bl_jump_bunk_loop", "big": "bg_jump_bunk_loop",
+ "omega": "om_jump_bunk_loop", "vector": "vt_jump_bunk_loop",
+}
 const FLIGHT := "tl_jump_bunk_loop"
-const FLIGHT_CLIPS := {"tails": FLIGHT, "rouge": "ru_jump_bunk_loop", "cream": "cr_jump_bunk_loop"}
-const DASH_RING := {"sonic": "sn_dashring_loop", "tails": "tl_dashring_loop", "knuckles": "kn_dashring_loop", "shadow": "sh_dashring_loop", "rouge": "ru_dashring_loop", "amy": "am_dashring_loop", "blaze": "bl_dashring_loop", "cream": "cr_dashring_loop", "big": "bg_dashring_loop", "metal_sonic": "ms_dashring_loop"}
-const BOOST := {"sonic": "sn_boost_loop", "tails": "tl_boost_loop", "shadow": "sh_boost_loop", "knuckles": "kn_boost_loop", "rouge": "ru_boost_loop", "amy": "am_boost_loop", "blaze": "bl_boost_loop", "cream": "cr_boost_loop", "big": "bg_boost_loop", "metal_sonic": "ms_boost_loop"}
+const FLIGHT_CLIPS := {
+ "tails": FLIGHT, "rouge": "ru_jump_bunk_loop", "cream": "cr_jump_bunk_loop",
+ "charmy": "cb_jump_bunk_loop", "silver": "sv_dash_loop", "tikal": "chr_tikal_jump_bunk",
+}
+static var CURLS := _clips("_jump_ball_loop")
+static var DASH_RING := _clips("_dashring_loop")
+static var BOOST := _clips("_boost_loop")
 const BOOST_SPEED := 1.25
 const DEFAULT_LOOP_CYCLES_PER_SECOND := 3.125
 # Sonic's reference stride is 80 frames at 60 Hz, played at 3x on boost entry.
 const BOOST_CYCLES_PER_SECOND := 2.25
 # The eight original curl shapes make one relaxed sweep behind the ball.
 const TAIL_WEAVE_DURATION := 0.8 / 0.7
+
+static func _clips(suffix: String) -> Dictionary:
+ var clips := {}
+ for id: String in PREFIX:
+  clips[id] = PREFIX[id] + suffix
+ if suffix == "_jump_ball_loop": clips.sonic = "sn_ball_loop"
+ clips.make_read_only()
+ return clips
 
 static func set_playback_speed(player: AnimationPlayer, id: String, boost_scale: float, on_loop: bool) -> void:
  if player.current_animation == BOOST.get(id):
@@ -124,7 +143,7 @@ static func load_set(path: String, painted: ShaderMaterial, id: String) -> Dicti
  var tricks: Array[Mesh] = []
  for clip: String in tricks_for_character: tricks.append(poses[clip])
  var result := {"roll": roll, "tricks": tricks}
- if id in ["rouge", "amy", "blaze", "cream", "big"]: result.shell_markings = shell
+ if id not in ["sonic", "tails", "knuckles", "shadow", "metal_sonic"]: result.shell_markings = shell
  if id == "tails":
   var tails := MeshInstance3D.new()
   tails.name = "TrailingTails"

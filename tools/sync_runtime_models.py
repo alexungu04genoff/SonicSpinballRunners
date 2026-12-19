@@ -21,6 +21,10 @@ def runtime_files():
     rigs = LOCAL / "runners-decomp"
     for roster_entry in sorted((ROOT / "data/characters").glob("*.tres")):
         actor = roster_entry.stem
+        # Lab bakes write directly to assets/models. Procedural Chaos has no
+        # file, and the two Team Eggman guest rigs are handled by guest_files.
+        if actor in {"emerl", "marine", "chaos", "metal_sonic", "eggman"}:
+            continue
         directory = MODELS / actor
         if actor == "sage":
             yield LOCAL / "sage-flight-study/game/sage.glb", directory / "motion.glb"
@@ -38,7 +42,7 @@ def runtime_files():
 
 
 def guest_files():
-    # These two previews are included in the laptop kit alongside the playable roster.
+    # Metal Sonic and the Eggmobile use their original shared guest paths.
     guest = ROOT / "test-results/team-eggman-source-review"
     if guest.is_dir():
         for name in ("eggmobile", "bomb", "metal", "metal_runners_poses"):
