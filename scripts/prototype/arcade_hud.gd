@@ -21,6 +21,7 @@ var action_name: Label
 var action_status: Label
 var plate_width := 250.0
 var displayed_character := ""
+var _froggy_cameo: Panel
 
 func _ready() -> void:
  mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -67,9 +68,45 @@ func _ready() -> void:
  resized.connect(_layout_location)
 
 func show_location(title: String, theme_name: String, atmosphere: String) -> void:
+ if is_instance_valid(_froggy_cameo):
+  _froggy_cameo.hide()
+  _froggy_cameo.queue_free()
  act_name.text = title
  variant.text = "%s  ·  %s" % [theme_name, Art.atmosphere_label(atmosphere)]
  _layout_location()
+
+## Big celebrates the lane bonus already on the receipt. Keep the table and
+## the combo cut-in clear by appearing just above the Special meter.
+func show_froggy_cameo(points: int) -> void:
+ const Cards = preload("res://scripts/prototype/buddy_cards.gd")
+ const Catalog = preload("res://scripts/prototype/buddy_catalog.gd")
+ var card := Panel.new()
+ _froggy_cameo = card
+ card.name = "BigAndFroggy"
+ card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ card.process_mode = Node.PROCESS_MODE_PAUSABLE
+ card.add_theme_stylebox_override("panel", Cards.box(Color("192257f5"), Color("b09aff"), 2, 12))
+ add_child(card)
+ card.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+ card.size = Vector2(260, 66)
+ card.position = Vector2(-260, size.y - 151)
+ var big := Art.icon(Art.face("big"), Vector2(68, 68))
+ var froggy := Art.icon(Cards.portrait_texture(Catalog.PORTRAITS + "froggy.png"), Vector2(54, 54))
+ for icon: TextureRect in [big, froggy]:
+  icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  card.add_child(icon)
+ big.position = Vector2(3, -4)
+ froggy.position = Vector2(199, 5)
+ var title := _label(Vector2(75, 4), 22, card)
+ var bonus := _label(Vector2(75, 35), 16, card)
+ title.text = "FROGGY!"
+ title.add_theme_color_override("font_color", Art.GOLD)
+ bonus.text = "Lane +%d" % points
+ var slide := card.create_tween()
+ slide.tween_property(card, "position:x", 15.0, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+ slide.tween_interval(1.55)
+ slide.tween_property(card, "modulate:a", 0.0, 0.24)
+ slide.tween_callback(card.queue_free)
 
 func _layout_location() -> void:
  var width := 0.0
@@ -83,13 +120,13 @@ func _layout_location() -> void:
   line.position = Vector2(size.x - 27.0 - location_width, size.y - (70.0 if line == act_name else 43.0))
  queue_redraw()
 
-func _label(at: Vector2, font_size: int) -> Label:
+func _label(at: Vector2, font_size: int, parent: Control = self) -> Label:
  var label := Label.new()
  label.position = at
  label.mouse_filter = Control.MOUSE_FILTER_IGNORE
  label.theme_type_variation = &"RaceTitle"
  label.add_theme_font_size_override("font_size", font_size)
- add_child(label)
+ parent.add_child(label)
  return label
 
 func update_values(character: String, balls: String, amount: float, target_fraction: float) -> void:

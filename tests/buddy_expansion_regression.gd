@@ -20,11 +20,14 @@ func _initialize() -> void:
  scoring.config = ScorecraftConfig.new()
  scoring.config.multiplier_cap = 4
  scoring.resolve_buddy_award = func(details, built):
+  # Synthetic score probes have no pickup source.
+  if details.kind == "ring" and not details.object_id.is_empty():
+   build.physical_ring_collected(details.object_id, details.buddy_bonuses)
   build.resolve_award(details, built, scoring.award_bonuses, source_type, last_ball)
  scoring.score_awarded.connect(func(details):
   check(details.total == details.normal_total + details.team_bonus + Buddies.total(details.buddy_bonuses), "One receipt reconciles all contributions")
   build.record_score(details))
- scoring.combo_advanced.connect(func(kind, id, tier, started): build.combo_advanced(kind, id, tier, started))
+ scoring.combo_advanced.connect(func(kind, id, tier, started): build.combo_advanced(kind, id, tier, started, scoring))
  _drafts()
  _specialists()
  _combinations()
@@ -32,6 +35,8 @@ func _initialize() -> void:
  _progression()
  _clean_ball_and_growth()
  _wish_and_rings()
+ _new_buddies()
+ _slot_upgrades()
  _ball_economy()
  _removal()
  scoring.free()
@@ -180,8 +185,9 @@ func _next_act_drafts(docs: Array) -> void:
   for id in ["rc_ufo", "flicky", "hero_koco", "pink_wisp", "ricky", "shahra"]: full.choose(id)
   full.run_seed = seed_value
   var hand := full.draft_cards(targets)
-  var replacement: String = hand.back().id
-  check(hand.size() == 3 and hand.back().needs_slot and replacement in legal_now and not full.choose(replacement), "When upgrades have no immediate use, guarantee a useful replacement")
+  var match_index := hand.find_custom(func(card): return card.needs_slot and card.id in legal_now)
+  var replacement: String = hand[match_index].id
+  check(hand.size() == 3 and match_index >= 0 and not full.choose(replacement), "When upgrades have no immediate use, guarantee a useful replacement")
   var ids := func(card): return card.id
   check(full.remove("ricky") and full.draft_cards().map(ids) == hand.map(ids) and full.choose(replacement) and full.persistent_slots() == 5, "Release one slot and take the same replacement without a reroll")
  check(repairs > 0 and surprises.has("wizard_chao") and surprises.has("flicky") and surprises.has("hero_koco"), "Keep future specialists, Ring rewards and growth cards in the mix")
@@ -376,6 +382,115 @@ func _wish_and_rings() -> void:
  build.cleared_act(false, false, false)
  check(bonus == {"flicky":25} and build.act_counters["charge:rc_ufo"] == 4 and build.ring_bank == 41, "Only equipped physical claims advance cadence, and repeated sources bank once")
 
+func _new_buddies() -> void:
+ var targets := ActGeometry.new()
+ targets.gameplay_objects = [{"type":"round_bumper"}]
+ var trail := ActGeometry.new()
+ trail.ring_trails = [{"start": Vector2(100, 100), "end": Vector2(100, 300), "spacing": 100.0}]
+ var split := Buddies.Course.targets([targets, trail], false, "speed", false, 3)
+ check(split.bumper and split.ring and not split.has("ring_bumper") and not split.has("tier_two"), "Separate tables cannot supply a sequence or a second combo tier")
+ targets.ring_trails = trail.ring_trails
+ var together := Buddies.Course.targets([targets], false, "speed", false, 3)
+ check(together.ring_bumper and together.tier_two and not together.has("ring_bumper_enemy"), "A Ring Link can reach ×2 but a trio still needs an enemy")
+ var bumper := Node.new()
+ equip(["chocola", "red_wisp", "game_gear", "dark_chao", "light_chaos_chao"])
+ build.special_used()
+ build.special_used()
+ build.enemy_destroyed(&"buzz_bomber", "e1", &"contact")
+ scoring.award_mechanic(&"enemy", "e1", 200)
+ check(charges == {"red_wisp":6.0} and build.act_counters.virtual_rings == 1, "Enemy charge stacks with Dark Chao")
+ scoring.award_bumper(bumper)
+ check(scoring.last_award.buddy_bonuses.is_empty() and build.progress("light_chaos_chao") == "Need Ring", "A virtual Ring cannot prime Chocola or complete the trio")
+ check(build.act_counters.powered_rings == 6, "Special charges stack without spending on a virtual Ring")
+ scoring.award_ring("r1")
+ check(scoring.last_award.buddy_bonuses == {"game_gear":50, "light_chaos_chao":200}, "A physical Ring can close a set and cash out one powered pickup")
+ scoring.award_ring("r1")
+ var snapshot: Dictionary = build.state()
+ scoring.award_bumper(bumper)
+ check(scoring.last_award.buddy_bonuses == {"chocola":30}, "Two physical Rings prime just one bumper")
+ scoring.award_bumper(bumper)
+ check(scoring.last_award.buddy_bonuses.is_empty(), "Repeated bumpers cannot spend a bonus twice")
+ scoring.award_area("enemy", "table_smash", 1, null, "e2", 200)
+ check(scoring.last_award.buddy_bonuses.light_chaos_chao == 200 and snapshot.act.trio == {"ring":true}, "A Special can finish the next set without mutating earlier snapshots")
+ build.ball_lost(true, true)
+ for i in 5: scoring.award_ring("r1")
+ check(build.contributions.game_gear == 300 and not scoring.last_award.buddy_bonuses.has("game_gear"), "Each successful spend powers exactly three physical pickups across retries")
+ check(build.choose("chocola") and build.choose("red_wisp"), "Both new Commons upgrade in a full loadout")
+ build.enemy_destroyed(&"buzz_bomber", "e3", &"homing")
+ scoring.award_homing(&"enemy", "e3", 200)
+ scoring.award_area("bumper", "table_smash", 1, bumper)
+ check(charges.red_wisp == 18.0 and scoring.last_award.buddy_bonuses == {"chocola":60, "light_chaos_chao":200}, "Upgraded Commons pay on Special hits, including bumper-last sets")
+ build.special_used()
+ scoring.award_ring("r1")
+ for id in ["chocola", "game_gear", "light_chaos_chao"]:
+  check(build.remove(id) and build.choose(id), "Reacquire " + id)
+ scoring.award_bumper(bumper)
+ check(scoring.last_award.buddy_bonuses.is_empty() and not build.act_counters.has("powered_rings") and build.progress("light_chaos_chao") == "Need Ring + Enemy", "Removal clears pending event bonuses")
+ build.special_used()
+ scoring.award_ring("r1")
+ build.cleared_act(false, false, true)
+ build.begin_act(3, false, 1)
+ check(build.ring_bank == 1 and build.act_counters.is_empty(), "One physical source banks once and no unspent bonus crosses Acts")
+ equip(["cyan_wisp", "pixel_chao", "ricky", "tornado_2"])
+ scoring.award_bumper(bumper)
+ for i in 3: scoring.award_ring(str(i))
+ check(scoring.remaining == 4.0 and scoring.last_award.buddy_bonuses == {"ricky":90, "pixel_chao":40}, "An actual Ring Link extends a fresh window and can pay two bonuses")
+ scoring.award_mechanic(&"enemy", "enemy", 100)
+ check(scoring.remaining == 3.0 and scoring.last_award.buddy_bonuses.pixel_chao == 60, "A normal builder refreshes the normal window")
+ for i in 3: scoring.award_ring(str(i))
+ check(scoring.remaining == 4.0 and scoring.last_award.buddy_bonuses.pixel_chao == 80 and charges.tornado_2 == 15, "A second Ring Link reaches the cap and rewards both Buddies")
+ scoring.award_mechanic(&"enemy", "again", 100)
+ scoring.reset("Drain")
+ build.ball_lost(true, false)
+ scoring.award_bumper(bumper)
+ scoring.award_mechanic(&"enemy", "again", 100)
+ check(build.contributions.pixel_chao == 180 and build.run_counters.cyan_wisp == 2, "Cap refreshes and retries do not repay tiers")
+ build.begin_act(3, false, 1)
+ scoring.reset("Next Act")
+ scoring.award_bumper(bumper)
+ scoring.award_mechanic(&"enemy", "again", 100)
+ check(build.act_contributions.pixel_chao == 40, "Combo tier rewards reset each Act")
+ bumper.free()
+
+func _slot_upgrades() -> void:
+ equip(["chocola", "red_wisp", "cyan_wisp", "pixel_chao", "game_gear"])
+ check(build.slot_capacity() == 5 and not build.can_acquire("froggy"), "A fresh loadout has five slots")
+ check(build.choose("magic_lamp") and build.slot_capacity() == 6 and build.choose("froggy"), "Magic Lamp grants one net slot at capacity")
+ check(build.choose("merlina") and build.slot_capacity() == 8 and build.choose("chip") and build.choose("ricky"), "Merlina adds two more usable slots")
+ for id in ["merlina", "magic_lamp"]:
+  check(not build.choose(id) and not build.remove(id) and not Buddies.Catalog.definition(id).consumable, "Slot unlock cannot upgrade, disappear or be farmed: " + id)
+ build.begin_act(3, true, 1)
+ check(build.persistent_slots() == 8 and not build.can_acquire("cubot") and build.state().slot_capacity == 8, "Eight-slot limit persists across Zones")
+ check(build.remove("chip") and build.choose("cubot") and build.slot_capacity() == 8, "Replacement never changes earned capacity")
+ var now := {"acts":1, "challenge":true, "bumper":true}
+ var future := {"acts":2, "future_pick":true, "challenge":true, "ring":true, "bumper":true, "next_act":now}
+ var fresh := Buddies.new()
+ check(fresh.slot_capacity() == 5 and not fresh._matches("merlina", future), "Do not sell capacity that the remaining draft count cannot fill")
+ var grants := {"magic_lamp":0, "merlina":0}
+ for seed_value in 512:
+  var maxed := Buddies.new()
+  maxed.run_seed = seed_value
+  for id in ["chip", "caliburn", "cubot", "ricky", "orca", "shahra", "rc_tornado"]: maxed.choose(id)
+  for card in maxed.draft_cards(future):
+   if grants.has(card.id): grants[card.id] += 1
+ check(grants.magic_lamp > grants.merlina and grants.merlina > 0 and grants.magic_lamp < 256, "The two slot grants stay discoverable without forcing either one at capacity")
+ for seed_value in 64:
+  var probe := Buddies.new()
+  probe.run_seed = seed_value
+  for id in ["chip", "caliburn", "cubot", "yacker", "orca"]: probe.choose(id)
+  check(probe._matches("merlina", future) and not probe._matches("magic_lamp", now), "Capacity needs another draft to be useful")
+  probe.ring_bank = 90
+  var previous := []
+  for roll in 4:
+   if roll: check(probe.reroll(), "Keep the sole eligible upgrade on paid draws")
+   var hand := probe.draft_cards(future)
+   var ids := hand.map(func(card): return card.id)
+   check(hand.size() == 3 and ids.count("yacker") == 1 and hand.any(func(card): return card.id == "yacker" and card.level == 2 and not card.needs_slot), "A future-only upgrade survives one-shots and next-Act corrections")
+   check(ids.any(func(id): return id not in previous) and ids.any(func(id): return probe._useful_next(id)), "A paid hand still changes and covers the next Act")
+   previous = ids
+  check(probe.choose("yacker") and probe.persistent_slots() == 5, "An upgrade at capacity never requires removal")
+  check(not probe.draft_cards(now).any(func(card): return card.acquired), "No phantom upgrades for a maxed roster")
+
 func _ball_economy() -> void:
  equip(["hero_chao","chip","jade_wisp"])
  check(build.choose("shahra") and build.choose("rc_tornado"), "Shahra and RC Fighter Jet can coexist")
@@ -399,7 +514,7 @@ func _removal() -> void:
  for id: String in ["sonic_omochao", "tails_omochao", "yacker", "hero_chaos"]:
   check(build.choose(id), "Can upgrade a full roster")
  check(not build.remove("rc_tornado") and not build.remove("unknown"), "One-shots never take a slot")
- var locked: Array = build.draft_cards()
+ var locked: Array = build.draft_cards({"acts":1, "challenge":true, "ring":true})
  check(locked.size() == 3 and build.offers().is_empty() and not build.choose(locked[0].id), "At capacity, replacements stay visible but blocked")
  check(build.remove("yacker") and not build.remove("yacker") and build.persistent_slots() == 4, "One minus frees exactly one slot")
  check(not build.physics_modifier().multipliers.has("ring_magnet_radius") and build.state().removed.yacker == 2, "Physics clears and results keep the old level")
@@ -407,7 +522,7 @@ func _removal() -> void:
  check(build.offers().map(ids) == locked.map(ids) and not build.continue_without_pick(), "Same hand unlocks without a reroll")
  check(build.choose(locked[0].id) and build.persistent_slots() == 5, "Replacement fills the free slot")
  equip(["chip", "caliburn", "cubot", "orange_wisp", "orca", "shahra", "rc_tornado"])
- build.draft_cards()
+ build.draft_cards({"acts":1, "challenge":true, "ring":true})
  check(build.continue_without_pick() and not build.continue_without_pick(), "Keep a full roster exactly once when no card fits")
  check(build.draft_history.size() == 1 and build.draft_history[0].outcome == "kept" and not build.draft_history[0].has("pick"), "Keeping a roster never records a phantom pick")
  equip(["chao", "chao"])

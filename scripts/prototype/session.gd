@@ -710,7 +710,8 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
  var count := owned.persistent_slots()
  var caption := _label(heading, "BUDDIES", 17, Color.WHITE)
  caption.theme_type_variation = &"RaceHeading"
- _label(heading, "%d / %d slots   " % [count, Run.Buddies.PERSISTENT_CAP], 16, Color("b8cce8"))
+ var capacity := owned.slot_capacity()
+ _label(heading, "%d / %d slots   " % [count, capacity], 16, Color("b8cce8"))
  caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
  var toggle := Button.new()
@@ -743,12 +744,15 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
   slots.add_child(card)
   var effect: String = entry.descriptions[owned.levels[id] - 1].replace("\n", " ")
   hints.watch(card, Terms.highlight(null, effect), effect)
- for i in Run.Buddies.PERSISTENT_CAP - count:
+ for i in capacity - count:
   slots.add_child(BuddyCards.slot({}, 0, null))
  var fit_slots := func():
   var width := overlay_root.size.x
-  slots.columns = 5 if width >= 680 else (3 if width >= 450 else 2)
-  slots.custom_minimum_size.x = minf(816, maxf(0, width - 96))
+  var available := maxf(0, width - 96)
+  var columns := maxi(1, floori((available + 10) / 118.0))
+  # Balance a wrapped roster across rows rather than leaving one card alone.
+  slots.columns = ceili(float(capacity) / ceilf(float(capacity) / columns))
+  slots.custom_minimum_size.x = minf(maxf(816, capacity * 120), available)
  overlay_root.resized.connect(fit_slots)
  fit_slots.call()
  var list := VBoxContainer.new()
@@ -861,7 +865,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   if locked: button.focus_mode = Control.FOCUS_NONE
   BuddyCards.style_offer(button, offer.rarity)
   button.name = "Buddy_" + str(offer.id)
-  var status := "Upgrade Buddy" if offer.acquired else ("No slot needed" if offer.consumable else "Uses 1 Buddy slot")
+  var status := "Upgrade Buddy" if offer.acquired else ("Uses 1 Buddy slot" if offer.persistent else "No slot needed")
   if locked: status = "Use − above to free a slot"
   var row := VBoxContainer.new()
   row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -886,6 +890,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var tier := "ONE-SHOT" if offer.consumable else "LEVEL %d" % offer.level
+  if offer.extra_slots > 0: tier = "+1 SLOT" if offer.extra_slots == 1 else "+%d SLOTS" % offer.extra_slots
   var level := _label(copy, offer.rarity.to_upper() + "   ·   " + tier, 14, BuddyCards.COLORS[offer.rarity])
   level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var timing := _label(copy, "", 15)
@@ -1072,6 +1077,10 @@ func _on_completed(summary: Dictionary) -> void:
   team.theme_type_variation = &"RaceHeading"
  for id: String in summary.buddies:
   var level := " · One-shot" if not Run.Buddies.CATALOG[id].persistent else " Lv.%d" % summary.buddies[id]
+  var bonus := Run.Buddies.Catalog.extra_slots(id)
+  if bonus > 0:
+   _label(totals, "%s   ·   +%d Buddy slot%s" % [Run.Buddies.CATALOG[id].name, bonus, "s" if bonus > 1 else ""], 17, Color("8fe9b1"))
+   continue
   _label(totals, "%s%s   ·   %+d points" % [Run.Buddies.CATALOG[id].name, level, int(summary.buddy_contributions.get(id, 0))], 17, Color("8fe9b1")).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  if summary.has("buddy_state"):
   for id: String in summary.buddy_state.get("removed", {}):

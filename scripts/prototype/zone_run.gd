@@ -69,7 +69,7 @@ func _ready() -> void:
  super._ready()
  if not last_source_error.is_empty(): return
  scorecraft.combo_advanced.connect(func(kind: StringName, id: String, tier: int, began: bool): telemetry.combo_advanced(kind, id, tier, began, elapsed))
- scorecraft.combo_advanced.connect(buddies.combo_advanced)
+ scorecraft.combo_advanced.connect(buddies.combo_advanced.bind(scorecraft))
  scorecraft.resolve_buddy_award = _resolve_buddy_award
  scorecraft.combo_supported.connect(telemetry.combo_supported)
  scorecraft.combo_ended.connect(func(reason: String, chain: int, tier: int): telemetry.combo_ended(reason, chain, tier, elapsed))
@@ -444,6 +444,8 @@ func _on_score_awarded(details: Dictionary) -> void:
  active.runtime.goal_ring.set_unlocked(exit_unlocked)
  if is_instance_valid(score_overlay): score_overlay.add_award(details, _award_position(details))
  status_message = status_message.replace("EXIT OPEN", "GOAL READY")
+ if details.buddy_bonuses.has("froggy") and not buddies.act_contributions.has("froggy"):
+  player_hud.show_froggy_cameo(details.buddy_bonuses.froggy)
  buddies.record_score(details)
 
  if exit_unlocked:

@@ -33,8 +33,9 @@ func _initialize() -> void:
  fresh = Buddies.new()
  check(fresh.offers().size() == 3 and not fresh.choose("unknown"), "Fresh run offers exactly three valid entries")
  var adventure := ["chip", "dark_chao", "dark_chaos", "hero_chaos", "knuckles_omochao", "rc_tornado", "rc_ufo", "sonic_omochao", "tails_omochao", "wizard_chao", "yacker"]
- check(Buddies.CATALOG.size() == 44 and Buddies.CATALOG.has_all(adventure) and not Buddies.CATALOG.has("ring_scout"), "All eleven Adventure Buddies and 33 additional distinct entries form the gameplay catalogue")
+ check(Buddies.CATALOG.size() == 52 and Buddies.CATALOG.has_all(adventure) and not Buddies.CATALOG.has("ring_scout"), "All eleven Adventure Buddies and 41 additional distinct entries form the gameplay catalogue")
  var sources: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Buddies.Catalog.PORTRAITS + "sources.json"))
+ check(sources.size() == Buddies.CATALOG.size() and sources.has_all(Buddies.CATALOG.keys()), "One source portrait per live Buddy")
  var reference: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/buddy_candidates.json"))
  for entry in reference.candidates:
   check(Buddies.Catalog.definition(entry.id).source_rarity == entry.rumble_rarity, "Preserved Rumble Party rarity for " + entry.name)
@@ -108,7 +109,7 @@ func _initialize() -> void:
  check(tuning.effective == tuning.base.as_values(), "Clearing the run modifier restores baseline physics")
  build.choose("hero_chaos")
  build.choose("shahra")
- check(build.offers().is_empty(), "Maxed persistent slots and consumed rewards leave no invalid offers")
+ check(build.offers({"acts":1, "challenge":true}).is_empty(), "Maxed slots and consumed rewards leave no invalid offers before the last Act")
  var last := Buddies.new()
  for id: String in ["chip", "sonic_omochao", "tails_omochao", "yacker", "hero_chaos"]:
   last.choose(id)
@@ -117,7 +118,7 @@ func _initialize() -> void:
  check(available.size() == 2 and available.all(func(card): return card.id in ["rc_tornado", "shahra"]), "Both distinct one-shots can fit a full build")
  check(last.choose("rc_tornado") and last.persistent_slots() == 5 and last.begin_act(3, false, 1) == 4, "One-shot fits without removing a Buddy")
  available = last.offers({"challenge": false})
- check(available.size() == 1 and available[0].id == "shahra" and last.choose("shahra") and last.offers().is_empty(), "Practice can use the remaining Special refund exactly once")
+ check(available.size() == 1 and available[0].id == "shahra" and last.choose("shahra") and last.offers({"challenge":false}).is_empty(), "Practice can use the remaining Special refund exactly once")
  tuning.free()
  scoring.free()
  bumper.free()

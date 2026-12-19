@@ -135,8 +135,24 @@ func run() -> void:
  _check_wish(game)
  game.specials.select_character("amy")
  check(game.scorecraft.team.id == "rose" and game.scorecraft.remaining == 0 and game.tuning.base == PhysicsTuning.BALANCED, "Character selection atomically replaces Team and Type and clears combo")
+ _check_froggy(game)
  await _act_transitions()
  await finish()
+
+func _check_froggy(game: Node) -> void:
+ game._on_mechanic_score(&"lane", "unaccompanied", 100, game.active_scoring_id)
+ check(not game.player_hud.has_node("BigAndFroggy"), "A lane alone does not trigger Big")
+ check(game.buddies.choose("froggy"), "Equip Froggy on Team Rose")
+ game._apply_buddies()
+ game._on_mechanic_score(&"lane_set", "completed", 100, game.active_scoring_id)
+ check(not game.player_hud.has_node("BigAndFroggy"), "Set completions are not individual lanes")
+ var before: int = game.score
+ game._on_mechanic_score(&"lane", "first", 100, game.active_scoring_id)
+ var cameo := game.player_hud.get_node_or_null("BigAndFroggy") as Panel
+ check(cameo != null and cameo.mouse_filter == Control.MOUSE_FILTER_IGNORE, "The first Froggy receipt shows Big without taking input")
+ check(game.score == before + 135 and game.buddy_contributions.froggy == 20, "Big adds no score to the independent Rose and Froggy bonuses")
+ game._on_mechanic_score(&"lane", "second", 100, game.active_scoring_id)
+ check(game.player_hud._froggy_cameo == cameo and game.buddy_contributions.froggy == 40, "Every lane pays but the cameo plays once per Act")
 
 func _check_wish(game: Node) -> void:
  var id: String = game.character_id

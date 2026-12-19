@@ -262,5 +262,53 @@
     "file_page": "https://sonic.fandom.com/wiki/File:SRumbleDeathEgg.png",
     "asset_url": "https://static.wikia.nocookie.net/sonic/images/0/07/SRumbleDeathEgg.png/revision/latest?cb=20251008202442&format=original",
     "sha256": "5f02a916489b4bb4031be9d02dd08cfd6ec978cfee8a58e3de3a535c23c13231"
+  },
+  "chocola": {
+    "buddy": "Chocola",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPChocola.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/1/1a/SRPChocola.png/revision/latest?cb=20260826100248&format=original",
+    "sha256": "349a2d990140c3829b6b76c50d429aee002dac7df7d3b0c54fa40c6d96b653bb"
+  },
+  "cyan_wisp": {
+    "buddy": "Cyan Wisp",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleCyanWisp.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/a/ab/SRumbleCyanWisp.png/revision/latest?cb=20251008202836&format=original",
+    "sha256": "0dc696926f38c8fb26b3807e07607feb759f1b1b928dcb3846f3b810e0ed0ca6"
+  },
+  "game_gear": {
+    "buddy": "Game Gear",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleGameGear.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/c/c2/SRumbleGameGear.png/revision/latest?cb=20251107133925&format=original",
+    "sha256": "d82d5f21faba84a43c3914c63df85978b7aa32a8681b1c96434956abb9be01e7"
+  },
+  "light_chaos_chao": {
+    "buddy": "Light Chaos Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleLightChaosChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/5/54/SRumbleLightChaosChao.png/revision/latest?cb=20251008193005&format=original",
+    "sha256": "7cf85b85885c04db05043ce462449f0dd5e4aca0ed4bd2218fe0551e5436ca73"
+  },
+  "pixel_chao": {
+    "buddy": "Pixel Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumblePixelChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/8/83/SRumblePixelChao.png/revision/latest?cb=20260406120825&format=original",
+    "sha256": "f3bcb194200e726c00deb1d09cbf9c6c3bed135392176ca784ff29cebd2fc447"
+  },
+  "red_wisp": {
+    "buddy": "Red Wisp",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleRedWisp.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/e/eb/SRumbleRedWisp.png/revision/latest?cb=20251008203251&format=original",
+    "sha256": "370be40527cc6f6b3690252f7f510a28c25335280f11c12e8c3913b634d34a6d"
+  },
+  "magic_lamp": {
+    "buddy": "Magic Lamp",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPMagicLamp.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/7/75/SRPMagicLamp.png/revision/latest?cb=20260415014449&format=original",
+    "sha256": "584c5388e3fdd74b7c917ba762faed2ea9bf67971208cbd15d4cd9de5ecb6273"
+  },
+  "merlina": {
+    "buddy": "Merlina",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPMerlina.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/a/ac/SRPMerlina.png/revision/latest?cb=20261023113635&format=original",
+    "sha256": "9162c93aecb7e6832d0c2fdfe781ca4ee444a09f536bb3c31fdf3c9e582c4b1a"
   }
 }

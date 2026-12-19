@@ -2,23 +2,44 @@
 
 ## Expanded roster
 
-As of 2026-12-19, Prototype and scored Endless use **44 distinct Buddies**. The [Sonic Rumble Party proposal](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md) covers 36 of them. Chip, Dark Chao and Yacker keep their Adventure entries. Dark Chao retains its original 25% and 50% rates. The [live catalog](../scripts/prototype/buddy_catalog.gd) defines every effect and level.
+As of 2026-12-19, Prototype and scored Endless use **52 distinct Buddies**. The [Sonic Rumble Party proposal](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md) covers 36 of them. Chip, Dark Chao and Yacker keep their Adventure entries. Dark Chao retains its original 25% and 50% rates. The [live catalog](../scripts/prototype/buddy_catalog.gd) defines every effect and level.
 
-The [Buddy effect review](BUDDY_BALANCE_REVIEW.md) compares all 44 effects, table coverage and draft timing. Its tuning proposals are for playtesting.
+The [Buddy effect review](BUDDY_BALANCE_REVIEW.md) covers the earlier 44-Buddy roster. The eight additions below use the same event, scoring and draft systems.
 
-- The draft and pause screens show five slots. Pause is read-only. Only **Choose a Buddy** offers a minus button to free a slot. Ongoing effects stop immediately. Points, awarded Balls, run counters and spent rescues stay recorded. A later acquisition starts at level one. **Details** shows effects, contributions and spent one-shots.
-- Each nonfinal Act offers up to three seeded choices. At capacity, the draft reserves room for a possible replacement when available. Upgrades and one-shots need no free slot. If every choice needs space, the player may keep the full roster and continue. Removing a Buddy rechecks the same cards and drops any choice that loses its last valid target. A removed upgrade becomes a level-one offer.
+- The draft and pause screens show five slots initially and up to eight with both unlocks. Pause is read-only. Only **Choose a Buddy** offers a minus button to free a slot. Ongoing effects stop immediately. Points, awarded Balls, run counters and spent rescues stay recorded. A later acquisition starts at level one. **Details** shows effects, contributions and spent one-shots.
+- Each nonfinal Act offers up to three seeded choices. A full roster always sees an eligible upgrade if one exists, even after a reroll. The draft keeps room for a possible replacement. Upgrades, one-shots and capacity unlocks fit without removal. If every choice needs space, the player may keep the full roster and continue. Removing a Buddy rechecks the same cards and drops any choice that loses its last valid target. A removed upgrade becomes a level-one offer.
 - Chao excludes Hero Chaos Chao and vice versa. The same applies to Doom's Eye and Dark Chaos Chao. Shahra and RC Fighter Jet have separate effects and can coexist.
 - The [course check](../scripts/prototype/buddy_course.gd) examines the unplayed tables, or the selected pool in scored Endless. Caliburn needs Speed or Power. Cubot needs four different scoring switches on one table. Cheese needs a Bonus Rack and Picky needs three rack clears. Those last three Buddies are available in the larger Prototype pool. The current 30-board rotation lacks their targets.
 - Lock-On Cartridge snapshots a fixed score rate at its current level. A later upgrade or removal of the source leaves that copy unchanged. Rates with a starting Ball cost, including Doom’s Eye and Dark Chaos Chao, cannot be copied. Dreamcast increases equipped fixed rates by 25% before rounding, including paid rates while equipped. It cannot amplify a copy. Death Egg adds 35% to the chosen category and deducts 10% from the other three. Each effect appears separately in the same score award. Team bonuses still use the normal award.
 - Jade Wisp refunds one pre-target loss before Chip checks for a final Ball. That loss still breaks a clean Act for Hero Chao. Each accepted rail finish can arm Tornado until the next builder, drain or Act boundary, with one payout per Act. Pink Wisp adds a second to one active combo after a successful rail finish. Normal refresh and decay rules resume afterward.
 - Mini Mother Wisp, Orange Wisp and Tornado 2 grant charge on the first Ring Link, first Spring and first advance to ×4 respectively. The meter accepts what fits and saves any excess until the next successful Special in this Act. The roster displays both retained and saved charge. The [playtest notes](BUDDY_DRAFT_PLAYTEST.md) cover stacking, expiry and Team bonuses.
 
+### Eight new Buddies
+
+| Buddy | Gameplay tier | Effect |
+|---|---|---|
+| Chocola | Common | A physical Ring primes the next Bumper for 30 extra points, or 60 at level two. Repeated pickups hold one bonus. |
+| Red Wisp | Common | Each defeated enemy grants 6 or 12 base Special charge. Team bonuses apply up to the meter cap. |
+| Cyan Wisp | Rare | A Ring Link adds one second to the refreshed combo window. The next normal refresh uses its usual duration. |
+| Pixel Chao | Rare | The first scoring builder at each of ×2, ×3 and ×4 pays 40, 60 and 80 points respectively each Act. |
+| Magic Lamp | Rare | One wish opens one extra Buddy slot for this run. |
+| Game Gear | Epic | Each successful Special powers three physical Ring pickups this Act. Each powered pickup pays 50 extra points. Another Special adds three more pickups. |
+| Light Chaos Chao | Legendary | Collect a physical Ring, hit a Bumper and defeat an enemy in any order for 200 points. The final hit receives the bonus and starts a fresh set. |
+| Merlina | Legendary | Her summoning spell opens two extra Buddy slots for this run. |
+
+The two slot rewards take one draft pick each and occupy no slot. They stack, stay for the run and cannot be removed or upgraded. After taking an unlock, the number of later picks must exceed the number of empty slots for at least one new slot to matter. This keeps both unlocks out of an ordinary six-Act run with only five picks. Longer courses and scored Endless can use them. The timing hint reads **Future drafts**.
+
+The Storybook pair draws on Sonic using the [lamp to bring Shahra back](https://en.wikipedia.org/wiki/Sonic_and_the_Secret_Rings) and [Merlina summoning Sonic](https://sonic.sega.jp/SonicChannel/gametitle/SonicAndTheBlackknight.html). The slot effects are specific to Spinball Runners.
+
+Chocola, Game Gear, Pixel Chao and Light Chaos Chao keep their Act progress across Ball losses. The next Act resets it. Unequipping a Buddy clears unspent bonuses. Virtual Rings never prime, spend or finish a pickup effect. Chocola and Light Chaos Chao need all their targets on the same board.
+
+Froggy still adds 20% or 40% to individual lane awards. Big and Froggy appear together above the Special meter on the first such bonus each Act. The cameo works with any runner and has no collision or score effect.
+
 ### Next-Act draft checks
 
 The game first deals the same seeded hand from the remaining course. For scored Endless, it uses the entire selected pool for eligibility and the actual incoming table for the immediate check. The first entry in the library can be a different table. A specialist needs a matching feature somewhere in the course. Magician Chao needs at least one scoring completion. Pink Wisp and Tornado need a rail and a combo builder on the same table.
 
-If the hand contains a useful card the player can take now, the draft keeps all three. Otherwise the same random generator swaps one card for a matching choice, when available. Upgrades and one-shots get priority at capacity. If none can help, the reserved replacement can supply the match after removing a Buddy. The draft keeps the other two cards, including future investments. Opening Details, changing a selector or removing a Buddy never reruns this step.
+The draft checks the upcoming Act first. If a hand lacks a useful choice, a seeded correction can swap in a matching upgrade, one-shot or replacement. At capacity, a second check protects an upgrade to an equipped Buddy without displacing the only next-Act match. It prefers a fresh upgrade and can repeat one from the last hand if necessary. At max level or without a matching mechanic on the remaining course, a Buddy has no eligible upgrade. Opening Details, changing a selector or removing a Buddy never reruns these checks.
 
 A match means the upcoming Act can support the effect. The player still has to trigger it. Hero Chao, Hero Koco and Picky can appear as future investments. Master King Koco already helps on a Bumper table. Flicky and RC Spaceship qualify on Ring tables. Lock-On Cartridge and Dreamcast need a matching equipped rate to count. The selector and preview prefer that rate while leaving other eligible sources available.
 
@@ -47,7 +68,7 @@ All 952 matching Challenge opening hands kept their original cards and order. Th
 
 Each cleared Act deposits one Ring for each distinct physical Ring location collected during that visit. The [pickup field](../scripts/ring_field.gd) supplies the same identity for contact, magnets, rails and Specials. A drain or manual retry preserves progress. Respawns can still score and advance Buddy counters. Virtual Rings never enter the bank. Challenge and Practice use the same rule. A failed or abandoned Act contributes nothing, and a new run starts at zero.
 
-The first reroll costs 20 banked Rings, then 30, 40 and another 10 for each subsequent purchase. There is no purchase limit. Only the price resets at the next draft. A reroll leaves score, pickups, the five slots and previously earned rewards alone. Each paid hand uses its own seed derived from the run, draft and purchase index. It keeps the course and upcoming Act checks. Old cards can fill a shortage or preserve the only available match. The game rejects an unchanged set without charging. Removing a Buddy preserves the current hand and price.
+The first reroll costs 20 banked Rings, then 30, 40 and another 10 for each subsequent purchase. There is no purchase limit. Only the price resets at the next draft. A reroll leaves score, pickups, the roster and previously earned rewards alone. Each paid hand uses its own seed derived from the run, draft and purchase index. It keeps the course and upcoming Act checks. Old cards can fill a shortage or preserve the only available upgrade or next-Act match. The game rejects an unchanged set without charging. Removing a Buddy preserves the current hand and price.
 
 For the initial pricing experiment, 100 seeds used five pickup patterns across the ten-table rotation. The patterns came from the distinct physical Ring IDs in 50 scripted attempts from the [effect review](BUDDY_BALANCE_REVIEW.md). The simulation assumed the player cleared each table with that income. Of 500 simulated paths, 51 could afford a reroll at the first draft and 432 by the second. Spending whenever possible bought 1,507 rerolls across the first five drafts and 3,608 across eleven drafts. No paid hand repeated a card from the immediately preceding hand in that sample. These figures estimate affordability conditional on clears. Survival and player preferences require playtesting.
 
@@ -69,16 +90,16 @@ Both Ring effects can trigger on the same pickup. The counters advance only whil
 
 The [catalog](../scripts/prototype/buddy_catalog.gd) keeps the original Rumble Party tier in `source_rarity`. The Spinball Runners tier in `rarity` drives the draw, card label, frame, tooltip and roster. RC Fighter Jet has a blank source tier and retains its provisional Rare gameplay tier.
 
-Ten Buddies move from Rare to Common for gameplay. Chao provides steady points and Yacker extends magnet range. Flicky, Ricky and Clucky reward the recurring Ring and Bumper encounters. Omochao, Orange Wisp, Pecky, Yellow Wisp and Koco provide accessible routes into Switch, Spring, Spinner, Loop and Lane builds. For example, a level-two Yacker still extends magnet range by 50% when a player can afford to replace it with a Legendary. No effects changed with the tier assignments.
+Twelve Buddies move from Rare to Common for gameplay. Chao provides steady points and Yacker extends magnet range. Chocola and Red Wisp connect pickups to Bumpers and enemy defeats to Special charge. Flicky, Ricky and Clucky reward the recurring Ring and Bumper encounters. Omochao, Orange Wisp, Pecky, Yellow Wisp and Koco provide accessible routes into Switch, Spring, Spinner, Loop and Lane builds. For example, a level-two Yacker still extends magnet range by 50% when a player can afford to replace it with a Legendary. No effects changed with the tier assignments.
 
-Each slot draws a tier from those present in its eligible pool, then a Buddy uniformly within that tier. Drawing a card removes it and its incompatible counterpart from contention. Empty tiers drop out automatically. With only Common and Epic available, the Common chance becomes 50/66. Upgrades, one-shots, replacements and any correction for the next Act use the same rule within their respective pools. A paid reroll gets fresh candidates and the same weights. Neither spending nor missing a Legendary increases the weight of the next Legendary.
+Each slot draws a tier from those present in its eligible pool, then a Buddy uniformly within that tier. Drawing a card removes it and its incompatible counterpart from contention. Empty tiers drop out automatically. With only Common and Epic available, the Common chance becomes 50/66. Upgrades, one-shots, replacements and any correction for the next Act use the same rule within their respective pools. When a full roster can expand, the draft reserves an immediately usable pick if available and rolls slot unlocks against the wider pool. A paid reroll uses the same weights. Neither spending nor missing a Legendary increases the weight of the next Legendary.
 
 | Gameplay tier | Frame | Buddies | Slot weight | Initial slots | Paid slots |
 |---|---|---:|---:|---:|---:|
-| Common | Mint | 10 | 50% | 50.40% | 49.70% |
-| Rare | Cyan | 10 | 30% | 29.96% | 30.50% |
-| Epic | Violet | 18 | 16% | 15.66% | 15.63% |
-| Legendary | Gold | 6 | 4% | 3.97% | 4.17% |
+| Common | Mint | 12 | 50% | 50.40% | 49.70% |
+| Rare | Cyan | 13 | 30% | 29.96% | 30.50% |
+| Epic | Violet | 19 | 16% | 15.66% | 15.63% |
+| Legendary | Gold | 8 | 4% | 3.97% | 4.17% |
 
 These are 10,000 seeded first hands and one paid reroll each, or 30,000 slots per column. Both had an empty roster and no table restrictions. A newly dealt Legendary receives a brief gold glow. Freeing a slot preserves the hand without replaying the glow.
 
@@ -91,15 +112,17 @@ One player saves all Rings. The other rerolls as often as the bank allows, even 
 | Acts | Spending | Rerolls | Common | Rare | Epic | Legendary | Saw a Legendary |
 |---|---|---:|---:|---:|---:|---:|---:|
 | 6 | Save | 0 | 7.51 | 4.45 | 2.44 | 0.60 | 46.3% |
-| 6 | Spend | 2.11 | 10.71 | 6.33 | 3.40 | 0.90 | 59.3% |
-| 12 | Save | 0 | 15.24 | 9.83 | 6.73 | 1.21 | 65.5% |
-| 12 | Spend | 5.16 | 22.57 | 14.57 | 9.62 | 1.74 | 79.2% |
+| 6 | Spend | 2.11 | 10.72 | 6.33 | 3.39 | 0.89 | 59.0% |
+| 12 | Save | 0 | 16.11 | 9.75 | 5.93 | 1.21 | 68.8% |
+| 12 | Spend | 5.16 | 23.94 | 14.25 | 8.53 | 1.77 | 81.7% |
 
-All 39,274 simulated course hands offered three distinct, compatible cards and an option for the next Act. Of those, 13,802 appeared with all five slots occupied. Late upgrade pools can have fewer available tiers, so the observed percentages change with the roster. A 4% Legendary weight gives nearly half of six-Act savers at least one sighting. The simulation cannot predict survival, how often a player chooses a replacement or whether they keep the Legendary. The [earlier ten-table simulation](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/0d101be9/docs/ADVENTURE_BUDDIES_AND_BUZZ.md#run-simulation) used different pickup data.
+All 39,274 simulated course hands offered three distinct, compatible cards and an option for the next Act. Of those, 12,902 had a full roster. All 7,234 hands with a full roster and an eligible upgrade offered one. Players saw 3,318 hands after opening at least one extra slot. Late upgrade pools can have fewer available tiers, so the observed percentages change with the roster. A 4% Legendary weight gives nearly half of six-Act savers at least one sighting. The simulation cannot predict survival, how often a player chooses a replacement or whether they keep the Legendary. The [earlier ten-table simulation](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/0d101be9/docs/ADVENTURE_BUDDIES_AND_BUZZ.md#run-simulation) used different pickup data.
+
+The first trial put the slot rewards in the small pool of upgrades and one-shots. That pushed twelve-Act Legendary sightings to 81.3% for savers and 95.2% for frequent rerollers. The wider pool brought those rates down while preserving the full-roster upgrade guarantee.
 
 ### Artwork
 
-All 44 portraits come from the supplied **Sonic Rumble Party Buddy Portraits.zip**. The [manifest](../assets/ui/buddies/rumble_party/sources.json) records each original file page, asset URL and SHA-256 checksum. The [Rumble Party table](https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party) provides the source rarity metadata. Godot fits each visible portrait on a light blue mat, or pale gold for a Legendary. The draft uses the shared menu theme over the paused level. The gameplay HUD returns after the player makes a choice. No artwork is fetched at runtime.
+All 52 portraits come from the supplied **Sonic Rumble Party Buddy Portraits.zip**. The [manifest](../assets/ui/buddies/rumble_party/sources.json) records each original file page, asset URL and SHA-256 checksum. The [Rumble Party table](https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party) provides the source rarity metadata. Godot fits each visible portrait on a light blue mat, or pale gold for a Legendary. The draft uses the shared menu theme over the paused level. The gameplay HUD returns after the player makes a choice. No artwork is fetched at runtime.
 
 The original effect IDs stay stable for telemetry. The display names for `hero_chaos` and `dark_chaos` now include “Chao”. RC Fighter Jet (`rc_tornado`), RC Spaceship (`rc_ufo`) and Magician Chao (`wizard_chao`) keep the original Ball, Ring and completion bonuses.
 

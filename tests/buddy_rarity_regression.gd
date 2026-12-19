@@ -40,7 +40,12 @@ func _catalog_and_shortages() -> void:
   check(card.rarity in TIERS and card.rarity == Catalog.gameplay_rarity(id), "Gameplay tier for " + id)
   check(card.source_rarity == ("" if id == "rc_tornado" else Catalog.SOURCE_RARITIES[id]), "Provenance for " + id)
   counts[TIERS.find(card.rarity)] += 1
- check(counts == [10, 10, 18, 6], "Every Buddy has exactly one gameplay tier")
+ check(counts == [12, 13, 19, 8], "The 52 Buddies fill the intended gameplay tiers")
+ var additions := {"chocola": "Rare", "red_wisp": "Rare", "cyan_wisp": "Rare", "pixel_chao": "Rare",
+  "game_gear": "Epic", "light_chaos_chao": "Legendary", "magic_lamp": "Rare", "merlina": "Legendary"}
+ for id: String in additions:
+  var tier: String = "Common" if id in ["chocola", "red_wisp"] else additions[id]
+  check(Catalog.definition(id).source_rarity == additions[id] and Catalog.gameplay_rarity(id) == tier, "Rumble Party and gameplay tiers for " + id)
  check(Catalog.definition("flicky").source_rarity == "Rare" and Catalog.gameplay_rarity("flicky") == "Common", "A Common can retain Rare source metadata")
  check(Catalog.gameplay_rarity("rc_tornado") == "Rare", "Unlisted RC Fighter Jet keeps the game's Rare tier")
  var rng := RandomNumberGenerator.new()
@@ -94,6 +99,8 @@ func _courses(endless: bool, seeds: int) -> void:
  var purchases := 0
  var affordable := [0, 0]
  var full := 0
+ var upgrade_hands := 0
+ var expanded := 0
  var contexts := []
  if endless:
   for doc in docs:
@@ -126,7 +133,13 @@ func _courses(endless: bool, seeds: int) -> void:
     while true:
      _record(cards, saved if policy == 0 else spent)
      check(cards.any(func(card): return build._useful_next(card.id)), "A next-Act match survives weighted draws")
-     if build.persistent_slots() == 5: full += 1
+     if build.slot_capacity() > Buddies.BASE_SLOTS: expanded += 1
+     if build.persistent_slots() == build.slot_capacity():
+      full += 1
+      var eligible := build.levels.keys().any(func(id): return build._eligible(id) and build._matches(id, targets))
+      if eligible:
+       upgrade_hands += 1
+       check(cards.any(func(card): return card.acquired and not card.needs_slot), "A full roster always sees an eligible upgrade")
      if policy == 0 or build.ring_bank < build.reroll_cost(): break
      if not build.reroll():
       check(false, "An affordable fresh deal exists on this rotation")
@@ -135,7 +148,7 @@ func _courses(endless: bool, seeds: int) -> void:
      cards = build.draft_cards()
     var available := build.offers()
     check(build.continue_without_pick() if available.is_empty() else build.choose(available[0].id), "Keep a full roster or take the first legal offer")
-    check(build.persistent_slots() <= 5, "Capacity respected")
+    check(build.persistent_slots() <= build.slot_capacity() and build.slot_capacity() <= 8, "Capacity respected")
   if saved[3] > prior[0]: saw_gold[0] += 1
   if spent[3] > prior[1]: saw_gold[1] += 1
- print("COURSE | endless=", endless, " pairs=", seeds, " open=", opening, " save=", saved, " spend=", spent, " gold_runs=", saw_gold, " purchases=", purchases, " full=", full, " affordable=", affordable)
+ print("COURSE | endless=", endless, " pairs=", seeds, " open=", opening, " save=", saved, " spend=", spent, " gold_runs=", saw_gold, " purchases=", purchases, " full=", full, " upgrades=", upgrade_hands, " expanded=", expanded, " affordable=", affordable)

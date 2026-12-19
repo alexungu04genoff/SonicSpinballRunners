@@ -63,7 +63,7 @@ func run() -> void:
  ui.add_child(game)
  for id in ["chip", "caliburn", "cubot", "chao", "chao", "orca", "shahra", "rc_tornado"]:
   check(game.buddies.choose(id), "Equip " + id)
- var hand := game.buddies.draft_cards()
+ var hand := game.buddies.draft_cards({"acts":1, "challenge":true, "ring":true, "bumper":true})
  ui._on_draft_started(game.results.back(), hand)
  await settle()
  var slots: Control = find_control("EquippedBuddies")
@@ -100,6 +100,7 @@ func run() -> void:
  check(ui.state == "playing" and game.buddies.persistent_slots() == 5 and game.buddies.levels.has(hand[0].id), "New pick fills exactly one slot")
  await check_selectors()
  await check_bank()
+ await check_extra_slots()
  await check_rarity()
  await check_keywords()
  print("RESULT | Buddy roster | %d checks | %d failures" % [checks, failures])
@@ -140,7 +141,7 @@ func check_selectors() -> void:
 func check_bank() -> void:
  game.buddies = Buddies.new()
  var build := game.buddies
- for id in ["chip", "caliburn", "cubot", "chao", "orca"]: build.choose(id)
+ for id in ["yacker", "flicky", "cubot", "chao", "knuckles_omochao"]: build.choose(id)
  build.begin_act(3, false, 0)
  for i in 24: build.physical_ring_collected("trail:ring_%d" % i)
  build.cleared_act(true, true, true)
@@ -161,6 +162,33 @@ func check_bank() -> void:
  var draft: Dictionary = build.draft_history.front()
  check(draft.outcome == "open" and draft.hands.size() == 2 and draft.hands[0].removed.is_empty() and draft.hands[1].removed == [{"id":"cubot", "level":1}], "Removal is recorded against the paid hand exactly once")
  check(build.choose(next[0]) and draft.pick.id == next[0] and ui._draft_result(draft).contains("20 Rings spent") and ui._draft_result(draft).contains("Removed Cubot"), "Run details reconcile the pick, removal and spending")
+
+func check_extra_slots() -> void:
+ game.buddies = Buddies.new()
+ var build := game.buddies
+ for id in ["chocola", "red_wisp", "cyan_wisp", "game_gear", "pixel_chao"]:
+  build.choose(id)
+ for id in ["magic_lamp", "merlina", "chocola"]: build._append_offer(id)
+ build._draft_open = true
+ ui._on_draft_started(game.results.back(), build.draft_cards())
+ await settle()
+ for id in ["magic_lamp", "merlina"]:
+  var offer: Button = find_control("Buddy_" + id)
+  var caption := "+1 SLOT" if id == "magic_lamp" else "+2 SLOTS"
+  check(not offer.disabled and offer.accessibility_name.contains("No slot needed"), "Capacity unlocks fit a full roster")
+  check(offer.find_children("*", "Label", true, false).any(func(label): return label.text.ends_with(caption)), "Capacity appears instead of a level")
+ (find_control("Buddy_merlina") as Button).pressed.emit()
+ check(build.slot_capacity() == 7 and build.persistent_slots() == 5, "Choosing Merlina opens two slots")
+ for id in ["magic_lamp", "light_chaos_chao", "master_king_koco", "knuckles_omochao"]: build.choose(id)
+ ui._on_draft_started(game.results.back(), build.draft_cards())
+ await settle()
+ var slots := find_control("EquippedBuddies")
+ check(slots.get_child_count() == 8 and slots.find_children("Remove_*", "Button", true, false).size() == 8, "Run bonuses have no remove buttons or slot cost")
+ check(slots.get_global_rect().end.x <= root.get_visible_rect().end.x, "All eight slots fit the screen width")
+ check(build.draft_cards().any(func(card): return card.acquired and not card.needs_slot), "Expanded full loadout still offers an upgrade")
+ (find_control("Remove_knuckles_omochao") as Button).pressed.emit()
+ await settle()
+ check(build.persistent_slots() == 7 and find_control("EquippedBuddies").get_child_count() == 8, "Removing Buddy eight leaves a free slot")
 
 func check_rarity() -> void:
  game.buddies = Buddies.new()

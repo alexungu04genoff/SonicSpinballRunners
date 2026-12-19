@@ -16,13 +16,17 @@ const SOURCE_RARITIES := {
  "mini_mother_wisp": "Epic", "dooms_eye": "Epic", "orbot": "Epic", "cubot": "Epic",
  "hero_koco": "Epic", "tornado": "Epic", "tornado_2": "Epic", "egg_carrier": "Epic",
  "death_egg": "Epic", "dreamcast": "Legendary", "caliburn": "Legendary",
- "master_king_koco": "Legendary", "mini_ark": "Legendary"
+ "master_king_koco": "Legendary", "mini_ark": "Legendary",
+ "chocola": "Rare", "red_wisp": "Rare", "cyan_wisp": "Rare", "pixel_chao": "Rare",
+ "game_gear": "Epic", "light_chaos_chao": "Legendary",
+ "magic_lamp": "Rare", "merlina": "Legendary"
 }
 const DRAW_WEIGHTS := {"Common": 50, "Rare": 30, "Epic": 16, "Legendary": 4}
 const GAMEPLAY_OVERRIDES := {
  "rc_tornado": "Rare",
  "chao": "Common", "yacker": "Common", "flicky": "Common", "clucky": "Common", "ricky": "Common",
  "omochao": "Common", "orange_wisp": "Common", "pecky": "Common", "yellow_wisp": "Common", "koco": "Common",
+ "chocola": "Common", "red_wisp": "Common",
 }
 const CATEGORIES := {"physical_ring": "Rings", "bumper": "Bumpers", "enemy": "Enemies", "gimmick": "Gimmicks"}
 const ALTERNATIVES := {
@@ -73,13 +77,25 @@ const ENTRIES := {
  "egg_golem": {"name": "Egg Golem", "requires": "switch_bank", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["switch_bank"], "values": [0.25, 0.50]}], "descriptions": ["Finish a Switch Bank for 25% more points. Drop Target Banks count too.", "Finish a Switch Bank for 50% more points. Drop Target Banks count too."]},
  "mini_ark": {"name": "Mini ARK", "requires": "max_enemy", "max_level": 1, "persistent": true, "effects": [{"id": "first_max_enemy", "values": [300]}], "descriptions": ["Each Act, defeat an enemy at ×4 for 300 extra points. Only the first one counts."]},
  "egg_carrier": {"name": "Egg Carrier", "requires": "score_chute", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["score_chute"], "values": [0.20, 0.40]}], "descriptions": ["Each bar you cross in a Score Chute earns 20% more points.", "Each bar you cross in a Score Chute earns 40% more points."]},
- "death_egg": {"name": "Death Egg", "max_level": 1, "persistent": true, "effects": [{"id": "category", "values": [0.35], "penalty": -0.10}], "descriptions": ["Pick a category. Earn 35% more points in it and 10% less in the other three."]}
+ "death_egg": {"name": "Death Egg", "max_level": 1, "persistent": true, "effects": [{"id": "category", "values": [0.35], "penalty": -0.10}], "descriptions": ["Pick a category. Earn 35% more points in it and 10% less in the other three."]},
+ "chocola": {"name": "Chocola", "requires": "ring_bumper", "max_level": 2, "persistent": true, "effects": [{"id": "ring_bumper", "values": [30, 60]}], "descriptions": ["Pick up a physical Ring for 30 extra points on your next bumper. Hold one bonus at a time.", "Pick up a physical Ring for 60 extra points on your next bumper. Hold one bonus at a time."]},
+ "red_wisp": {"name": "Red Wisp", "requires": "enemy", "max_level": 2, "persistent": true, "effects": [{"id": "enemy_charge", "values": [6, 12]}], "descriptions": ["Each enemy you defeat gives you 6 Special charge.", "Each enemy you defeat gives you 12 Special charge."]},
+ "cyan_wisp": {"name": "Cyan Wisp", "requires": "link", "max_level": 1, "persistent": true, "effects": [{"id": "link_time", "values": [1.0]}], "descriptions": ["Each Ring Link gives you 1 extra second to keep your combo going."]},
+ "pixel_chao": {"name": "Pixel Chao", "requires": "tier_two", "max_level": 1, "persistent": true, "effects": [{"id": "tier_points", "values": [20]}], "descriptions": ["Earn 40, 60 and 80 points on your first combo builder at ×2, ×3 and ×4 each Act."]},
+ "game_gear": {"name": "Game Gear", "requires": "ring", "max_level": 1, "persistent": true, "effects": [{"id": "special_rings", "rings": 3, "values": [50]}], "descriptions": ["Each Special powers up 3 physical Rings this Act. Collect them for 50 extra points each."]},
+ "light_chaos_chao": {"name": "Light Chaos Chao", "requires": "ring_bumper_enemy", "max_level": 1, "persistent": true, "effects": [{"id": "trio", "values": [200]}], "descriptions": ["Collect a physical Ring, hit a bumper and defeat an enemy in any order. Each set earns 200 points this Act."]},
+ "magic_lamp": {"name": "Magic Lamp", "requires": "future_pick", "max_level": 1, "persistent": false, "effects": [{"id": "extra_slots", "values": [1]}], "descriptions": ["Wish for 1 extra Buddy slot for the rest of this run. The lamp takes no slot."]},
+ "merlina": {"name": "Merlina", "requires": "future_pick", "max_level": 1, "persistent": false, "effects": [{"id": "extra_slots", "values": [2]}], "descriptions": ["Merlina summons 2 extra Buddy slots for the rest of this run. She takes no slot."]}
 }
 
 static var _sources := {}
 
 static func gameplay_rarity(id: String) -> String:
  return GAMEPLAY_OVERRIDES.get(id, SOURCE_RARITIES[id])
+
+static func extra_slots(id: String) -> int:
+ var effect: Dictionary = ENTRIES[id].effects[0]
+ return int(effect.values[0]) if effect.id == "extra_slots" else 0
 
 static func definition(id: String) -> Dictionary:
  if not ENTRIES.has(id): return {}
@@ -88,5 +104,6 @@ static func definition(id: String) -> Dictionary:
  var item: Dictionary = ENTRIES[id].duplicate(true)
  item.merge({"id": id, "display_name": item.name, "source_game": SOURCE_GAME,
   "art_path": PORTRAITS + id + ".png", "source_art_url": _sources.get(id, {}).get("asset_url", ""),
-  "source_rarity": SOURCE_RARITIES[id], "rarity": gameplay_rarity(id), "consumable": not item.persistent})
+  "source_rarity": SOURCE_RARITIES[id], "rarity": gameplay_rarity(id),
+  "extra_slots": extra_slots(id), "consumable": not item.persistent and extra_slots(id) == 0})
  return item
