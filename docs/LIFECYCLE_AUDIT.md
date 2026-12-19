@@ -1,5 +1,13 @@
 # Prototype lifecycle and shutdown audit
 
+## Current loader — 19 December 2026
+
+The shared Prototype and Endless library now runs each disk read on an ordinary Godot `Thread` using `ResourceLoader.load()`. A prefetch and the subsequent request for the same path share the worker. The library collects the result once and joins any outstanding workers when it leaves the tree. The game still validates each resource before use.
+
+On Godot 4.7.2, a four-resource control reproduced the zero-reference warnings with both settings of `load_threaded_request()`. The same resources loaded cleanly on an ordinary worker. The cache regression covers duplicate requests, collection and closing with an unused preload. The earlier measurements below describe the previous implementation.
+
+## Original investigation
+
 Baseline: `0d5934a10772f59d5d327bb5bbed79dc4f2ad2e8`, Godot **4.7.2.stable.official.ed1daf0bf**, Windows, Forward+/Vulkan on RTX 4060. Existing local artwork and Acts were preserved. This is an ownership audit, not a graphics-quality or streaming-performance change.
 
 **November 18 replay follow-up:** the new Results replay deliberately keeps one

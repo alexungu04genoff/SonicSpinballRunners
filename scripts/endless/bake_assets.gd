@@ -47,6 +47,9 @@ func share(value: Variant) -> Variant:
    if image == null or image.is_empty():
     error = "A bake texture has no image pixels. The bake cannot be saved."
     return resource
+   # Store opaque textures in the format used by the Forward+ renderer so
+   # each board load does not need to expand RGB pixels on the main thread.
+   if image.get_format() == Image.FORMAT_RGB8: image.convert(Image.FORMAT_RGBA8)
    var digest := HashingContext.new()
    digest.start(HashingContext.HASH_SHA256)
    digest.update(var_to_bytes([image.get_width(), image.get_height(), image.get_format(), image.has_mipmaps()]))

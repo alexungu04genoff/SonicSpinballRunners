@@ -33,6 +33,7 @@ func check(value: bool, label: String) -> void:
   push_error("FAIL | " + label)
 
 func run() -> void:
+ DirAccess.make_dir_recursive_absolute("res://test-results")
  var bird := Flicky.new()
  bird.phase = 0.2
  bird.pose = Node3D.new()
@@ -77,7 +78,26 @@ func run() -> void:
  check(shared[0] == shared[1] and FileAccess.file_exists(shared[0].resource_path), "Identical textures use one disk asset")
  check(load(shared[0].resource_path) == load(shared[1].resource_path), "ResourceLoader reuses the shared texture")
  check(shared[0].get_image().resource_path.is_empty(), "Shared textures embed pixels without editor-only Image paths")
+ var rgb := Image.create(2, 2, false, Image.FORMAT_RGB8)
+ rgb.fill(pixels.get_pixel(0, 0))
+ var opaque: ImageTexture = assets.share(ImageTexture.create_from_image(rgb))
+ check(opaque.get_image().get_format() == Image.FORMAT_RGBA8 and opaque.get_image().get_data() == pixels.get_data(), "Opaque RGB bakes preserve the color and supply an opaque alpha channel")
+ check(opaque == shared[0], "Equivalent RGB and opaque RGBA textures share a disk asset")
  var library := Library.new()
+ root.add_child(library)
+ library._start_bake_read(path)
+ var read: Thread = library._bake_jobs[path]
+ library._start_bake_read(path)
+ check(library._bake_jobs.size() == 1 and library._bake_jobs[path] == read, "Duplicate requests share the same in-flight read")
+ var background: Resource = await library._load_bake(path)
+ check(background is Bake and background.matches_pipeline("green_hill", "fixture"), "A primed bake is collected intact")
+ check(not read.is_started() and library._bake_jobs.is_empty(), "Collection joins and releases the worker")
+ var pending := Library.new()
+ root.add_child(pending)
+ pending._start_bake_read(path)
+ var unused: Thread = pending._bake_jobs[path]
+ pending.free()
+ check(not unused.is_started(), "Closing the library joins an unused preload")
  var mesh := MeshInstance3D.new()
  mesh.mesh = BoxMesh.new()
  var red := StandardMaterial3D.new()

@@ -1,6 +1,6 @@
 extends "res://scripts/themes/themed_presentation.gd"
 ## A private staging viewport builds cold variants cooperatively. Terrain band
-## triangulation runs on a resource-only worker; all scene nodes stay on main.
+## triangulation can use a worker on graphical builds. Scene nodes stay on main.
 var computed_jobs := 0
 var stage := "shared objects"
 var _slice_start := 0
@@ -190,6 +190,9 @@ func _bind_materials(mesh: ArrayMesh, materials: Array) -> void:
   if mesh.surface_get_material(i) != materials[i]: mesh.surface_set_material(i, materials[i])
 
 func _resource_job(job: Callable) -> Variant:
+ # The headless renderer has no render thread to serialize mesh allocation
+ # with scene updates. Finish the job before the next scene checkpoint.
+ if DisplayServer.get_name() == "headless": return job.call()
  # These callbacks operate only on private polygon arrays and mesh resources.
  # The staging scene is not processing; no live scene/node APIs run on workers.
  _worker = Thread.new()

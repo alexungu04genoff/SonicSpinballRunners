@@ -36,7 +36,7 @@ func _build(theme_id: String, id: int) -> void:
   fallback_builds += 1
   print("ENDLESS_BAKE_FALLBACK | ", key(theme_id, id), " | ", bake_status, " | Run Bake Endless.cmd after authoring changes")
  if not themes.has(theme_id) or themes[theme_id] is Dictionary:
-  if bake_only:
+  if bake_only or DisplayServer.get_name() == "headless":
    # Offline work can block here. The headless renderer's texture RID storage
    # must not race threaded resource loads while constructing image textures.
    themes[theme_id] = Registry.create(theme_id)

@@ -53,7 +53,7 @@ var _warm_batch: Array[Dictionary] = []
 var _fingerprints := {}
 var _fingerprint_jobs := {}
 var _primed_themes := {}
-var _primed_paths := {}
+var _bake_jobs := {}
 var _warmed_features := {}
 var _prepared_visuals := {}
 var reused_visual_nodes := 0
@@ -128,8 +128,16 @@ func prime_theme(theme_id: String) -> void:
  var path := Bake.theme_path(theme_id)
  if backgrounds.has(theme_id) or not ResourceLoader.exists(path): return
  var started_at := Time.get_ticks_usec()
- if ResourceLoader.load_threaded_request(path, "", true) == OK: _primed_paths[path] = true
+ _start_bake_read(path)
  _record_cpu("theme.prime_request", started_at)
+
+# Godot 4.7.2 can retain a load token after load_threaded_get(). Keep the
+# blocking read off the scene thread and join each job on collection or exit.
+func _start_bake_read(path: String) -> void:
+ if _bake_jobs.has(path): return
+ var worker := Thread.new()
+ if worker.start(ResourceLoader.load.bind(path)) == OK:
+  _bake_jobs[path] = worker
 
 func _start_fingerprint(theme_id: String) -> void:
  if _fingerprints.has(theme_id) or _fingerprint_jobs.has(theme_id): return
@@ -290,19 +298,18 @@ func _load_bake(path: String) -> Resource:
  profile_stage = "resource.request"
  if not ResourceLoader.exists(path): return null
  var started_at := Time.get_ticks_usec()
- if _primed_paths.has(path):
-  _primed_paths.erase(path)
- elif ResourceLoader.load_threaded_request(path, "", true) != OK:
-  return null
+ _start_bake_read(path)
+ var worker: Thread = _bake_jobs.get(path)
+ if worker == null: return null
  _record_cpu("resource.request", started_at)
  profile_stage = "resource.wait"
- while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: await get_tree().process_frame
+ while worker.is_alive(): await get_tree().process_frame
  profile_resource_wait_ms += (Time.get_ticks_usec() - started_at) / 1000.0
  _record_event("resource.wait", started_at, {"path": path})
- if ResourceLoader.load_threaded_get_status(path) != ResourceLoader.THREAD_LOAD_LOADED: return null
  profile_stage = "resource.collect"
  started_at = Time.get_ticks_usec()
- var result: Resource = ResourceLoader.load_threaded_get(path)
+ var result: Resource = worker.wait_to_finish()
+ _bake_jobs.erase(path)
  _record_cpu("resource.collect", started_at)
  return result
 
@@ -644,7 +651,8 @@ func _exit_tree() -> void:
  _retiring_physics.clear()
  _retiring_runtime = {}
  for worker: Thread in _fingerprint_jobs.values(): worker.wait_to_finish()
- for path: String in _primed_paths: ResourceLoader.load_threaded_get(path)
+ for worker: Thread in _bake_jobs.values(): worker.wait_to_finish()
+ _bake_jobs.clear()
  for nodes: Array in _prepared_visuals.values():
   for node: Node in nodes:
    if is_instance_valid(node) and node.get_parent() == null: node.free()

@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## One shared project — 2026-12-19
+
+Run Setup, the 30-board player rotation and the 39-Act development pool share the same `main` checkout. The 16 Zones have 131 saved appearances across the editor catalogs. Run Settings shows the authored choices, including all seven for Crisis City. Older saves drop retired Zone and variant IDs while retaining valid selections.
+
+The [loader follow-up](LIFECYCLE_AUDIT.md) moves disk reads onto ordinary workers. Prefetch and collection share a job, and closing the library joins unused reads. During headless baking the renderer finishes mesh creation before advancing the scene. The bake fingerprint ignores empty asset folders and normalizes line endings in text resources. Rebuild derived files when the pipeline changes.
+
 ## Core roster and portraits — 2026-12-19
 
 Alex's [seven-team roster](CHARACTER_TYPES_AND_TEAMS.md) is playable in the redesigned Run Setup. Each column holds a team. Speed, Fly and Power occupy the three rows. Keep this display order separate from the stable Ball shader indices. All seven team bonuses are live. Omega, Espio, Charmy, Vector, Silver and Tikal use local Runners rigs. Marine uses her custom study. Silver presents Flight with his airborne dash because the supplied controller has no dedicated Flight loop.

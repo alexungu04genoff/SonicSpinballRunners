@@ -51,6 +51,9 @@ static func pipeline_hash(theme: String) -> String:
   if path.ends_with("_theme.gd") and path != "res://scripts/themes/" + theme + "_theme.gd": continue
   visited[path] = true
   if path.begins_with("res://assets/") and DirAccess.dir_exists_absolute(path):
+   # A checkout can leave empty directories behind after removing a Zone.
+   # Walk each directory once and fingerprint only the files it contributes.
+   visited[path] = null
    for file: String in DirAccess.get_files_at(path):
     if not file.ends_with(".import"): pending.append(path.path_join(file))
    for directory: String in DirAccess.get_directories_at(path): pending.append(path.path_join(directory))
@@ -60,11 +63,14 @@ static func pipeline_hash(theme: String) -> String:
     visited[path] = source.sha256_text()
     for found: RegExMatch in references.search_all(source): pending.append(found.get_string())
     for found: RegExMatch in includes.search_all(source): pending.append(path.get_base_dir().path_join(found.get_string(1)))
+   elif path.get_extension() in ["tres", "md"]:
+    visited[path] = FileAccess.get_file_as_string(path).replace("\r\n", "\n").sha256_text()
    else:
     visited[path] = FileAccess.get_sha256(path)
  var paths := visited.keys()
  paths.sort()
- for path: String in paths: content += path + str(visited[path])
+ for path: String in paths:
+  if visited[path] != null: content += path + str(visited[path])
  return content.sha256_text()
 
 func matches(document: Resource, theme: String, fingerprint := "") -> bool:
