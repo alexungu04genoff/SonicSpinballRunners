@@ -1,9 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/prototype/runner_card.gd" id="1"]
-[ext_resource type="FontFile" path="res://assets/ui/runners/score_digits.fnt" id="2"]
 
-[node name="RunnerCard" type="HBoxContainer"]
+[node name="RunnerCard" type="BoxContainer"]
 custom_minimum_size = Vector2(0, 144)
 mouse_filter = 2
 clip_contents = true
@@ -34,13 +33,6 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Badge" type="TextureRect" parent="Details/Ability"]
-custom_minimum_size = Vector2(32, 32)
-layout_mode = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
 [node name="Name" type="Label" parent="Details/Ability"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -62,7 +54,7 @@ theme_override_constants/separation = 8
 
 [node name="Points" type="Label" parent="Details/Score"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("2")
+theme_type_variation = &"RaceHeading"
 theme_override_colors/font_color = Color(1, 0.87, 0.27, 1)
 theme_override_font_sizes/font_size = 40
 

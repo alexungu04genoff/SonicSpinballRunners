@@ -1,5 +1,11 @@
 extends SceneTree
 ## Exercise the production HUD through shared streaming without constructing a level.
+const Art = preload("res://scripts/prototype/menu_style.gd")
+
+class HudAct extends RefCounted:
+ # Slow-frame diagnostics can request the current Zone even in a HUD-only run.
+ var plan := {"zone": 0, "act": 0}
+
 class Fixture extends "res://scripts/prototype/zone_run.gd":
  var breakdown_calls := 0
  func _ready() -> void: add_child(terrain_shadows)
@@ -38,9 +44,17 @@ func run() -> void:
  game.specials = CharacterSpecials.new()
  game.ball = PlaygroundBall.new()
  game._build_hud()
+ game.player_hud.show_location("Switchyard Spiral", "Ice Cap", "Cool Edge · Night · Authored")
+ check(game.player_hud.variant.text == "Ice Cap  ·  Cool Edge · Night", "Only the authoring suffix is hidden from the location")
+ game.player_hud.show_location("Moonpool Orbit", "Stardust Speedway", "Default")
+ check(game.player_hud.variant.text == "Stardust Speedway  ·  Default", "Unmarked atmospheres keep their names")
+ check(game.loading_panel.visible and game.loading_panel.is_processing(), "The loading indicator animates during setup")
+ game.loading_panel.hide()
+ check(not game.loading_panel.is_processing(), "The loading indicator stops during play")
  game.library = game.Library.new()
  game.add_child(game.library)
  game.library_ready = true
+ game.active = HudAct.new()
  game.started = true
  game.active_sequence = 0
  game.run_plan.assign([{}, {}, {}])
@@ -49,33 +63,45 @@ func run() -> void:
  game.diagnostics.text = "hidden"
  game._process(0.01)
  check(game.heading.text == "000" and game.player_hud.lives.text == "× 3" and game.detail.text.contains("ACT 1 / 3"), "Shared processing dispatches the icon HUD without needing Endless title data")
- check(Rect2(Vector2.ZERO, game.player_hud.size).encloses(game.player_hud.action_badge.get_rect()), "The full Special badge fits inside the HUD at startup")
+ var bounds := Rect2(Vector2.ZERO, game.player_hud.size)
+ check(bounds.encloses(game.player_hud.action_name.get_rect()) and bounds.encloses(game.player_hud.action_status.get_rect()), "Both Special labels fit inside the HUD at startup")
+ var icon: Art.TypeIcon = game.player_hud.action_icon
+ check(bounds.encloses(icon.get_rect()) and icon.get_rect().end.x < game.player_hud.action_name.position.x, "The Type icon has its own space beside the action")
+ check(icon.kind == "speed" and icon.tint == Art.CYAN, "The initial action uses the Speed icon in cyan")
+ check(game.player_hud.action_name.text == "Target Boost" and game.player_hud.action_status.text == "0%", "The bar starts with the equipped action and zero charge")
  check(game.diagnostics.text == "hidden" and game.breakdown_calls == 0, "Hidden diagnostics do no formatting work")
  var original := game.detail.text
  game._process(0.01)
  check(game.detail.text == original, "Unchanged game state preserves the HUD")
+ game.special_meter = 29.0
+ game._process(0.01)
+ check(game.player_hud.action_status.text == "29%", "A whole charge percentage never loses a point to rounding")
  game.act_score = 150
  game.score = 250
  game.special_meter = 99.9
  game._process(0.01)
  check(game.player_hud.score.text == "250" and game.detail.text.contains("150 / 1000") and is_equal_approx(game.player_hud.charge, 0.999), "Run score, Act score and gauge changes appear in the same update")
- check(not game.player_hud.charged, "A nearly full Special keeps the end lamp off")
+ check(not game.player_hud.charged and game.player_hud.action_status.text == "99%", "A nearly full Special never rounds up to Ready")
  game.score = 260
  game._process(0.01)
  check(game.player_hud.score.text == "260", "A run score change alone refreshes the counter")
  game.special_meter = 100.0
  game.balls_remaining = 2
  game._process(0.01)
- check(game.player_hud.charged and game.player_hud.lives.text == "× 2", "Full Special lights the gauge and updates remaining Balls")
+ check(game.player_hud.charged and game.player_hud.action_status.text == "READY" and game.player_hud.lives.text == "× 2", "Full Special marks the action ready and updates remaining Balls")
  check(is_equal_approx(game.player_hud.target_progress, 0.15), "The target bar shows Act points independently of run score")
  game.character_id = "tails"
  game._process(0.01)
- check(game.player_hud.action_badge.texture == game.player_hud.Art.TYPE_BADGES.fly, "Changing runner updates the matching action badge")
+ check(game.player_hud.action_name.text == "Flight" and game.player_hud.action_status.text == "READY", "Switching runner changes the action label and retains charge")
+ check(icon.kind == "fly" and icon.tint == Art.GOLD, "Flight gets its gold wing when ready")
  var has_prompt := game.player_hud.find_children("*", "Label", true, false).any(func(label: Label) -> bool: return label.text == "FLIGHT" or label.text.contains("SPACE / A"))
  check(not has_prompt, "The charged meter leaves the playfield clear of Special prompts")
  game.special_meter = 0.0
  game._process(0.01)
- check(not game.player_hud.charged and game.player_hud.charge == 0.0, "Spending the Special clears the fill and end lamp")
+ check(not game.player_hud.charged and game.player_hud.charge == 0.0 and game.player_hud.action_status.text == "0%", "Spending the Special resets the fill and charge text")
+ game.character_id = "knuckles"
+ game._process(0.01)
+ check(icon.kind == "power" and icon.tint == Art.CYAN and game.player_hud.action_name.text == "Table Smash", "Power gets a cyan weight beside Table Smash")
  game.practice_mode = true
  game.exit_unlocked = true
  game._process(0.01)

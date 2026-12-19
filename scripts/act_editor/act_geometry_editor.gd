@@ -178,7 +178,6 @@ func _build_ui() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 4)
 	column.add_child(header)
-	header.add_child(preload("res://scripts/prototype/menu_style.gd").icon(preload("res://assets/ui/runners/flag.png"), Vector2(31, 27)))
 	var brand := Label.new()
 	brand.theme_type_variation = &"RaceTitle"
 	brand.text = "ACT EDITOR"

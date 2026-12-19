@@ -4,9 +4,17 @@
 
 Alex asked to make Metal Sonic, Emerl and Chaos 0 selectable, then remembered Eggman too. All four now join the ten existing runners. Metal Sonic and Emerl use Speed. Chaos and Eggman use Power; Eggman keeps the Eggmobile preview and its cosmetic bomb. Metal Sonic and Eggman share Team Eggman with Sage. Emerl and Chaos activate the existing Ancients passive. The labs still stand on their own, and the eleven Buddies keep their current rules. See [the roster assignments](CHARACTER_TYPES_AND_TEAMS.md).
 
+## Run setup and Special bar — 2026-12-19
+
+Alex likes the simple navy, cyan and gold setup. Keep the project logo and runner art. Godot draws the track, loading ball, pause symbol and Type icons. Buttons and dropdowns use the shared flat theme. Sage faces the camera, with the same portrait sizing treatment as the other nine runners.
+
+The Special bar repeats the runner’s Type icon and action name. The charge percentage changes to READY in gold. The Act name matches the translucent Ring counter. Hide “· Authored” in the player interface while keeping the saved atmosphere IDs. [Current captures](runners-ui/README.md)
+
 ## Endless with Buddies — 2026-12-19
 
 Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.
+
+The preview log caught a 4.77-second frame while Casino Night was warming up in the previous Zone. Bro moved the player build and scored Endless to one whole Zone per loading screen. The third Goal parks the Ball while the next three Acts load, then the Buddy draft opens. The bottom-right plate names the current Act and its theme and atmosphere.
 
 Bro added nine short flippers in the side lanes. On Moonpool Orbit a held left input could park the Ball on a sloping bank. Moving the short flipper up to the lip caught that return. The [route table](GAME_DESIGN.md#authored-act-rotation--2026-12-18) has the new launch charges.
 
@@ -21,6 +29,8 @@ The [19-Act Prototype pool](GAME_DESIGN.md#authored-act-rotation--2026-12-18) no
 At 1,000 points Bro cleared all nine with Sonic using left taps, right taps, held left and held right. Start at full charge, then try 78% for held left on Picket Pass and 80% for held right on Windmill Weave. Tails cleared both tap directions too, with 82% for right taps on Bell Tower Drop. Still worth playing by hand for flipper timing and visibility through the loops.
 
 ## Keep the Ball readable — 2026-12-18
+
+The cutaway now includes ramps and loops. Baked nodes lose their names. The rail deck tag and the authored loop origin identify each track so the shell, edge trim and supports can fade together. Keep the launcher separate from the ramps even though it also has a deck.
 
 Alex picked the 2×2 blend after trying smooth transparency and a few sizes of dither. The shared play camera now looks past upper terrain and decor when more than half the Ball is hidden. It samples the same fixed circle for every pose. Keep the deck and hardware solid and stop at the wall’s foot. The [Casino Night wall and Green Hill palm review](../experiments/runner_cutaway/README.md) runs the gameplay shader. Use those shots to judge the blend.
 

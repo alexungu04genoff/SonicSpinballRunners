@@ -54,7 +54,9 @@ func course_snapshot() -> Array:
 
 func _ready() -> void:
  var graphics := preload("res://scripts/rendering_options.gd")
- if not effective_configuration().single_act_test and not _uses_authoring_builder() and graphics.quality() == graphics.preset("low"):
+ var config := effective_configuration()
+ prepare_whole_zones = not config.single_act_test and not _uses_authoring_builder() and (config.endless or RunPlan.Configuration.Profile.player_run())
+ if prepare_whole_zones or (not config.single_act_test and not _uses_authoring_builder() and graphics.quality() == graphics.preset("low")):
   opening_act_count = RunPlan.ACTS_PER_ZONE
  buddies.virtual_rings_awarded.connect(func(amount: int, _id: String): award_virtual_rings(amount))
  scorecraft_config = scorecraft_config.duplicate()
@@ -148,11 +150,28 @@ func _next_planned_zone(documents: Array) -> Array[Dictionary]:
  return run_plan.duplicate(true)
 
 func _stream_limit() -> int:
+ if prepare_whole_zones and started:
+  # Opening the Goal alone never starts a load. Wait until it is crossed,
+  # then keep the Ball parked until all three Acts are in the live world.
+  var zone: int = active.plan.zone + int(goal_pending)
+  return (zone + 1) * RunPlan.ACTS_PER_ZONE - 1
  # On Low power the opening Zone is ready before the first launch. Give the
  # player that first Act free of streaming, then resume lookahead in the draft.
  if opening_act_count == RunPlan.ACTS_PER_ZONE and started and active_sequence == 0 and not drafting:
   return opening_act_count - 1
  return super._stream_limit()
+
+func _next_ready() -> bool:
+ if prepare_whole_zones and goal_pending and resident[-1].plan.sequence < _stream_limit(): return false
+ return super._next_ready()
+
+func _loading_message() -> String:
+ if not prepare_whole_zones or not library_ready or not library.error.is_empty(): return super._loading_message()
+ var first := active_sequence + 1 if started else 0
+ var entry: Dictionary = run_plan[first]
+ var title: String = Plan.Registry.NAMES[Plan.Registry.IDS.find(entry.theme)]
+ var index := first if resident.is_empty() else mini(int(resident[-1].plan.sequence) + 1, first + RunPlan.ACTS_PER_ZONE - 1)
+ return "ZONE %d   ·   %s\nLoading Act %d / %d   ·   %s" % [entry.zone + 1, title, index - first + 1, RunPlan.ACTS_PER_ZONE, str(source_paths[run_plan[index].id]).get_file().get_basename()]
 
 func _has_next_act() -> bool:
  return effective_configuration().endless or active_sequence + 1 < run_plan.size()
@@ -200,6 +219,7 @@ func _activate(act: RefCounted, initial := false) -> void:
 
 func _begin_act(act: RefCounted, initial: bool) -> void:
  super._activate(act, initial)
+ player_hud.show_location(act_title(act), library.themes[act.plan.theme].display_name, act.plan.get("atmosphere", {}).get("name", "Default"))
  if act.document.exit_width > 0 and not act.runtime.has("goal_backstop"):
   var backstop := ScoreExit.new()
   act.runtime.root.add_child(backstop)
@@ -289,7 +309,7 @@ func _record_act(cleared: bool) -> void:
  results.append(_act_result(cleared))
 
 func _observe_authored_motion(start: Vector2, finish: Vector2) -> void:
- if finished or drafting or is_instance_valid(transfer) or not exit_unlocked: return
+ if finished or drafting or goal_pending or is_instance_valid(transfer) or not exit_unlocked: return
  if not active.runtime.goal_ring.crossed(start, finish, ball.radius): return
  combo_celebration.reset_combo()
  telemetry.goal_touched(elapsed)
@@ -297,14 +317,21 @@ func _observe_authored_motion(start: Vector2, finish: Vector2) -> void:
   if not _next_ready():
    goal_pending = true
    ball.freeze = true
+   controls.input_blocked = true
    _wait_for_next()
+   if prepare_whole_zones:
+    loading_label.text = _loading_message()
+    loading_panel.show()
    return
-  for act: RefCounted in resident:
-   if act.plan.sequence == active_sequence + 1:
-    _activate(act)
-    return
+  _draft_next_act()
   return
  _finish_run(true)
+
+func _draft_next_act() -> void:
+ for act: RefCounted in resident:
+  if act.plan.sequence == active_sequence + 1:
+   _activate(act)
+   return
 
 func _finish_run(won: bool) -> void:
  if finished: return
@@ -432,10 +459,10 @@ func reset_ball(relaunch := false) -> void:
  if not finished and not closing and not drafting and not is_instance_valid(transfer): super.reset_ball(relaunch)
 
 func launch_ball() -> void:
- if not finished and not closing and not drafting and not is_instance_valid(transfer): super.launch_ball()
+ if not finished and not closing and not drafting and not loading_boundary and not is_instance_valid(transfer): super.launch_ball()
 
 func toggle_pause() -> void:
- if not finished and not closing and not drafting: super.toggle_pause()
+ if not finished and not closing and not drafting and not loading_boundary: super.toggle_pause()
 
 func prepare_to_close() -> void:
  if is_instance_valid(combo_celebration): combo_celebration.reset_combo()
@@ -454,7 +481,7 @@ func _update_hud(delta: float) -> void:
  if not started or closing: return
  if goal_pending and _next_ready():
   goal_pending = false
-  _observe_authored_motion(active.runtime.goal_ring.center, active.runtime.goal_ring.center)
+  _draft_next_act()
  var state: Array = [character_id, rings_collected, practice_mode, balls_remaining, active_sequence, run_plan.size(), score, act_score, act_score_target, exit_unlocked, int(special_meter)]
  if state != _hud_detail_state:
   _hud_detail_state = state
@@ -509,12 +536,9 @@ func _build_hud() -> void:
  heading = player_hud.rings
  detail = player_hud.progress
  hint = player_hud.message
- var pause_button := TextureButton.new()
- pause_button.texture_normal = preload("res://assets/ui/runners/pause.png")
- pause_button.texture_hover = preload("res://assets/ui/runners/pause_hover.png")
- pause_button.texture_pressed = preload("res://assets/ui/runners/pause_pressed.png")
- pause_button.ignore_texture_size = true
- pause_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+ var pause_button := preload("res://scripts/prototype/menu_style.gd").PauseButton.new()
+ pause_button.name = "Pause"
+ pause_button.accessibility_name = "Pause"
  pause_button.focus_mode = Control.FOCUS_NONE
  pause_button.pressed.connect(toggle_pause)
  hud.add_child(pause_button)
@@ -528,18 +552,7 @@ func _build_hud() -> void:
  diagnostics.hide()
  diagnostics.position = Vector2(30, 140)
  hud.add_child(diagnostics)
- loading_panel = ColorRect.new()
- loading_panel.color = Color("101b2c")
- loading_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- hud.add_child(loading_panel)
- loading_panel.add_child(preload("res://scripts/prototype/menu_style.gd").new())
- loading_label = Label.new()
- loading_label.theme_type_variation = &"RaceTitle"
- loading_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
- loading_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
- loading_label.add_theme_font_size_override("font_size", 22)
- loading_panel.add_child(loading_label)
+ _add_loading_screen()
 
 func _on_builder_hit(hits: int, points: int) -> void:
  if started and not goal_pending and not get_tree().paused and _accept_scoring():

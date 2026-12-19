@@ -1,54 +1,112 @@
 extends Control
 ## Screen art sits behind the interactive containers and never captures input.
-const TITLE_SCENE = preload("res://assets/ui/runners/title_scene.png")
 const TITLE = preload("res://assets/ui/runners/title.png")
-const SKY = preload("res://assets/ui/runners/sky.png")
-const PATTERN = preload("res://assets/ui/runners/result_pattern.png")
-const CORNER = preload("res://assets/ui/runners/corner.png")
-const FLAG = preload("res://assets/ui/runners/flag.png")
-const GIFT = preload("res://assets/ui/runners/gift.png")
-const TROPHY = preload("res://assets/ui/runners/trophy.png")
-const SETTINGS = preload("res://assets/ui/runners/settings.png")
-const PLAY = preload("res://assets/ui/runners/play.png")
-const PAUSE = preload("res://assets/ui/runners/pause.png")
-const STOPWATCH = preload("res://assets/ui/runners/stopwatch.png")
-const SCORE_DIGITS = preload("res://assets/ui/runners/score_digits.fnt")
-const TYPE_BADGES := {
- "speed": preload("res://assets/ui/runners/speed.png"),
- "fly": preload("res://assets/ui/runners/fly.png"),
- "power": preload("res://assets/ui/runners/power.png"),
-}
 const FACES = preload("res://assets/ui/runners/faces.png")
 const FACE_IDS := ["sonic", "tails", "knuckles", "amy", "shadow", "blaze", "rouge", "big", "cream", "sage"]
 const GUEST_FACES := {
  "metal_sonic": Rect2(88, 65, 116, 116), "emerl": Rect2(110, 80, 85, 85),
  "chaos": Rect2(88, 51, 110, 110), "eggman": Rect2(110, 60, 104, 104),
 }
-const SETUP_WIDTH := 580.0
+# Symmetric padding around each 88 px crop equalizes visible area across the
+# different silhouettes. Keep the texture cells intact for crisp small icons.
+const FACE_PADDING := [4, 4, 0, 0, 6, 8, 10, 4, 9, 21]
+const SETUP_WIDTH := 520.0
+const INK := Color("0a162b")
+const CYAN := Color("70e1ff")
+const GOLD := Color("ffda45")
 static var faces := {}
-var screen := "loading"
+var screen := "results"
 
 # Reserve the same space for the illustration and the menu, even during resize.
 static func setup_left(width: float) -> float:
  if width < 900.0: return 0.0
- return minf(width * 0.75 - SETUP_WIDTH * 0.5, width - SETUP_WIDTH - 32.0)
+ return minf(width * 0.74 - SETUP_WIDTH * 0.5, width - SETUP_WIDTH - 36.0)
 
-class Heading extends HBoxContainer:
+static func atmosphere_label(title: String) -> String:
+ return title.trim_suffix(" · Authored")
+
+static func runner_stage(view: Vector2) -> Rect2:
+ var left := setup_left(view.x)
+ if left == 0: return Rect2()
+ var width := left - clampf(view.x * 0.20 - 156.0, 24.0, 106.0)
+ var height := minf(332.0, minf(view.y * 0.40, width * 0.74))
+ var center := Vector2(width * 0.5, view.y * 0.465)
+ return Rect2(center - Vector2(width, height) * 0.5, Vector2(width, height))
+
+class LoadingScreen extends ColorRect:
+ var message := Label.new()
+
+ func _ready() -> void:
+  color = INK
+  set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  message.add_theme_constant_override("line_spacing", 6)
+  message.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  add_child(message)
+  message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  message.anchor_top = 0.67
+  message.offset_left = 24
+  message.offset_right = -24
+  resized.connect(_fit)
+  _fit()
+  visibility_changed.connect(func(): set_process(is_visible_in_tree()))
+
+ func _fit() -> void:
+  message.add_theme_font_size_override("font_size", clampi(int(size.y / 35), 17, 24))
+
+ func _process(_delta: float) -> void:
+  queue_redraw()
+
  func _draw() -> void:
-  # A short finish flag, cut on the same bias as the lettering.
-  var right := size.x - 3.0
-  var tip := minf(size.x - 28, get_minimum_size().x + 12)
-  var columns := clampi(floori((right - tip - 10) / 13), 0, 8)
-  for row in 3:
-   for col in columns:
-    if (col + row) % 2 == 0: continue
-    var p := Vector2(right - col * 13 - row * 3, 5 + row * 13)
-    var across := Vector2(-13, 0)
-    var down := Vector2(-3, 13)
-    draw_colored_polygon(PackedVector2Array([p, p + across, p + across + down, p + down]), Color("2862bf"))
-  draw_rect(Rect2(0, size.y + 2, size.x, 3), Color("ffcf27"))
-  var edge := Vector2(0, size.y)
-  draw_colored_polygon(PackedVector2Array([edge, edge + Vector2(tip, 0), edge + Vector2(tip - 6, 6), edge + Vector2(0, 6)]), Color("fc3340"))
+  # The ball signals activity. Only the loader knows which Act is ready.
+  var center := size * Vector2(0.5, 0.41)
+  var radius := minf(size.x * 0.31, size.y * 0.19)
+  var angle := Time.get_ticks_msec() * 0.0036
+  draw_circle(center, radius, Color("123478"), true, -1, true)
+  draw_arc(center, radius, 0, TAU, 144, Color("2154a4"), radius * 0.055, true)
+  draw_arc(center, radius, angle - 2.45, angle - 1.86, 24, CYAN, radius * 0.055, true)
+  draw_arc(center, radius, angle - 1.73, angle - 0.17, 60, GOLD, radius * 0.055, true)
+  draw_circle(center + Vector2.from_angle(angle) * radius, radius * 0.09, Color.WHITE, true, -1, true)
+  var extent := TITLE.get_size() * (radius * 1.62 / TITLE.get_width())
+  draw_texture_rect(TITLE, Rect2(center - extent * 0.5, extent), false)
+
+class TypeIcon extends Control:
+ var kind := ""
+ var tint := CYAN
+
+ func _init() -> void:
+  custom_minimum_size = Vector2(24, 24)
+  size_flags_vertical = Control.SIZE_SHRINK_CENTER
+  mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+ func show_type(next: String, color := CYAN) -> void:
+  if kind == next and tint == color: return
+  kind = next
+  tint = color
+  queue_redraw()
+
+ func _draw() -> void:
+  match kind:
+   "speed":
+    for x in [3, 12]:
+     draw_polyline(PackedVector2Array([Vector2(x, 4), Vector2(x + 7, 12), Vector2(x, 20)]), tint, 4, true)
+   "fly":
+    # The leading edge and three swept feathers form one wing.
+    draw_colored_polygon(PackedVector2Array([Vector2(2, 13), Vector2(4, 10), Vector2(23, 3),
+     Vector2(20, 9), Vector2(9, 12), Vector2(19, 11), Vector2(16, 15),
+     Vector2(8, 16), Vector2(14, 17), Vector2(10, 21), Vector2(5, 21), Vector2(2, 18)]), tint)
+   "power":
+    draw_rect(Rect2(1, 10, 22, 4), tint)
+    for x in [3, 16]:
+     draw_rect(Rect2(x, 5, 5, 14), tint)
+
+class PauseButton extends Button:
+ func _draw() -> void:
+  var center := size * 0.5
+  var tint := GOLD if button_pressed else (CYAN if is_hovered() else Color.WHITE)
+  for offset in [-9, 3]:
+   draw_rect(Rect2(center + Vector2(offset, -11), Vector2(6, 22)), tint)
 
 static func face(character: String) -> Texture2D:
  if GUEST_FACES.has(character):
@@ -66,7 +124,9 @@ static func face(character: String) -> Texture2D:
  if not faces.has(character):
   var image := AtlasTexture.new()
   image.atlas = FACES
-  image.region = Rect2(index * 96, 0, 96, 96)
+  image.region = Rect2(index * 96 + 4, 4, 88, 88)
+  var pad := Vector2.ONE * float(FACE_PADDING[index])
+  image.margin = Rect2(pad, pad * 2)
   image.filter_clip = true
   faces[character] = image
  return faces[character]
@@ -90,81 +150,49 @@ func _ready() -> void:
  resized.connect(queue_redraw)
 
 func _draw() -> void:
- if screen == "paused":
-  draw_rect(Rect2(Vector2.ZERO, size), Color(0.025, 0.06, 0.18, 0.66))
-  return
- if screen == "draft":
-  _draw_buddy_backdrop()
-  return
  if screen == "menu":
   _draw_title()
-  return
- draw_rect(Rect2(Vector2.ZERO, size), Color("1553a4"))
- var sky_size := maxf(size.x * 0.5, size.y * 0.65)
- var sky_rect := Rect2(Vector2.ZERO, Vector2.ONE * sky_size)
- var sky_tint := Color(0.68, 0.87, 1, 0.6)
- draw_texture_rect(SKY, sky_rect, false, sky_tint)
- draw_set_transform(Vector2(sky_size * 2, 0), 0.0, Vector2(-1, 1))
- draw_texture_rect(SKY, sky_rect, false, sky_tint)
- draw_set_transform(Vector2.ZERO)
- var stripe := PackedVector2Array([Vector2(0, size.y * 0.64), Vector2(size.x, size.y * 0.36), Vector2(size.x, size.y), Vector2(0, size.y)])
- draw_colored_polygon(stripe, Color("1049a4"))
- var pattern_height := size.x * PATTERN.get_height() / PATTERN.get_width()
- draw_texture_rect(PATTERN, Rect2(0, size.y - pattern_height, size.x, pattern_height), false, Color(1, 1, 1, 0.7))
- var decor_size := CORNER.get_size() * minf(1.35, size.y / 650)
- draw_texture_rect(CORNER, Rect2(size - decor_size, decor_size), false)
+ elif screen == "paused":
+  draw_rect(Rect2(Vector2.ZERO, size), Color("061229b8"))
+ else:
+  # Carry the menu track through the draft and results without crowding the card.
+  draw_rect(Rect2(Vector2.ZERO, size), Color("102663"))
+  var radius := minf(size.x, size.y) * 0.42
+  var center := Vector2(size.x * 0.08, size.y * 0.15)
+  draw_circle(center, radius, Color("124bc3"), true, -1, true)
+  draw_arc(center, radius, 0, PI, 96, GOLD, radius * 0.045, true)
+  draw_arc(size, radius, PI, PI * 1.5, 64, Color("2154a4"), radius * 0.045, true)
 
 func _draw_title() -> void:
- draw_rect(Rect2(Vector2.ZERO, size), Color("1245bd"))
- var left := setup_left(size.x)
- var split := left if left > 0 else size.x * 0.45
- var tile := maxf(42.0, size.y / 12.0)
- draw_set_transform(Vector2.ZERO, -0.10)
- for row in ceili((size.y + split * 0.1) / tile):
-  for col in range(row % 2 - 2, ceili(split / tile) + 4, 2):
-   draw_rect(Rect2(col * tile, row * tile, tile, tile), Color("184dc7"))
- draw_set_transform(Vector2.ZERO)
- if left > 0:
-  # The leading runner's shoes end at x = 454 in the source illustration.
-  var art_scale := minf((left - 16) / 454.0, size.y * 0.72 / TITLE_SCENE.get_height())
-  var extent := TITLE_SCENE.get_size() * art_scale
-  var top := (size.y - extent.y) * 0.74
-  # Crop the blue borders on a diagonal without distorting the illustration.
-  var corners := PackedVector2Array([Vector2(0, 0.105), Vector2(1, 0), Vector2(1, 0.895), Vector2(0, 1)])
-  var points := PackedVector2Array()
-  for uv in corners: points.append(Vector2(0, top) + uv * extent)
-  draw_colored_polygon(points, Color.WHITE, corners, TITLE_SCENE)
-  draw_line(points[0], points[1], Color("218cff"), 5, true)
-  draw_line(points[2], points[3], Color("218cff"), 5, true)
-  var logo_width := minf(left * 0.84, size.y * 0.61)
-  var logo_size := TITLE.get_size() * (logo_width / TITLE.get_width())
-  draw_texture_rect(TITLE, Rect2(Vector2((left - logo_width) * 0.5, maxf(18, top - logo_size.y * 0.72)), logo_size), false)
- var rail_top := Vector2(split + size.y * 0.26, 0)
- var rail_bottom := Vector2(split - size.y * 0.035, size.y)
- draw_colored_polygon(PackedVector2Array([rail_top, Vector2(size.x, 0), size, rail_bottom]), Color("092976"))
- draw_line(rail_top, rail_bottom, Color("248fff"), 9, true)
- var stamp := CORNER.get_size() * minf(1.5, size.y / 650.0)
- draw_texture_rect(CORNER, Rect2(size - stamp, stamp), false)
-
-func _draw_buddy_backdrop() -> void:
- draw_rect(Rect2(Vector2.ZERO, size), Color("c5e3fc"))
- var side := minf(size.x, size.y)
- var center := Vector2(0.055, 0.085) * side
- var radius := 0.18 * side
- var rim := 0.04 * side
- draw_arc(center + Vector2(0.007, 0.012) * side, radius, 0, TAU, 96, Color("d18a3d"), rim, true)
- draw_arc(center, radius, 0, TAU, 96, Color("f0b747"), rim, true)
- draw_arc(center, radius + rim * 0.24, -0.5, 0.65, 24, Color("ffe396"), rim * 0.16, true)
-
- var left := Vector2(0, size.y * 0.95)
- var right := Vector2(size.x, size.y * 0.55)
- draw_colored_polygon(PackedVector2Array([left, right, size, Vector2(0, size.y)]), Color("295aaf"))
- var gap := Vector2(0, side * 0.014)
- draw_line(left - gap, right - gap, Color("7ba8dc"), side * 0.006, true)
-
- var tile := side * 0.035
- var corner := size - Vector2(8, 2) * tile
- for row in 2:
-  for pair in 4:
-   var cell := Vector2(pair * 2 + row, row)
-   draw_rect(Rect2(corner + cell * tile, Vector2.ONE * tile), Color("477ac3"))
+ var stage := runner_stage(size)
+ draw_rect(Rect2(Vector2.ZERO, size), INK)
+ if not stage.has_area(): return
+ var center := stage.get_center()
+ var radius := stage.size.y * 0.55
+ var split := stage.size.x
+ var slant := minf(size.y * 0.075, (setup_left(size.x) - split) * 0.65)
+ var top := Vector2(split + slant, 0)
+ var bottom := Vector2(split - slant, size.y)
+ var sky := Color("135ee7")
+ var base := Color("102663")
+ draw_polygon(PackedVector2Array([Vector2.ZERO, top, bottom, Vector2(0, size.y)]),
+  PackedColorArray([sky, Color("124bc3"), INK, base]))
+ # A single loop of track frames the selected runner. Its tangent runs off
+ # the left edge so it stays clear of the controls at every aspect ratio.
+ for offset: float in [0.0, 0.11, 0.22]:
+  var rail := radius * (1.15 + offset)
+  var end := center + Vector2.from_angle(2.17) * rail
+  var start := end - Vector2(0.826, 0.564) * split
+  var tint := Color(0.38, 0.8, 1, 0.22 - offset * 0.60)
+  draw_line(start, end, tint, 2, true)
+  draw_arc(center, rail, -2.57, 1.03, 112, tint, 2, true)
+  draw_arc(center, rail, 2.05, 2.17, 8, tint, 2, true)
+ draw_circle(center, radius, Color("2072ef"), true, -1, true)
+ draw_arc(center, radius, -0.79, 4.12, 144, GOLD, radius * 0.085, true)
+ draw_arc(center, radius, 4.25, 4.81, 32, CYAN, radius * 0.085, true)
+ draw_circle(center + Vector2.from_angle(-1.13) * radius, radius * 0.091, Color.WHITE, true, -1, true)
+ draw_colored_polygon(PackedVector2Array([top, Vector2(size.x, 0), size, bottom]), INK)
+ draw_line(top, bottom, Color("2154a4"), 2, true)
+ var logo_width := minf(split * 0.57, size.y * 0.35)
+ var logo_size := TITLE.get_size() * (logo_width / TITLE.get_width())
+ draw_texture_rect(TITLE, Rect2(Vector2(center.x, size.y * 0.132) - logo_size * 0.5, logo_size), false)

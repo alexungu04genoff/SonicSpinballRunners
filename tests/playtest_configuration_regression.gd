@@ -79,6 +79,8 @@ func run() -> void:
  check(not menu.advanced.visible, "Customization starts collapsed")
  check(menu.theme_checks.size() == THEMES.size() and menu.atmosphere_choices.size() == THEMES.size(), "Menu only shows the five allowed themes and their atmosphere pickers")
  var picker: OptionButton = menu.atmosphere_choices.casino_night
+ check(picker.get_item_text(1) == "Default" and picker.get_item_metadata(1) == "default", "The player sees a clean Default label while the saved atmosphere ID stays intact")
+ check(picker.get_selected_metadata() == "look_cherry_jackpot", "Shortening atmosphere names preserves the saved selection")
  picker.select(1)
  picker.item_selected.emit(1)
  check(config.atmosphere_overrides.casino_night == "default", "UI selects Default explicitly")

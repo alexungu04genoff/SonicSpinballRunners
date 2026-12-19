@@ -44,6 +44,7 @@ var character_pose: Node3D
 var runner_cutaway: RunnerCutaway
 var active_sequence := 0
 var opening_act_count := 2
+var prepare_whole_zones := false
 var next_zone_to_plan := 0
 var library_ready := false
 var started := false
@@ -67,7 +68,7 @@ var diagnostics: Label
 var loading_panel: ColorRect
 var loading_label: Label
 var tour_button: Button
-var _startup_message := "Loading baked endless mode…"
+var _startup_message := "Preparing the course…"
 var closing := false
 var foreground_contribution_enabled := not "--foreground-contribution=legacy" in OS.get_cmdline_user_args()
 var foreground_contributing := 0
@@ -142,6 +143,9 @@ func _ready() -> void:
  get_tree().paused = true
  _build_hud()
  library = Library.new()
+ # A whole Zone draws its actual foreground recipes before play starts.
+ # Only the rolling stream needs speculative material probes ahead of them.
+ library.warm_probes_enabled = not prepare_whole_zones
  # Act tests and --no-bakes explicitly choose authoring construction.
  # Normal multi-Act play loads only the baked runtime library.
  if _uses_authoring_builder():
@@ -149,7 +153,7 @@ func _ready() -> void:
   library = load("res://scripts/endless/template_builder.gd").new()
   library.bake_only = false
  add_child(library)
- library.progress.connect(func(message: String): _startup_message = message)
+ library.progress.connect(func(message: String): _startup_message = message.replace(" and warming graphics…", "…"))
  # The source-specific pool was validated above, including single-Act tests.
  library.prepare(self, _source_paths(), false, documents)
  if not library.error.is_empty():
@@ -161,7 +165,7 @@ func _ready() -> void:
  library_ready = true
  pending.append_array(_next_planned_zone(library.documents))
  next_zone_to_plan = 2
- _startup_message = "Loading the opening Acts and warming graphics…"
+ _startup_message = "Loading the first Act…"
  while resident.size() < opening_act_count or not _zone_ready(0):
   if closing: return
   if not library.error.is_empty():
@@ -246,9 +250,12 @@ func _build_presentation() -> void:
   runner_cutaway = RunnerCutaway.new()
   runner_cutaway.attach(self)
 
+func _loading_message() -> String:
+ return _startup_message
+
 func _process(delta: float) -> void:
  if closing: return
- if is_instance_valid(loading_label): loading_label.text = _startup_message
+ if is_instance_valid(loading_label) and loading_panel.visible: loading_label.text = _loading_message()
  if not library_ready: return
  var tick := Time.get_ticks_usec()
  var deadline := tick + build_budget_usec
@@ -448,7 +455,9 @@ func _prefetch_next_theme() -> void:
 
 func _physics_process(delta: float) -> void:
  if not started or touring or get_tree().paused: return
- if not is_instance_valid(ball.launch_tube) and not _next_ready() and ball.position.y < active.bounds().position.y + maxf(100.0, absf(ball.linear_velocity.y) * 0.25):
+ # Continuous travel needs a neighbor before the seam. Scored Zone loads
+ # have a backstop and begin only on contact with an unlocked Goal.
+ if not prepare_whole_zones and not is_instance_valid(ball.launch_tube) and not _next_ready() and ball.position.y < active.bounds().position.y + maxf(100.0, absf(ball.linear_velocity.y) * 0.25):
   _wait_for_next()
   return
  super._physics_process(delta)
@@ -812,14 +821,10 @@ func _build_hud() -> void:
  hud.add_child(backing)
  var panel := VBoxContainer.new()
  backing.add_child(panel)
- var title_row := HBoxContainer.new()
- panel.add_child(title_row)
- var art := preload("res://scripts/prototype/menu_style.gd")
- title_row.add_child(art.icon(art.FLAG, Vector2(36, 32)))
  heading = Label.new()
  heading.theme_type_variation = &"RaceTitle"
  heading.add_theme_font_size_override("font_size", 25)
- title_row.add_child(heading)
+ panel.add_child(heading)
  detail = Label.new()
  panel.add_child(detail)
  var buttons := HBoxContainer.new()
@@ -841,18 +846,14 @@ func _build_hud() -> void:
  diagnostics = Label.new()
  diagnostics.visible = "--frame-timing" in OS.get_cmdline_user_args()
  panel.add_child(diagnostics)
- loading_panel = ColorRect.new()
- loading_panel.color = Color("101b2c")
- loading_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- hud.add_child(loading_panel)
- loading_panel.add_child(art.new())
- loading_label = Label.new()
- loading_label.theme_type_variation = &"RaceTitle"
- loading_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
- loading_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
- loading_label.add_theme_font_size_override("font_size", 23)
- loading_panel.add_child(loading_label)
+ _add_loading_screen()
+
+func _add_loading_screen() -> void:
+ var screen := preload("res://scripts/prototype/menu_style.gd").LoadingScreen.new()
+ loading_panel = screen
+ loading_label = screen.message
+ loading_label.text = _startup_message
+ hud.add_child(screen)
 
 func _button(label: String, action: Callable, parent: Node) -> Button:
  var button := Button.new()

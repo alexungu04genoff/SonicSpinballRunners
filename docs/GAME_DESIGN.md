@@ -14,6 +14,8 @@ The player menu now offers Endless alongside the one-to-seven-Zone courses. It k
 
 The Windows preview starts in Endless Challenge with the ten new tables and all 17 themes selected. Each shuffle uses every selected Act before repeating, with three different Acts per Zone. Themes also rotate without repeats until each has appeared. Player settings are separate from regular Prototype selections. The [graphics tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) remains available separately.
 
+The bottom-right HUD identifies the active Act, theme and atmosphere variant. The Windows preview and scored Endless prepare all three Acts of each Zone together. Crossing the unlocked third Goal pauses the Ball and shows the incoming Zone and Act while the graphics load. The Buddy draft opens when the Zone is ready. This keeps first-use graphics work between Zones. The graphics tour retains continuous streaming.
+
 Nine short flippers now catch returns partway up seven tables. Corkscrew Quay and Bell Tower Drop each have two. Latchkey Rise, Ribbon Viaduct, Moonpool Orbit, Switchyard Spiral and Windmill Weave each have one. They use the existing left and right controls. The medium flippers and their open drain remain in place.
 
 ## Authored Act rotation — 2026-12-18
@@ -38,7 +40,7 @@ These are successful automated single-Act runs with Sonic in Green Hill, seed 18
 
 ## Runner visibility behind terrain — 2026-12-18
 
-Play Act, Prototype and Endless reveal the runner when foreground geometry hides more than half of the fixed Ball circle. Every character and pose uses that same circle. Only upper surfaces, walls, ledges and scenery fade. The opening stops at the wall’s foot. The playable floor, bumpers and rings stay solid. Visibility has no effect on collisions or scoring.
+Play Act, Prototype and Endless reveal the runner when foreground geometry hides more than half of the fixed Ball circle. Every character and pose uses that same circle. Upper surfaces, walls, ledges, scenery, ramps and loop shells can fade. Raised tracks include their trim and supports. The opening stops at the wall’s foot. The playable floor, bumpers and rings stay solid. Visibility has no effect on collisions or scoring.
 
 The current tuning uses a circular fade out to six Ball radii. Terrain squares stay 2×2 pixels. Near the Ball, about one square in five shows terrain at 45% opacity. The squares get denser and more opaque farther out. Props on raised terrain fade down to their bases while the surface supporting them stays in place. [Review scenes and controls](../experiments/runner_cutaway/README.md)
 
