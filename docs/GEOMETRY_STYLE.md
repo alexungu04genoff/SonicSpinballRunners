@@ -2,7 +2,33 @@
 
 [Camera studies](geometry-study/index.html) · [16 Zones](geometry-study/index.html#zones) · [Prop library](geometry-study/index.html#library) · [Motion](geometry-study/index.html#motion)
 
-Open the local HTML in a browser with its media directory alongside it. The December 19, 2026 study compares the 16 current Zones across 19 authored layouts from `fba5e6fa`. Character and gameplay work can continue independently of this snapshot.
+Open the archived HTML with its media directory alongside it. That study covers 19 authored layouts from `fba5e6fa`. The current limits below cover all 39 Prototype Acts and all seven Endless layouts.
+
+## Shared low-poly limits
+
+| Unit | Triangle ceiling | How to count |
+|---|---:|---|
+| One Act in one Zone | 100,000 | Add the full static Act recipe, including local scenery and static hardware, and the shared Zone backdrop once. Multiply each mesh by its instance count. Include off-camera geometry. |
+| One playable character | 2,500 | Take the heaviest supported pose with accessories and any overlapping shell. Count the extra tails on the curl, Eggman's bomb, both sides of Sage's dissolve and every Chaos bubble and spray drop. |
+
+These are authoring limits. Leave the unused allowance empty. The Act count excludes shadow-only proxies, separately spawned Rings, dynamic actors, effects and extra passes. The character count excludes independent trails, targeting indicators and extra shader passes. Frame statistics depend on visibility, lighting and motion.
+
+On the 736 combinations measured against `ad60dbaa`, 133 combinations originally exceeded the Act allowance. The highest totals after the pass are Aquarium Park at 98,205, Rooftop Run at 96,434 and Meridian Garden at 93,769. Egg Fleet fell from 175,754 to 91,794 with both distant ranks in place. Ice Cap stops at 51,053. The most expensive of the 21 playable models is Marine at 2,478.
+
+Spend first on the outer profile, the face, the curled pose and the moving joints. Check eyes, mouth changes and gloved fingers at play size. Keep separate facial expressions weighted to their original bones. Use connected color bands when overlapping surfaces cut through one another. Keep the high-detail studio masters available for future changes.
+
+After rebuilding the affected Prototype and Endless caches, run the inventory at the project root. Add `-- --characters-only` for a quick roster check.
+
+```sh
+godot --headless --path . --script res://tests/geometry_budget_regression.gd
+```
+
+To regenerate the three reduced gameplay GLBs, use the project's Godot version and the existing Python meshoptimizer toolchain. The intermediate Marine rig omits studio-only props and uses the field face. The second command protects all nine expression joints and reads Emerl and Sage from their tracked masters.
+
+```sh
+godot --headless --path . --script res://experiments/visual_lab/marine/source/bake.gd -- --field-source=res://.godot/marine-field.glb
+python tools/optimize_runners_models.py --playable .godot/marine-field.glb
+```
 
 ## What earns geometry
 
@@ -21,7 +47,7 @@ These are review prompts for complete models. The 48 small designs had a median 
 
 Use the existing material families. Repeat paving and trim at a scale that survives camera motion. Paint seams, small fasteners and planting texture onto an existing surface. Keep raised rims and real openings when they cast useful shadows. For characters, check the idle, roll and special poses at Ball scale over light, dark and saturated terrain. Prioritize head, shoe and glove outlines and preserve loops needed by bending joints.
 
-## The three trials
+## The three original trials
 
 | Shared scenery | Before → after, triangles | Before → after, vertex entries | Decision |
 |---|---:|---:|---|
