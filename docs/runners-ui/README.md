@@ -6,7 +6,7 @@ The [Godot theme](../../assets/ui/runners/runners_theme.tres) supplies flat butt
 
 [View all character portraits and Team bonuses](core-roster.png)
 
-The [21 runners](../CHARACTER_TYPES_AND_TEAMS.md) appear in seven Team columns and three Type rows. Hover over a Team name at the top or focus its gold info icon to see the passive bonus. The cyan info icons beside Speed, Fly and Power on the left explain each Special and its charge cost. Click or confirm to pin an explanation. Select the same heading again or press Escape or **B** to close it. Reading an explanation leaves the current runner selected.
+The [21 runners](../CHARACTER_TYPES_AND_TEAMS.md) appear in seven Team columns and three Type rows. Hover over a Team name at the top or focus its gold info icon to see the passive bonus. The cyan info icons beside Speed, Fly and Power explain what each Special does. Click or confirm to pin an explanation. Select the same heading again or press Escape or **B** to close it. Reading an explanation leaves the current runner selected.
 
 Select a face with the pointer or move focus with the arrow keys or D-pad and confirm. A white border tracks focus. Cyan marks the selected runner, game mode and Zone count. Gold marks Play. The selected runner's Type, Special and Team bonus appear under the portrait. On narrow screens the portrait moves above the roster. Playtest builds show only their enabled runners.
 
@@ -21,6 +21,12 @@ Variant buttons show a small color sample when the saved appearance defines sky,
 In **Acts**, hover over a board or move focus to it to see its layout, difficulty and playing notes. The list sorts board numbers in order. Browsing leaves the selection and seeded course order unchanged. Select at least three Acts.
 
 **Options** contains scoring sounds and video settings. **Controls** edits keyboard and Xbox bindings. Use the controller bumpers to change tabs. Changes save automatically. Choose **Done**, press Escape or press **B** to return to the shortcut that opened settings.
+
+## Keywords
+
+Hover over a Buddy card or move focus to it with the keyboard or controller. The panel explains the bold cyan terms, including any terms used in the explanations. For example, RC Spaceship mentions **physical Rings**. The same panel explains how collecting three of them during a **combo** can earn a **Ring Link**.
+
+Open **Keywords** from setup, pause or a Buddy draft for examples and shared rules. **Specials** explains how to fill the meter and when to spend it. Back returns you to the same menu without spending a pick or resuming play.
 
 ## In play
 

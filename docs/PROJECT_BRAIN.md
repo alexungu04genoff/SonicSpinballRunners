@@ -24,6 +24,8 @@ Alex likes the simple navy, cyan and gold setup. Keep the project logo and runne
 
 The Special bar repeats the runner’s Type icon and action name. The charge percentage changes to READY in gold. The Act name matches the translucent Ring counter. Hide “· Authored” in the player interface while keeping the saved atmosphere IDs. [Current captures](runners-ui/README.md)
 
+Keep Buddy, Team and Special descriptions short and conversational. Use [the shared vocabulary](../scripts/prototype/mechanic_terms.gd) for bold cyan terms. If one explanation mentions another mechanic, explain both in the same panel. A player reading about physical Rings should learn what a Ring Link does right there. Shared rules like the 100 charge limit belong in **Keywords**, available from setup, pause and Buddy drafts.
+
 Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The player rotation now has 16 themes. The game, editor, graphics tour and Atmosphere Lab all use the same 16-Zone roster and 131 saved appearances. Discard retired theme and variant IDs when reading settings. The Mini ARK Buddy remains a separate gameplay item. Show only authored variants in player runs. Crisis City and the eight previously unmarked themes use all their saved versions. Keep old single-variant preferences readable. More than one selection means an equal chance per selected variant each Zone. Clearing the selection restores the enabled authored entries and their weights.
 
 ## Thirty Acts and a clear climb — 2026-12-19

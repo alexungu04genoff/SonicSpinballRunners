@@ -6,4 +6,4 @@ script = ExtResource("1")
 profile = ExtResource("2")
 kind = 1
 action_name = "Flight"
-description = "Steer more sharply and fall more slowly for 1.6 seconds. Activate Flight while falling to get a lift."
+description = "Turn faster and fall more slowly for 1.6 seconds. Use it on the way down for a little lift."

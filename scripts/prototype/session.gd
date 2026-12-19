@@ -9,6 +9,8 @@ const BuddyCards = preload("res://scripts/prototype/buddy_cards.gd")
 const BankBar = preload("res://scripts/prototype/buddy_bank_bar.gd")
 const RunnerCard = preload("res://scenes/ui/runner_card.tscn")
 const RosterGuide = preload("res://scripts/prototype/roster_guide.gd")
+const Help = preload("res://scripts/prototype/keyword_help.gd")
+const Terms = Help.Terms
 const Bindings = preload("res://scripts/prototype/pc_bindings.gd")
 const KeyboardControls = preload("res://scripts/prototype/keyboard_controls.gd")
 const Settings = preload("res://scripts/prototype/run_settings.gd")
@@ -293,7 +295,7 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
   if not button.icon: button.text = definition.display_name.left(1)
   button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
   button.accessibility_name = definition.selection_label
-  button.tooltip_text = definition.selection_label + "\n" + definition.description
+  button.tooltip_text = definition.display_name + " · " + definition.type_action.label() + "\n" + definition.description
   button.toggle_mode = true
   button.button_group = group
   button.button_pressed = id == selected_character
@@ -427,6 +429,7 @@ func _show_menu() -> void:
   footer.add_child(controls_button)
   controls_button.theme_type_variation = &"SetupSecondary"
   controls_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ _add_keywords(footer)
  var quit_button := _action(footer, "Quit", _quit)
  quit_button.theme_type_variation = &"SetupSecondary"
  quit_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -501,6 +504,59 @@ func _add_page(button_row: Container, action: String, heading: String, body: Con
   panel_scroll.show()
   button.grab_focus())
  return button
+
+func _add_keywords(row: Container) -> Button:
+ var index := VBoxContainer.new()
+ index.name = "KeywordIndex"
+ index.add_theme_constant_override("separation", 18)
+ var button := _add_page(row, "Keywords", "KEYWORDS", index)
+ button.name = "OpenKeywords"
+ button.pressed.connect(func():
+  if index.get_child_count() == 0: _build_keywords(index))
+ return button
+
+func _build_keywords(index: VBoxContainer) -> void:
+ var hints := Help.new()
+ hints.name = "ReferenceHelp"
+ overlay_root.add_child(hints)
+ var tabs := GridContainer.new()
+ tabs.add_theme_constant_override("h_separation", 8)
+ tabs.add_theme_constant_override("v_separation", 8)
+ index.add_child(tabs)
+ var cards := GridContainer.new()
+ cards.add_theme_constant_override("h_separation", 12)
+ cards.add_theme_constant_override("v_separation", 12)
+ index.add_child(cards)
+ var fit := func():
+  tabs.columns = 5 if index.size.x >= 545 else 3
+  cards.columns = 2 if index.size.x >= 740 else 1
+ index.resized.connect(fit)
+ fit.call()
+ var group := ButtonGroup.new()
+ for category: String in Terms.GROUPS:
+  var tab := _action(tabs, category, func():
+   for child in cards.get_children():
+    cards.remove_child(child)
+    child.queue_free()
+   for term: String in Terms.GROUPS[category]:
+    var lines := _detail_group(cards)
+    var card := lines.get_parent_control()
+    card.size_flags_horizontal = SIZE_EXPAND_FILL
+    var explanation := Terms.definition(term)
+    if Terms.NOTES.has(term): explanation += " " + Terms.NOTES[term]
+    card.accessibility_name = term + ". " + explanation
+    _label(lines, term, 18, Art.CYAN)
+    var definition := Terms.description(16)
+    lines.add_child(definition)
+    var related := Terms.highlight(definition, explanation, [term])
+    hints.watch(card, related))
+  tab.theme_type_variation = &"SetupChoice"
+  tab.size_flags_horizontal = SIZE_EXPAND_FILL
+  tab.toggle_mode = true
+  tab.button_group = group
+  if tabs.get_child_count() == 1:
+   tab.button_pressed = true
+   tab.pressed.emit()
 
 func _add_exit_actions(stack: VBoxContainer) -> void:
  var row := HBoxContainer.new()
@@ -644,8 +700,10 @@ func _resume_spin_lab() -> void:
  state = "playing"
  if get_tree().paused: game.toggle_pause()
 
-func _add_buddy_roster(stack: VBoxContainer) -> void:
+func _add_buddy_roster(stack: VBoxContainer) -> Help:
  var owned: Run.Buddies = game.buddies
+ var hints := Help.new()
+ overlay_root.add_child(hints)
  var heading := HBoxContainer.new()
  heading.custom_minimum_size.y = 31
  stack.add_child(heading)
@@ -668,6 +726,10 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
  toggle.add_theme_stylebox_override("pressed", BuddyCards.box(Color("335782")))
  BuddyCards.focus_frame(toggle)
  heading.add_child(toggle)
+ var lookup := _add_keywords(heading)
+ lookup.size_flags_horizontal = Control.SIZE_FILL
+ lookup.custom_minimum_size = Vector2(98, 31)
+ lookup.add_theme_font_size_override("font_size", 15)
  var slots := GridContainer.new()
  slots.name = "EquippedBuddies"
  slots.add_theme_constant_override("h_separation", 10)
@@ -677,7 +739,10 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
  for id: String in owned.levels:
   if not Run.Buddies.CATALOG[id].persistent: continue
   var entry := Run.Buddies.Catalog.definition(id)
-  slots.add_child(BuddyCards.slot(entry, owned.levels[id], buddy_portrait(entry), remove))
+  var card := BuddyCards.slot(entry, owned.levels[id], buddy_portrait(entry), remove)
+  slots.add_child(card)
+  var effect: String = entry.descriptions[owned.levels[id] - 1].replace("\n", " ")
+  hints.watch(card, Terms.highlight(null, effect), effect)
  for i in Run.Buddies.PERSISTENT_CAP - count:
   slots.add_child(BuddyCards.slot({}, 0, null))
  var fit_slots := func():
@@ -709,8 +774,13 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
     "next_act_balls": stats.append("Next Act" if owned.next_act_balls > 0 else "Used")
   var title := _label(list, "%s   ·   %s" % [entry.name, " · ".join(stats)], 17, Color("ffe07a"))
   title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-  var detail := _label(list, str(entry.descriptions[level - 1]).replace("\n", " "), 15)
-  detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  var detail := Terms.description(16)
+  list.add_child(detail)
+  detail.focus_mode = Control.FOCUS_ALL
+  detail.mouse_filter = Control.MOUSE_FILTER_PASS
+  var terms := Terms.highlight(detail, str(entry.descriptions[level - 1]).replace("\n", " "))
+  hints.watch(detail, terms)
+ return hints
 
 func _remove_buddy(id: String) -> void:
  if transitioning or not is_instance_valid(game) or state != "draft": return
@@ -751,8 +821,10 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
  earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var bank := BankBar.new()
  stack.add_child(bank)
- bank.setup(game.buddies, change, _reroll_buddies.bind(overlay_root))
- _add_buddy_roster(stack)
+ var reroll := bank.setup(game.buddies, change, _reroll_buddies.bind(overlay_root))
+ var hints := _add_buddy_roster(stack)
+ hints.watch(bank.find_child("BankSummary", true, false), ["Ring Bank"])
+ hints.watch(reroll, ["Reroll"])
  # In a stacked draft, focusing the last action scrolls past the whole roster.
  var focus_roster: bool = (overlay_root.size.x < 768 or overlay_root.size.y < 640) and not game.buddies.levels.is_empty()
  if focus_roster: stack.find_child("BuddySlots", true, false).call_deferred("grab_focus")
@@ -829,9 +901,12 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
    button.accessibility_name = button.tooltip_text.replace("\n", ". ") + ". " + str(offer.description).replace("\n", " ")
   update_timing.call()
   if picker: picker.item_selected.connect(func(_index: int): update_timing.call())
-  var description := _label(copy, str(offer.description).replace("\n", " "), 16)
-  description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-  description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  var description := Terms.description(16, true)
+  description.name = "BuddyEffect"
+  copy.add_child(description)
+  var terms := Terms.highlight(description, str(offer.description).replace("\n", " "))
+  # Connect after the automatic first selection so the new hand opens unobstructed.
+  hints.watch.call_deferred(button, terms)
   if picker: copy.add_child(picker)
   var example: Dictionary = game.buddies.score_example(offer.id, _card_option(picker))
   if not example.is_empty():
@@ -888,7 +963,9 @@ func _card_option(picker: OptionButton) -> String:
 
 func _preview_text(example: Dictionary) -> String:
  var team_bonus: int = game.specials.definition.team.score_bonus(Scorecraft.score_category(str(example.kind)), 100)
- return "100-point %s\n%d now  →  %d with Buddy" % [str(example.kind).replace("_", " "), example.before + team_bonus, example.after + team_bonus]
+ var names := {"ring_rack": "Bonus Rack", "spinner_tick": "spinner turn", "ring": "Ring pickup", "switch_bank": "Switch Bank",
+  "lane_set": "Lane Set", "spinner_goal": "Spinner Goal", "score_chute": "Score Chute", "bumper": "bumper hit"}
+ return "100-point %s\n%d now  →  %d with Buddy" % [names.get(example.kind, example.kind), example.before + team_bonus, example.after + team_bonus]
 
 func _pick_card(id: String, picker: OptionButton) -> void:
  _choose_buddy(id, _card_option(picker))

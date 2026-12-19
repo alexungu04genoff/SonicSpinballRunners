@@ -25,4 +25,4 @@ var selection_label: String:
 var team_label: String:
  get: return "Team %s · %s" % [team.display_name, team.passive_description()]
 var description: String:
- get: return "%s: %s Costs %d meter.\n%s" % [type_action.label(), type_action.description, meter_cost, team_label]
+ get: return "%s\n%s" % [type_action.description, team_label]

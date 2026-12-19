@@ -51,8 +51,9 @@ func run() -> void:
   for frame in 2: await process_frame
   check(button.caption == data.display_name and button.get_global_rect().get_center().x == tile.get_global_rect().get_center().x,
    "Team name centered over column " + data.id)
-  check(guide.panel.visible and guide.title.text.contains(data.passive_description()) and not guide.detail.text.is_empty()
+  check(guide.panel.visible and guide.title.text.contains(data.passive_description()) and not guide.detail.get_parsed_text().is_empty()
    and session.overlay_root.get_global_rect().encloses(guide.panel.get_global_rect()), "Readable passive for " + data.id)
+  check(guide.keywords.visible and guide.keywords.topics.size() > 0, "Team keyword help for " + data.id)
  for i in guide.types.size():
   var tile := roster.get_child(i * roster.columns) as Button
   var action: TypeAction = CharacterSpecials.CHARACTERS[tile.name].type_action
@@ -61,8 +62,9 @@ func run() -> void:
   for frame in 2: await process_frame
   check(button.caption == action.type_id().capitalize() and button.get_global_rect().get_center().y == tile.get_global_rect().get_center().y,
    "Type name centered beside row " + action.type_id())
-  check(guide.panel.visible and guide.title.text.contains(action.label()) and guide.title.text.contains(str(int(action.meter_cost)))
-   and guide.detail.text == action.description, "Special effect and charge cost for " + action.type_id())
+  check(guide.panel.visible and guide.title.text == action.label() and action.meter_cost == action.meter_capacity
+   and guide.detail.get_parsed_text() == action.description and not tile.tooltip_text.contains("100 meter"), "Only the unique action and effect appear for " + action.type_id())
+  check(guide.keywords.visible and not guide.keywords.topics.has("Charge"), "Shared meter rule stays out of the " + action.type_id() + " preview")
  sonic.grab_focus()
  press(JOY_BUTTON_DPAD_UP)
  check(root.gui_get_focus_owner() == team and guide.panel.visible, "D-pad up opens the team heading")
@@ -70,7 +72,7 @@ func run() -> void:
  hover(speed)
  check(guide.pinned and guide.active == team, "Confirm pins the passive while the pointer moves")
  press(JOY_BUTTON_B)
- check(not guide.panel.visible, "Back closes the pinned panel")
+ check(not guide.panel.visible and not guide.keywords.visible, "Back closes the pinned panel and its definitions")
  press(JOY_BUTTON_DPAD_DOWN)
  check(root.gui_get_focus_owner() == sonic, "D-pad down returns to the runner")
  press(JOY_BUTTON_DPAD_LEFT)
@@ -103,6 +105,8 @@ func run() -> void:
    var popup := guide.panel.get_global_rect()
    check(guide.panel.visible and session.overlay_root.get_global_rect().encloses(popup)
     and not guide.get_global_rect().intersects(popup), "%s keeps the roster visible at %s" % [button.name, extent])
+   check(guide.keywords.visible and session.overlay_root.get_global_rect().encloses(guide.keywords.get_global_rect())
+    and not guide.keywords.get_global_rect().intersects(popup), "%s definitions fit beside the description at %s" % [button.name, extent])
  var previous = ProjectSettings.get_setting("playtest/characters")
  ProjectSettings.set_setting("playtest/characters", ["sonic", "tails"])
  session._show_menu()

@@ -2,6 +2,7 @@ extends SceneTree
 ## Drive the real draft controls without waiting for a whole Zone to load.
 const Buddies = preload("res://scripts/prototype/buddies.gd")
 const Cards = preload("res://scripts/prototype/buddy_cards.gd")
+const Terms = preload("res://scripts/prototype/mechanic_terms.gd")
 
 class Draft extends "res://scripts/prototype/session.gd":
  func _ready() -> void:
@@ -87,7 +88,8 @@ func run() -> void:
   check(offer.disabled and offer.get_theme_stylebox("disabled").border_color == Cards.COLORS[card.rarity], "Locked cards preserve rarity")
   var text := offer.find_children("*", "Label", true, false).map(func(label): return label.text)
   check(text.has("Use − above to free a slot") and offer.accessibility_name.contains("free a slot"), "A full roster points to the minus controls")
-  check(text.any(func(value): return value.begins_with(card.rarity.to_upper())) and text.has(card.description.replace("\n", " ")), "Offer shows rarity and description")
+  var effect: RichTextLabel = offer.find_child("BuddyEffect", true, false)
+  check(text.any(func(value): return value.begins_with(card.rarity.to_upper())) and effect.get_parsed_text() == card.description.replace("\n", " "), "Offer shows rarity and description")
  await click(find_control("Remove_cubot"))
  check(ui.state == "draft" and game.buddies.persistent_slots() == 4 and not find_control("Remove_cubot"), "Remove one Buddy without leaving the draft")
  for card in hand:
@@ -99,6 +101,7 @@ func run() -> void:
  await check_selectors()
  await check_bank()
  await check_rarity()
+ await check_keywords()
  print("RESULT | Buddy roster | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)
 
@@ -180,9 +183,44 @@ func check_rarity() -> void:
   var labels := offer.find_children("*", "Label", true, false)
   check(labels.any(func(label): return label.text.begins_with(card.rarity.to_upper()) and label.get_theme_color("font_color") == Cards.COLORS[card.rarity]), "Tier label has the matching color for " + card.name)
   check(offer.accessibility_name.contains(card.rarity) and offer.tooltip_text.contains(card.rarity), "Offer exposes its rarity in text")
+  labels.append_array(offer.find_children("*", "RichTextLabel", true, false))
   check(labels.all(func(label): return offer.get_global_rect().grow(1).encloses(label.get_global_rect())), "Offer text stays inside the card for " + card.name)
  var gold := find_control("Buddy_hero_chaos").get_child(0).get_child(0) as PanelContainer
  check(gold.get_theme_stylebox("panel").shadow_size > 0, "A newly revealed Legendary has a gold glow")
  await click(find_control("Remove_chip"))
  gold = find_control("Buddy_hero_chaos").get_child(0).get_child(0) as PanelContainer
  check(gold.get_theme_stylebox("panel").shadow_size == 0, "Freeing a slot does not replay the reveal")
+
+func check_keywords() -> void:
+ var rich := Terms.description(16)
+ root.add_child(rich)
+ for id: String in Buddies.CATALOG:
+  for effect: String in Buddies.CATALOG[id].descriptions:
+   var words := Terms.highlight(rich, effect)
+   check(not words.is_empty() and rich.get_parsed_text() == effect, "Keywords preserve the effect text for " + id)
+ rich.free()
+ var phrases := Terms.highlight(null, "Ring Link, Ring Links, RING LINK, Drop Target Banks, Special charge, together.")
+ check(phrases == ["Ring Link", "Drop Target Bank", "Charge"], "Matching respects phrases, word boundaries and repeated mentions")
+ for group: Dictionary in Terms.GROUPS.values():
+  for term: String in group:
+   var tree := Terms.related([term])
+   var valid := true
+   for child in tree:
+    if tree.count(child) != 1 or Terms.highlight(null, Terms.definition(child)).any(func(word): return word not in tree):
+     valid = false
+   check(valid, "Nested definitions are complete and unique for " + term)
+ var ship: Button = find_control("Buddy_rc_ufo")
+ var hints := find_control("KeywordHelp")
+ ship.grab_focus()
+ await settle()
+ var text: String = hints.copy.get_parsed_text()
+ check(hints.visible and hints.topics == ["Physical Ring", "Virtual Ring", "Charge", "Ring Link", "Combo"]
+  and text.contains(Terms.definition("Ring Link")) and text.contains(Terms.definition("Combo")), "RC Spaceship explains Ring Link and its combo requirement")
+ check(ui.overlay_root.get_global_rect().encloses(hints.get_global_rect()) and not hints.get_global_rect().intersects(ship.get_global_rect()), "Help stays on screen and clear of the inspected card")
+ var before: Dictionary = game.buddies.levels.duplicate()
+ var lookup: Button = find_control("OpenKeywords")
+ lookup.pressed.emit()
+ await settle()
+ check(ui.page_back.has_focus() and not hints.visible and find_control("KeywordIndex").is_visible_in_tree(), "Opening the reference hides draft help")
+ ui.page_back.pressed.emit()
+ check(lookup.has_focus() and game.buddies.levels == before and ui.state == "draft", "Reading help never spends a pick")

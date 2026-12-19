@@ -4,6 +4,10 @@
 font_names = PackedStringArray("Segoe UI", "Arial", "sans-serif")
 font_weight = 600
 
+[sub_resource type="SystemFont" id="Keyword"]
+font_names = PackedStringArray("Segoe UI", "Arial", "sans-serif")
+font_weight = 800
+
 [sub_resource type="SystemFont" id="Display"]
 font_names = PackedStringArray("Arial Black", "Arial", "sans-serif")
 font_weight = 900
@@ -174,6 +178,8 @@ content_margin_bottom = 3
 
 [resource]
 default_font = SubResource("Text")
+RichTextLabel/fonts/normal_font = SubResource("Text")
+RichTextLabel/fonts/bold_font = SubResource("Keyword")
 ProgressBar/styles/background = SubResource("Idle")
 ProgressBar/styles/fill = SubResource("Active")
 SetupPanel/base_type = &"PanelContainer"

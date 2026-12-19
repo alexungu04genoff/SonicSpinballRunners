@@ -6,4 +6,4 @@ script = ExtResource("1")
 profile = ExtResource("2")
 kind = 0
 action_name = "Target Boost"
-description = "Dash to a target for base points × combo + 400. Defeat an enemy to build your combo or hit a bumper to cash it out."
+description = "Dash for 400 extra points. Hit an enemy to build your combo or a bumper to finish it."

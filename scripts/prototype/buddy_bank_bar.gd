@@ -41,6 +41,7 @@ func setup(buddies: RefCounted, change: int, reroll: Callable) -> Button:
  line.add_theme_constant_override("separation", 8)
  add_child(line)
  var wallet := HBoxContainer.new()
+ wallet.name = "BankSummary"
  wallet.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  wallet.add_theme_constant_override("separation", 9)
  line.add_child(wallet)

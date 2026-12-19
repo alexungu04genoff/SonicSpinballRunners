@@ -42,6 +42,18 @@ func run() -> void:
  session.settings_path = temp + ".cfg"
  root.add_child(session)
  var panel: Control = session.setup_menu.advanced
+ var keywords: Button = session.overlay_root.find_child("OpenKeywords", true, false)
+ keywords.pressed.emit()
+ var index: Control = session.overlay_root.find_child("KeywordIndex", true, false)
+ for category: Button in index.get_child(0).get_children():
+  category.button_pressed = true
+  category.pressed.emit()
+  await process_frame
+  var topics: Dictionary = Session.Terms.GROUPS[category.text]
+  var entries := index.get_child(1).get_children()
+  check(entries.size() == topics.size() and entries.all(func(entry): return entry.accessibility_name.contains(Session.Terms.definition(entry.get_child(0).get_child(0).text))), "Reference lists all terms for " + category.text)
+ pad_button(JOY_BUTTON_B)
+ check(keywords.has_focus() and not index.is_visible_in_tree(), "Controller Back returns from Keywords to setup")
  var opener: Button
  for button: Button in session.setup_menu.footer.get_children():
   if button.text == "Controls": opener = button
@@ -143,6 +155,11 @@ func run() -> void:
   await process_frame
   var pause_editor: Control
   var pause_controls: Button
+  var pause_keywords: Button = session.overlay_root.find_child("OpenKeywords", true, false)
+  pause_keywords.pressed.emit()
+  check(paused and session.page_back.has_focus() and not session.panel_scroll.visible, "Keywords keeps play paused")
+  tap(KEY_ESCAPE)
+  check(paused and pause_keywords.has_focus() and session.panel_scroll.visible, "Closing Keywords returns to the paused menu")
   for node in session.overlay_root.find_children("*", "", true, false):
    if node is Session.KeyboardControls: pause_editor = node
    if node is Button and node.text == "Controls": pause_controls = node

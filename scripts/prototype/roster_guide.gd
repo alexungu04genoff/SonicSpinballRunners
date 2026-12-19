@@ -2,6 +2,7 @@ extends MarginContainer
 ## Keep the headings outside the selectable grid. The grid owns tile placement,
 ## including rounding when the available width does not divide evenly.
 const Art = preload("res://scripts/prototype/menu_style.gd")
+const Help = preload("res://scripts/prototype/keyword_help.gd")
 
 class Heading extends Button:
  var caption: String
@@ -48,7 +49,8 @@ var slots: Array[String] = []
 var panel := PanelContainer.new()
 var style := StyleBoxFlat.new()
 var title := Label.new()
-var detail := Label.new()
+var detail := Help.Terms.description(16)
+var keywords := Help.new()
 var active: Heading
 var pinned := false
 var inline_height := 0.0
@@ -71,8 +73,7 @@ func _init(surface: Control, ids: Array) -> void:
    teams.append(_heading("TeamInfo_" + team.id, team.display_name, heading, _bonus_detail(team), Art.GOLD))
   if not rows.has(action):
    rows[action] = types.size()
-   var heading := "%s · %s charge" % [action.label(), String.num(action.meter_cost, 2).trim_suffix(".0")]
-   var button := _heading("TypeInfo_" + action.type_id(), action.type_id().capitalize(), heading, action.description, Art.CYAN)
+   var button := _heading("TypeInfo_" + action.type_id(), action.type_id().capitalize(), action.label(), action.description, Art.CYAN)
    button.row_heading = true
    types.append(button)
  roster.columns = teams.size()
@@ -87,15 +88,16 @@ func _init(surface: Control, ids: Array) -> void:
 
 func _bonus_detail(team: TeamDefinition) -> String:
  if team.special_charge_bonus_percent > 0.0:
-  return "Collect Rings and hit bumpers to fill your Special meter faster."
+  return "A Ring that usually gives you 5 charge now gives you %s." % String.num(5.0 * (1.0 + team.special_charge_bonus_percent), 2)
  if team.combo_duration_bonus_percent > 0.0:
-  return "You have more time between hits before your combo expires."
+  var window: float = preload("res://data/scorecraft.tres").combo_window
+  return "You get %s seconds between combo hits instead of %s." % [String.num(window * (1.0 + team.combo_duration_bonus_percent), 2), String.num(window, 2)]
  match team.score_category:
-  "enemy": return "Earn extra points for every enemy you defeat, including respawns and Special hits."
-  "gimmick": return "Earn extra points from switches, spinners, lanes, loops and other table gimmicks."
-  "physical_ring": return "Earn extra points for Rings picked up on the table. Virtual Rings from Buddies do not count."
-  "bumper": return "Earn extra points from bumper hits, including moving bumpers."
- return "Earn extra points from every scoring event."
+  "enemy": return "If an enemy comes back, beat it again for another bonus."
+  "gimmick": return "Try a group of linked targets. These gimmicks pay extra for each hit and for finishing the set."
+  "physical_ring": return "Pick up physical Rings on the board to score extra points. Virtual Rings don’t count."
+  "bumper": return "Even if you hit the same bumper again, you still get the bonus."
+ return "Your score bonus turns a 100-point hit into %d points." % (100 + team.score_bonus("bumper", 100))
 
 func _heading(id: String, caption: String, heading: String, effect: String, tint: Color) -> Heading:
  var button := Heading.new(caption, heading, effect, tint)
@@ -162,15 +164,14 @@ func _build_panel(surface: Control) -> void:
  copy.alignment = BoxContainer.ALIGNMENT_CENTER
  copy.add_theme_constant_override("separation", 6)
  title.add_theme_font_size_override("font_size", 17)
- detail.add_theme_font_size_override("font_size", 16)
- detail.add_theme_color_override("font_color", Color("e2ecfe"))
- for label in [title, detail]:
-  label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-  copy.add_child(label)
+ title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ copy.add_child(title)
+ copy.add_child(detail)
  panel.add_child(copy)
  for control: Control in [panel, copy, title, detail]:
   control.mouse_filter = Control.MOUSE_FILTER_IGNORE
  surface.add_child(panel)
+ surface.add_child(keywords)
  panel.minimum_size_changed.connect(panel.reset_size)
  visibility_changed.connect(_dismiss)
  _dismiss()
@@ -199,12 +200,13 @@ func _show_info(button: Heading) -> void:
  detail.size.x = width - padding * 2
  title.text = button.title
  title.add_theme_color_override("font_color", button.accent)
- detail.text = button.effect
+ var terms := Help.Terms.highlight(detail, button.effect, ["Enemy", "Bumper"] if button.row_heading else [])
  panel.reset_size()
  panel.show()
  set_process(true)
  set_process_input(true)
  _process(0.0)
+ keywords.display(self, terms, panel)
 
 func _grid_rect() -> Rect2:
  var grid := get_global_rect()
@@ -227,12 +229,14 @@ func _input(event: InputEvent) -> void:
   get_viewport().set_input_as_handled()
   _dismiss()
  elif event is InputEventMouseButton and event.pressed and not active.get_global_rect().has_point(event.position):
-  if panel.get_global_rect().has_point(event.position): get_viewport().set_input_as_handled()
+  if panel.get_global_rect().has_point(event.position) or (keywords.visible and keywords.get_global_rect().has_point(event.position)):
+   get_viewport().set_input_as_handled()
   _dismiss()
 
 func _dismiss() -> void:
  active = null
  pinned = false
  if is_instance_valid(panel): panel.hide()
+ if is_instance_valid(keywords): keywords.dismiss()
  set_process(false)
  set_process_input(false)

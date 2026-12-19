@@ -15,12 +15,13 @@ func score_bonus(category: String, normal_total: int) -> int:
 func passive_description() -> String:
  var parts := PackedStringArray()
  if score_bonus_percent > 0.0:
-  var category_label: String = {"all": "all", "physical_ring": "physical Ring"}.get(score_category, score_category)
-  parts.append("+%s%% %s score" % [_percent(score_bonus_percent), category_label])
+  var source: String = {"all": "on every score", "enemy": "for beating enemies", "gimmick": "from gimmicks",
+   "physical_ring": "from physical Rings", "bumper": "on bumper hits"}[score_category]
+  parts.append("+%s%% %s" % [_percent(score_bonus_percent), source])
  if special_charge_bonus_percent > 0.0:
-  parts.append("+%s%% Special charge" % _percent(special_charge_bonus_percent))
+  parts.append("%s%% more Special charge" % _percent(special_charge_bonus_percent))
  if combo_duration_bonus_percent > 0.0:
-  parts.append("+%s%% combo duration" % _percent(combo_duration_bonus_percent))
+  parts.append("%s%% longer combos" % _percent(combo_duration_bonus_percent))
  return ", ".join(parts) if not parts.is_empty() else "No passive bonus"
 
 static func _percent(rate: float) -> String:
