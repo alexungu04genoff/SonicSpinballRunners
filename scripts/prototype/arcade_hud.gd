@@ -3,6 +3,8 @@ extends Control
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const PLATE_COLOR := Color("0d2868c4")
 const ACTION_WIDTH := 266.0
+const ACTION_ORIGIN := Vector2(15, -75)
+const ACTION_TRACK := Rect2(13, 39, ACTION_WIDTH - 33, 9)
 var rings: Label
 var lives: Label
 var progress: Label
@@ -44,18 +46,18 @@ func _ready() -> void:
  message.add_theme_color_override("font_color", Color("ffe564"))
  add_child(action_icon)
  action_icon.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
- action_icon.offset_left = 22
- action_icon.offset_top = -71
+ action_icon.offset_left = ACTION_ORIGIN.x + ACTION_TRACK.position.x
+ action_icon.offset_top = ACTION_ORIGIN.y + roundf((ACTION_TRACK.position.y - Art.TypeIcon.SIDE) * 0.5)
  action_name = _label(Vector2.ZERO, 18)
  action_status = _label(Vector2.ZERO, 15)
  action_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
  for line: Label in [action_name, action_status]:
   line.theme_type_variation = &"RaceHeading"
   line.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
- action_name.offset_left = action_icon.offset_left + Art.TypeIcon.SIDE + 6
+ action_name.offset_left = action_icon.offset_left + Art.TypeIcon.SIDE + 4
  action_name.offset_top = -68
- action_status.offset_left = ACTION_WIDTH - 72
- action_status.offset_right = ACTION_WIDTH - 5
+ action_status.offset_right = ACTION_ORIGIN.x + ACTION_TRACK.end.x
+ action_status.offset_left = action_status.offset_right - 67
  action_status.offset_top = -66
  act_name = _label(Vector2.ZERO, 21)
  variant = _label(Vector2.ZERO, 15)
@@ -142,9 +144,8 @@ func _draw() -> void:
 
 func _draw_action_bar() -> void:
  var tint := Art.GOLD if charged else Art.CYAN
- draw_set_transform(Vector2(15, size.y - 75))
+ draw_set_transform(ACTION_ORIGIN + Vector2(0, size.y))
  draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(ACTION_WIDTH, 0),
   Vector2(ACTION_WIDTH - 8, 60), Vector2(0, 60)]), PLATE_COLOR)
- var track := Rect2(13, 39, ACTION_WIDTH - 33, 9)
- draw_rect(track, Color("071632"))
- if charge > 0.0: draw_rect(Rect2(track.position, Vector2(track.size.x * charge, track.size.y)), tint)
+ draw_rect(ACTION_TRACK, Color("071632"))
+ if charge > 0.0: draw_rect(Rect2(ACTION_TRACK.position, Vector2(ACTION_TRACK.size.x * charge, ACTION_TRACK.size.y)), tint)

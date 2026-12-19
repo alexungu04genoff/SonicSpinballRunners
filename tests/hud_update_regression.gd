@@ -66,6 +66,10 @@ func run() -> void:
  var bounds := Rect2(Vector2.ZERO, game.player_hud.size)
  check(bounds.encloses(game.player_hud.action_name.get_rect()) and bounds.encloses(game.player_hud.action_status.get_rect()), "Both Special labels fit inside the HUD at startup")
  var icon: Art.TypeIcon = game.player_hud.action_icon
+ var track: Rect2 = game.player_hud.ACTION_TRACK
+ track.position += Vector2(0, bounds.size.y) + game.player_hud.ACTION_ORIGIN
+ check(is_equal_approx(icon.position.x, track.position.x) and icon.get_rect().end.y <= track.position.y, "The Type icon sits above the left end of the charge track")
+ check(is_equal_approx(game.player_hud.action_status.get_rect().end.x, track.end.x), "The charge status aligns with the right end of the track")
  check(bounds.encloses(icon.get_rect()) and icon.get_rect().end.x < game.player_hud.action_name.position.x, "The Type icon has its own space beside the action")
  check(icon.kind == "speed" and icon.self_modulate == Art.TypeIcon.COLORS.speed, "The initial action shows the blue Speed shoe")
  check(icon.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "Type icons use filtered mipmaps at HUD scale")
