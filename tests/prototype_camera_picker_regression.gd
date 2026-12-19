@@ -29,10 +29,22 @@ func run() -> void:
  key.keycode = KEY_C
  key.pressed = true
  root.push_input(key, true)
- session.game.toggle_pause()
+ var pause_button: Button = session.game.hud.get_node("Pause")
+ for down in [true, false]:
+  var click := InputEventMouseButton.new()
+  click.position = pause_button.get_global_rect().get_center()
+  click.button_index = MOUSE_BUTTON_LEFT
+  click.pressed = down
+  root.push_input(click, true)
  await process_frame
  await process_frame
  var picker: OptionButton = session.pause_camera_picker
+ check(paused and is_instance_valid(picker), "Clicking the HUD pause button opens the camera picker")
+ if not is_instance_valid(picker):
+  await session._close_run()
+  session.free()
+  quit(1)
+  return
  check(paused and picker.get_selected_id() == TablePresentation.CameraPreset.WIDE_PINBALL and picker.item_count == 4, "Pause shows the live shortcut selection and all four views")
  var controls_button: Button
  for button: Button in session.overlay_root.find_children("*", "Button", true, false):

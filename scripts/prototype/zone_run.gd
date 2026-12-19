@@ -536,12 +536,9 @@ func _build_hud() -> void:
  heading = player_hud.rings
  detail = player_hud.progress
  hint = player_hud.message
- var pause_button := TextureButton.new()
- pause_button.texture_normal = preload("res://assets/ui/runners/pause.png")
- pause_button.texture_hover = preload("res://assets/ui/runners/pause_hover.png")
- pause_button.texture_pressed = preload("res://assets/ui/runners/pause_pressed.png")
- pause_button.ignore_texture_size = true
- pause_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+ var pause_button := preload("res://scripts/prototype/menu_style.gd").PauseButton.new()
+ pause_button.name = "Pause"
+ pause_button.accessibility_name = "Pause"
  pause_button.focus_mode = Control.FOCUS_NONE
  pause_button.pressed.connect(toggle_pause)
  hud.add_child(pause_button)
@@ -555,18 +552,7 @@ func _build_hud() -> void:
  diagnostics.hide()
  diagnostics.position = Vector2(30, 140)
  hud.add_child(diagnostics)
- loading_panel = ColorRect.new()
- loading_panel.color = Color("101b2c")
- loading_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- hud.add_child(loading_panel)
- loading_panel.add_child(preload("res://scripts/prototype/menu_style.gd").new())
- loading_label = Label.new()
- loading_label.theme_type_variation = &"RaceTitle"
- loading_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
- loading_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
- loading_label.add_theme_font_size_override("font_size", 22)
- loading_panel.add_child(loading_label)
+ _add_loading_screen()
 
 func _on_builder_hit(hits: int, points: int) -> void:
  if started and not goal_pending and not get_tree().paused and _accept_scoring():

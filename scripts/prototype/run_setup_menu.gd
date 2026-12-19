@@ -4,12 +4,14 @@ signal changed
 signal validation_frame
 signal validation_draw
 const Plan = preload("res://scripts/prototype/run_plan.gd")
+const Art = preload("res://scripts/prototype/menu_style.gd")
 const Registry = preload("res://scripts/themes/theme_registry.gd")
 const Bake = preload("res://scripts/endless/geometry_bake.gd")
 var configuration: RefCounted
 var paths: Array
 var start_button: Button
 var reason: Label
+var validation_progress: ProgressBar
 var recheck_button: Button
 var zones: ZonePicker
 var theme_checks := {}
@@ -34,6 +36,7 @@ class ZonePicker extends HBoxContainer:
 
  func _init(count: int) -> void:
   size_flags_horizontal = Control.SIZE_EXPAND_FILL
+  add_theme_constant_override("separation", 8)
   for number in [1, 2, 3, 4, 5, 6, 7, 0]:
    var button := Button.new()
    button.set_meta("zone_count", number)
@@ -41,13 +44,8 @@ class ZonePicker extends HBoxContainer:
    button.accessibility_name = "Endless run" if number == 0 else ("1 Zone" if number == 1 else "%d Zones" % number)
    button.toggle_mode = true
    button.button_group = group
-   button.theme_type_variation = &"RaceChoice"
-   if number > 0: button.add_theme_font_override("font", preload("res://assets/ui/runners/score_digits.fnt"))
-   else:
-    button.add_theme_color_override("font_pressed_color", Color("081e52"))
-    button.add_theme_color_override("font_hover_pressed_color", Color("081e52"))
-   button.add_theme_font_size_override("font_size", 26 if number > 0 else 17)
-   button.custom_minimum_size = Vector2(32 if number > 0 else 94, 42)
+   button.theme_type_variation = &"SetupChoice"
+   button.custom_minimum_size = Vector2(28 if number > 0 else 96, 46)
    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
    add_child(button)
    button.toggled.connect(func(active: bool):
@@ -67,21 +65,23 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  configuration = value
  paths = available
  start_button = start
- add_theme_constant_override("separation", 8)
+ add_theme_constant_override("separation", 12)
  var row := HBoxContainer.new()
  row.add_theme_constant_override("separation", 12)
  add_child(row)
  var title := Label.new()
  title.text = "ZONES"
  title.theme_type_variation = &"RaceHeading"
- title.add_theme_font_size_override("font_size", 18)
+ title.add_theme_font_size_override("font_size", 17)
+ title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  row.add_child(title)
  zones = ZonePicker.new(0 if configuration.endless else configuration.zone_count)
- row.add_child(zones)
+ add_child(zones)
  run_length = Label.new()
  run_length.custom_minimum_size.x = 67
- run_length.add_theme_color_override("font_color", Color("a8e4ff"))
- run_length.add_theme_font_size_override("font_size", 18)
+ run_length.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+ run_length.add_theme_color_override("font_color", Color("b8cce8"))
+ run_length.add_theme_font_size_override("font_size", 16)
  row.add_child(run_length)
  zones.value_changed.connect(func(count: int):
   configuration.endless = count == 0
@@ -103,12 +103,15 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
   check.toggled.connect(func(_selected: bool): _changed())
   var choice := OptionButton.new()
   choice.fit_to_longest_item = false
+  # A full list can cover the opener and select a row on the same mouse release.
+  choice.get_popup().max_size = Vector2i(Art.SETUP_WIDTH, 320)
+  choice.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
   choice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
   choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
   choice.add_item("Random atmosphere")
   choice.set_item_metadata(0, "")
   for record: Dictionary in preload("res://scripts/atmosphere/variants.gd").new().choices(id):
-   choice.add_item(record.name)
+   choice.add_item(Art.atmosphere_label(record.name))
    choice.set_item_metadata(choice.item_count - 1, record.id)
    if configuration.atmosphere_overrides.get(id, "") == record.id: choice.select(choice.item_count - 1)
   choice.tooltip_text = "Random uses saved variant weights. A named atmosphere stays fixed for this theme."
@@ -140,6 +143,8 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
   check.toggled.connect(func(_selected: bool): _changed())
  var reset := Button.new()
  reset.text = "Reset run setup"
+ reset.theme_type_variation = &"SetupChoice"
+ reset.custom_minimum_size.y = 40
  reset.pressed.connect(func():
   configuration.zone_count = 2
   configuration.endless = Plan.Configuration.Profile.player_run()
@@ -158,8 +163,17 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  reason = _label("")
  reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ reason.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+ validation_progress = ProgressBar.new()
+ validation_progress.show_percentage = false
+ validation_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ reason.add_child(validation_progress)
+ validation_progress.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+ validation_progress.offset_top = -6
  recheck_button = Button.new()
  recheck_button.text = "Recheck Act data"
+ recheck_button.theme_type_variation = &"SetupChoice"
+ recheck_button.custom_minimum_size.y = 40
  recheck_button.pressed.connect(func():
   bake_errors.clear()
   theme_fingerprints.clear()
@@ -170,8 +184,7 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  add_child(footer)
  var customize := Button.new()
  customize.text = "Customize"
- customize.icon = preload("res://assets/ui/runners/settings.png")
- customize.add_theme_constant_override("icon_max_width", 24)
+ customize.theme_type_variation = &"SetupSecondary"
  customize.custom_minimum_size.y = 42
  customize.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  customize.pressed.connect(func():
@@ -190,10 +203,13 @@ func _label(text: String) -> Label:
 
 func _selection_actions(checks: Dictionary) -> void:
  var row := HBoxContainer.new()
+ row.add_theme_constant_override("separation", 10)
  add_child(row)
  for selected: bool in [true, false]:
   var button := Button.new()
   button.text = "Select all" if selected else "Select none"
+  button.theme_type_variation = &"SetupChoice"
+  button.custom_minimum_size = Vector2(114, 36)
   button.pressed.connect(func():
    for check: CheckBox in checks.values(): check.set_pressed_no_signal(selected)
    _changed())
@@ -211,8 +227,13 @@ func _changed() -> void:
  changed.emit()
  generation += 1
  start_button.disabled = true
+ # Reserve Play's slot so validation never moves the controls under the cursor.
+ start_button.hide()
+ reason.custom_minimum_size.y = start_button.custom_minimum_size.y
  recheck_button.hide()
  var error: String = configuration.validation_error()
+ validation_progress.visible = error.is_empty()
+ validation_progress.value = 0
  reason.show()
  reason.text = error if not error.is_empty() else "Checking selected Acts…"
  if not checking: _validate(generation)
@@ -235,11 +256,13 @@ func _validate(ticket: int) -> void:
   var selected_themes: Array = configuration.selected_theme_ids.duplicate()
   var checked := 0
   var total := selected_paths.size() * selected_themes.size()
+  validation_progress.max_value = total
   for theme: String in selected_themes:
    for path: String in selected_paths:
     checked += 1
     var key := theme + ":" + path
     if not bake_errors.has(key):
+     validation_progress.value = checked - 1
      reason.text = "Checking Act data · %d / %d" % [checked, total]
      if inspect_bakes: await validation_frame
      if is_queued_for_deletion(): return
@@ -257,9 +280,12 @@ func _validate(ticket: int) -> void:
      break
    if not error.is_empty(): break
  checking = false
+ validation_progress.hide()
+ reason.custom_minimum_size.y = 0
  reason.text = error if not error.is_empty() else run_length.text
  reason.visible = not error.is_empty()
  start_button.disabled = not error.is_empty()
+ start_button.show()
 
 func _bake_error(path: String, theme: String) -> String:
  var message := "Baked data missing or outdated for %s / %s. Run Bake Prototype.cmd." % [path.get_file(), theme.replace("_", " ")]

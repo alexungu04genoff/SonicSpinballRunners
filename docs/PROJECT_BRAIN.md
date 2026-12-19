@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Run setup and Special bar — 2026-12-19
+
+Alex likes the simple navy, cyan and gold setup. Keep the project logo and runner art. Godot draws the track, loading ball, pause symbol and Type icons. Buttons and dropdowns use the shared flat theme. Sage faces the camera, with the same portrait sizing treatment as the other nine runners.
+
+The Special bar repeats the runner’s Type icon and action name. The charge percentage changes to READY in gold. The Act name matches the translucent Ring counter. Hide “· Authored” in the player interface while keeping the saved atmosphere IDs. [Current captures](runners-ui/README.md)
+
 ## Endless with Buddies — 2026-12-19
 
 Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.

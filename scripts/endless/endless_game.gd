@@ -68,7 +68,7 @@ var diagnostics: Label
 var loading_panel: ColorRect
 var loading_label: Label
 var tour_button: Button
-var _startup_message := "Loading baked endless mode…"
+var _startup_message := "Preparing the course…"
 var closing := false
 var foreground_contribution_enabled := not "--foreground-contribution=legacy" in OS.get_cmdline_user_args()
 var foreground_contributing := 0
@@ -153,7 +153,7 @@ func _ready() -> void:
   library = load("res://scripts/endless/template_builder.gd").new()
   library.bake_only = false
  add_child(library)
- library.progress.connect(func(message: String): _startup_message = message)
+ library.progress.connect(func(message: String): _startup_message = message.replace(" and warming graphics…", "…"))
  # The source-specific pool was validated above, including single-Act tests.
  library.prepare(self, _source_paths(), false, documents)
  if not library.error.is_empty():
@@ -165,7 +165,7 @@ func _ready() -> void:
  library_ready = true
  pending.append_array(_next_planned_zone(library.documents))
  next_zone_to_plan = 2
- _startup_message = "Loading the opening Acts and warming graphics…"
+ _startup_message = "Loading the first Act…"
  while resident.size() < opening_act_count or not _zone_ready(0):
   if closing: return
   if not library.error.is_empty():
@@ -817,14 +817,10 @@ func _build_hud() -> void:
  hud.add_child(backing)
  var panel := VBoxContainer.new()
  backing.add_child(panel)
- var title_row := HBoxContainer.new()
- panel.add_child(title_row)
- var art := preload("res://scripts/prototype/menu_style.gd")
- title_row.add_child(art.icon(art.FLAG, Vector2(36, 32)))
  heading = Label.new()
  heading.theme_type_variation = &"RaceTitle"
  heading.add_theme_font_size_override("font_size", 25)
- title_row.add_child(heading)
+ panel.add_child(heading)
  detail = Label.new()
  panel.add_child(detail)
  var buttons := HBoxContainer.new()
@@ -846,18 +842,14 @@ func _build_hud() -> void:
  diagnostics = Label.new()
  diagnostics.visible = "--frame-timing" in OS.get_cmdline_user_args()
  panel.add_child(diagnostics)
- loading_panel = ColorRect.new()
- loading_panel.color = Color("101b2c")
- loading_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- hud.add_child(loading_panel)
- loading_panel.add_child(art.new())
- loading_label = Label.new()
- loading_label.theme_type_variation = &"RaceTitle"
- loading_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
- loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
- loading_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
- loading_label.add_theme_font_size_override("font_size", 23)
- loading_panel.add_child(loading_label)
+ _add_loading_screen()
+
+func _add_loading_screen() -> void:
+ var screen := preload("res://scripts/prototype/menu_style.gd").LoadingScreen.new()
+ loading_panel = screen
+ loading_label = screen.message
+ loading_label.text = _startup_message
+ hud.add_child(screen)
 
 func _button(label: String, action: Callable, parent: Node) -> Button:
  var button := Button.new()

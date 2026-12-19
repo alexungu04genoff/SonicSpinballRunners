@@ -1,20 +1,41 @@
-extends HBoxContainer
+extends BoxContainer
 ## Shared runner artwork for selection and the final scoreboard.
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const LINEUP = preload("res://assets/ui/runners/lineup.png")
-const MEDALLION = preload("res://assets/ui/runners/star_medallion.png")
 const CELL := 288
 const COLUMNS := 5
-var accent := Color.WHITE
+var in_setup := false
+var type_icon := Art.TypeIcon.new()
 
-func set_compact(compact: bool) -> void:
- custom_minimum_size.y = 114 if compact else 144
- $Details/RunnerName.add_theme_font_size_override("font_size", 28 if compact else 36)
+func _ready() -> void:
+ $Details/Ability.add_child(type_icon)
+ $Details/Ability.move_child(type_icon, 0)
+
+func layout_setup(stage: Rect2, compact: bool) -> void:
+ in_setup = true
+ vertical = stage.has_area()
+ var alignment := HORIZONTAL_ALIGNMENT_CENTER if vertical else HORIZONTAL_ALIGNMENT_LEFT
+ $Details/RunnerName.horizontal_alignment = alignment
+ $Details/Team.horizontal_alignment = alignment
+ $Details/Ability.alignment = BoxContainer.ALIGNMENT_CENTER if vertical else BoxContainer.ALIGNMENT_BEGIN
+ $Details/Ability/Name.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+ $Details/Ability/Name.autowrap_mode = TextServer.AUTOWRAP_OFF
+ add_theme_constant_override("separation", 12 if not vertical else roundi(stage.size.y * 0.13))
+ var title_size := 28 if compact else 34
+ if vertical:
+  title_size = clampi(int(stage.size.x * 0.13), 32, 54)
+  $Portrait.custom_minimum_size = Vector2(0, stage.size.y)
+  custom_minimum_size = Vector2(stage.size.x, 0)
+  position = stage.position
+  size = custom_minimum_size
+ else:
+  custom_minimum_size = Vector2(0, 100 if compact else 125)
+  $Portrait.custom_minimum_size = Vector2(custom_minimum_size.y, 0)
+ $Details/RunnerName.add_theme_font_size_override("font_size", title_size)
+ queue_redraw()
 
 func show_runner(id: String, points := -1) -> void:
  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
- accent = definition.color
- queue_redraw()
  var index := Art.FACE_IDS.find(id)
  if index >= 0:
   var image := AtlasTexture.new()
@@ -26,21 +47,15 @@ func show_runner(id: String, points := -1) -> void:
   $Portrait.texture = null
  $Details/RunnerName.text = definition.display_name.to_upper()
  $Details/Ability.visible = points < 0
- $Details/Ability/Badge.texture = Art.TYPE_BADGES[definition.character_type]
+ type_icon.show_type(definition.character_type)
  $Details/Ability/Name.text = definition.type_action.label()
  $Details/Team.text = definition.team_label
  $Details/Score.visible = points >= 0
  $Details/Score/Points.text = str(points) if points >= 0 else ""
 
 func _draw() -> void:
- var art_width: float = $Portrait.size.x
- draw_rect(Rect2(Vector2.ZERO, size), Color("113686"))
- var pattern_size := Vector2(size.x * 0.62, size.x * 0.62 * Art.PATTERN.get_height() / Art.PATTERN.get_width())
- draw_texture_rect(Art.PATTERN, Rect2(size - pattern_size, pattern_size), false, Color(1, 1, 1, 0.32))
- var top := Vector2(art_width + 20, 0)
- var bottom := Vector2(art_width - 12, size.y)
- draw_colored_polygon(PackedVector2Array([Vector2.ZERO, top, bottom, Vector2(0, size.y)]), Color.from_hsv(accent.h, 0.76, 0.92))
- draw_line(top, bottom, accent.lightened(0.35), 5, true)
- var diameter := minf(art_width, size.y) * 0.98
- var medallion_size := Vector2.ONE * diameter
- draw_texture_rect(MEDALLION, Rect2((Vector2(art_width, size.y) - medallion_size) / 2.0, medallion_size), false)
+ if in_setup: return
+ var center: Vector2 = $Portrait.get_rect().get_center()
+ var radius := minf($Portrait.size.x, size.y) * 0.47
+ draw_circle(center, radius, Color("2072ef"), true, -1, true)
+ draw_arc(center, radius, -0.79, 4.12, 96, Art.GOLD, 5, true)

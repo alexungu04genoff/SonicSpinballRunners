@@ -84,7 +84,8 @@ func run() -> void:
  for sequence in 6:
   var hud: Control = game.player_hud
   var plan: Dictionary = game.active.plan
-  check(hud.act_name.text == game.act_title(game.active) and hud.variant.text == "%s  ·  %s" % [game.library.themes[plan.theme].display_name, plan.atmosphere.name], "The location matches the active Act and selected atmosphere")
+  var atmosphere_label: String = plan.atmosphere.name.trim_suffix(" · Authored")
+  check(hud.act_name.text == game.act_title(game.active) and hud.variant.text == "%s  ·  %s" % [game.library.themes[plan.theme].display_name, atmosphere_label], "The location matches the active Act and selected atmosphere without the authoring marker")
   check(hud.act_name.position.x > hud.size.x * 0.5 and hud.variant.position.y > hud.size.y - 80, "The location stays in the lower right")
   check(not game.library.busy and game.library.preparing_theme.is_empty() and game.resident[-1].plan.sequence == game._stream_limit(), "The whole current Zone is ready without warming future Zones in play")
   game.ball.freeze = true
