@@ -70,7 +70,8 @@ func run() -> void:
  check(restored.selected_act_paths.size() == 28 and "res://data/acts/Authored/Board 1.tres" not in restored.selected_act_paths and "res://data/acts/Authored/Board 29.tres" not in restored.selected_act_paths, "Selections survive the change to numbered boards")
  check_course(config)
  await capture("menu")
- await session._start_configured_run(config, session.selected_character, false, 18)
+ # This course offers repeat picks in both opening Zones with the weighted draft.
+ await session._start_configured_run(config, session.selected_character, false, 24)
  var game: Node = session.game
  deadline = Time.get_ticks_msec() + 180000
  while not game.started and session.state != "error" and Time.get_ticks_msec() < deadline: await process_frame
@@ -84,7 +85,7 @@ func run() -> void:
  await capture("play")
  game.set_physics_process(false)
  game.ring_field.set_physics_process(false)
- var upgraded := false
+ var upgrades := {}
  for sequence in 6:
   var hud: Control = game.player_hud
   var plan: Dictionary = game.active.plan
@@ -128,8 +129,9 @@ func run() -> void:
     break
   var level: int = game.buddies.levels.get(choice.id, 0)
   if sequence == 0: await capture("draft")
-  if level > 0 and not upgraded: await capture("upgrade")
-  upgraded = upgraded or level > 0
+  if level > 0:
+   if upgrades.is_empty(): await capture("upgrade")
+   upgrades[choice.id] = level + 1
   var button: Button = session.overlay_root.find_child("Buddy_" + choice.id, true, false)
   button.pressed.emit()
   deadline = Time.get_ticks_msec() + 20000
@@ -138,7 +140,9 @@ func run() -> void:
   var tube: Node = game.ball.launch_tube
   check(is_instance_valid(tube) and tube.contained and game.ball.serve_pending and not game.controls.input_blocked, "The next table accepts launch input after a Buddy pick")
   check(game.ball.collision_layer == 0 and game.ball.collision_mask == 0 and not game.ring_field.scoring_enabled, "Docked Balls stay isolated until the player launches")
- check(upgraded and game.active_sequence == 6 and game.act_score_target == 4000, "Upgrades persist into Zone three")
+ check(not upgrades.is_empty() and game.active_sequence == 6 and game.act_score_target == 4000, "An upgraded team reaches Zone three")
+ for id: String in upgrades:
+  check(game.buddies.levels.get(id, 0) == upgrades[id], "Zone three retains the upgraded level of " + id)
  check(game.library.fallback_builds == 0, "Every streamed Act uses baked data")
  for loss in 12:
   if game.finished: break
