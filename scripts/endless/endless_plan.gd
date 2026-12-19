@@ -5,7 +5,22 @@ const PATHS := ["res://data/endless/second_simple.tres", "res://data/endless/thi
  "res://data/endless/reverse_c_spring.tres", "res://data/endless/secret_entry.tres", "res://data/endless/spring_up.tres"]
 const TITLES := ["Second Simple", "Third Complex", "First Try Smooth Decor", "RampMania",
  "Reverse C Spring", "Secret Entry", "SpringUp"]
+## The optional playtest reads the editable Acts directly. The snapshot pool stays fixed.
+const ROTATION_PATHS := [
+ "res://data/acts/Authored/Kitefall Bend.tres",
+ "res://data/acts/Authored/Corkscrew Quay.tres",
+ "res://data/acts/Authored/Parallax Pier.tres",
+ "res://data/acts/Authored/Latchkey Rise.tres",
+ "res://data/acts/Authored/Ribbon Viaduct.tres",
+ "res://data/acts/Authored/Moonpool Orbit.tres",
+ "res://data/acts/Authored/Bell Tower Drop.tres",
+ "res://data/acts/Authored/Picket Pass.tres",
+ "res://data/acts/Authored/Windmill Weave.tres",
+ "res://data/acts/Authored/Switchyard Spiral.tres",
+]
 const Registry = preload("res://scripts/themes/theme_registry.gd")
+var act_rotation := false
+var _remaining_acts: Array = []
 var run_seed := 18
 var rng := RandomNumberGenerator.new()
 var themes: Array = []
@@ -15,9 +30,10 @@ var sequence := 0
 var last_document: Resource
 var last_offset := Vector2.ZERO
 
-func _init(seed_value := 18) -> void:
+func _init(seed_value := 18, rotate_acts := false) -> void:
  run_seed = seed_value
  rng.seed = seed_value
+ act_rotation = rotate_acts
 
 func shuffled(values: Array) -> Array:
  var result := values.duplicate()
@@ -28,9 +44,28 @@ func shuffled(values: Array) -> Array:
   result[j] = value
  return result
 
+func _zone_order(count: int) -> Array:
+ if not act_rotation:
+  var sample := shuffled(range(count))
+  sample.resize(3)
+  if sample[0] == previous_act:
+   var swap: Variant = sample[0]
+   sample[0] = sample[1]
+   sample[1] = swap
+  return sample
+ var order := []
+ for slot in 3:
+  if _remaining_acts.is_empty(): _remaining_acts = shuffled(range(count))
+  # A new shuffle can start halfway through a Zone. Keep skipped Acts for later.
+  var index := _remaining_acts.size() - 1
+  while _remaining_acts[index] in order or (slot == 0 and _remaining_acts[index] == previous_act):
+   index -= 1
+  order.append(_remaining_acts.pop_at(index))
+ return order
+
 func next_zone(documents: Array) -> Array[Dictionary]:
  if themes.is_empty():
-  themes = shuffled(Registry.DEFAULT_IDS)
+  themes = shuffled(Registry.IDS if act_rotation else Registry.DEFAULT_IDS)
   if themes.back() == previous_theme:
    var swap: Variant = themes[0]
    themes[0] = themes[-1]
@@ -38,14 +73,8 @@ func next_zone(documents: Array) -> Array[Dictionary]:
  var theme: String = themes.pop_back()
  var atmosphere := preload("res://scripts/atmosphere/variants.gd").new().choose(theme, run_seed, sequence / 3)
  previous_theme = theme
- var order := shuffled(range(documents.size()))
- order.resize(3)
- if order[0] == previous_act:
-  var swap: Variant = order[0]
-  order[0] = order[1]
-  order[1] = swap
  var result: Array[Dictionary] = []
- for id: int in order:
+ for id: int in _zone_order(documents.size()):
   var document: Resource = documents[id]
   var offset := Vector2.ZERO
   if last_document != null:

@@ -1,6 +1,14 @@
 # Endless authored-Act experiment
 
-## Current pool — 2026-11-21
+## Ten-Act rotation — 2026-12-19
+
+Open **Play Endless Rotation.cmd** to test Kitefall Bend and the [nine new Acts](GAME_DESIGN.md#authored-act-rotation--2026-12-18) together. Run **Bake Endless.cmd -ActRotation** on a fresh checkout or after editing the sources. The baker prepares all ten Acts in every registered theme, currently 170 variants. The command-line equivalent for play is **Play Endless.cmd -ActRotation**. Both shortcuts accept `-Seed` and `-Tour`.
+
+Seed 18 opens on Windmill Weave in Stardust Speedway. Hold **Enter** or controller **X** and release to launch. Steer with the arrow keys and flip with **Q** and **E**. **R** returns to the current launch tube. To inspect the course quickly, press **T**, use **N** to jump through ready Acts, then press **T** again to play at that checkpoint.
+
+Each shuffle visits all ten Acts before reusing one. A shuffle can span Zone boundaries. Each Zone still has three different Acts and a single theme. All 17 themes appear once per theme cycle. The test reads the editable sources and uses physical exits, unlimited retries and no score gates. Authored switches and gates still work. Prototype selections and score targets stay unchanged.
+
+## Default pool — 2026-11-21
 
 The seven streaming Acts bake into 35 variants across Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park. The measurements below keep the pool and hardware used for each historical run.
 

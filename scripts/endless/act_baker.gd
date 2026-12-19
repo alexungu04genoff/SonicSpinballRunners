@@ -34,6 +34,7 @@ func _ready() -> void:
  for argument: String in OS.get_cmdline_user_args():
   if argument.begins_with("--act="): paths.append(argument.trim_prefix("--act="))
  if "--pool" in OS.get_cmdline_user_args(): paths = Plan.PATHS.duplicate()
+ if "--act-rotation" in OS.get_cmdline_user_args(): paths = Plan.ROTATION_PATHS.duplicate()
  if "--prototype" in OS.get_cmdline_user_args():
   paths = PrototypePlan.source_paths()
   if paths.size() < PrototypePlan.ACTS_PER_ZONE:
@@ -72,6 +73,7 @@ func bake(paths: Array) -> void:
  library.progress.connect(func(message: String): status.text = message)
  library.prepare(self, paths, false)
  var themes: Array = Registry.DEFAULT_IDS.duplicate()
+ if "--act-rotation" in OS.get_cmdline_user_args(): themes = Registry.IDS.duplicate()
  if "--prototype" in OS.get_cmdline_user_args(): themes = PrototypePlan.Configuration.Profile.default_themes()
  for argument: String in OS.get_cmdline_user_args():
   if argument.begins_with("--theme="): themes = [argument.trim_prefix("--theme=")]

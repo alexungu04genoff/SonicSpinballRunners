@@ -2,6 +2,8 @@
 
 ## Nine more Acts after Kitefall Bend — 2026-12-18
 
+For a quick look at all ten with every theme, use [Play Endless Rotation.cmd](ENDLESS_MODE.md#ten-act-rotation--2026-12-19). Seed 18 starts in Stardust Speedway. Hold Enter to charge in Endless. Prototype still uses X.
+
 The [19-Act Prototype pool](GAME_DESIGN.md#authored-act-rotation--2026-12-18) now has enough distinct tables for the first six full Zones. Alex wanted small steering taps and long holds to work on the same layout. Keep the medium flippers and leave the drain open. On Parallax Pier the low portal feeds the spinner from below so it cannot shoot straight back into itself. On Latchkey Rise the gate stays open and players can light the two switches again for points after five seconds.
 
 At 1,000 points Bro cleared all nine with Sonic using left taps, right taps, held left and held right. Start at full charge, then try 78% for held left on Picket Pass and 80% for held right on Windmill Weave. Tails cleared both tap directions too, with 82% for right taps on Bell Tower Drop. Still worth playing by hand for flipper timing and visibility through the loops.

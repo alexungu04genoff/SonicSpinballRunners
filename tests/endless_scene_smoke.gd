@@ -27,6 +27,11 @@ func run() -> void:
  var identities := [game.ball.get_instance_id(), game.tuning.get_instance_id(), game.controls.get_instance_id(), game.presentation.camera.get_instance_id()]
  check(game.library.visuals.size() == 2, "Only the opening two variants are cached at startup")
  check(game.resident.size() == 2, "Two Acts resident at startup")
+ check(game.act_rotation == ("--act-rotation" in OS.get_cmdline_user_args()), "Endless uses the requested pool")
+ if game.act_rotation:
+  check(game.library.paths == Game.Plan.ROTATION_PATHS, "The rotation streams only the selected authored Acts")
+  check(game.exit_unlocked and game.act_score_target == 0, "Prototype score targets leave Endless exits open")
+  check(is_instance_valid(game.ball.launch_tube) and game.ball.launch_tube.contained, "Rotation starts in the launch tube")
  if DisplayServer.get_name() != "headless" and RenderingServer.get_current_rendering_method() == "forward_plus":
   check(is_instance_valid(game.runner_cutaway), "The play camera owns a runner cutaway")
  if "--no-bakes" not in OS.get_cmdline_user_args():
@@ -70,6 +75,7 @@ func run() -> void:
  if "--foliage" in OS.get_cmdline_user_args(): _check_foliage()
  await capture("start")
  # An unavailable entrance must park physics until the prepared neighbor returns.
+ if game.act_rotation: game._detach_launch_tube()
  var neighbor: RefCounted = game.resident[1]
  game.resident.remove_at(1)
  game.ball.position.y = game.active.bounds().position.y + 50.0
@@ -100,6 +106,7 @@ func run() -> void:
  var parked: Vector2 = game.ball.position
  var max_resident: int = game.resident.size()
  var seen_acts := {game.active.plan.id: true}
+ var seen_themes := {game.active.plan.theme: true}
  var transitions := 27
  for argument: String in OS.get_cmdline_user_args():
   if argument.begins_with("--transitions="): transitions = int(argument.trim_prefix("--transitions="))
@@ -136,10 +143,18 @@ func run() -> void:
    check(not game.runner_cutaway.visible, "Camera tours hide the runner cutaway")
   if not seen_acts.has(game.active.plan.id): await capture("act-%02d" % game.active.plan.id)
   seen_acts[game.active.plan.id] = true
+  seen_themes[game.active.plan.theme] = true
+  if game.act_rotation:
+   check(game.exit_unlocked and game.act_score_target == 0, "Every rotation checkpoint permits physical travel")
   check(game.ball.mechanics == game.hub, "Loading another Act never steals mechanics ownership")
   check(game.presentation.ring_visuals.size() == game.ring_field.rings.size(), "Ring visuals remain aligned with collection state")
   if i % 3 == 2: await capture("zone-%02d" % (i / 3 + 2))
- if transitions >= 27:
+ if game.act_rotation:
+  if transitions >= Game.Plan.ROTATION_PATHS.size() - 1:
+   check(seen_acts.size() == Game.Plan.ROTATION_PATHS.size(), "The tour visits the entire authored rotation")
+  if transitions >= 3 * (Game.Plan.Registry.IDS.size() - 1):
+   check(seen_themes.has_all(Game.Plan.Registry.IDS), "All registered themes stream in one cycle")
+ elif transitions >= 27:
   check(seen_acts.size() == Game.Plan.PATHS.size(), "The seeded rendered tour visits every published Act")
  check(max_resident <= 8, "Resident Acts remain bounded over nine Zone transitions")
  check(identities == [game.ball.get_instance_id(), game.tuning.get_instance_id(), game.controls.get_instance_id(), game.presentation.camera.get_instance_id()], "Shared engine identities survive streaming")
@@ -168,7 +183,23 @@ func run() -> void:
  check(game._at_playfield_drain(), "Drain follows the active checkpoint, not the first Act")
  game.reset_ball(false)
  for i in 3: await physics_frame
- game.launch_ball()
+ if game.act_rotation:
+  var tube: Node = game.ball.launch_tube
+  check(is_instance_valid(tube) and tube.contained, "Checkpoint retry docks at the new Act")
+  if not is_instance_valid(tube):
+   quit(1)
+   return
+  game.controls.virtual_enabled = true
+  game.controls.virtual_launch = true
+  for i in 180: await physics_frame
+  check(tube.charge >= 0.99, "Held launch charges the plunger")
+  game.controls.virtual_launch = false
+  for i in 240:
+   if not game.ball.serve_pending: break
+   await physics_frame
+  check(not tube.contained, "Releasing the plunger launches into the streamed Act")
+ else:
+  game.launch_ball()
  for i in 10: await physics_frame
  check(not game.ball.serve_pending, "Normal pinball launch still works")
  check(game.ball.position.is_finite(), "Streamed physics stays finite")

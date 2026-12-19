@@ -4,6 +4,8 @@
 
 Kitefall Bend and nine more editable Acts bring the [Prototype pool](../data/acts/Authored/) to 19. Each of the nine pairs two featured mechanics with a launch tube, two starting bumpers, varied upper bumpers, medium flippers and an open drain. Three landmarks anchor each layout. Short ring lines guide the main shots, with occasional halos around a bumper. The existing seeded course planner determines the order.
 
+The optional [Endless rotation](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) runs these ten Acts across every registered theme. It uses continuous travel and unlimited checkpoint retries. The default Endless test keeps its seven snapshots and five themes.
+
 | Act | Main shot | Rings | Enemies | Tested 11,000-point route |
 | --- | --- | ---: | ---: | --- |
 | Corkscrew Quay | Enter the loop or recover on the west dash panel | 21 | 2 | Tap right, 73% launch |

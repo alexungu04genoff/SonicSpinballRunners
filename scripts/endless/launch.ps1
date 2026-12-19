@@ -4,6 +4,10 @@ param(
     [int]$Seed = 18,
     [switch]$Tour,
     [switch]$Bake,
+    [switch]$ActRotation,
+    [int]$Screen = -1,
+    [string]$Position = '',
+    [string]$LogPath = '',
     [switch]$FrameTiming,
     [string]$Renderer = 'auto',
     [string]$RenderingDriver = 'auto',
@@ -22,10 +26,20 @@ if (-not $GodotPath) {
 if (-not $GodotPath -or -not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) {
     throw 'Godot 4 was not found. Pass -GodotPath with its executable path.'
 }
-$arguments = @('--path', ('"{0}"' -f $projectRoot)) + $graphics.Engine + @('res://scenes/endless_runner.tscn', '--', "--seed=$Seed") + $graphics.Game
-if ($Bake) {
-    $arguments = @('--path', ('"{0}"' -f $projectRoot), 'res://scenes/act_baker.tscn', '--', '--pool')
+$arguments = @('--path', ('"{0}"' -f $projectRoot))
+if ($Screen -ge 0) { $arguments += @('--screen', [string]$Screen) }
+if ($Position) {
+    if ($Position -notmatch '^\d+,\d+$') { throw 'Use nonnegative Godot virtual-desktop coordinates for Position.' }
+    $arguments += @('--position', $Position)
 }
+if ($LogPath) { $arguments += @('--log-file', ('"{0}"' -f $LogPath)) }
+if ($Bake) {
+    $arguments += @('res://scenes/act_baker.tscn', '--')
+    if (-not $ActRotation) { $arguments += '--pool' }
+} else {
+    $arguments += $graphics.Engine + @('res://scenes/endless_runner.tscn', '--', "--seed=$Seed") + $graphics.Game
+}
+if ($ActRotation) { $arguments += '--act-rotation' }
 if ($Tour) { $arguments += '--tour' }
 if ($FrameTiming) { $arguments += '--frame-timing' }
 # This launcher explicitly opens the interactive game requested by the player.

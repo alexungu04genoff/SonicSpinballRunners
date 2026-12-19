@@ -25,6 +25,7 @@ var retro_filter: RetroFilter
 var retro_controls: CanvasLayer
 var _composite_view: SubViewport
 var run_seed := 18
+var act_rotation := "--act-rotation" in OS.get_cmdline_user_args()
 var _opening_document: Resource
 var planner: RefCounted
 var library: Node
@@ -77,7 +78,11 @@ var _ring_visual_owner_ids := PackedInt64Array()
 var _sampled_diagnostic_logging := "--grounding-lab" in OS.get_cmdline_user_args() and not "--grounding-verbose" in OS.get_cmdline_user_args()
 
 func _source_paths() -> Array:
- return Plan.PATHS
+ return Plan.ROTATION_PATHS if act_rotation else Plan.PATHS
+
+func _score_target_for(document: Resource, owner_id: String) -> int:
+ # Authored Prototype targets must not put score barriers across Endless seams.
+ return 0 if act_rotation else super._score_target_for(document, owner_id)
 
 func _next_planned_zone(documents: Array) -> Array[Dictionary]:
  return planner.next_zone(documents)
@@ -120,7 +125,9 @@ func _ready() -> void:
   _build_hud()
   _startup_error(pool_error)
   return
- planner = Plan.new(run_seed)
+ planner = Plan.new(run_seed, act_rotation)
+ if act_rotation:
+  print("ENDLESS_ROTATION | Acts=%d | themes=%d | seed=%d" % [documents.size(), Plan.Registry.IDS.size(), run_seed])
  pending.assign(_next_planned_zone(documents))
  opening_act_count = mini(opening_act_count, pending.size())
  next_zone_to_plan = 1
@@ -824,7 +831,8 @@ func _build_hud() -> void:
   add_child(retro_controls)
   retro_controls.install(retro_filter, buttons, buttons)
  var hint := Label.new()
- hint.text = "Enter: roll in · Q/E: flippers · Arrows: steer · Space: special · C: camera · F3: stats · F4: filters · F11: fullscreen"
+ var launch_hint := "Hold Enter to charge" if act_rotation else "Enter: roll in"
+ hint.text = launch_hint + " · Q/E: flippers · Arrows: steer · Space: special · C: camera · F3: stats · F4: filters · F11: fullscreen"
  panel.add_child(hint)
  diagnostics = Label.new()
  diagnostics.visible = "--frame-timing" in OS.get_cmdline_user_args()

@@ -15,9 +15,15 @@ func check(value: bool, label: String) -> void:
   push_error("FAIL | " + label)
 
 func run() -> void:
+ await check_pool(Plan.PATHS, false)
+ await check_pool(Plan.ROTATION_PATHS, true)
+ print("ENDLESS_REGRESSION | checks=%d failures=%d" % [checks, failures])
+ quit(1 if failures else 0)
+
+func check_pool(paths: Array, rotate: bool) -> void:
  var documents: Array = []
  var fingerprints: Array[String] = []
- for path: String in Plan.PATHS:
+ for path: String in paths:
   var loaded := Document.load_document(path)
   check(loaded.error.is_empty(), "Saved Act loads: " + path)
   if loaded.document == null:
@@ -26,10 +32,12 @@ func run() -> void:
   documents.append(loaded.document)
   fingerprints.append(loaded.document.fingerprint())
  check(Plan.pool_error(documents).is_empty(), "The whole pool has compatible connectors and checkpoints")
- var a := Plan.new(79)
- var b := Plan.new(79)
+ var a := Plan.new(79, rotate)
+ var b := Plan.new(79, rotate)
+ var theme_pool: Array = Plan.Registry.IDS if rotate else Plan.Registry.DEFAULT_IDS
  var themes: Array[String] = []
  var seen_acts := {}
+ var act_bag := {}
  var last: Dictionary = {}
  for zone_index in 64:
   var zone_a := a.next_zone(documents)
@@ -41,6 +49,11 @@ func run() -> void:
    ids.append(entry.id)
    zone_ids[entry.id] = true
    seen_acts[entry.id] = true
+   if rotate:
+    check(not act_bag.has(entry.id), "Every rotation visits all ten Acts before repeating")
+    act_bag[entry.id] = true
+    if act_bag.size() == documents.size(): act_bag.clear()
+   check(entry.theme == zone_a[0].theme and entry.theme in theme_pool, "Every Act uses the Zone's selected theme")
    check(entry.zone == zone_index, "Zone numbering")
    if not last.is_empty():
     var previous: Resource = documents[last.id]
@@ -54,10 +67,8 @@ func run() -> void:
   check(ids.size() == 3 and zone_ids.size() == 3, "Every Zone chooses three different authored Acts")
   if not themes.is_empty(): check(themes.back() != zone_a[0].theme, "No adjacent theme repeat")
   themes.append(zone_a[0].theme)
-  if themes.size() == Plan.Registry.IDS.size():
-   var unique := {}
-   for theme: String in themes: unique[theme] = true
-   check(unique.size() == Plan.Registry.IDS.size(), "Theme bag visits every base-game theme")
+  if themes.size() == theme_pool.size():
+   check(theme_pool.all(func(theme): return theme in themes), "Theme bag visits every selected theme")
    themes.clear()
  check(seen_acts.size() == documents.size(), "The seeded run visits every registered Act")
  var tuning := PhysicsTuning.new()
@@ -117,5 +128,3 @@ func run() -> void:
  ball.free()
  controls.free()
  tuning.free()
- print("ENDLESS_REGRESSION | checks=%d failures=%d" % [checks, failures])
- quit(1 if failures else 0)
