@@ -4,7 +4,9 @@
 
 The player menu now offers Endless alongside the one-to-seven-Zone courses. It keeps the Prototype rules. Start at 1,000 points and add 500 per Act. Shoot the unlocked Goal Ring to draft or upgrade a Buddy. Each new Zone adds three Acts to the same run. Challenge starts each Act with three Balls before Buddy modifiers and records an Endless best on Ball exhaustion. Practice has unlimited retries. There is no final Zone or score cap in this mode. Targets far beyond Act 21 still need playtesting.
 
-The Windows preview starts in Endless Challenge with the ten new tables and all 17 themes selected. Each shuffle uses every selected Act before repeating, with three different Acts per Zone. Themes also rotate without repeats until each has appeared. Player settings are separate from regular Prototype selections. The [graphics tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) remains available separately.
+The Windows preview starts in Endless Challenge with the ten new tables and all 16 player themes selected. Each shuffle uses every selected Act before repeating, with three different Acts per Zone. Themes also rotate without repeats until each has appeared. Player settings are separate from regular Prototype selections. The [graphics tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) retains the full scenery catalogue, including Space Colony ARK.
+
+The [Settings screen](runners-ui/README.md) groups themes by era and lets players choose authored variants separately for each theme. Random uses the saved weights of enabled authored variants. A single selection fixes the variant. Multiple selections each get an equal chance once per Zone. Replaying a seed with the same settings repeats these choices.
 
 The bottom-right HUD identifies the active Act, theme and atmosphere variant. The Windows preview and scored Endless prepare all three Acts of each Zone together. Crossing the unlocked third Goal pauses the Ball and shows the incoming Zone and Act while the graphics load. The Buddy draft opens when the Zone is ready. This keeps first-use graphics work between Zones. The graphics tour retains continuous streaming.
 

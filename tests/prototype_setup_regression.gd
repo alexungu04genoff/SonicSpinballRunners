@@ -54,6 +54,17 @@ func run() -> void:
  confirm_choice(setup.zones.get_child(6))
  check(setup.zones.value == 7 and session.run_configuration.zone_count == 7 and setup.run_length.text == "21 Acts", "The seventh numbered choice sets a 21-Act run")
  check(setup.theme_checks.keys() == Session.Run.RunPlan.Configuration.Profile.theme_ids() and setup.act_checks.keys() == session.available_act_paths, "Menu discovers the production catalogue")
+ var panel: Control = setup.advanced
+ check(panel.theme_buttons.keys().size() == setup.theme_checks.size() and panel.theme_buttons.has_all(setup.theme_checks.keys()), "The eras cover every available theme")
+ confirm_choice(setup.customize)
+ await process_frame
+ check(panel.is_visible_in_tree() and panel.size == session.overlay_root.size and not session.panel_scroll.visible, "Settings replace the main menu across the full window")
+ confirm_choice(panel.theme_buttons.green_hill)
+ confirm_choice(panel.variant_buttons.default)
+ confirm_choice(panel.variant_buttons.GH1)
+ check(session.run_configuration.selected_variants("green_hill") == ["GH1", "default"], "Controller confirm enables two variants for a theme")
+ confirm_choice(panel.done)
+ check(not panel.visible and session.panel_scroll.visible and setup.customize.has_focus(), "Done returns focus to Settings")
  setup.bake_errors.erase("green_hill:" + str(session.available_act_paths[0]))
  setup._changed()
  check(setup.checking and setup.reason.is_visible_in_tree() and "1 / " in setup.reason.text and session.start_button.disabled, "Rechecking a cold Act shows progress before Play can be used")
@@ -94,15 +105,17 @@ func run() -> void:
  root.add_child(session)
  await settle(session)
  check(session.run_configuration.snapshot() == expected, "Actual session reload restores setup")
+ check(session.setup_menu.advanced.variant_buttons.default.button_pressed and session.setup_menu.advanced.variant_buttons.GH1.button_pressed, "Reload highlights each saved variant")
  check(session.practice_mode and session.overlay_root.find_child("Practice", true, false).button_pressed and session.setup_menu.zones.value == 7, "Reload marks the saved mode and length")
  check(session.selected_character == saved_runner and session.overlay_root.find_child("RunnerRoster", true, false).get_node(saved_runner).button_pressed, "Reload restores the selected runner and its marked tile")
  var reset: Button
- for button: Node in session.setup_menu.find_children("*", "Button", true, false):
+ for button: Node in session.setup_menu.advanced.find_children("*", "Button", true, false):
   if button.text == "Reset run setup": reset = button
  reset.pressed.emit()
  await settle(session)
  check(session.run_configuration.zone_count == 2 and session.run_configuration.selected_theme_ids == default_themes and session.run_configuration.selected_act_paths == session.available_act_paths, "Reset restores defaults")
  check(session.setup_menu.zones.value == 2 and session.setup_menu.run_length.text == "6 Acts", "Reset restores the highlighted Zone count and Act total")
+ check(session.run_configuration.atmosphere_overrides.is_empty() and session.setup_menu.advanced.random_button.button_pressed, "Reset restores weighted random variants")
  check(not session.setup_menu.reason.visible, "Successful validation clears the status")
  session.setup_menu.zones.value = 3
  check(not session.setup_menu.checking and not session.start_button.disabled and "9 Acts" in session.setup_menu.run_length.text, "Changing length reuses the validated pool immediately")

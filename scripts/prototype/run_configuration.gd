@@ -2,7 +2,10 @@ extends RefCounted
 ## Stable, run-local input. Preferences store exclusions so new Acts opt in.
 const Registry = preload("res://scripts/themes/theme_registry.gd")
 const Profile = preload("res://scripts/prototype/build_profile.gd")
+const Variants = preload("res://scripts/atmosphere/variants.gd")
 const ACTS_PER_ZONE := 3
+# An absent key uses rotation weights. Preserve existing single-ID saves and
+# fingerprints, and store a sorted list only when the player chooses a pool.
 var atmosphere_overrides := {}
 var zone_count := 2
 var endless := false
@@ -30,6 +33,16 @@ func apply_cli_override() -> void:
     selected_theme_ids = [pair[0]]
     zone_count = 1
 
+func selected_variants(theme: String) -> Array:
+ var choice: Variant = atmosphere_overrides.get(theme, [])
+ return choice.duplicate() if choice is Array else [choice]
+
+func set_variants(theme: String, ids: Array) -> void:
+ var pool := _unique(ids)
+ if pool.is_empty(): atmosphere_overrides.erase(theme)
+ elif pool.size() == 1: atmosphere_overrides[theme] = pool[0]
+ else: atmosphere_overrides[theme] = pool
+
 func validation_error() -> String:
  if not atmosphere_preview_error.is_empty(): return atmosphere_preview_error
  if not atmosphere_preview.is_empty():
@@ -39,11 +52,12 @@ func validation_error() -> String:
  if zone_count < 1 or zone_count > 7: return "Choose 1–7 Zones."
  if selected_theme_ids.is_empty(): return "Select at least one theme."
  for id: String in selected_theme_ids:
-  if id not in Profile.theme_ids(): return "Theme unavailable in this build: " + id
+  if id not in Profile.theme_ids(single_act_test): return "Theme unavailable in this build: " + id
  for theme: String in atmosphere_overrides:
-  if theme not in Profile.theme_ids(): return "Override theme unavailable in this build."
-  var variants := preload("res://scripts/atmosphere/variants.gd").new().choices(theme)
-  if not variants.any(func(record: Dictionary): return record.id == atmosphere_overrides[theme]): return "Unknown atmosphere override."
+  if theme not in Profile.theme_ids(single_act_test): return "Override theme unavailable in this build."
+  var variants := Variants.new().choices(theme, not single_act_test).map(func(record: Dictionary): return record.id)
+  var pool := selected_variants(theme)
+  if pool.is_empty() or not pool.all(func(id): return id in variants): return "Unknown atmosphere override."
  if single_act_test:
   if endless: return "Choose a finite course for an Act test."
   if selected_act_paths.size() != 1 or selected_theme_ids.size() != 1 or zone_count != 1: return "An Act test needs one Act and one theme."
@@ -86,9 +100,10 @@ func read_preferences(settings: ConfigFile, available: Array) -> void:
  if saved_variants is Dictionary:
   for theme: Variant in saved_variants:
    if theme not in Profile.theme_ids(): continue
-   var records := preload("res://scripts/atmosphere/variants.gd").new().choices(theme)
-   if records.any(func(record: Dictionary): return record.id == saved_variants[theme]):
-    atmosphere_overrides[theme] = saved_variants[theme]
+   var saved_choice: Variant = saved_variants[theme]
+   var ids: Array = saved_choice if saved_choice is Array else [saved_choice]
+   var available_ids := Variants.new().choices(theme, true).map(func(record: Dictionary): return record.id)
+   set_variants(theme, ids.filter(func(id): return id in available_ids))
  var excluded: Array = settings.get_value("run_setup", "excluded_acts", [])
  selected_act_paths = []
  for path: String in available:

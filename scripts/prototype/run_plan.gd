@@ -58,7 +58,7 @@ static func build(documents: Array, seed_value: int, configuration: RefCounted =
     theme_bag[0] = theme_bag[1]
     theme_bag[1] = swap
   var theme: String = theme_bag.pop_front()
-  var atmosphere := preload("res://scripts/atmosphere/variants.gd").new().choose(theme, seed_value, zone, configuration.atmosphere_overrides.get(theme, ""))
+  var atmosphere := preload("res://scripts/atmosphere/variants.gd").new().choose(theme, seed_value, zone, configuration.atmosphere_overrides.get(theme, ""), true)
   previous_theme = theme
   var used_in_zone: Array = []
   for act in ACTS_PER_ZONE:

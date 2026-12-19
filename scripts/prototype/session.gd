@@ -335,7 +335,7 @@ func _show_menu() -> void:
   if not run_configuration.atmosphere_preview.is_empty():
    _label(stack, "Lab atmosphere: " + Art.atmosphere_label(run_configuration.atmosphere_preview.get("name", "Preview")), 16)
   var themes := OptionButton.new()
-  for id: String in Run.RunPlan.Configuration.Profile.theme_ids():
+  for id: String in Run.RunPlan.Configuration.Profile.theme_ids(true):
    themes.add_item(Run.RunPlan.Configuration.Registry.NAMES[Run.RunPlan.Configuration.Registry.IDS.find(id)])
    themes.set_item_metadata(themes.item_count - 1, id)
    if id == run_configuration.selected_theme_ids[0]: themes.select(themes.item_count - 1)
@@ -354,23 +354,29 @@ func _show_menu() -> void:
   stack.add_child(setup_menu)
   setup_menu.changed.connect(_save_settings)
   setup_menu.configure(run_configuration, available_act_paths, start_button)
-  setup_menu.advanced.add_child(sound)
+  setup_menu.advanced.reparent(overlay_root, false)
+  setup_menu.advanced.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  setup_menu.advanced.options.add_child(sound)
   footer = setup_menu.footer
   start_button.reparent(setup_menu, false)
   setup_menu.move_child(start_button, footer.get_index())
-  setup_menu.advanced.visibility_changed.connect(_reveal_below.bind(setup_menu.advanced, footer))
+  setup_menu.advanced.visibility_changed.connect(_settings_visibility_changed.bind(setup_menu))
  else:
   stack.add_child(sound)
   footer = HBoxContainer.new()
- var graphics_parent: Node = stack if testing else setup_menu.advanced
+ var graphics_parent: Node = stack if testing else setup_menu.advanced.options
  graphics_parent.add_child(preload("res://scripts/rendering/graphics_profile_picker.gd").new())
  if testing: stack.add_child(footer)
  footer.add_theme_constant_override("separation", 8)
  _add_controls(footer, stack if testing else setup_menu)
- if not testing: setup_menu.move_child(setup_menu.advanced, -1)
  var quit_button := _action(footer, "Quit", _quit)
  quit_button.theme_type_variation = &"SetupSecondary"
  quit_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func _settings_visibility_changed(menu: Control) -> void:
+ if menu != setup_menu or not menu.is_inside_tree() or not overlay_root.is_visible_in_tree(): return
+ panel_scroll.visible = not menu.advanced.visible
+ if panel_scroll.visible: menu.customize.grab_focus()
 
 func _reveal_below(section: Control, opener: Control) -> void:
  if not section.is_visible_in_tree(): return

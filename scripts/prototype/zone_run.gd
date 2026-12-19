@@ -130,7 +130,7 @@ func _next_planned_zone(documents: Array) -> Array[Dictionary]:
  if config.endless:
   # Stream one more Zone on demand. The same run owns score, Balls and Buddies.
   planner.act_rotation = true
-  var zone: Array[Dictionary] = planner.next_zone(documents, config.selected_theme_ids, config.atmosphere_overrides)
+  var zone: Array[Dictionary] = planner.next_zone(documents, config.selected_theme_ids, config.atmosphere_overrides, true)
   run_plan.append_array(zone)
   return zone
  if _planned: return []

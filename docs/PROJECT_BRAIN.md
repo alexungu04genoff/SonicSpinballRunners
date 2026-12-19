@@ -6,6 +6,8 @@ Alex likes the simple navy, cyan and gold setup. Keep the project logo and runne
 
 The Special bar repeats the runner’s Type icon and action name. The charge percentage changes to READY in gold. The Act name matches the translucent Ring counter. Hide “· Authored” in the player interface while keeping the saved atmosphere IDs. [Current captures](runners-ui/README.md)
 
+Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The player rotation now has 16 themes. Space Colony ARK stays in the tools. Show only authored variants in player runs. Crisis City and the eight previously unmarked themes use all their saved versions. Keep old single-variant preferences readable. More than one selection means an equal chance per selected variant each Zone. Clearing the selection restores the enabled authored entries and their weights.
+
 ## Endless with Buddies — 2026-12-19
 
 Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** opens the player menu with 30 Acts and all active player themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. The graphics tour also uses X to launch. Z and C flip, the arrow keys steer, Space triggers the special, and Enter pauses.

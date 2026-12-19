@@ -63,7 +63,7 @@ func _zone_order(count: int) -> Array:
   order.append(_remaining_acts.pop_at(index))
  return order
 
-func next_zone(documents: Array, selected_themes: Array = [], overrides: Dictionary = {}) -> Array[Dictionary]:
+func next_zone(documents: Array, selected_themes: Array = [], overrides: Dictionary = {}, authored_only := false) -> Array[Dictionary]:
  if themes.is_empty():
   var pool := Registry.IDS if act_rotation else Registry.DEFAULT_IDS
   themes = shuffled(pool if selected_themes.is_empty() else selected_themes)
@@ -72,7 +72,7 @@ func next_zone(documents: Array, selected_themes: Array = [], overrides: Diction
    themes[0] = themes[-1]
    themes[-1] = swap
  var theme: String = themes.pop_back()
- var atmosphere := preload("res://scripts/atmosphere/variants.gd").new().choose(theme, run_seed, sequence / 3, overrides.get(theme, ""))
+ var atmosphere := preload("res://scripts/atmosphere/variants.gd").new().choose(theme, run_seed, sequence / 3, overrides.get(theme, ""), authored_only)
  previous_theme = theme
  var result: Array[Dictionary] = []
  for id: int in _zone_order(documents.size()):
