@@ -58,7 +58,7 @@ func run() -> void:
  root.push_input(accept, true)
  var help_visible := false
  for label: Label in session.overlay_root.find_children("*", "Label", true, false):
-  if "Flippers" in label.text: help_visible = label.is_visible_in_tree()
+  if label.text == "Left flipper": help_visible = label.is_visible_in_tree()
  check(paused and help_visible, "Enter opens the focused Controls button while play stays paused")
  var top_down := picker.get_item_index(TablePresentation.CameraPreset.TOP_DOWN)
  picker.select(top_down)

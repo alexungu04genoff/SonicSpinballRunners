@@ -1,0 +1,91 @@
+extends "res://tests/prototype_act_playtest_regression.gd"
+## Covers the player-facing menu, saved bindings, and their live gameplay actions.
+const Options = preload("res://scripts/rendering_options.gd")
+const ACT := "res://data/acts/Experiments/Side to Side.tres"
+
+func tap(code: Key) -> void:
+ for pressed in [true, false]:
+  var event := InputEventKey.new()
+  event.physical_keycode = code
+  event.keycode = code
+  event.pressed = pressed
+  root.push_input(event, true)
+
+func run() -> void:
+ var temp := "user://pc-settings-%d" % Time.get_ticks_usec()
+ Options.settings_path = temp + "-graphics.cfg"
+ session = Session.new()
+ session.settings_path = temp + ".cfg"
+ root.add_child(session)
+ var panel: Control = session.setup_menu.advanced
+ var opener: Button
+ for button: Button in session.setup_menu.footer.get_children():
+  if button.text == "Controls": opener = button
+ opener.pressed.emit()
+ var editor: Control = panel.controls.get_child(0)
+ check(editor.is_visible_in_tree() and panel.controls_tab.button_pressed, "Controls opens the keyboard settings tab")
+ editor.scheme.item_selected.emit(1)
+ check(editor.bindings.keys.steer_left == KEY_A, "Split keyboard installs its preset")
+ editor.buttons.launch.pressed.emit()
+ tap(KEY_A)
+ check("Steer left" in editor.notice.text and editor.bindings.keys.launch == KEY_K, "Conflict names the action and preserves both keys")
+ tap(KEY_F11)
+ check("Fullscreen" in editor.notice.text, "Fixed shortcut names its owner")
+ tap(KEY_ESCAPE)
+ check(editor.listening.is_empty() and panel.visible, "Escape cancels capture and keeps the tab open")
+ editor.buttons.launch.pressed.emit()
+ tap(KEY_H)
+ check(editor.scheme.get_item_text(editor.scheme.selected) == "Custom", "Successful remap selects Custom")
+ var loaded := Session.Bindings.new()
+ loaded.load_from(session.settings_path)
+ check(loaded.keys.launch == KEY_H and loaded.keys.steer_left == KEY_A, "Fresh load restores the custom scheme")
+ for button: Button in panel.tabs.get_children():
+  if button.text == "Options": button.pressed.emit()
+ var graphics: Control = panel.options.get_child(-1)
+ var view := SubViewport.new()
+ root.add_child(view)
+ Options.register_view(view)
+ graphics.profile.picker.item_selected.emit(0)
+ graphics.pickers.scale_percent.item_selected.emit(0)
+ graphics.pickers.msaa.item_selected.emit(0)
+ check(is_equal_approx(view.scaling_3d_scale, 0.75) and view.msaa_3d == Viewport.MSAA_DISABLED, "Graphics controls update the live 3D viewport")
+ var config := ConfigFile.new()
+ check(config.load(Options.settings_path) == OK and config.get_value("rendering", "scale_percent") == 75 and graphics.profile.picker.selected == graphics.profile.picker.item_count - 1, "Individual setting persists and marks profile Custom")
+ graphics.profile.picker.item_selected.emit(0)
+ check(graphics.pickers.scale_percent.selected == 2, "Selecting a graphics preset refreshes the individual settings")
+ view.free()
+ session.configure_act_test(ACT)
+ session._show_menu()
+ await session.start_run()
+ if await wait_started():
+  var event := InputEventKey.new()
+  event.physical_keycode = KEY_H
+  check(event.is_action("launch") and session.game.launch_key_name == Session.Bindings.key_name(KEY_H), "Gameplay action and launch hint use the saved key")
+  event.physical_keycode = KEY_K
+  check(not event.is_action("launch"), "Old preset key no longer launches")
+  check(InputMap.action_get_events("launch").any(func(e): return e is InputEventJoypadButton and e.button_index == JOY_BUTTON_X), "Rebinding preserves gamepad launch")
+  session.game.toggle_pause()
+  await process_frame
+  await process_frame
+  var pause_editor: Control
+  for node in session.overlay_root.find_children("*", "", true, false):
+   if node is Session.KeyboardControls: pause_editor = node
+   if node is Button and node.text == "Controls": node.pressed.emit()
+  pause_editor.buttons.pause.pressed.emit()
+  tap(KEY_P)
+  pause_editor.buttons.camera.pressed.emit()
+  tap(KEY_M)
+  check(paused and session.pc_bindings.keys.pause == KEY_P, "Capturing keys in Pause keeps the run paused")
+  tap(KEY_P)
+  await process_frame
+  var camera: int = session.game.presentation.camera_preset
+  tap(KEY_M)
+  check(not paused and camera != session.game.presentation.camera_preset, "Custom pause and camera bindings work during the same run")
+ else:
+  check(false, "Configured Act starts")
+ await session._close_run()
+ session.free()
+ DirAccess.remove_absolute(temp + ".cfg")
+ DirAccess.remove_absolute(Options.settings_path)
+ print("PC SETTINGS | %d checks | %d failures" % [checks, failures])
+ quit(1 if failures else 0)

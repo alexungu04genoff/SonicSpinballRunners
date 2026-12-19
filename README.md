@@ -17,6 +17,8 @@ Sonic momentum, pinball physics and a configurable roguelite run, built with God
 
 ### Play and author
 
+On a smaller PC, open **Play Prototype.cmd → Settings → Options → Graphics profile → Low power · 75%**. To try it for one session from PowerShell, run `& ".\Play Prototype.cmd" -GraphicsProfile low`. For an older graphics driver, add `-Renderer compatibility`. The same switches work with **Play Act.cmd** and **Play Endless.cmd**. Under **Settings → Options**, you can also adjust 3D render scale, anti-aliasing, shadow resolution and shadow cascades individually. [Graphics profiles and benchmark](docs/DEVICE_SHADOW_QUALITY.md#graphics-profiles)
+
 **Play Prototype.cmd** opens the main game. **Play Act.cmd** without arguments and Godot F5 open the same Prototype menu. The source launcher prepares missing default bakes as needed. If run setup reports stale data, run **Bake Prototype.cmd** and select **Recheck Act data**.
 
 **Act Geometry Editor.cmd** edits terrain, gameplay objects, decor, Ring trails, Spawn, Goal and connectors. **Verify** checks the shared runtime geometry rules. Use playtesting to check reachability. The editor's **Play** button opens the saved Act in a separate Prototype test that defaults to Practice with a 1,000-point target. It builds the Act and theme from source and keeps records and preferences separate from normal runs. Save edits, then pause and choose **Restart run** to reload. From PowerShell, `& ".\Play Act.cmd" -ActPath "data/acts/Experiments/Lockbox.tres"` opens a saved Act directly.
@@ -51,6 +53,8 @@ The project defaults to **Forward+ / Vulkan**. For a smaller PC, use **Play Prot
 
 ## Controls
 
+Open **Controls** in Run Setup or Pause to choose Classic or Split keyboard. Select an action and press a key to customize it. A conflict names the action using that key. Press Esc to cancel. The table shows Classic defaults.
+
 | Action | Keyboard | Controller |
 | --- | --- | --- |
 | Left / right flipper | Z / C | LB / RB |
@@ -62,7 +66,7 @@ The project defaults to **Forward+ / Vulkan**. For a smaller PC, use **Play Prot
 | Camera preset | V / Shift+V to cycle, or choose by name in Pause | Pause → Camera |
 | Fullscreen | F11 | — |
 
-Prototype, Editor Act tests and Endless share these gameplay bindings. In the Endless graphics tour, **T** toggles the tour, **N** jumps to the next ready Act and **F3** shows streaming statistics. **F4 / Shift+F4** control post-processing.
+Prototype and its Act tests remember keyboard changes. Endless uses the default bindings. In the Endless graphics tour, **T** toggles the tour, **N** jumps to the next ready Act and **F3** shows streaming statistics. **F4 / Shift+F4** control post-processing.
 
 ## Build and checks
 

@@ -9,6 +9,8 @@ const BuddyCards = preload("res://scripts/prototype/buddy_cards.gd")
 const BankBar = preload("res://scripts/prototype/buddy_bank_bar.gd")
 const RunnerCard = preload("res://scenes/ui/runner_card.tscn")
 const RosterGuide = preload("res://scripts/prototype/roster_guide.gd")
+const Bindings = preload("res://scripts/prototype/pc_bindings.gd")
+const KeyboardControls = preload("res://scripts/prototype/keyboard_controls.gd")
 const Profile = Run.RunPlan.Configuration.Profile
 const SETTINGS_PATH := "user://prototype_settings.cfg"
 const EXPORT_DEFAULTS_PATH := "res://data/prototype_export_defaults.cfg"
@@ -23,6 +25,7 @@ var transitioning := false
 var selected_character := "sonic"
 var sound_enabled := true
 var practice_mode := false
+var pc_bindings := Bindings.new()
 var best_score := 0
 var best_seconds := 0.0
 var practice_best_score := 0
@@ -73,6 +76,7 @@ func _ready() -> void:
   run_configuration.endless = true
   run_configuration.selected_theme_ids = Profile.theme_ids()
  var settings := ConfigFile.new()
+ pc_bindings.load_from(settings_path)
  var settings_loaded := settings.load(settings_path) == OK
  if not settings_loaded and FileAccess.file_exists(EXPORT_DEFAULTS_PATH):
   settings_loaded = settings.load(EXPORT_DEFAULTS_PATH) == OK
@@ -360,6 +364,7 @@ func _show_menu() -> void:
   setup_menu.advanced.reparent(overlay_root, false)
   setup_menu.advanced.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
   setup_menu.advanced.options.add_child(sound)
+  setup_menu.advanced.controls.add_child(_keyboard_controls())
   footer = setup_menu.footer
   start_button.reparent(setup_menu, false)
   setup_menu.move_child(start_button, footer.get_index())
@@ -368,10 +373,19 @@ func _show_menu() -> void:
   stack.add_child(sound)
   footer = HBoxContainer.new()
  var graphics_parent: Node = stack if testing else setup_menu.advanced.options
- graphics_parent.add_child(preload("res://scripts/rendering/graphics_profile_picker.gd").new())
+ graphics_parent.add_child(preload("res://scripts/prototype/graphics_controls.gd").new())
  if testing: stack.add_child(footer)
  footer.add_theme_constant_override("separation", 8)
- _add_controls(footer, stack if testing else setup_menu)
+ if testing:
+  _add_controls(footer, stack)
+ else:
+  var controls_button := _action(footer, "Controls", func():
+   setup_menu.advanced.show()
+   setup_menu.advanced.controls_tab.button_pressed = true
+   setup_menu.advanced.controls_tab.pressed.emit()
+   setup_menu.advanced.controls_tab.grab_focus())
+  controls_button.theme_type_variation = &"SetupSecondary"
+  controls_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  var quit_button := _action(footer, "Quit", _quit)
  quit_button.theme_type_variation = &"SetupSecondary"
  quit_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -388,22 +402,20 @@ func _reveal_below(section: Control, opener: Control) -> void:
  if not is_instance_valid(section) or not section.is_visible_in_tree(): return
  panel_scroll.scroll_vertical += maxi(0, roundi(opener.global_position.y - panel_scroll.global_position.y) - 12)
 
+func _keyboard_controls() -> VBoxContainer:
+ var editor := KeyboardControls.new()
+ editor.configure(pc_bindings)
+ editor.changed.connect(_apply_keyboard)
+ return editor
+
+func _apply_keyboard() -> void:
+ if is_instance_valid(game) and is_instance_valid(game.controls):
+  Bindings.apply(pc_bindings.keys)
+  game.camera_cycle_key = pc_bindings.keys.camera
+  game.launch_key_name = Bindings.key_name(pc_bindings.keys.launch)
+
 func _add_controls(button_row: Container, panel: Container) -> void:
- var help := GridContainer.new()
- help.columns = 2
- help.add_theme_constant_override("h_separation", 20)
- for binding in [
-  ["Z / C or LB / RB", "Flippers"],
-  ["Left / Right or left stick", "Steer"],
-  ["X or gamepad X", "Hold and release at a plunger to launch"],
-  ["Space or A", "Use a charged Special"],
-  ["R or Back", "Retry (costs a Ball in Challenge)"],
-  ["Enter / Esc or Menu", "Pause"],
-  ["V / Shift+V", "Next / previous camera"],
-  ["F11", "Fullscreen"],
- ]:
-  _label(help, binding[0], 16, Color("ffdf47"))
-  _label(help, binding[1], 16)
+ var help := _keyboard_controls()
  var button := _action(button_row, "Controls", func(): help.visible = not help.visible)
  help.visibility_changed.connect(_reveal_below.bind(help, button))
  if state == "menu": button.theme_type_variation = &"SetupSecondary"
@@ -457,6 +469,8 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
  game.completed.connect(_on_completed)
  game.draft_started.connect(_on_draft_started)
  add_child(game)
+ _apply_keyboard()
+ game.tree_exiting.connect(Bindings.apply.bind(Bindings.CLASSIC))
  var sounds := Sounds.new()
  sounds.enabled = sound_enabled
  sounds.game = game
@@ -950,9 +964,10 @@ func _input(event: InputEvent) -> void:
    _open_spin_lab()
    return
  if not event is InputEventKey or state not in ["playing", "paused"] or not is_instance_valid(game) or not game.started: return
- if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+ var code: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+ if code in [pc_bindings.keys.pause, KEY_KP_ENTER]:
   var focus := get_viewport().gui_get_focus_owner()
-  if state == "paused" and focus != null and focus != pause_resume_button and overlay_root.is_ancestor_of(focus): return
+  if code in [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE] and state == "paused" and focus != null and focus != pause_resume_button and overlay_root.is_ancestor_of(focus): return
   # Give pause priority over UI accept during gameplay.
   get_viewport().set_input_as_handled()
   if event.pressed and not event.echo: game.toggle_pause()
