@@ -2,7 +2,7 @@ extends RefCounted
 ## Approved Rooftop Run materials. Color and relief share structural coordinates.
 const ROOT := "res://assets/textures/rooftop_run/approved/"
 const IDS := {"floor":"1A", "floor-border":"2A", "wall":"3C", "top":"5A", "top-border":"6C", "ramp":"7B", "guard":"8B", "facade":"9B", "foliage":"foliage"}
-const STRENGTH := {"floor":0.65, "floor-border":1.50, "wall":0.45, "top":0.85, "top-border":0.65, "ramp":0.55, "guard":0.35, "facade":0.40, "foliage":0.65}
+const STRENGTH := {"floor":0.22, "floor-border":1.50, "wall":0.45, "top":0.85, "top-border":0.65, "ramp":0.55, "guard":0.35, "facade":0.40, "foliage":0.65}
 var textures := {}
 var materials: Array[ShaderMaterial] = []
 var enabled := true
@@ -10,7 +10,8 @@ var strength := 1.0
 var ao_strength := 0.45
 var special_materials := {}
 var grass_height := 0.075
-const GRASS_LAYERS := 10
+# Three cuts above the solid curb keep a continuous edge at the play camera.
+const GRASS_LAYERS := 3
 const GrassBounds = preload("res://scripts/themes/rooftop_grass_bounds.gd")
 
 func grass_shells() -> Array[ShaderMaterial]:
@@ -234,6 +235,7 @@ vec3 material_properties(vec2 uv, vec2 sample_uv) {
   preload("res://scripts/themes/theme_atmosphere.gd").tag(material,"paved_borders","paved_borders","direct",{"shader":true})
   if code.contains("uniform sampler2D paving_texture"): material.set_shader_parameter("paving_texture",texture("1A",""))
  material.set_meta("normal_strength",STRENGTH[role])
+ if role == "floor": material.set_meta("cavity_scale", 0.4)
  material.set_meta("approved_rooftop",true)
  materials.append(material)
  update()
@@ -243,4 +245,4 @@ func update() -> void:
  for material in materials:
   material.set_shader_parameter("relief_strength",float(material.get_meta("normal_strength"))*strength if enabled else 0.0)
   material.set_shader_parameter("detail_mix",1.0 if enabled else 0.0)
-  material.set_shader_parameter("cavity_strength",ao_strength)
+  material.set_shader_parameter("cavity_strength",ao_strength * float(material.get_meta("cavity_scale", 1.0)))
