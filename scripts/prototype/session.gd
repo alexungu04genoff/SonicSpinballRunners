@@ -651,8 +651,10 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary], select
   if locked: button.focus_mode = Control.FOCUS_NONE
   BuddyCards.style_offer(button, offer.rarity)
   button.name = "Buddy_" + str(offer.id)
-  button.tooltip_text = "%s · %s" % [offer.name, "Free a slot to choose" if locked else ("Upgrade acquired Buddy" if offer.acquired else "Acquire Buddy")]
-  button.accessibility_name = "%s. %s. %s" % [offer.name, offer.rarity, str(offer.description).replace("\n", " ")]
+  var status := "Upgrade Buddy" if offer.acquired else ("No slot needed" if offer.consumable else "Uses 1 Buddy slot")
+  if locked: status = "Use − above to free a slot"
+  button.tooltip_text = "%s · %s" % [offer.name, status]
+  button.accessibility_name = "%s. %s. %s %s" % [offer.name, offer.rarity, str(offer.description).replace("\n", " "), status]
   var row := VBoxContainer.new()
   row.mouse_filter = Control.MOUSE_FILTER_IGNORE
   row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -688,8 +690,7 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary], select
    if picker:
     picker.item_selected.connect(func(_index: int):
      preview.text = _preview_text(game.buddies.score_example(offer.id, _card_option(picker))))
-  var status := "Upgrade Buddy" if offer.acquired else ("No slot needed" if offer.consumable else "Uses 1 Buddy slot")
-  var slot := _label(row, "Remove a Buddy first" if locked else status, 14, Color("ffc19f") if locked else Color("8fe9b1"))
+  var slot := _label(row, status, 14, Color("ffc19f") if locked else Color("8fe9b1"))
   slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
   slot.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
   slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

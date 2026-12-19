@@ -22,7 +22,9 @@ The Windows preview starts in Endless Challenge with the ten new tables and all 
 
 The bottom-right HUD identifies the active Act, theme and atmosphere variant. The Windows preview and scored Endless prepare all three Acts of each Zone together. Crossing the unlocked third Goal pauses the Ball and shows the incoming Zone and Act while the graphics load. The Buddy draft opens when the Zone is ready. This keeps first-use graphics work between Zones. The graphics tour retains continuous streaming.
 
-**Buddy expansion, 2026-12-19.** Scored runs draw from 44 Buddies with Rumble Party portraits. Pause shows the five persistent slots for inspection. Only the draft allows removal, using the minus sign on an equipped Buddy. Removing one stops its effects and preserves past rewards. The draft appears over the paused level and shows up to three seeded offers below the roster, including possible replacements at capacity. Rarity is shown in text and on the outline. It does not weight the draw. Remaining Acts determine specialist eligibility. Use the selector before choosing Lock-On Cartridge or Death Egg. See [draft rules and artwork](ADVENTURE_BUDDIES_AND_BUZZ.md#expanded-roster).
+**Buddy expansion, 2026-12-19.** Scored runs draw from 44 Buddies with Rumble Party portraits. Pause shows the five persistent slots for inspection. Only the draft allows removal, using the minus sign on an equipped Buddy. Removing one stops its effects and preserves past rewards. The draft appears over the paused level and shows up to three seeded offers below the roster, including possible replacements at capacity. Rarity is shown in text and on the outline. It does not weight the draw. Use the selector before choosing Lock-On Cartridge or Death Egg.
+
+The remaining course determines specialist eligibility. Whenever possible, the draft includes at least one choice that can help on the upcoming Act. A full roster gets priority for a matching upgrade or one-shot, then a replacement. Practice excludes limited-Ball rewards. Lock-On Cartridge cannot copy bonuses with a Ball cost. See [draft rules and seeded comparisons](ADVENTURE_BUDDIES_AND_BUZZ.md#next-act-draft-checks).
 
 Nine short flippers now catch returns partway up seven tables. Corkscrew Quay and Bell Tower Drop each have two. Latchkey Rise, Ribbon Viaduct, Moonpool Orbit, Switchyard Spiral and Windmill Weave each have one. They use the existing left and right controls. The medium flippers and their open drain remain in place.
 
@@ -62,7 +64,7 @@ Initial Team rates remain provisional: Sonic +5% all score, Dark +15% enemy, Ros
 
 After clearing an Act, the draft shows how many points came from play and from equipped Buddies, the occupied persistent slots, and the next Act's target. Scoring cards compare a 100-point play with the current build and with the offered Buddy. An upgrade replaces its previous level in the preview. One-shot cards show their effect and slot cost. The draft reflows to one, two or three columns as the window changes size.
 
-Open **Your Buddies** in the draft or pause menu to inspect each acquisition's current level and effect. Scoring Buddies show their actual bonus points for this run. Ring producers show their virtual Rings, and rescue and one-shot rewards show their availability.
+Open **Details** beside the roster in the draft or pause menu to inspect each acquisition's current level and effect. Scoring Buddies show their actual bonus points for this run. Ring producers show their virtual Rings, and rescue and one-shot rewards show their availability.
 
 ## Gameplay sound effects — 2026-11-28
 

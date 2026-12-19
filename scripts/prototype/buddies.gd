@@ -42,7 +42,7 @@ func can_acquire(id: String) -> bool:
 func _eligible(id: String) -> bool:
  if not CATALOG.has(id): return false
  if levels.has(Catalog.ALTERNATIVES.get(id, "")): return false
- if id in ["dreamcast", "lock_on_cartridge"] and copy_targets().is_empty(): return false
+ if id in ["dreamcast", "lock_on_cartridge"] and _score_sources(id, _draft_targets).is_empty(): return false
  if id == "chip" and rescues_used.has(id): return false
  if id in ["hero_chao", "jade_wisp"] and run_counters.has(id): return false
  return int(levels.get(id, 0)) < int(CATALOG[id].max_level)
@@ -65,10 +65,18 @@ func remove(id: String) -> bool:
   for offered: String in ids: _append_offer(offered)
  return true
 
+static func _matches(id: String, targets: Dictionary) -> bool:
+ return targets.is_empty() or not CATALOG[id].has("requires") or targets.get(CATALOG[id].requires, false)
+
 func copy_targets(targets := {}) -> Dictionary:
+ return _score_sources("lock_on_cartridge", targets)
+
+func _score_sources(id: String, targets: Dictionary) -> Dictionary:
  var options := {}
  for owned: String in levels:
-  if not targets.is_empty() and not targets.get(CATALOG[owned].get("requires", ""), not CATALOG[owned].has("requires")): continue
+  if not _matches(owned, targets): continue
+  # A snapshot outlives its source. Dreamcast instead needs the paid rate to stay equipped.
+  if id == "lock_on_cartridge" and CATALOG[owned].effects.any(func(effect): return effect.id == "starting_balls"): continue
   for effect: Dictionary in CATALOG[owned].effects:
    if effect.id == "score_percent": options[owned] = "%s Lv.%d" % [CATALOG[owned].name, levels[owned]]
  return options
@@ -116,24 +124,50 @@ func offers(targets := {}) -> Array[Dictionary]:
 ## At capacity also show potential replacements before asking the player to drop a Buddy.
 func draft_cards(targets := {}) -> Array[Dictionary]:
  if _draft_open: return _pending.duplicate(true)
- _draft_targets = targets.duplicate()
+ _draft_targets = targets.duplicate(true)
  var valid: Array[String] = []
  var replacements: Array[String] = []
- var copyable := copy_targets(targets)
  for id: String in CATALOG:
-  if not targets.is_empty() and CATALOG[id].has("requires") and not targets.get(CATALOG[id].requires, false): continue
-  if id in ["dreamcast", "lock_on_cartridge"] and copyable.is_empty(): continue
+  if not _matches(id, targets): continue
   if can_acquire(id): valid.append(id)
   elif _eligible(id): replacements.append(id)
  var rng := RandomNumberGenerator.new()
  rng.seed = (str(run_seed) + ":buddy-draft:" + str(draft_index)).hash()
- while _pending.size() < 3 and (not valid.is_empty() or not replacements.is_empty()):
-  var pool := replacements if valid.is_empty() or (_pending.size() == 2 and not replacements.is_empty()) else valid
+ var drawn: Array[String] = []
+ while drawn.size() < 3 and (not valid.is_empty() or not replacements.is_empty()):
+  var pool := replacements if valid.is_empty() or (drawn.size() == 2 and not replacements.is_empty()) else valid
   var id: String = pool.pop_at(rng.randi_range(0, pool.size() - 1))
   if Catalog.ALTERNATIVES.has(id): pool.erase(Catalog.ALTERNATIVES[id])
-  _append_offer(id)
+  drawn.append(id)
+ if targets.has("next_act"):
+  # Keep the original draw whenever possible. Trade at most one card within
+  # its own pool so a full roster keeps both its upgrades and a replacement.
+  if not _ensure_next_pick(drawn, valid, true, rng):
+   _ensure_next_pick(drawn, replacements, false, rng)
+ for id: String in drawn: _append_offer(id)
  _draft_open = true
  return _pending.duplicate(true)
+
+func _useful_next(id: String) -> bool:
+ var upcoming: Dictionary = _draft_targets.next_act
+ if not _matches(id, upcoming): return false
+ # Progress towards a later reward and counter-only Rings can still be drawn.
+ if id in ["hero_chao", "hero_koco", "master_king_koco", "picky", "rc_ufo", "flicky"]: return false
+ if id in ["dreamcast", "lock_on_cartridge"]: return not _score_sources(id, upcoming).is_empty()
+ return true
+
+func _ensure_next_pick(drawn: Array[String], remaining: Array[String], fits: bool, rng: RandomNumberGenerator) -> bool:
+ var slots: Array[int] = []
+ for i in drawn.size():
+  if can_acquire(drawn[i]) != fits: continue
+  if _useful_next(drawn[i]): return true
+  slots.append(i)
+ if slots.is_empty(): return false
+ var matches := remaining.filter(_useful_next)
+ if matches.is_empty(): return false
+ var index := slots[rng.randi_range(0, slots.size() - 1)]
+ drawn[index] = matches[rng.randi_range(0, matches.size() - 1)]
+ return true
 
 func _append_offer(id: String) -> void:
  if not _eligible(id): return
@@ -143,10 +177,12 @@ func _append_offer(id: String) -> void:
  item["acquired"] = levels.has(id)
  item["needs_slot"] = not can_acquire(id)
  if id in ["lock_on_cartridge", "dreamcast"]:
-  var copyable := copy_targets(_draft_targets)
-  if copyable.is_empty(): return
-  if id == "lock_on_cartridge": item["options"] = copyable
-  else: item["example_source"] = copyable.keys()[0]
+  # Default to a rate that works next, without hiding future combinations.
+  var sources := _score_sources(id, _draft_targets.get("next_act", _draft_targets))
+  sources.merge(_score_sources(id, _draft_targets))
+  if sources.is_empty(): return
+  if id == "lock_on_cartridge": item["options"] = sources
+  else: item["example_source"] = sources.keys()[0]
  if id == "death_egg": item["options"] = Catalog.CATEGORIES
  if id == "master_king_koco" and _draft_targets.get("acts", -1) > 0:
   item.description += " %d Acts left." % _draft_targets.acts
@@ -174,14 +210,14 @@ func score_example(id: String, selection := "") -> Dictionary:
  var active := modifiers()
  var next := active.duplicate()
  var rate := _rate(id, int(levels.get(id, 0)) + 1)
- if id == "lock_on_cartridge" and active.has(selection): rate = active[selection]
+ if id == "lock_on_cartridge" and copy_targets(_draft_targets).has(selection): rate = active[selection]
  var kind := ""
  var source := ""
  if not rate.is_empty():
   next[id] = rate
  elif id == "dreamcast":
   var index := _pending.find_custom(func(offer): return offer.id == id)
-  var example_source: String = _pending[index].example_source if index >= 0 else copy_targets().keys()[0]
+  var example_source: String = _pending[index].example_source if index >= 0 else _score_sources(id, _draft_targets).keys()[0]
   rate = active[example_source]
  elif id == "death_egg":
   kind = {"physical_ring": "ring", "bumper": "bumper", "enemy": "enemy", "gimmick": "switch"}.get(selection, "ring")

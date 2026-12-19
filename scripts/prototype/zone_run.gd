@@ -250,7 +250,10 @@ func draft_targets() -> Dictionary:
  else:
   for index in range(active_sequence + 1, run_plan.size()):
    remaining.append(library.documents[run_plan[index].id])
- return Buddies.Course.targets(remaining, practice_mode, specials.definition.character_type, endless, scorecraft.config.rings_per_link)
+ var upcoming: Resource = pending_act.document if pending_act != null else null
+ if upcoming == null and active_sequence + 1 < run_plan.size():
+  upcoming = library.documents[run_plan[active_sequence + 1].id]
+ return Buddies.Course.targets(remaining, practice_mode, specials.definition.character_type, endless, scorecraft.config.rings_per_link, upcoming)
 
 func _apply_buddies() -> void:
  scorecraft.award_bonuses = buddies.modifiers()

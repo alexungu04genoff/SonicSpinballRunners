@@ -112,7 +112,10 @@ func _initialize() -> void:
  for id: String in ["chip", "sonic_omochao", "tails_omochao", "yacker", "hero_chaos"]:
   last.choose(id)
   if id != "chip": last.choose(id)
- check(last.offers({"challenge": false}).size() == 1 and last.offers()[0].id == "rc_tornado", "Fewer than three valid entries shows every valid entry")
+ var available := last.offers({"challenge": true})
+ check(available.size() == 1 and available[0].id in ["rc_tornado", "shahra"], "A full build can take exactly one of the two equivalent Challenge one-shots")
+ check(last.choose(available[0].id) and last.persistent_slots() == 5 and last.begin_act(3, false, 1) == 4, "One-shot fits without removing a Buddy")
+ check(last.offers({"challenge": false}).is_empty(), "Practice offers no stock reward on a maxed build")
  tuning.free()
  scoring.free()
  bumper.free()

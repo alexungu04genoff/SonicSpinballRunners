@@ -113,6 +113,8 @@ func run() -> void:
   check(game.results.size() == sequence + 1, "Each Goal records one result")
   check(game.drafting and session.state == "draft" and not game.finished, "The Goal opens a Buddy draft")
   if not game.drafting: break
+  var pending := Run.Buddies.Course.targets([game.pending_act.document], false, game.specials.definition.character_type, false, game.scorecraft.config.rings_per_link)
+  check(game.draft_targets().get("next_act") == pending.next_act, "The draft checks the incoming Act, including across Zone boundaries")
   var offers: Array = game.buddies.offers()
   if offers.is_empty(): break
   var choice: Dictionary = offers[0]

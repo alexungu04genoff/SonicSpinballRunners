@@ -85,6 +85,7 @@ func run() -> void:
   var offer: Button = find_control("Buddy_" + card.id)
   check(offer.disabled and offer.get_theme_stylebox("disabled").border_color == Cards.COLORS[card.rarity], "Locked cards preserve rarity")
   var text := offer.find_children("*", "Label", true, false).map(func(label): return label.text)
+  check(text.has("Use − above to free a slot") and offer.accessibility_name.contains("free a slot"), "A full roster points to the minus controls")
   check(text.any(func(value): return value.begins_with(card.rarity.to_upper())) and text.has(card.description.replace("\n", " ")), "Offer shows rarity and description")
  await click(find_control("Remove_cubot"))
  check(ui.state == "draft" and game.buddies.persistent_slots() == 4 and not find_control("Remove_cubot"), "Remove one Buddy without leaving the draft")

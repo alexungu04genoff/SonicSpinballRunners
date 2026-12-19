@@ -10,9 +10,34 @@ The [Buddy effect review](BUDDY_BALANCE_REVIEW.md) compares all 44 effects, tabl
 - Each nonfinal Act offers up to three seeded choices. At capacity, the draft reserves room for a possible replacement when available. Upgrades and one-shots need no free slot. If every choice needs space, the player may keep the full roster and continue. Removing a Buddy rechecks the same cards and drops any choice that loses its last valid target. A removed upgrade becomes a level-one offer.
 - Chao and Hero Chaos Chao, Doom's Eye and Dark Chaos Chao, and Shahra and RC Fighter Jet are mutually exclusive pairs. An equipped Buddy excludes its counterpart from later offers.
 - The [course check](../scripts/prototype/buddy_course.gd) examines the unplayed tables, or the selected pool in scored Endless. Caliburn needs Speed or Power. Cubot needs four different scoring switches on one table. Cheese needs a Bonus Rack and Picky needs three rack clears. Those last three Buddies are available in the larger Prototype pool. The current ten-table rotation lacks their targets.
-- Lock-On Cartridge copies a selected fixed score percentage at its current level. Upgrading the source later leaves the copy unchanged. Dreamcast increases eligible fixed rates by 25% before rounding. It cannot amplify a copy. Death Egg adds 35% to the chosen category and deducts 10% from the other three. Each effect appears separately in the same score award. Team bonuses still use the normal award.
+- Lock-On Cartridge snapshots a fixed score rate at its current level. A later upgrade or removal of the source leaves that copy unchanged. Rates with a starting Ball cost, including Doom’s Eye and Dark Chaos Chao, cannot be copied. Dreamcast increases equipped fixed rates by 25% before rounding, including paid rates while equipped. It cannot amplify a copy. Death Egg adds 35% to the chosen category and deducts 10% from the other three. Each effect appears separately in the same score award. Team bonuses still use the normal award.
 - Jade Wisp refunds one pre-target loss before Chip checks for a final Ball. That loss still breaks a clean Act for Hero Chao. Each accepted rail finish can arm Tornado until the next builder, drain or Act boundary, with one payout per Act. Pink Wisp adds a second to one active combo after a successful rail finish. Normal refresh and decay rules resume afterward.
 - The first Ring Link, first Spring and first advance to ×4 can grant charge through Mini Mother Wisp, Orange Wisp and Tornado 2 respectively. The roster displays actual retained charge. Virtual Rings remain counter-only. Upgradable additions double their fixed rates or virtual Ring reward at level two. Event rewards have a single level. All new values are provisional.
+
+### Next-Act draft checks
+
+The game first deals the same seeded hand from the remaining course. For scored Endless, it uses the entire selected pool for eligibility and the actual incoming table for the immediate check. The first entry in the library can be a different table. A specialist needs a matching feature somewhere in the course. Magician Chao needs at least one scoring completion. Pink Wisp and Tornado need a rail and a combo builder on the same table.
+
+If the hand contains a useful card the player can take now, the draft keeps all three. Otherwise the same random generator swaps one card for a matching choice, when available. Upgrades and one-shots get priority at capacity. If none can help, the reserved replacement can supply the match after removing a Buddy. The draft keeps the other two cards, including future investments. Opening Details, changing a selector or removing a Buddy never reruns this step.
+
+A match means the upcoming Act can support the effect. The player still has to trigger it. Counter-only Ring bonuses and growth rewards do not satisfy this check. They remain in the draw. Lock-On Cartridge and Dreamcast need a matching equipped rate to count. The selector and preview prefer that rate while leaving other eligible sources available.
+
+Practice excludes Chip and RC Fighter Jet alongside the existing restrictions on Shahra, Jade Wisp, Hero Chao, Orca and Doom’s Eye. Dark Chaos Chao retains its score benefit and its existing Practice exemption from the Ball cost.
+
+#### Seeded comparison
+
+Compared with [the reviewed build](https://github.com/alexungu04genoff/SonicSpinballRunners/tree/e106474b) on the same ten tables. Each row uses seeds 0 through 999, all themes, scored Endless, Speed and three Rings per Link. For each seed, check the hand after Act 1 against Act 2. A full roster counts a replacement only if it can be taken after freeing one slot.
+
+| Starting roster | Hands with a next-Act option before | After |
+| --- | ---: | ---: |
+| Challenge, empty | 952 | 1,000 |
+| Practice, empty | 893 | 1,000 |
+| Challenge, all five slots filled and no upgrades available | 969 | 1,000 |
+| Challenge, five slots filled with only counter upgrades available | 668 | 1,000 |
+
+Both full builds equipped RC Spaceship, Flicky, Pink Wisp, Hero Chao and Master King Koco. Each had already taken RC Fighter Jet. The first full build also maxed RC Spaceship and Flicky. These are deliberately constrained fixtures.
+
+All 952 matching Challenge opening hands kept their original cards and order. The other 48 changed one card each. Of 1,000 new Challenge hands, 642 still contained at least one specialist waiting for its feature, compared with 647 previously. Practice hands containing Chip or RC Fighter Jet fell from 185 to zero. The [regression checks](../tests/buddy_expansion_regression.gd) also exercise a sparse table, seeded choices, copy restrictions and full rosters.
 
 ### Artwork
 

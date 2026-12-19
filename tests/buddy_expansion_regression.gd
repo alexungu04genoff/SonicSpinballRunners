@@ -103,6 +103,81 @@ func _drafts() -> void:
    break
   if seen.size() == 3: break
  check(seen.size() == 3, "All three combination cards occur in seeded drafts")
+ _next_act_drafts(docs)
+ _copy_restrictions()
+
+func _next_act_drafts(docs: Array) -> void:
+ # One Bumper, no Rings or mechanisms. Fly has no impact Special. A different
+ # table at the front of the Endless library must not decide the next pick.
+ var bare := ActGeometry.new()
+ bare.gameplay_objects = [{"type":"round_bumper"}]
+ var pool := docs + [bare]
+ var targets := Buddies.Course.targets(pool, true, "fly", true, 3, bare)
+ var finite := Buddies.Course.targets([bare] + docs, true, "fly", false, 3)
+ check(targets.next_act == finite.next_act and targets.next_act.bumper and not targets.next_act.completion, "Match the pending Endless table or the first remaining finite table")
+ check(targets.completion and targets.enemy and targets.ring and targets.rail, "The remaining course still supports future specialists")
+ var legal_now := ["sonic_omochao", "tails_omochao", "knuckles_omochao", "chao", "hero_chaos", "dark_chaos", "death_egg"]
+ var stock := ["chip", "rc_tornado", "shahra", "hero_chao", "jade_wisp", "orca", "dooms_eye"]
+ var helps := func(card): return card.id in legal_now
+ var original := targets.duplicate()
+ original.erase("next_act")
+ var repairs := 0
+ var surprises := {}
+ for seed_value in 96:
+  var raw := Buddies.new()
+  var probe := Buddies.new()
+  raw.run_seed = seed_value
+  probe.run_seed = seed_value
+  var before := raw.draft_cards(original)
+  var cards := probe.draft_cards(targets)
+  check(cards.size() == 3 and cards.any(helps), "Every Practice hand covers the next table")
+  check(not cards.any(func(card): return card.id in stock), "No stock-dependent offers in Practice")
+  var changed := 0
+  for i in cards.size():
+   if cards[i].id != before[i].id: changed += 1
+   if not helps.call(cards[i]): surprises[cards[i].id] = true
+   check(cards.filter(func(other): return other.id == cards[i].id or other.id == Buddies.Catalog.ALTERNATIVES.get(cards[i].id, "")).size() == 1, "Correction preserves uniqueness and exclusions")
+  check(changed == (0 if before.any(helps) else 1), "Only hands without a match change, by exactly one card")
+  if changed: repairs += 1
+  raw = Buddies.new()
+  raw.run_seed = seed_value
+  check(cards == raw.draft_cards(targets) and cards == probe.draft_cards(original), "Next-Act correction is seeded and cached")
+  var full := Buddies.new()
+  for id in ["rc_ufo", "flicky", "orbot", "dark_chao", "knuckles_omochao"]: full.choose(id)
+  full.run_seed = seed_value
+  var mixed := full.draft_cards(targets)
+  check(full.offers().any(func(card): return card.id == "knuckles_omochao") and mixed.back().needs_slot, "Prefer a matching upgrade while keeping an optional replacement")
+  full = Buddies.new()
+  for id in ["rc_ufo", "flicky", "hero_koco", "master_king_koco", "ricky"]: full.choose(id)
+  full.run_seed = seed_value
+  var hand := full.draft_cards(targets)
+  var replacement: String = hand.back().id
+  check(hand.size() == 3 and hand.back().needs_slot and replacement in legal_now and not full.choose(replacement), "When upgrades only grow the counter, guarantee a useful replacement")
+  var ids := func(card): return card.id
+  check(full.remove("ricky") and full.draft_cards().map(ids) == hand.map(ids) and full.choose(replacement) and full.persistent_slots() == 5, "Release one slot and take the same replacement without a reroll")
+ check(repairs > 0 and surprises.has("wizard_chao") and surprises.has("flicky") and surprises.has("master_king_koco"), "Keep future specialists, counter rewards and growth cards in the mix")
+
+func _copy_restrictions() -> void:
+ for costly in ["dooms_eye", "dark_chaos"]:
+  equip([costly, costly])
+  check(build.copy_targets().is_empty() and not build.can_acquire("lock_on_cartridge") and not build.choose("lock_on_cartridge", costly), "A Ball cost cannot be detached from " + costly)
+  check(build.can_acquire("dreamcast") and build.score_example("dreamcast").after > build.score_example("dreamcast").before, "Dreamcast can still amplify an equipped rate with a Ball cost")
+  check(build.choose("chao") and not build.choose("lock_on_cartridge", costly) and build.score_example("lock_on_cartridge", costly).is_empty(), "A safe second source cannot unlock a forbidden selection or preview")
+  check(build.choose("lock_on_cartridge", "chao") and build.remove(costly) and build.begin_act(3, false, 0) == 3 and build.modifiers().lock_on_cartridge.percent == 0.03, "Only the chosen safe rate survives removal")
+ var seen := false
+ var targets := {"challenge":true, "switch":true, "spinner_tick":true, "next_act":{"challenge":true, "switch":true}}
+ for seed_value in 96:
+  var probe := Buddies.new()
+  for id in ["dooms_eye", "orbot", "omochao"]: probe.choose(id)
+  probe.run_seed = seed_value
+  var hand := probe.draft_cards(targets)
+  if hand.any(func(card): return card.id == "lock_on_cartridge"):
+   var copy: Dictionary = hand.filter(func(card): return card.id == "lock_on_cartridge").front()
+   check(copy.options.keys() == ["omochao", "orbot"] and not probe.choose(copy.id, "dooms_eye"), "Default to the matching source and keep future options without the costly rate")
+   check(probe.remove("orbot") and probe.remove("omochao") and not probe.draft_cards().any(func(card): return card.id == "lock_on_cartridge"), "A paid source alone cannot keep a stale copy option alive")
+   seen = true
+   break
+ check(seen, "Test a real seeded copy selector with a paid source")
 
 func _specialists() -> void:
  for row: Array in [["froggy","lane",20], ["omochao","switch",15], ["chao","ring",3], ["dooms_eye","ring",10],
