@@ -603,13 +603,14 @@ func _build_hud() -> void:
  hint = player_hud.message
  var pause_button := preload("res://scripts/prototype/menu_style.gd").PauseButton.new()
  pause_button.name = "Pause"
- pause_button.accessibility_name = "Pause"
+ pause_button.show_buddies = not effective_configuration().single_act_test
+ pause_button.accessibility_name = "Pause and view Buddies" if pause_button.show_buddies else "Pause"
  pause_button.focus_mode = Control.FOCUS_NONE
  pause_button.pressed.connect(toggle_pause)
  hud.add_child(pause_button)
- pause_button.tooltip_text = "Pause"
+ pause_button.tooltip_text = pause_button.accessibility_name
  pause_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
- pause_button.offset_left = -70
+ pause_button.offset_left = -84 if pause_button.show_buddies else -70
  pause_button.offset_right = -18
  pause_button.offset_top = 22
  pause_button.offset_bottom = 74

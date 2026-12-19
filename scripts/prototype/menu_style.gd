@@ -102,9 +102,14 @@ class TypeIcon extends TextureRect:
   self_modulate = Color.WHITE if charged else COLORS.get(kind, Color.WHITE)
 
 class PauseButton extends Button:
+ var show_buddies := false
+
  func _draw() -> void:
   var center := size * 0.5
   var tint := GOLD if button_pressed else (CYAN if is_hovered() else Color.WHITE)
+  if show_buddies:
+   center.y -= 8
+   draw_string(get_theme_font("font"), Vector2(0, size.y - 7), "Buddies", HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, tint)
   for offset in [-9, 3]:
    draw_rect(Rect2(center + Vector2(offset, -11), Vector2(6, 22)), tint)
 

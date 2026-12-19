@@ -220,7 +220,7 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
  header.size_flags_horizontal = SIZE_EXPAND_FILL
  panel_context = _label(heading, "", 17, Color("b8cce8") if menu else Art.GOLD)
  panel_context.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
- panel_context.visible = state in ["menu", "paused", "draft", "results"]
+ panel_context.visible = state in ["paused", "draft", "results"]
  var fit_panel := func():
   var width := scroll.get_parent_control().size.x
   if menu:
@@ -229,7 +229,6 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
    scroll.offset_right = left + Art.setup_width(width) + 12 - width if left > 0 else 0.0
    var height := scroll.get_parent_control().size.y
    heading.visible = height >= (600 if left > 0 else 680) or run_configuration.single_act_test
-   panel_context.visible = not run_configuration.single_act_test and Art.setup_width(width) >= 500
    # On narrow screens the runner card shares the column with the controls.
    var available := height if left > 0 else height - 125
    stack.add_theme_constant_override("separation", clampi(int((available - 540) / 12), 7, 18))
@@ -349,7 +348,7 @@ func _show_menu() -> void:
  var stack := _panel("ACT TEST" if testing else "RUN SETUP", "")
  _add_runner_picker(stack)
  _add_modes(stack)
- var instructions := "Reach the target, hit the Goal Ring, then choose a Buddy."
+ var instructions := "Hit the score target, then the Goal Ring, to draft a Buddy."
  if testing: instructions = "Reach the target and hit the Goal Ring to finish this Act."
  var goal := _label(stack, instructions, 16, Color("b8cce8"))
  goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -400,7 +399,7 @@ func _show_menu() -> void:
   setup_menu = preload("res://scripts/prototype/run_setup_menu.gd").new()
   stack.add_child(setup_menu)
   setup_menu.changed.connect(_save_settings)
-  setup_menu.changed.connect(_refresh_rotation_label)
+  setup_menu.changed.connect(_refresh_settings_hint)
   setup_menu.configure(run_configuration, available_act_paths, start_button)
   setup_menu.advanced.reparent(overlay_root, false)
   setup_menu.advanced.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -422,22 +421,15 @@ func _show_menu() -> void:
  if testing:
   _add_page(footer, "Options", "OPTIONS", options)
   _add_page(footer, "Controls", "CONTROLS", _keyboard_controls())
- else:
-  var controls_button := Button.new()
-  controls_button.text = "Controls"
-  controls_button.pressed.connect(setup_menu.open_settings.bind(controls_button, 3))
-  footer.add_child(controls_button)
-  controls_button.theme_type_variation = &"SetupSecondary"
-  controls_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  _add_keywords(footer)
  var quit_button := _action(footer, "Quit", _quit)
  quit_button.theme_type_variation = &"SetupSecondary"
  quit_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
-func _refresh_rotation_label() -> void:
+func _refresh_settings_hint() -> void:
  var count: int = run_configuration.selected_theme_ids.size()
  var acts: int = run_configuration.selected_act_paths.size()
- panel_context.text = "%d %s   ·   %d %s" % [count, "theme" if count == 1 else "themes", acts, "Act" if acts == 1 else "Acts"]
+ setup_menu.customize.tooltip_text = "%d %s   ·   %d %s" % [count, "theme" if count == 1 else "themes", acts, "Act" if acts == 1 else "Acts"]
 
 func _settings_visibility_changed(menu: Control) -> void:
  if menu != setup_menu or not menu.is_inside_tree() or not overlay_root.is_visible_in_tree(): return
@@ -649,7 +641,8 @@ func _show_pause() -> void:
  pause_resume_button = _action(stack, "Resume", func(): game.toggle_pause(), true)
  pause_resume_button.theme_type_variation = &"SetupPlay"
  pause_resume_button.custom_minimum_size.y = 54
- _add_buddy_roster(stack)
+ if not run_configuration.single_act_test:
+  _add_buddy_roster(stack)
  var tools := BoxContainer.new()
  tools.add_theme_constant_override("separation", 10)
  stack.add_child(tools)
@@ -666,6 +659,7 @@ func _show_pause() -> void:
   game.select_play_camera(pause_camera_picker.get_item_id(index)))
  tools.add_child(pause_camera_picker)
  _add_page(tools, "Controls", "CONTROLS", _keyboard_controls())
+ if run_configuration.single_act_test: _add_keywords(tools)
  if _can_inspect_character(): _action(stack, "%s spin preview   [F8]" % game.character_id.capitalize(), _open_spin_lab)
  _action(stack, "Restart run", start_run)
  _add_exit_actions(stack)
@@ -717,8 +711,8 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
  caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
  var toggle := Button.new()
  toggle.name = "BuddySlots"
- toggle.text = "Details"
- toggle.visible = not owned.levels.is_empty()
+ toggle.text = "Effects"
+ toggle.visible = count > 0 if state == "paused" else not owned.levels.is_empty()
  toggle.accessibility_name = "Buddy effects and contributions"
  toggle.toggle_mode = true
  toggle.custom_minimum_size = Vector2(94, 31)
@@ -745,24 +739,34 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
   slots.add_child(card)
   var effect: String = entry.descriptions[owned.levels[id] - 1].replace("\n", " ")
   hints.watch(card, Terms.highlight(null, effect), effect)
- for i in capacity - count:
-  slots.add_child(BuddyCards.slot({}, 0, null))
+ if state == "draft":
+  for i in capacity - count:
+   slots.add_child(BuddyCards.slot({}, 0, null))
+ slots.visible = state == "draft" or count > 0
  var fit_slots := func():
-  var width := overlay_root.size.x
-  var available := maxf(0, width - 96)
+  var available := maxf(0, overlay_root.size.x - 96) if state == "draft" else stack.size.x
   var columns := maxi(1, floori((available + 10) / 118.0))
   # Balance a wrapped roster across rows rather than leaving one card alone.
-  slots.columns = ceili(float(capacity) / ceilf(float(capacity) / columns))
-  slots.custom_minimum_size.x = minf(maxf(816, capacity * 120), available)
- overlay_root.resized.connect(fit_slots)
+  var total := maxi(1, slots.get_child_count())
+  slots.columns = ceili(float(total) / ceilf(float(total) / columns))
+  if state == "draft": slots.custom_minimum_size.x = minf(maxf(816, capacity * 120), available)
+ if state == "draft":
+  overlay_root.resized.connect(fit_slots)
+ else:
+  slots.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+  stack.resized.connect(fit_slots)
  fit_slots.call()
  var list := VBoxContainer.new()
  list.name = "BuddyRoster"
- list.hide()
+ list.visible = state == "paused" and count == 0
+ toggle.set_pressed_no_signal(list.visible and not owned.levels.is_empty())
  stack.add_child(list)
  toggle.toggled.connect(list.set_visible)
+ if state == "paused":
+  toggle.toggled.connect(func(expanded: bool): slots.visible = count > 0 and not expanded)
  if owned.levels.is_empty():
-  _label(list, "Your first pick comes after clearing an Act.", 16)
+  var hint_text := "Clear this Act to choose your first Buddy." if state == "paused" else "Choose a Buddy for the next Act."
+  _label(list, hint_text, 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  for id: String in owned.levels:
   var entry: Dictionary = Run.Buddies.CATALOG[id]
   var level: int = owned.levels[id]

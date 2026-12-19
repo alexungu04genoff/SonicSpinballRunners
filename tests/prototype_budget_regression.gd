@@ -63,6 +63,12 @@ func run() -> void:
  var previous_best: int = session.best_score
  var game: Node = await start(false)
  if game == null: await session.return_to_menu(); quit(1); return
+ game.toggle_pause()
+ for frame in 2: await process_frame
+ var first_pick: Control = session.overlay_root.find_child("BuddyRoster", true, false)
+ check(first_pick.is_visible_in_tree() and first_pick.get_child(0).text.contains("first Buddy"), "Pause explains how to earn the first Buddy")
+ game.toggle_pause()
+ for frame in 2: await process_frame
  game.controls.reset_requested.emit()
  check(game.balls_remaining == 3, "Retry before launching cannot spend a ball")
  live_ball(game)
@@ -131,6 +137,14 @@ func run() -> void:
     # Session observes SceneTree.paused on its next process tick.
     for frame in 2: await process_frame
     check(paused and session.state == "paused" and session.overlay_root.find_child("Equipped_wizard_chao", true, false) != null, "Pause shows the equipped Buddy")
+    var effects: Button = session.overlay_root.find_child("BuddySlots", true, false)
+    var roster: Control = session.overlay_root.find_child("BuddyRoster", true, false)
+    var cards: Control = session.overlay_root.find_child("EquippedBuddies", true, false)
+    check(cards.is_visible_in_tree() and cards.get_child_count() == 1, "Pause shows only occupied slots")
+    effects.button_pressed = true
+    check(roster.is_visible_in_tree() and not cards.visible and paused, "Effects replaces the cards without resuming play")
+    effects.button_pressed = false
+    check(not roster.visible and paused, "Collapsing Buddy effects keeps the game paused")
     check(session.overlay_root.find_children("Remove_*", "Button", true, false).is_empty(), "Pause has no removal controls")
     check(not game.remove_buddy("wizard_chao"), "The run rejects removal during a normal pause")
     session._remove_buddy("wizard_chao")

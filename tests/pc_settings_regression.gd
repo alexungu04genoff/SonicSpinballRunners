@@ -54,12 +54,11 @@ func run() -> void:
   check(entries.size() == topics.size() and entries.all(func(entry): return entry.accessibility_name.contains(Session.Terms.definition(entry.get_child(0).get_child(0).text))), "Reference lists all terms for " + category.text)
  pad_button(JOY_BUTTON_B)
  check(keywords.has_focus() and not index.is_visible_in_tree(), "Controller Back returns from Keywords to setup")
- var opener: Button
- for button: Button in session.setup_menu.footer.get_children():
-  if button.text == "Controls": opener = button
+ var opener: Button = session.setup_menu.customize
  opener.pressed.emit()
+ panel.select_tab(3)
  var editor: Control = panel.controls.get_child(0)
- check(editor.is_visible_in_tree() and panel.controls_tab.button_pressed, "Controls opens the keyboard settings tab")
+ check(editor.is_visible_in_tree() and panel.controls_tab.button_pressed, "Settings provides keyboard controls")
  pad_button(JOY_BUTTON_RIGHT_SHOULDER)
  check(panel.themes.is_visible_in_tree() and panel.tabs.get_child(0).has_focus(), "Right bumper wraps from Controls to Themes")
  pad_button(JOY_BUTTON_RIGHT_SHOULDER)
@@ -76,8 +75,9 @@ func run() -> void:
  pad_button(JOY_BUTTON_LEFT_SHOULDER)
  check(panel.themes.is_visible_in_tree(), "Left bumper returns to Themes from the board list")
  pad_button(JOY_BUTTON_B)
- check(not panel.visible and opener.has_focus(), "Cancel returns focus to the Controls shortcut")
+ check(not panel.visible and opener.has_focus(), "Cancel returns focus to Settings")
  opener.pressed.emit()
+ panel.select_tab(3)
  editor.scheme.item_selected.emit(1)
  check(editor.bindings.keys.steer_left == KEY_A, "Split keyboard installs its preset")
  editor.buttons.launch.pressed.emit()

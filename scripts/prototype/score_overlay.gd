@@ -91,7 +91,7 @@ func _draw_goal_pointer(direction: Vector2) -> void:
  # Keep the pointer clear of the score plate, Special meter and pause button.
  if center.x - half_size.x < game.player_hud.plate_width:
   center.y = clampf(center.y, 150, size.y - 105)
- elif center.x + half_size.x > size.x - 78:
+ elif center.x + half_size.x > size.x - 92:
   center.y = maxf(center.y, 98)
  var badge := Rect2(center - half_size, half_size * 2)
  var gold := Color("ffdf47")
