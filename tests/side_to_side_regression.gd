@@ -22,13 +22,13 @@ func run() -> void:
  var close_extent := camera._follow_window_size()
  var original_angle := camera.camera.basis
  var key := InputEventKey.new()
- key.keycode = KEY_C
+ key.keycode = KEY_V
  key.pressed = true
  root.push_input(key, true)
- check(camera.camera_preset == camera.CameraPreset.WIDE_PINBALL and camera._follow_window_size().y > close_extent.y and camera.camera.basis.is_equal_approx(original_angle), "C widens the table at the same angle")
+ check(camera.camera_preset == camera.CameraPreset.WIDE_PINBALL and camera._follow_window_size().y > close_extent.y and camera.camera.basis.is_equal_approx(original_angle), "V widens the table at the same angle")
  key.echo = true
  root.push_input(key, true)
- check(camera.camera_preset == camera.CameraPreset.WIDE_PINBALL, "Holding C does not skip views")
+ check(camera.camera_preset == camera.CameraPreset.WIDE_PINBALL, "Holding V does not skip views")
  key.echo = false
  root.push_input(key, true)
  check(not camera.camera.basis.is_equal_approx(original_angle), "Next view changes elevation")
@@ -38,7 +38,7 @@ func run() -> void:
  check(camera.camera_preset == initial, "Camera cycle returns to the starting view")
  key.shift_pressed = true
  root.push_input(key, true)
- check(camera.camera_preset == camera.CameraPreset.TOP_DOWN, "Shift+C cycles backward")
+ check(camera.camera_preset == camera.CameraPreset.TOP_DOWN, "Shift+V cycles backward")
  var top := Vector2(chute.position) + Vector2.UP * float(chute.properties.width) * 0.3
  var initial_score: int = game.score
  ball.teleport_to(top + Vector2.DOWN * 48.0, Vector2.UP * 800.0)

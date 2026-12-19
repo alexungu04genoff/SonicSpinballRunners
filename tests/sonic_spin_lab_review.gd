@@ -245,10 +245,10 @@ func run() -> void:
   var preview_axle: Vector3 = session.spin_lab.pivot.global_basis.x.normalized()
   check(preview_axle.is_equal_approx(game.character.rolling_mesh.global_basis.x.normalized()), "The paused curl keeps the live roll axle on a diagonal heading")
   if tails and not output.is_empty(): await capture_roll_cycle(session.spin_lab)
-  shortcut.keycode = KEY_C
+  shortcut.keycode = KEY_V
   var old_preset: int = game.presentation.camera_preset
   root.push_input(shortcut)
-  check(game.presentation.camera_preset != old_preset, "C cycles the camera inside the inspector")
+  check(game.presentation.camera_preset != old_preset, "V cycles the camera inside the inspector")
   shortcut.keycode = KEY_ESCAPE
   root.push_input(shortcut)
   check(session.state == "playing" and not paused, "Escape returns to play")

@@ -29,7 +29,7 @@ var scorecraft: Scorecraft
 @export_enum("sonic", "tails", "knuckles", "shadow", "rouge", "amy", "blaze", "cream", "big", "sage") var character_id := "sonic"
 var _target_awards: Dictionary = {}
 var specials: CharacterSpecials
-var status_message: String = "Press Enter / gamepad X to launch"
+var status_message: String = "Press X / gamepad X to launch"
 var respawn_time: float = -1.0
 var auto_launch_time: float = -1.0
 var ring_reset_time: float = -1.0
@@ -340,7 +340,7 @@ func _replace_playfield(prepared: Dictionary, settings: Dictionary) -> void:
  ball.freeze = false
  loading_act = false
  if is_instance_valid(debug_panel): debug_panel.refresh_act()
- status_message = "Act ready. Resume if paused, then Enter / X to launch."
+ status_message = "Act ready. Press X / gamepad X to launch."
  _dock_launch_tube()
  _record_authored_timing(prepared, presentation_ms)
 

@@ -37,18 +37,18 @@ Two specialist launchers remain deliberately: **Authored Act Playtest.cmd** expo
 
 ## Controls
 
-| Action | Prototype keyboard | Controller |
+| Action | Keyboard | Controller |
 | --- | --- | --- |
-| Flippers | Q / E | LB / RB |
+| Left / right flipper | Z / C | LB / RB |
 | Steer | Arrow keys | Left stick |
 | Launch | X | X |
 | Special | Space | A |
 | Retry | R | Back / View |
 | Pause / resume | Enter or Escape | Menu / Start |
-| Camera preset | C / Shift+C to cycle, or choose by name in Pause | Pause → Camera |
+| Camera preset | V / Shift+V to cycle, or choose by name in Pause | Pause → Camera |
 | Fullscreen | F11 | — |
 
-Editor Act tests use the Prototype controls above, including **X** to launch and **Enter / Escape** to pause. Endless retains **Enter** to launch, **Escape** to pause, **T** for its camera tour, **N** for a diagnostic boundary jump and **F3** for streaming statistics. **F4 / Shift+F4** control post-processing.
+Prototype, Editor Act tests and Endless share these gameplay bindings. In the Endless graphics tour, **T** toggles the tour, **N** jumps to the next ready Act and **F3** shows streaming statistics. **F4 / Shift+F4** control post-processing.
 
 ## Shared systems
 

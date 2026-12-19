@@ -104,7 +104,7 @@ Seven included themes share a Zone-owned motion controller and a disk-backed Pro
 
 ## Moving bumper, score chute and gameplay views — 2026-11-18
 
-The oval bumper travels horizontally between authored endpoints and keeps its orientation. It uses the ordinary physical bumper scoring path. Enter the three-bar chute from above to step through the bars and drop back into play. The starting tune is three fixed 25-point awards over half a second. Prototype and Endless cycle Dramatic, Wide, Real Pinball and Top-down with C or reverse with Shift+C. Wide keeps the default angle and uses 0.75× follow zoom.
+The oval bumper travels horizontally between authored endpoints and keeps its orientation. It uses the ordinary physical bumper scoring path. Enter the three-bar chute from above to step through the bars and drop back into play. The starting tune is three fixed 25-point awards over half a second. Prototype and Endless cycle Dramatic, Wide, Real Pinball and Top-down with V or reverse with Shift+V. Wide keeps the default angle and uses 0.75× follow zoom.
 
 **Confirmed editor workspace and recovery copies — 2026-11-17:** The approved eight-part authoring pass adds a searchable object/group browser with per-item visibility and locks, axis-constrained movement, exact transforms, paste-in-place and repeat/grid duplication, mixed-selection mirroring, selection filters and marquee modes, separate autosaves/named recovery checkpoints, and persistent editor/view preferences. Groups stay whole when a member is hidden or locked. Recovery never overwrites authored Acts and restores an unsaved copy. Actual mirrored geometry changes collision and presentation together; visibility metadata does not affect gameplay. Tests and Godot runs remain deferred at Alex's request. See [Workspace controls and recovery behavior](ACT_GEOMETRY_EDITOR.md#workspace-precision-and-recovery-copies--2026-11-17).
 
@@ -451,9 +451,11 @@ Configurable physics should cover steering acceleration, steering deceleration, 
 
 | Action | Controller | Keyboard fallback |
 | --- | --- | --- |
-| Left / right flipper | LB / RB | Q / E |
+| Left / right flipper | LB / RB | Z / C |
 | Limited lateral steering | Left analog stick | Left / right arrows |
 | Character special when READY | A | Space |
+| Launch | X | X |
+| Pause / resume | Menu / Start | Enter or Escape |
 
 Steering should resemble slight air control in traditional Sonic games. It should not provide full character movement. Responsiveness, acceleration, deceleration, and maximum contribution must be independently configurable.
 

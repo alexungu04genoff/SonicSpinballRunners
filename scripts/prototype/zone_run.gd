@@ -64,17 +64,6 @@ func _ready() -> void:
  scorecraft_config.tiered_decay = true
  super._ready()
  if not last_source_error.is_empty(): return
- # Prototype's existing X launch differs from shared Enter (pause in Session).
- # A separate held action preserves both ordinary input paths and their bindings.
- controls.launch_hold_action = &"prototype_launch_hold"
- if not InputMap.has_action(controls.launch_hold_action):
-  InputMap.add_action(controls.launch_hold_action)
-  var key := InputEventKey.new()
-  key.keycode = KEY_X
-  InputMap.action_add_event(controls.launch_hold_action, key)
-  var button := InputEventJoypadButton.new()
-  button.button_index = JOY_BUTTON_X
-  InputMap.action_add_event(controls.launch_hold_action, button)
  scorecraft.combo_advanced.connect(func(kind: StringName, id: String, tier: int, began: bool): telemetry.combo_advanced(kind, id, tier, began, elapsed))
  scorecraft.combo_supported.connect(telemetry.combo_supported)
  scorecraft.combo_ended.connect(func(reason: String, chain: int, tier: int): telemetry.combo_ended(reason, chain, tier, elapsed))

@@ -73,13 +73,13 @@ func run() -> void:
 	game.picker.file_selected.emit(ProjectSettings.globalize_path(SAMPLE))
 	await frames(3)
 	check(game.document.fingerprint() == original and not paused, "File-picker selection loads exact data and resumes the previous pause state")
-	await key(KEY_ENTER)
+	await key(KEY_X)
 	await frames(8)
-	check(not game.ball.serve_pending and game.ball.position.y > game.document.spawn_position.y, "Enter uses the shared input adapter to release the real ball into gravity")
-	await key(KEY_ESCAPE)
+	check(not game.ball.serve_pending and game.ball.position.y > game.document.spawn_position.y, "X uses the shared input adapter to release the real ball into gravity")
+	await key(KEY_ENTER)
 	var paused_position: Vector2 = game.ball.position
 	await frames(8)
-	check(paused and game.ball.position == paused_position, "Escape pauses the real simulation")
+	check(paused and game.ball.position == paused_position, "Enter pauses the real simulation")
 	await click_button("Resume")
 	await frames(3)
 	check(not paused and game.ball.position != paused_position, "Resume toolbar restarts the simulation")
@@ -87,7 +87,7 @@ func run() -> void:
 	await frames(3)
 	check(game.ball.serve_pending and game.ball.position == game.document.spawn_position, "R resets to exact Spawn through the normal input path")
 	game.controls.virtual_enabled = true
-	await key(KEY_ENTER)
+	await key(KEY_X)
 	for tick in 360:
 		for paddle: PlaygroundFlipper in game.runtime.flippers:
 			var nearest := Geometry2D.get_closest_point_to_segment(game.ball.position, paddle.position, paddle.tip())

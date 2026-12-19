@@ -33,6 +33,7 @@ var available_act_paths: Array = []
 var run_configuration: RefCounted
 var setup_menu: VBoxContainer
 var start_button: Button
+var pause_resume_button: Button
 var pause_camera_picker: OptionButton
 var spin_lab: PanelContainer
 var start_spin_lab := false
@@ -383,13 +384,13 @@ func _add_controls(button_row: Container, panel: Container) -> void:
  help.columns = 2
  help.add_theme_constant_override("h_separation", 20)
  for binding in [
-  ["Q / E or LB / RB", "Flippers"],
+  ["Z / C or LB / RB", "Flippers"],
   ["Left / Right or left stick", "Steer"],
-  ["X", "Hold and release at a plunger to launch"],
+  ["X or gamepad X", "Hold and release at a plunger to launch"],
   ["Space or A", "Use a charged Special"],
   ["R or Back", "Retry (costs a Ball in Challenge)"],
   ["Enter / Esc or Menu", "Pause"],
-  ["C / Shift+C", "Next / previous camera"],
+  ["V / Shift+V", "Next / previous camera"],
   ["F11", "Fullscreen"],
  ]:
   _label(help, binding[0], 16, Color("ffdf47"))
@@ -479,7 +480,8 @@ func return_to_menu() -> void:
 func _show_pause() -> void:
  state = "paused"
  var stack := _panel("PAUSED", "%s · %d points" % [game.act_title(game.active), game.score])
- _action(stack, "Resume", func(): game.toggle_pause(), true).theme_type_variation = &"PrimaryButton"
+ pause_resume_button = _action(stack, "Resume", func(): game.toggle_pause(), true)
+ pause_resume_button.theme_type_variation = &"PrimaryButton"
  _add_buddy_roster(stack)
  pause_camera_picker = OptionButton.new()
  pause_camera_picker.custom_minimum_size.y = 42
@@ -820,13 +822,10 @@ func _input(event: InputEvent) -> void:
  if not event is InputEventKey or state not in ["playing", "paused"] or not is_instance_valid(game) or not game.started: return
  if event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
   var focus := get_viewport().gui_get_focus_owner()
-  if state == "paused" and focus != null and overlay_root.is_ancestor_of(focus): return
-  # Consume Enter before UI accept or the shared launch binding can also fire.
+  if state == "paused" and focus != null and focus != pause_resume_button and overlay_root.is_ancestor_of(focus): return
+  # Give pause priority over UI accept during gameplay.
   get_viewport().set_input_as_handled()
   if event.pressed and not event.echo: game.toggle_pause()
- elif event.keycode == KEY_X and event.pressed and not event.echo and state == "playing":
-  get_viewport().set_input_as_handled()
-  game.launch_ball()
 
 func _unhandled_key_input(event: InputEvent) -> void:
  if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:

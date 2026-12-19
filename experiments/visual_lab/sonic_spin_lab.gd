@@ -238,7 +238,7 @@ func _select_clip(index: int) -> void:
  var flight_clip: String = "Flight" if sage else Assets.FLIGHT_CLIPS.get(pose.character, "")
  if active_clip == flight_clip:
   flight_heading = pose.flight_heading if pose.flying else pose.initial_flight_heading()
- hint.text = ("Steer with ← / → or the left stick\n" if active_clip == flight_clip else "") + "Drag table to orbit · Wheel to zoom\n" + ("F8 to return to table" if embedded else "C to cycle cameras · F8 to resume")
+ hint.text = ("Steer with ← / → or the left stick\n" if active_clip == flight_clip else "") + "Drag table to orbit · Wheel to zoom\n" + ("F8 to return to table" if embedded else "V to cycle cameras · F8 to resume")
  var rolling := active_clip == roll_clip
  if sage:
   held.hide()
@@ -339,7 +339,7 @@ func _input(event: InputEvent) -> void:
   _aim_camera()
  elif event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
   sliders.zoom.value *= 1.15 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15
- elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_C:
+ elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_V:
   var index := posmod(cameras.selected + (-1 if event.shift_pressed else 1), cameras.item_count)
   cameras.select(index)
   _select_camera(index)

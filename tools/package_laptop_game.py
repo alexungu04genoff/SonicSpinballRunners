@@ -126,7 +126,7 @@ Prototype to try the loaded Act with your current lighting, including unsaved
 edits. All four launchers use your existing Godot and start fullscreen.
 F11 toggles fullscreen during gameplay.
 
-Q / E         Left / right flipper       Arrow keys    Steer
+Z / C         Left / right flipper       Arrow keys    Steer
 X             Launch                     Space         Character special
 R             Retry checkpoint           Enter / Esc   Pause
 

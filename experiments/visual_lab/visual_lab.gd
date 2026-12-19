@@ -123,7 +123,7 @@ func _ready() -> void:
    _select_pose(_capture_kind if _capture_kind in ["roll", "idle", "jump", "trick", "homing", "impact", "fly"] else "idle")
   if not _capture_sequence:
    character.seek_pose(0.55)
- print("GREEN_HILL_READY | Enter roll in | Q/E flippers | arrows steer | F1 physics tuning | F4 retro filter | O overview | C study")
+ print("GREEN_HILL_READY | X roll in | Z/C flippers | arrows steer | Space special | Enter pause | F1 physics tuning | F4 retro filter | O overview | V study")
  if "--material-review-fullscreen" in OS.get_cmdline_user_args():
   call_deferred("toggle_fullscreen")
  if "--rooftop-retro-shots" in OS.get_cmdline_user_args():
@@ -445,7 +445,7 @@ func _build_lab_ui() -> void:
  play_buttons = HBoxContainer.new()
  play_buttons.add_theme_constant_override("separation", 8)
  stack.add_child(play_buttons)
- play_buttons.add_child(_button("Enter  Roll in", launch_ball))
+ play_buttons.add_child(_button("X  Roll in", launch_ball))
  play_buttons.add_child(_button("F1  Physics tuning", toggle_debug))
  overview_button = _button("O  Overview", _toggle_overview)
  overview_button.tooltip_text = "Overview: scroll to zoom; hold the middle mouse button and drag to pan. Reload Act keeps the view; switching to follow and back resets it."
@@ -465,9 +465,9 @@ func _build_lab_ui() -> void:
  var space := Control.new()
  space.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  buttons.add_child(space)
- view_button = _button("C  Character close-up", func(): _set_close_view(not close_view))
+ view_button = _button("V  Character close-up", func(): _set_close_view(not close_view))
  top_row.add_child(view_button)
- stack.add_child(_label("Q / E  Flippers    SPACE  Special    ← / →  Steer    ESC  Pause    R  Reset    O  Overview    F1  Tuning    F4  Retro filter    •    Pause or wait at serve to replay", 13, Color("cce5e0")))
+ stack.add_child(_label("Z / C  Flippers    SPACE  Special    ← / →  Steer    ENTER  Pause    R  Reset    O  Overview    F1  Tuning    F4  Retro filter    •    Pause or wait at serve to replay", 13, Color("cce5e0")))
  player_hint = _label("", 16, Color("ffe373"))
  root.add_child(player_hint)
  player_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -547,7 +547,7 @@ func _set_close_view(enabled: bool) -> void:
   play_buttons.visible = not enabled
   study_buttons.visible = enabled
  if is_instance_valid(view_button):
-  view_button.text = "C  Back to playfield" if enabled else "C  Character close-up"
+  view_button.text = "V  Back to playfield" if enabled else "V  Character close-up"
  get_viewport().gui_release_focus()
 
 func _input(event: InputEvent) -> void:
@@ -575,7 +575,7 @@ func _input(event: InputEvent) -> void:
   elif (event.physical_keycode == KEY_F5 or event.keycode == KEY_F5) and is_instance_valid(ball):
    reload_authored_act()
    get_viewport().set_input_as_handled()
-  elif player_view and event.physical_keycode in [KEY_F1, KEY_F4, KEY_C, KEY_O, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]:
+  elif player_view and event.physical_keycode in [KEY_F1, KEY_F4, KEY_V, KEY_O, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6]:
    get_viewport().set_input_as_handled()
 
 func toggle_fullscreen() -> void:
@@ -665,7 +665,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
   KEY_6:
    if specials.action.kind == TypeAction.Kind.SPEED:
     _select_pose("impact")
-  KEY_C: _set_close_view(not close_view)
+  KEY_V: _set_close_view(not close_view)
   KEY_O: _toggle_overview()
 
 func _toggle_overview() -> void:
@@ -732,7 +732,7 @@ func _process(_delta: float) -> void:
  if not is_instance_valid(character) or not is_instance_valid(pose_label):
   return
  if player_view:
-  player_hint.text = "PAUSED · Esc / Menu to resume" if get_tree().paused else ("Enter / X to launch · Q / E flippers · ← / → steer · Space / A special" if ball.serve_pending else "")
+  player_hint.text = "PAUSED · Enter / Menu to resume" if get_tree().paused else ("X / gamepad X to launch · Z / C flippers · ← / → steer · Space / A special" if ball.serve_pending else "")
   if not last_source_error.is_empty(): player_hint.text = "Act reload failed: " + last_source_error
  var context := "CHARACTER STUDY" if close_view else ("PAUSED" if get_tree().paused else ("READY TO ROLL IN" if ball.serve_pending else "LIVE PLAY"))
  pose_label.text = "%s / %s" % [character.pose.to_upper(), context]

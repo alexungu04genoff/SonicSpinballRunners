@@ -21,7 +21,7 @@ Practice preserves unlimited retries; scoring and goals still work normally.
 
 | Action | Keyboard | Controller |
 | --- | --- | --- |
-| Flippers | Q / E | LB / RB |
+| Left / right flipper | Z / C | LB / RB |
 | Steer | Left / right arrows | Left stick |
 | Launch | X | X |
 | Character special | Space | A |

@@ -8,7 +8,7 @@ The Special bar repeats the runner’s Type icon and action name. The charge per
 
 ## Endless with Buddies — 2026-12-19
 
-Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.
+Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** opens the player menu with 30 Acts and all active player themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. The graphics tour also uses X to launch. Z and C flip, the arrow keys steer, Space triggers the special, and Enter pauses.
 
 The preview log caught a 4.77-second frame while Casino Night was warming up in the previous Zone. Bro moved the player build and scored Endless to one whole Zone per loading screen. The third Goal parks the Ball while the next three Acts load, then the Buddy draft opens. The bottom-right plate names the current Act and its theme and atmosphere.
 
@@ -408,7 +408,7 @@ The final supported baseline passes all 32 suites, up from 29 before qualificati
 
 ## Horizontal bumper and score chute experiment — 2026-11-18
 
-Use Act Geometry Editor → open Side to Side in Experiments → Play. Drag the moving bumper patrol endpoints and tune patrol speed in the inspector. Shoot up through the chute, then drop into its top to score. C cycles the live camera and Shift+C goes back. The November 17 laptop package predates these features.
+Use Act Geometry Editor → open Side to Side in Experiments → Play. Drag the moving bumper patrol endpoints and tune patrol speed in the inspector. Shoot up through the chute, then drop into its top to score. V cycles the live camera and Shift+V goes back. The November 17 laptop package predates these features.
 
 ## Measure grounding before adding shadows — 2026-11-17
 

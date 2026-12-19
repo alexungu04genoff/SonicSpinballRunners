@@ -90,7 +90,7 @@ func run() -> void:
   check(not game.development_footer.is_visible_in_tree() and not game.debug_panel.visible and not game.retro_controls.visible and not game.debug_panel.act_controls.get_child(0).is_visible_in_tree() and not game.debug_panel.act_controls.character_panel.combo_hud.toggle.is_visible_in_tree(), "All toolbars, source controls, tuning, retro and character development controls hidden")
   check(not p.physics_overlay.visible and not p.construction_grid_overlay.visible and game.score_label_lab.is_visible_in_tree() and game.debug_panel.act_controls.character_panel.is_visible_in_tree(), "Debug geometry hidden; score, specials and Scorecraft HUD retained")
   check(game.view_container.get_rect().size.is_equal_approx(root.get_visible_rect().size) and root.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND, "Gameplay fills the available viewport with uniform root scaling")
-  for shortcut in [KEY_F1, KEY_F4, KEY_O, KEY_C]:
+  for shortcut in [KEY_F1, KEY_F4, KEY_O, KEY_V]:
    await key(shortcut)
   check(not game.debug_panel.visible and not game.retro_controls.visible and not game.close_view and p.camera_follow_enabled, "Development shortcuts cannot leak tools or overview into Player View")
   for preset in 3:

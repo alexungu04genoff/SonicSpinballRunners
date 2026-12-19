@@ -6,7 +6,7 @@ Standalone Play Act supports level authoring; Prototype is the configurable rogu
 
 1. Open **Play Act.cmd**. The default is First Try Smooth Decor from the production authored pool.
 2. Choose **Load Act…** to open a saved `.tres` containing a Spawn point. The picker pauses play and restores the previous pause state.
-3. Press Enter / gamepad X to release the ball; Q/E or LB/RB operate flippers, arrows/stick steer, and Space/A activates the selected special.
+3. Press X or gamepad X to release the ball. Z/C or LB/RB operate the flippers, the arrow keys or left stick steer, and Space or A activates the selected special.
 4. Save changes in the Act Editor, then choose **Reload Act** or press F5. Invalid saves preserve the current playable Act.
 
 Reload rebuilds authored terrain, objects, rings, decor and presentation, then resets to Spawn. Theme, retro filters, camera tuning, follow/overview choice, fullscreen state and the previous pause state persist. **Replay Act** uses the same saved file. Character selection, Scorecraft and F1 tuning remain available. The old Chao Lab is retired; Prototype uses the current Adventure Buddy system. Scores in standalone play are optional feedback, without a target or gate.
