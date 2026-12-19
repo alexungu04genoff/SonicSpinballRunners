@@ -144,10 +144,11 @@ func _ready() -> void:
 func _draw() -> void:
  if screen == "menu":
   _draw_title()
- elif screen == "paused":
-  draw_rect(Rect2(Vector2.ZERO, size), Color("061229b8"))
+ elif screen in ["paused", "draft"]:
+  # Let the frozen table show through both in-run overlays.
+  draw_rect(Rect2(Vector2.ZERO, size), Color("06122966") if screen == "draft" else Color("061229b8"))
  else:
-  # Carry the menu track through the draft and results without crowding the card.
+  # Carry the menu track through the results.
   draw_rect(Rect2(Vector2.ZERO, size), Color("102663"))
   var radius := minf(size.x, size.y) * 0.42
   var center := Vector2(size.x * 0.08, size.y * 0.15)

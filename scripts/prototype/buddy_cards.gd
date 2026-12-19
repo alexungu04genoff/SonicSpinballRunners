@@ -59,7 +59,7 @@ static func _text(parent: Control, caption: String, font_size: int, color: Color
  parent.add_child(label)
  return label
 
-static func slot(card: Dictionary, level: int, portrait: TextureRect, remove: Callable) -> PanelContainer:
+static func slot(card: Dictionary, level: int, portrait: TextureRect, remove := Callable()) -> PanelContainer:
  var panel := PanelContainer.new()
  panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  panel.custom_minimum_size = Vector2(102, 117)
@@ -82,28 +82,35 @@ static func slot(card: Dictionary, level: int, portrait: TextureRect, remove: Ca
  portrait.custom_minimum_size = Vector2(48, 48)
  var image := mat(portrait)
  stack.add_child(image)
- var minus := Button.new()
- minus.name = "Remove_" + card.id
- minus.text = "−"
- minus.accessibility_name = "Remove " + card.name
- minus.tooltip_text = "Remove %s and free this slot" % card.name
- minus.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
- minus.add_theme_font_size_override("font_size", 22)
- minus.add_theme_color_override("font_color", Color.WHITE)
- minus.add_theme_color_override("font_hover_color", Color.WHITE)
- minus.add_theme_stylebox_override("normal", box(Color("923446"), Color.TRANSPARENT, 0, 7))
- minus.add_theme_stylebox_override("hover", box(Color("cd4259"), Color.TRANSPARENT, 0, 7))
- minus.add_theme_stylebox_override("pressed", box(Color("742331"), Color.TRANSPARENT, 0, 7))
- focus_frame(minus)
- portrait.add_child(minus)
- minus.set_anchors_preset(Control.PRESET_TOP_RIGHT)
- minus.offset_left = -33
- minus.offset_right = -2
- minus.offset_top = 0
- minus.offset_bottom = 31
- minus.pressed.connect(remove.bind(card.id))
+ if remove.is_valid(): _add_remove_button(portrait, card, remove)
  var title := _text(stack, card.name, 15, Color.WHITE)
  title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  title.size_flags_vertical = Control.SIZE_EXPAND_FILL
  _text(stack, "%s  ·  Lv.%d" % [card.rarity, level], 13, edge)
  return panel
+
+static func _add_remove_button(portrait: TextureRect, card: Dictionary, remove: Callable) -> void:
+ var minus := Button.new()
+ minus.name = "Remove_" + card.id
+ minus.accessibility_name = "Remove " + card.name
+ minus.tooltip_text = "Remove %s and free this slot" % card.name
+ minus.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+ # Keep the 22 px button face inside a forgiving 32 px pointer target.
+ var colors := {"normal": "923446", "hover": "cd4259", "pressed": "742331"}
+ for state: String in colors:
+  var style := box(Color(colors[state]), Color.TRANSPARENT, 0, 6)
+  style.set_expand_margin_all(-5)
+  minus.add_theme_stylebox_override(state, style)
+ var focus := box(Color.TRANSPARENT, Color.WHITE, 2, 9)
+ focus.set_expand_margin_all(-2)
+ minus.add_theme_stylebox_override("focus", focus)
+ portrait.add_child(minus)
+ minus.size = Vector2(32, 32)
+ minus.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, -4)
+ # A centered bar avoids the font's baseline offset.
+ var bar := ColorRect.new()
+ bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ minus.add_child(bar)
+ bar.size = Vector2(10, 2)
+ bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+ minus.pressed.connect(remove.bind(card.id))

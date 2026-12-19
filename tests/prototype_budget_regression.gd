@@ -71,18 +71,29 @@ func run() -> void:
  game.controls.reset_requested.emit()
  check(game.balls_remaining == 2, "Repeated retry while teleporting cannot spend extra balls")
  await finish_transfer(game)
+ var base_radius: float = game.tuning.effective.ring_magnet_radius
+ check(game.buddies.choose("yacker"), "Start the draft fixture with an equipped magnet")
+ game._apply_buddies()
+ check(game.tuning.effective.ring_magnet_radius > base_radius, "Equipped Buddy affects the live physics profile")
  game.active.runtime.mechanics.complete_feature(&"switch_bank", "clear", 1000)
  var next: RefCounted = game.resident[1]
  # Find a reproducible draft seed that offers the completion Buddy under test.
  for draft_seed in 100:
   var probe := Session.Run.Buddies.new()
+  probe.choose("yacker")
   probe.run_seed = draft_seed
   if probe.offers(game.draft_targets()).any(func(offer): return offer.id == "wizard_chao"):
    game.buddies.run_seed = draft_seed
    break
  var at: Vector2 = game.active.runtime.goal_ring.center
  game._observe_authored_motion(at + Vector2.DOWN, at - Vector2.DOWN)
+ check(game.drafting and paused and not game.hud.visible, "Buddy selection hides the HUD over the paused table")
+ var minus: Button = session.overlay_root.find_child("Remove_yacker", true, false)
+ if minus != null: minus.pressed.emit()
+ check(game.drafting and paused and game.buddies.persistent_slots() == 0, "Remove on Buddy select without leaving the draft")
+ check(game.tuning.effective.ring_magnet_radius == base_radius, "Removing the magnet restores the normal pickup radius")
  session._choose_buddy("wizard_chao")
+ check(game.hud.visible and not game.drafting, "A successful selection restores the playfield HUD")
  check(game.balls_remaining == 3 and game.active_sequence == 1, "Clearing an Act refreshes the budget to three balls")
  await finish_transfer(game)
  game.active.runtime.mechanics.complete_feature(&"switch_bank", "feature", 100)
@@ -119,10 +130,11 @@ func run() -> void:
     game.toggle_pause()
     # Session observes SceneTree.paused on its next process tick.
     for frame in 2: await process_frame
-    var minus: Button = session.overlay_root.find_child("Remove_wizard_chao", true, false)
-    if minus != null: minus.pressed.emit()
-    check(paused and session.state == "paused" and game.buddies.persistent_slots() == 0, "Remove directly from the pause roster without resuming")
-    check(not game.scorecraft.award_bonuses.has("wizard_chao") and game.act_score == 130, "Stop the bonus and retain earned points")
+    check(paused and session.state == "paused" and session.overlay_root.find_child("Equipped_wizard_chao", true, false) != null, "Pause shows the equipped Buddy")
+    check(session.overlay_root.find_children("Remove_*", "Button", true, false).is_empty(), "Pause has no removal controls")
+    check(not game.remove_buddy("wizard_chao"), "The run rejects removal during a normal pause")
+    session._remove_buddy("wizard_chao")
+    check(game.buddies.persistent_slots() == 1 and game.scorecraft.award_bonuses.has("wizard_chao") and game.act_score == 130, "Pause keeps the Buddy, bonus and earned points")
     game.toggle_pause()
     for frame in 2: await process_frame
  check(not is_instance_valid(game.transfer), "Final Challenge drain does not start another respawn")
@@ -132,7 +144,7 @@ func run() -> void:
  var data = JSON.parse_string(session.run_data_json())
  check(not data.won and data.acts.size() == 2 and data.acts[1].target_ready_time_seconds == null and data.acts[1].goal_touched_time_seconds == null, "Failed run exports its partial Act with unavailable target and goal times")
  check(data.acts[1].final_score == 130 and data.acts[1].final_team_score == 5 and data.acts[1].final_buddy_score == 25 and data.balls_lost == 4, "Failure telemetry keeps actual points, Buddy contribution and lost balls")
- check(data.buddies.wizard_chao.get("removed", false) and data.buddies.wizard_chao.score_contribution == 25, "Export keeps a removed Buddy's earned score")
+ check(data.buddies.yacker.get("removed", false) and not data.buddies.wizard_chao.get("removed", false) and data.buddies.wizard_chao.score_contribution == 25, "Only the Buddy released during the draft is marked as removed")
  session._copy_run_data()
  if DisplayServer.get_name() != "headless": check(JSON.parse_string(DisplayServer.clipboard_get()).won == false, "Failure telemetry copies to the OS clipboard")
  check(session.best_score == previous_best, "A failed run cannot replace completed-run records")

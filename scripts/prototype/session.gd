@@ -554,12 +554,13 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
  slots.add_theme_constant_override("h_separation", 10)
  slots.add_theme_constant_override("v_separation", 8)
  stack.add_child(slots)
+ var remove := _remove_buddy if state == "draft" else Callable()
  for id: String in owned.levels:
   if not Run.Buddies.CATALOG[id].persistent: continue
   var entry := Run.Buddies.Catalog.definition(id)
-  slots.add_child(BuddyCards.slot(entry, owned.levels[id], buddy_portrait(entry), _remove_buddy))
+  slots.add_child(BuddyCards.slot(entry, owned.levels[id], buddy_portrait(entry), remove))
  for i in Run.Buddies.PERSISTENT_CAP - count:
-  slots.add_child(BuddyCards.slot({}, 0, null, _remove_buddy))
+  slots.add_child(BuddyCards.slot({}, 0, null))
  var fit_slots := func():
   var width := overlay_root.size.x
   slots.columns = 5 if width >= 680 else (3 if width >= 450 else 2)
@@ -593,16 +594,13 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
   detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func _remove_buddy(id: String) -> void:
- if transitioning or not is_instance_valid(game) or state not in ["paused", "draft"]: return
+ if transitioning or not is_instance_valid(game) or state != "draft": return
  if not game.remove_buddy(id): return
  var expanded := (overlay_root.find_child("BuddySlots", true, false) as Button).button_pressed
- if state == "paused":
-  _show_pause()
- else:
-  var choices := {}
-  for option: OptionButton in overlay_root.find_children("BuddyChoice", "OptionButton", true, false):
-   choices[option.get_meta("buddy_id")] = _card_option(option)
-  _on_draft_started(game.results.back(), game.buddies.draft_cards(), choices)
+ var choices := {}
+ for option: OptionButton in overlay_root.find_children("BuddyChoice", "OptionButton", true, false):
+  choices[option.get_meta("buddy_id")] = _card_option(option)
+ _on_draft_started(game.results.back(), game.buddies.draft_cards(), choices)
  var details := overlay_root.find_child("BuddySlots", true, false) as Button
  details.button_pressed = expanded and details.visible
 
