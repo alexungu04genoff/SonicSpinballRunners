@@ -50,11 +50,15 @@ The captures document the runner grid and a Sage playthrough in Godot 4.7.2 with
 
 ## Artwork
 
-The [three SVG silhouettes](../../assets/ui/runners/types) use white shapes with transparent gaps for the shoe strap, feathers and glove spikes. Godot imports each at 128 pixels and uses filtered mipmaps for the 32-pixel icons. The menu and HUD share the same textures and apply the Type color at runtime.
+The [three SVG silhouettes](../../assets/ui/runners/types) use white shapes with transparent gaps to suggest the shoe cuff and strap, feathers and glove spikes. Godot imports each at 128 pixels and uses filtered mipmaps for the 32-pixel icons. The menu and HUD share the same textures and apply the Type color at runtime. The action icon and charge label line up with the two ends of the meter.
 
 The title combines the English Sonic and Runners marks and star trail from SEGA's `ui_title_Atlas` with the project's Spinball lettering. Sixteen faces come from the local `ui_result_Atlas`. The [portrait renderer](../../tools/bake_runner_portraits.gd) uses the project models for Marine, Emerl, Sage, Eggman and Chaos 0. Each face occupies a 96-pixel cell. Wide silhouettes get extra room to keep the faces readable at HUD scale.
 
-The 384-pixel full-body cells use an orthographic front view, shared lighting and a dark outline. The renderer poses each [full-detail rig](../../experiments/visual_lab/ASSETS.md) once. For example, Sonic’s portrait uses the 3,318-triangle original, which keeps his belly round. The game reads the finished image and keeps the lighter models for play. Both sheets follow the full `CharacterSpecials.CHARACTERS` order, even when a playtest build enables fewer characters.
+The 384-pixel full-body cells use an orthographic front view, shared lighting and a dark outline. The renderer poses each [full-detail rig](../../experiments/visual_lab/ASSETS.md) once. For example, Sonic’s portrait uses the 3,318-triangle original, which keeps his belly round. Both sheets follow the full `CharacterSpecials.CHARACTERS` order, even when a playtest build enables fewer characters.
+
+Run setup and Results show the still portrait while the selected runner loads. The [live preview](../../scripts/prototype/runner_preview.gd) then animates that same pose with [individual gestures](../../scripts/prototype/runner_idle.gd), blinks and weight shifts. Only the visible card animates. The roster grid keeps its face icons and the game uses lighter models on the table.
+
+To rebuild the menu models, run Godot on the secondary screen with `--path . --script res://tools/bake_runner_idles.gd -- --preview`. Inspect the 21 packed scenes in `test-results/roster-art/idle`. Omit `--preview` to replace the models in `assets/ui/runners/idle`. Each scene keeps the framed pose and camera settings. The baker removes the gameplay animation player before saving.
 
 The 15 standard rigs live under `experiments/visual_lab/local/runners-decomp/<runner>`. Run `python tools/extract_runners_character.py <runner>` to prepare a missing rig from the local asset bundle. The renderer reads Metal Sonic and the Eggmobile from `EGGMOBILE_ART` or `test-results/team-eggman-source-review`. Check the bake log for warnings when a missing original forces a fallback to a gameplay mesh. Marine, Emerl and Sage use their studio models. Chaos 0 uses the procedural water study.
 

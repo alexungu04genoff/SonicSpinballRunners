@@ -27,33 +27,15 @@ const ICON_EDGES := {
  "sage": 66, "rouge": 82,
 }
 const YAW := {"shadow": 6, "knuckles": 5, "tails": 4, "silver": 4, "marine": -6, "amy": 4, "cream": 9}
-var stage := SubViewport.new()
-var camera := Camera3D.new()
+var stage := preload("res://scripts/prototype/portrait_stage.gd").new(1024)
+var camera := stage.camera
 
 func _initialize() -> void:
  run.call_deferred()
 
 func setup() -> void:
- stage.size = Vector2i(1024, 1024)
- stage.transparent_bg = true
- stage.own_world_3d = true
- stage.msaa_3d = Viewport.MSAA_4X
  stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
  root.add_child(stage)
- var world := WorldEnvironment.new()
- world.environment = Environment.new()
- world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
- world.environment.ambient_light_color = Color.WHITE
- world.environment.ambient_light_energy = 0.91
- stage.add_child(world)
- var light := DirectionalLight3D.new()
- light.rotation_degrees = Vector3(-35, -26, 0)
- light.light_energy = 0.56
- stage.add_child(light)
- camera.set_orthogonal(3.0, 0.01, 20.0)
- camera.position = Vector3(0, 0.5, 6)
- stage.add_child(camera)
- camera.make_current()
 
 # A portrait fills hundreds of pixels. Render the original rig once and keep
 # the smaller play-camera meshes out of the portrait sheet whenever possible.
@@ -128,6 +110,10 @@ func capture() -> Image:
  for i in 2: await process_frame
  await RenderingServer.frame_post_draw
  return stage.get_texture().get_image()
+
+func render_body(id: String) -> Image:
+ if id == "eggman": return await render(Vector3(0, 0.3, 0), 3.8, 22.0)
+ return await render(Vector3(0, 0.65, 0), 3.5, 6.0)
 
 # Frame the entire silhouette, then resample at full resolution for a crisp outline.
 func render(center: Vector3, extent: float, tilt: float) -> Image:
@@ -230,11 +216,7 @@ func run() -> void:
    stage.free()
    quit(1)
    return
-  var body: Image
-  if id == "eggman":
-   body = await render(Vector3(0, 0.3, 0), 3.8, 22.0)
-  else:
-   body = await render(Vector3(0, 0.65, 0), 3.5, 6.0)
+  var body := await render_body(id)
   var head: Image = icons.get(id)
   if body and not head: head = await custom_face(id, actor, body)
   if not body or not head or not head.get_used_rect().has_area():

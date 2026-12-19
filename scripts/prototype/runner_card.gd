@@ -1,12 +1,17 @@
 extends BoxContainer
 ## Shared runner artwork for selection and the final scoreboard.
 const Art = preload("res://scripts/prototype/menu_style.gd")
+const Preview = preload("res://scripts/prototype/runner_preview.gd")
 var in_setup := false
 var type_icon := Art.TypeIcon.new()
+var preview: Preview
 
 func _ready() -> void:
  $Details/Ability.add_child(type_icon)
  $Details/Ability.move_child(type_icon, 0)
+ if DisplayServer.get_name() != "headless":
+  preview = Preview.new()
+  $Portrait.add_child(preview)
 
 func layout_setup(stage: Rect2, compact: bool) -> void:
  in_setup = true
@@ -34,6 +39,7 @@ func layout_setup(stage: Rect2, compact: bool) -> void:
 func show_runner(id: String, points := -1) -> void:
  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
  $Portrait.texture = Art.portrait(id)
+ if preview: preview.select(id)
  $Details/RunnerName.text = definition.display_name.to_upper()
  $Details/Ability.visible = points < 0
  type_icon.show_type(definition.character_type)
