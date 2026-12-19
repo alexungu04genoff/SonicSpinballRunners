@@ -642,9 +642,9 @@ func _physics_process(delta: float) -> void:
   _on_ball_drained()
  elif _goal_motion_ready and not ball.serve_pending:
   for tube: Node2D in authored_runtime.get("launch_tubes", []):
-   if tube.can_catch(ball, previous_goal_position):
-    _dock_launch_tube(tube)
-    break
+   if not tube.can_catch(ball, previous_goal_position): continue
+   _dock_launch_tube(tube)
+   break
  if auto_launch_time >= 0:
   auto_launch_time -= delta
   if auto_launch_time <= 0:
