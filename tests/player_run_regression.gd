@@ -49,7 +49,7 @@ func run() -> void:
  root.add_child(session)
  var config: RefCounted = session.run_configuration
  check(config.endless and not session.practice_mode, "Challenge starts with Endless selected")
- check(config.selected_act_paths.size() == 10 and config.selected_act_paths.all(func(path): return path in Plan.ROTATION_PATHS), "Only the new rotation is selected")
+ check(config.selected_act_paths.size() == 30 and config.selected_act_paths.all(func(path): return path in Plan.ROTATION_PATHS), "All 30 player Acts are selected")
  check(config.selected_theme_ids == Plan.Registry.IDS.filter(func(id): return id != "space_colony_ark"), "Every active player theme is selected")
  var deadline := Time.get_ticks_msec() + 240000
  while session.setup_menu.checking and Time.get_ticks_msec() < deadline: await process_frame
@@ -65,6 +65,9 @@ func run() -> void:
  var restored := Run.RunPlan.Configuration.new()
  restored.read_preferences(saved, session.available_act_paths)
  check(restored.endless and restored.fingerprint() == config.fingerprint(), "Player settings restore the same Endless pool")
+ saved.set_value("run_setup", "excluded_acts", ["res://data/acts/Authored/Kitefall Bend.tres", "res://data/acts/Authored/Board 29.tres"])
+ restored.read_preferences(saved, session.available_act_paths)
+ check(restored.selected_act_paths.size() == 28 and "res://data/acts/Authored/Board 1.tres" not in restored.selected_act_paths and "res://data/acts/Authored/Board 29.tres" not in restored.selected_act_paths, "Selections survive the change to numbered boards")
  check_course(config)
  await capture("menu")
  await session._start_configured_run(config, session.selected_character, false, 18)

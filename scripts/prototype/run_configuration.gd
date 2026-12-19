@@ -4,6 +4,20 @@ const Registry = preload("res://scripts/themes/theme_registry.gd")
 const Profile = preload("res://scripts/prototype/build_profile.gd")
 const Variants = preload("res://scripts/atmosphere/variants.gd")
 const ACTS_PER_ZONE := 3
+# The original Act filenames were stored in the list of unchecked boards.
+# Keep their numbers stable even when the rotation order changes.
+const PREVIOUS_BOARD_NAMES := [
+ "Kitefall Bend", "Corkscrew Quay", "Tollhouse Turn",
+ "Latchkey Rise", "Ribbon Viaduct", "Moonpool Orbit",
+ "Sailcloth Run", "Picket Pass", "Windmill Weave",
+ "Halo Heights", "Crown Ascent", "Bramble Bowl",
+ "Riptide Relay", "Twin Comets", "Clockwork Cut",
+ "Skyglass Steps", "Marble Gallery", "Belfry Banks",
+ "Crosswind Cape", "Lantern Locks", "Mainsail Mile",
+ "Tumbler Court", "Parade Arch", "Mirror Falls",
+ "Copper Cascade", "Sundial Switch", "Treetop Trestle",
+ "Afterglow Alley", "Kestrel Crags", "Mosaic Reach",
+]
 # An absent key uses rotation weights. Preserve existing single-ID saves and
 # fingerprints, and store a sorted list only when the player chooses a pool.
 var atmosphere_overrides := {}
@@ -104,7 +118,11 @@ func read_preferences(settings: ConfigFile, available: Array) -> void:
    var ids: Array = saved_choice if saved_choice is Array else [saved_choice]
    var available_ids := Variants.new().choices(theme, true).map(func(record: Dictionary): return record.id)
    set_variants(theme, ids.filter(func(id): return id in available_ids))
- var excluded: Array = settings.get_value("run_setup", "excluded_acts", [])
+ var excluded: Array = settings.get_value("run_setup", "excluded_acts", []).duplicate()
+ for index in PREVIOUS_BOARD_NAMES.size():
+  var old_path := "res://data/acts/Authored/%s.tres" % PREVIOUS_BOARD_NAMES[index]
+  if old_path in excluded and old_path not in available:
+   excluded.append("res://data/acts/Authored/Board %d.tres" % (index + 1))
  selected_act_paths = []
  for path: String in available:
   if path not in excluded: selected_act_paths.append(path)

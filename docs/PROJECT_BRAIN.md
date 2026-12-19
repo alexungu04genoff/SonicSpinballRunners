@@ -8,6 +8,12 @@ The Special bar repeats the runner’s Type icon and action name. The charge per
 
 Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The player rotation now has 16 themes. Space Colony ARK stays in the tools. Show only authored variants in player runs. Crisis City and the eight previously unmarked themes use all their saved versions. Keep old single-variant preferences readable. More than one selection means an equal chance per selected variant each Zone. Clearing the selection restores the enabled authored entries and their weights.
 
+## Thirty Acts and a clear climb — 2026-12-19
+
+Alex wants room to play for score and a clean shot at the Goal once it opens. The [rotation chart](GAME_DESIGN.md#thirty-act-rotation--2026-12-19) uses Board 1 through Board 30. Each board gets a different pair. Each feature appears five times. We kept seven layouts, replaced the three portal boards and added 20. No teleporters in the player pool. The ten-table run below is a historical result.
+
+Keep the medium pair and drain open. A short flipper tucked under a wall can look good in the editor and still waste the shot. Put the hinge on the shoulder and trace the whole exit. On Board 3 the three bars score on a downward crossing, so leave room to fall through them. Board 28 aims both dashes at open court. Check both steering extremes as well as tiny taps. Long landmarks follow the outside curves and leave the playfield clear.
+
 ## Endless with Buddies — 2026-12-19
 
 Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** opens the player menu with 30 Acts and all active player themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. The graphics tour also uses X to launch. Z and C flip, the arrow keys steer, Space triggers the special, and Enter pauses.
@@ -20,7 +26,7 @@ Seed 18 with Sonic and all ten tables gave us a real ten-Act Challenge clear in 
 
 ## Nine more Acts after Kitefall Bend — 2026-12-18
 
-For a quick look with the [camera tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19), seed 18 starts in Stardust Speedway.
+For a quick look with the [camera tour](ENDLESS_MODE.md#thirty-act-rotation--2026-12-19), seed 18 starts in Stardust Speedway.
 
 The [19-Act Prototype pool](GAME_DESIGN.md#authored-act-rotation--2026-12-18) now has enough distinct tables for the first six full Zones. Alex wanted small steering taps and long holds to work on the same layout. Keep the medium flippers and leave the drain open. On Parallax Pier the low portal feeds the spinner from below so it cannot shoot straight back into itself. On Latchkey Rise the gate stays open and players can light the two switches again for points after five seconds.
 
