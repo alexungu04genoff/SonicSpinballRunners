@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Shore furniture, limestone and sea life. Dimensions are in authored cell units.
 var finishes: Dictionary
 const POOL := {
@@ -22,6 +23,16 @@ func _init(palette: Dictionary) -> void:
   pools[size] = {}
   for hint: String in ["surface","edge","either"]: pools[size][hint] = POOL[size]
  factory = build_variant
+
+func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type != "landmark": return super.slot_model(slot_type, variant)
+ var prop := build_variant(variant)
+ if variant == "beach_hut": return Setting.mount(prop, 1.0, finishes.wood, true)
+ if variant == "jetty": return Setting.mount(prop, 1.09)
+ var arch := Setting.mount(prop, 1.0)
+ for side: int in [-1,1]:
+  Setting.place(arch, build_variant("mooring_post"), .85, Vector3(side*1.43,0,.14))
+ return arch
 
 func piece(root: Node3D, mesh: Mesh, finish: String, at := Vector3.ZERO) -> MeshInstance3D:
  var part := MeshInstance3D.new()
@@ -93,39 +104,72 @@ func build_variant(id: String) -> Node3D:
   "beach_flag":
    spar(root,Vector3.ZERO,Vector3.UP*.67,.021,.014,"wood")
    var flag := artist_surface()
-   triangle(flag,Vector3(0,.62,0),Vector3(.30,.54,.035),Vector3(0,.42,0),Vector3.BACK)
-   piece(root,flag.commit(),"coral")
+   var hem := artist_surface()
+   var top := Vector3(.105,.595,.058)
+   var bottom := Vector3(.105,.458,.058)
+   quad(hem,Vector3(0,.42,0),Vector3(.036,.431,.02),Vector3(.036,.612,.02),Vector3(0,.62,0),Vector3.BACK)
+   quad(flag,Vector3(.036,.431,.02),bottom,top,Vector3(.036,.612,.02),Vector3.BACK)
+   triangle(flag,top,bottom,Vector3(.30,.516,-.035),Vector3.BACK)
+   var cloth := Node3D.new()
+   cloth.set_meta("theme_motion",{"kind":"sway","candidate":"C","axis":Vector3.UP,"period":3.9,"amplitude":.34})
+   root.add_child(cloth)
+   piece(cloth,hem.commit(),"ivory")
+   piece(cloth,flag.commit(),"coral")
   "orca": orca(root)
  return root
 
 func sea_arch(root: Node3D) -> void:
- var bore := [Vector2(-.79,-.03),Vector2(-.64,.57),Vector2(-.48,.87),Vector2(-.25,1.16),Vector2(.15,1.22),Vector2(.53,1.03),Vector2(.67,.58),Vector2(.72,-.03)]
- var rim := [Vector2(-1.44,-.03),Vector2(-1.23,.63),Vector2(-1.08,1.43),Vector2(-.65,1.77),Vector2(.17,1.84),Vector2(.76,1.57),Vector2(1.01,.91),Vector2(1.28,-.03)]
+ # Each station carries the arch opening, outer rim and both shoreline
+ # depths. The tide has cut into opposite sides of the two feet.
+ var bore := [Vector2(-.76,-.03),Vector2(-.72,.24),Vector2(-.66,.47),Vector2(-.65,.83),
+  Vector2(-.46,1.12),Vector2(-.23,1.21),Vector2(.23,1.16),Vector2(.49,.99),
+  Vector2(.63,.77),Vector2(.66,.48),Vector2(.61,.20),Vector2(.75,-.03)]
+ var rim := [Vector2(-1.39,-.03),Vector2(-1.38,.26),Vector2(-1.18,.43),Vector2(-1.23,1.15),
+  Vector2(-.91,1.68),Vector2(-.51,1.84),Vector2(.19,1.80),Vector2(.42,1.57),
+  Vector2(1.02,1.45),Vector2(1.16,.83),Vector2(1.09,.24),Vector2(1.31,-.03)]
+ var depths := [Vector2(-.48,.46),Vector2(-.39,.45),Vector2(-.10,.40),Vector2(-.35,.53),
+  Vector2(-.47,.37),Vector2(-.37,.32),Vector2(-.38,.48),Vector2(-.46,.44),
+  Vector2(-.50,.50),Vector2(-.51,.39),Vector2(-.39,.06),Vector2(-.45,.32)]
  var stone := artist_surface()
  var turf := artist_surface()
- for i in range(bore.size()-1):
-  var rings: Array = []
-  for j in [i,i+1]:
-   var inner: Vector2 = bore[j]
-   var outer: Vector2 = rim[j]
-   var front := .42+.13*sin(j*2.3)
-   rings.append([Vector3(inner.x,inner.y,front*.86),Vector3(outer.x,outer.y-.06,front),
-    Vector3(outer.x+.06,outer.y,-.09),Vector3(outer.x+.13,outer.y-.13,-.52),
-    Vector3(inner.x+.14,inner.y-.09,-.51)])
-  var a: Array = rings[0]
-  var b: Array = rings[1]
-  for face in 5:
-   var other := (face+1)%5
-   var direction: Vector3 = [Vector3.BACK,Vector3.UP,Vector3.UP,Vector3.FORWARD,Vector3.DOWN][face]
-   var grass := face in [1,2] and i in [2,3,4]
-   quad(turf if grass else stone,a[face],a[other],b[other],b[face],direction)
+ var last: Array[Vector3] = []
+ for i in bore.size():
+  var a: Vector2 = bore[i]
+  var b: Vector2 = rim[i]
+  var bevel := b.lerp(a,.19)
+  var near_z: float = depths[i].y
+  var far_z: float = depths[i].x
+  var coast: Array[Vector3] = [
+   Vector3(a.x,a.y,near_z-.07),Vector3(bevel.x,bevel.y,near_z),
+   Vector3(b.x,b.y,near_z-.09),Vector3(b.x+.03,b.y-.04,far_z+.09),
+   Vector3(bevel.x+.06,bevel.y-.04,far_z),Vector3(a.x+.05,a.y-.04,far_z+.04)]
+  if i > 0:
+   var edge: Vector2 = b - rim[i-1]
+   var inner: Vector2 = a - bore[i-1]
+   var out := Vector3(-edge.y,edge.x,0).normalized()
+   var inside := Vector3(inner.y,-inner.x,0).normalized()
+   var normals := [Vector3.BACK,out+Vector3.BACK,out,out+Vector3.FORWARD,Vector3.FORWARD,inside]
+   for face in coast.size():
+    var next := (face+1)%coast.size()
+    var grass := i in range(5,9) and face in [1,2,3]
+    quad(turf if grass else stone,last[face],last[next],coast[next],coast[face],normals[face])
+  last = coast
  piece(root,stone.commit(),"rock")
  piece(root,turf.commit(),"grass")
 
 func post(root: Node3D, at: Vector3, h: float) -> void:
- spar(root,at,at+Vector3.UP*h,.082,.072,"wood")
- for f: float in [.70,.80,.90]:
-  spar(root,at+Vector3.UP*h*f,at+Vector3.UP*h*(f+.043),.081,.081,"rope")
+ spar(root,at,at+Vector3.UP*(h-.026),.082,.074,"wood")
+ spar(root,at+Vector3.UP*(h-.026),at+Vector3.UP*h,.074,.060,"bark")
+ # Two turns of one rope, with a tucked end facing the viewer.
+ var wrap := artist_surface()
+ for i in 16:
+  var a := TAU*i/8.0
+  var b := TAU*(i+1)/8.0
+  var p := Vector3(.085*cos(a),h-.148+i*.006,.085*sin(a))
+  var q := Vector3(.085*cos(b),h-.148+(i+1)*.006,.085*sin(b))
+  quad(wrap,p,q,q+Vector3.UP*.037,p+Vector3.UP*.037,Vector3(cos(a),0,sin(a)))
+ piece(root,wrap.commit(),"rope",at)
+ spar(root,at+Vector3(.047,h-.104,.067),at+Vector3(-.024,h-.19,.092),.022,.014,"rope")
 
 func jetty(root: Node3D) -> void:
  box(root,Vector3(0,.36,0),Vector3(2.7,.14,.86),"deck")
@@ -160,7 +204,13 @@ func hut(root: Node3D) -> void:
   for z: float in [-.34,.34]: post(root,Vector3(x,0,z),.37)
  box(root,Vector3(0,.30,.08),Vector3(1.56,.12,1.12),"deck")
  box(root,Vector3(0,.72,-.08),Vector3(1.27,.75,.76),"hut")
+ box(root,Vector3(0,.724,.306),Vector3(.93,.31,.024),"ink")
+ box(root,Vector3(0,.555,.38),Vector3(1.04,.055,.22),"wood")
+ # Painted gable battens and a ridge cap stay visible from the back.
+ spar(root,Vector3(-.79,1.30,-.08),Vector3(.79,1.30,-.08),.047,.047,"ivory")
  for side: float in [-1.0,1.0]:
+  box(root,Vector3(side*.488,.722,.326),Vector3(.052,.336,.056),"ivory")
+  box(root,Vector3(side*.64,.714,-.07),Vector3(.035,.076,.78),"ivory")
   var roof := box(root,Vector3(0,1.19,-.08+side*.25),Vector3(1.58,.07,.57),"teal")
   roof.rotation.x = side*.37
  for i in 7:
@@ -200,6 +250,9 @@ func boards(root: Node3D) -> void:
   orb(rack,Vector3(0,.54,0),Vector3(.29,1.13,.093),finish)
   orb(rack,Vector3(0,.54,.034),Vector3(.049,.91,.035),"ivory")
   orb(rack,Vector3(.048,.54,.034),Vector3(.018,.78,.032),"ivory")
+  var fin := artist_surface()
+  triangle(fin,Vector3(0,.12,-.031),Vector3(0,.309,-.041),Vector3(.024,.166,-.147),Vector3.RIGHT)
+  piece(rack,fin.commit(),"ivory")
 
 func palm(root: Node3D) -> void:
  var base := Vector3.ZERO
@@ -217,7 +270,7 @@ func palm(root: Node3D) -> void:
   var previous: Array[Vector3] = []
   for j in 11:
    var t := j/10.0
-   var rib := base+radial*length*t+Vector3.UP*((.89+.24*sin(i))*t-1.16*t*t)
+   var rib := radial*length*t+Vector3.UP*((.89+.24*sin(i))*t-1.16*t*t)
    var width := (.025+.14*pow(sin(PI*t),.72))*(.76 if j%2==0 else 1.0)
    if j==10: width=.002
    var margin := rib+radial*width*.55-Vector3.UP*width*.42
@@ -225,7 +278,8 @@ func palm(root: Node3D) -> void:
    if not previous.is_empty():
     for face in 2: quad(leaves,previous[face],previous[face+1],row[face+1],row[face],Vector3.UP)
    previous=row
- piece(root,leaves.commit(),"frond")
+ var crown := piece(root,leaves.commit(),"frond",base)
+ crown.set_meta("theme_motion",{"kind":"sway","candidate":"C","axis":Vector3.BACK,"period":5.74,"amplitude":.075,"phase":.6})
 
 func orca(root: Node3D) -> void:
  var whale := Node3D.new()

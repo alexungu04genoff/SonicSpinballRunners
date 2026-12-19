@@ -2,7 +2,7 @@ extends "res://scripts/decor/decor_skin.gd"
 ## Lightweight, collisionless props in cell units. Reuses the presentation's
 ## existing palm and sunflower silhouettes; all assets are constructed locally.
 var presentation: Node3D
-static var _rock_geometry: ArrayMesh
+static var _rock_geometry := {}
 var _loop_soil: ShaderMaterial
 var _loop_turf: ShaderMaterial
 const IslandFlicky = preload("res://scripts/decor/island_flicky.gd")
@@ -29,30 +29,35 @@ func _build_prop(variant: String) -> Node3D:
    _rock(root, Vector3.ZERO, Vector3(0.48, 0.46, 0.38))
    _rock(root, Vector3(0.20, 0, 0.12), Vector3(0.22, 0.23, 0.20))
   "tall_rock":
-   _rock(root, Vector3(-0.13, 0, -0.05), Vector3(0.63, 1.14, 0.53))
+   _rock(root, Vector3(-0.13, 0, -0.05), Vector3(0.63, 1.14, 0.53), true)
    _rock(root, Vector3(0.25, 0, 0.12), Vector3(0.48, 0.60, 0.45))
    _rock(root, Vector3(-0.27, 0, 0.20), Vector3(0.43, 0.29, 0.40))
   "shrub":
    for i in 3:
     var mesh := SphereMesh.new()
-    mesh.radius = 0.22
-    mesh.height = 0.36
+    mesh.radius = .21 if i == 1 else .185
+    mesh.height = [.30,.39,.245][i]
     mesh.radial_segments = 7
     mesh.rings = 3
-    var offset := Vector3((i - 1) * 0.18, 0.15 + (0.07 if i == 1 else 0.0), 0.08 if i == 1 else 0.0)
+    var offset := Vector3((i - 1) * 0.18, mesh.height*.46, 0.08 if i == 1 else 0.0)
     var shrub: Material = presentation.material(Color("52ae36") if i == 1 else Color("287e38"))
     preload("res://scripts/themes/theme_atmosphere.gd").foliage(shrub)
-    presentation.mesh_node(mesh, shrub, offset, root)
+    var lobe: MeshInstance3D = presentation.mesh_node(mesh, shrub, offset, root)
+    lobe.rotation = Vector3(.1,i*1.25,(1-i)*.37)
+   _shrub_tips(root)
   "flower_patch":
-   presentation._flower(Vector3(-0.16, 0, 0.04), 0.72, root)
-   presentation._flower(Vector3(0.17, 0, -0.04), 0.54, root)
-   presentation._flower(Vector3(0.02, 0, 0.15), 0.45, root)
+   for sprig: Vector4 in [Vector4(-.16,.04,.72,.19),Vector4(.17,-.04,.54,-.27),Vector4(.02,.15,.45,-.04)]:
+    var stem := Node3D.new()
+    stem.position = Vector3(sprig.x,0,sprig.y)
+    stem.rotation = Vector3(0,-sprig.w*1.6,sprig.w)
+    root.add_child(stem)
+    presentation._flower(Vector3.ZERO,sprig.z,stem)
   "palm", "palm_left": presentation._palm(Vector3.ZERO, -1 if variant == "palm_left" else 1, 0.82, root)
   "checker_pedestal":
    _checker_box(root, Vector3(0, 0.18, 0), Vector3(1.04, 0.36, 0.81))
    _grass_box(root, Vector3(0, 0.38, 0), Vector3(1.07, 0.06, 0.84))
-   _checker_box(root, Vector3(-0.15, 0.61, -0.06), Vector3(0.64, 0.40, 0.57))
-   _grass_box(root, Vector3(-0.15, 0.84, -0.06), Vector3(0.69, 0.08, 0.62))
+   _checker_box(root, Vector3(-0.15, 0.61, -0.06), Vector3(0.64, 0.40, 0.57)).rotation.y = .17
+   _grass_box(root, Vector3(-0.15, 0.84, -0.06), Vector3(0.69, 0.08, 0.62)).rotation.y = .17
    presentation._flower(Vector3(-0.16, 0.88, -0.05), 0.75, root)
   "turf_loop": _turf_loop(root)
   "rope_bridge": _rope_bridge(root)
@@ -84,14 +89,32 @@ func _build_prop(variant: String) -> Node3D:
     root.add_child(flicky)
  return root
 
+func _shrub_tips(root: Node3D) -> void:
+ # Three folded leaves break the outline above the darker clump.
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var base := Vector3(-.05,.29,.035)
+ for tip: Vector3 in [Vector3(-.28,.39,-.07), Vector3(-.085,.47,.12), Vector3(.19,.405,.04)]:
+  var rib := base.lerp(tip,.48) + Vector3.UP*.057
+  var crosswise := Vector3.UP.cross(tip-base).normalized()*.078
+  for sign_value: float in [-1.0,1.0]:
+   var edge := rib+crosswise*sign_value-Vector3.UP*.044
+   for v: Vector3 in [base,rib,edge,rib,tip,edge]:
+    surface.set_normal((Vector3.UP+crosswise*sign_value*5.0).normalized())
+    surface.add_vertex(v)
+ var foliage: StandardMaterial3D = presentation.material(Color("83bf36"))
+ foliage.cull_mode = BaseMaterial3D.CULL_DISABLED
+ preload("res://scripts/themes/theme_atmosphere.gd").foliage(foliage)
+ presentation.mesh_node(surface.commit(),foliage,Vector3.ZERO,root)
+
 func _grass_tuft(root: Node3D) -> void:
  for i in 7:
   var angle := TAU * float(i) / 7.0
   var direction := Vector3(cos(angle), 0, sin(angle))
-  var across := Vector3(-sin(angle), 0, cos(angle)) * 0.045
+  var across := Vector3(-sin(angle), 0, cos(angle)) * (.04 + .009 * (i % 2))
   var base := direction * 0.035
-  var middle := direction * 0.10 + Vector3.UP * 0.19
-  var tip := direction * 0.23 + Vector3.UP * (0.31 + (i % 3) * 0.045)
+  var middle := direction * .09 + Vector3.UP * (.17 + .026 * (i % 3))
+  var tip := direction * (.216 - .032 * (i % 3)) + Vector3.UP * (.26 + .07 * (i % 3)) + across * .76
   var surface := SurfaceTool.new()
   surface.begin(Mesh.PRIMITIVE_TRIANGLES)
   for vertex: Vector3 in [base, middle + across, middle + Vector3.UP * 0.035, base, middle + Vector3.UP * 0.035, middle - across, middle - across, middle + Vector3.UP * 0.035, tip, middle + Vector3.UP * 0.035, middle + across, tip]:
@@ -237,9 +260,11 @@ func _rope_bridge(root: Node3D) -> void:
  for i in 13:
   var x := lerpf(-0.87, 0.87, float(i) / 12.0)
   var plank := BoxMesh.new()
-  plank.size = Vector3(0.137, 0.065, 0.64)
+  plank.size = Vector3(0.137, 0.065, 0.64 if i % 4 != 1 else 0.575)
   var board: MeshInstance3D = presentation.mesh_node(plank, light_wood if i % 3 == 0 else wood, Vector3(x, _bridge_height(x), 0), root)
   board.rotation.z = atan(0.38 * x / (0.91 * 0.91))
+  board.rotation.x = .055 * sin(i*2.7)
+  board.position.z = .022 * sin(i*1.45)
  for side: int in [-1, 1]:
   var z := side * 0.34
   for i in 12:
@@ -249,6 +274,7 @@ func _rope_bridge(root: Node3D) -> void:
     _beam(root, Vector3(x0, _bridge_height(x0) + lift, z), Vector3(x1, _bridge_height(x1) + lift, z), 0.016, rope)
    if i % 3 == 0 and i > 0:
     _beam(root, Vector3(x0, _bridge_height(x0), z), Vector3(x0, _bridge_height(x0) + 0.39, z), 0.012, rope)
+    _beam(root, Vector3(x0-.026, _bridge_height(x0)+.39, z), Vector3(x0+.026, _bridge_height(x0)+.39, z), .029, post_material)
 
 func _bridge_height(x: float) -> float:
  return 0.49 + 0.19 * pow(x / 0.91, 2)
@@ -263,13 +289,14 @@ func _beam(root: Node3D, a: Vector3, b: Vector3, radius: float, material: Materi
  var beam: MeshInstance3D = presentation.mesh_node(mesh, material, (a + b) * 0.5, root)
  beam.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
 
-func _rock(root: Node3D, base: Vector3, size: Vector3) -> void:
- if _rock_geometry == null:
+func _rock(root: Node3D, base: Vector3, size: Vector3, broken := false) -> void:
+ if not _rock_geometry.has(broken):
   # Three irregular rings give the existing rocks broad shoulders and chipped
   # crowns. Thirty-six triangles, flat normals, and the original unit envelope.
   var surface := SurfaceTool.new()
   surface.begin(Mesh.PRIMITIVE_TRIANGLES)
   surface.set_smooth_group(-1)
+  var foot := Color(0.62, 0.66, 0.70)
   var rings: Array[PackedVector3Array] = []
   for row in 3:
    var ring := PackedVector3Array()
@@ -277,18 +304,27 @@ func _rock(root: Node3D, base: Vector3, size: Vector3) -> void:
     var angle := TAU * i / 6.0
     var radius: float = [0.43, 0.50, 0.29][row] * (0.88 if i % 3 == 1 else 1.0)
     var height: float = [-0.5, 0.18, 0.46][row] + (0.04 * sin(i * 2.0) if row > 0 else 0.0)
+    if broken and i in [0,1]:
+     if row == 1: height -= .22
+     if row == 2:
+      radius *= .58
+      height -= .13
     ring.append(Vector3(cos(angle) * radius + (0.06 if row == 2 else 0.0), height, sin(angle) * radius))
    rings.append(ring)
   for i in 6:
    var next := (i + 1) % 6
    for row in 2:
     for point: Vector3 in [rings[row][i], rings[row][next], rings[row + 1][i], rings[row][next], rings[row + 1][next], rings[row + 1][i]]:
+     surface.set_color(foot if point.y == -0.5 else Color.WHITE)
      surface.add_vertex(point)
    for point: Vector3 in [rings[2][i], rings[2][next], Vector3(0.06, 0.5, 0), rings[0][next], rings[0][i], Vector3(0, -0.5, 0)]:
+    surface.set_color(foot if point.y == -0.5 else Color.WHITE)
     surface.add_vertex(point)
   surface.generate_normals()
-  _rock_geometry = surface.commit()
- var rock: MeshInstance3D = presentation.mesh_node(_rock_geometry, presentation.material(Color("b9b497")), base + Vector3.UP * size.y * 0.5, root)
+  _rock_geometry[broken] = surface.commit()
+ var stone: StandardMaterial3D = presentation.material(Color("b9b497"))
+ stone.vertex_color_use_as_albedo = true
+ var rock: MeshInstance3D = presentation.mesh_node(_rock_geometry[broken], stone, base + Vector3.UP * size.y * 0.5, root)
  rock.scale = size
  rock.rotation.y = 0.35
 

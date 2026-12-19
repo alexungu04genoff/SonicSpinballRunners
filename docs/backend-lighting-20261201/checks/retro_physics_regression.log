@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | Identical trajectory, score, rings, drains and flipper angles: OFF
+PASS | Identical trajectory, score, rings, drains and flipper angles: PIXEL / DITHER
+PASS | Identical trajectory, score, rings, drains and flipper angles: N64-ish
+PASS | Identical trajectory, score, rings, drains and flipper angles: CRT
+PASS | Identical trajectory, score, rings, drains and flipper angles: VHS
+PASS | Identical trajectory, score, rings, drains and flipper angles: live switching every 60 ticks
+PASS | Identical trajectory, score, rings, drains and flipper angles: all four effects stacked
+PASS | Identical trajectory, score, rings, drains and flipper angles: live stacking and tuning
+RESULT | Retro physics | 8 checks | 0 failures

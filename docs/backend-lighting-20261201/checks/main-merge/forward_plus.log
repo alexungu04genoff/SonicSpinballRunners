@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.351 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4060
+
+BACKEND_PIXEL 0 actual=0.48627451062202 expected=0.48826429247856
+BACKEND_PIXEL 1 actual=0.30196079611778 expected=0.30336150527
+BACKEND_PIXEL 2 actual=0.62745100259781 expected=0.62620967626572
+BACKEND_PIXEL 3 actual=0.38823530077934 expected=0.38916373252869
+BACKEND_COLOR_RESULT checks=18 failures=0 renderer=forward_plus display=Windows

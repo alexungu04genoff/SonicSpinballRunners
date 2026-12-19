@@ -91,7 +91,9 @@ func run() -> void:
   runtime_light.free()
   check(game.world.get_instance_id() == physics, "Defaults preserve gameplay world")
   if theme in preload("res://scripts/themes/scenery_settings.gd").THEMES:
-   check(game.presentation.scenery_settings.density == 2.5, theme + " loads Showcase scenery")
+   # The review Act authors a denser Casino Night in atmosphere_review.scenery.cfg.
+   var expected_density := 5.0 if theme == "casino_night" else 2.5
+   check(game.presentation.scenery_settings.density == expected_density, theme + " loads the review Act's scenery density")
   for use_retro in retro_modes:
    game.retro_filter.set_effects(retro if use_retro else [])
    await capture(game.view, theme + ("-retro" if use_retro else "-plain"))

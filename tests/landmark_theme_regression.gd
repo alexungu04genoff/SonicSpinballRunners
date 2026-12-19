@@ -32,6 +32,17 @@ func run() -> void:
  expected["ice_cap"] = ["glacier_crown", "frozen_bridge", "aurora_basin"]
  expected["chaos_island"] = ["red_eye_vault", "fractured_gateway", "hot_spring_terrace"]
  expected["aquarium_park"] = ["lantern_palace", "moon_bridge", "jellyfish_rotunda"]
+ expected["egg_fleet"] = ["command_platform", "engine_gantry", "turbine_ring"]
+ expected["emerald_coast"] = ["sea_arch", "jetty", "beach_hut"]
+ expected["space_colony_ark"] = ["orbital_dock", "transfer_gantry", "relay_crown"]
+ expected["stardust_speedway"] = ["organ_spire", "octave_gantry", "shell_bandstand"]
+ expected["meridian_garden"] = ["garden_terrace", "sighting_arch", "water_clock"]
+ expected["prism_foundry"] = ["glasshouse", "cooling_aqueduct", "annealing_tower"]
+ expected["amber_archive"] = ["amber_monolith", "rib_corridor", "archive_hall"]
+ expected["tapestry_heights"] = ["sail_mill", "tapestry_gate", "master_loom"]
+ expected["cryptic_castle"] = ["watchfire_belfry", "pumpkin_mouth_gate", "lantern_keep"]
+ expected["crazy_gadget"] = ["gravity_spindle", "block_transfer_span", "containment_well"]
+ expected["crisis_city"] = ["fractured_office_tower", "severed_expressway", "ruined_transit_rotunda"]
  for id: String in Themes.IDS:
   var p := Presentation.new()
   p.set_theme_definition(Themes.create(id))
@@ -98,18 +109,24 @@ func label(parent: Node, text: String, at: Vector2, size: int) -> void:
  parent.add_child(caption)
 
 func capture() -> void:
- root.size = Vector2i(30 + Themes.IDS.size() * 490, 1345)
- root.content_scale_size = root.size
+ # Render the full roster offscreen. A seventeen-column desktop window
+ # would span monitors and can exceed the renderer's texture width limit.
+ root.size = Vector2i(640, 360)
+ preload("res://scripts/diagnostics/shadow_review.gd").position_review_window(root)
+ var sheet := SubViewport.new()
+ sheet.size = Vector2i(1500, 140 + Themes.IDS.size() * 395)
+ sheet.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+ root.add_child(sheet)
  var canvas := CanvasLayer.new()
- root.add_child(canvas)
+ sheet.add_child(canvas)
  var background := ColorRect.new()
- background.size = Vector2(root.size)
+ background.size = Vector2(sheet.size)
  background.color = Color("162c38")
  canvas.add_child(background)
  label(canvas, "SAME SLOT / MATCHED LANDMARK FOOTPRINTS", Vector2(35, 20), 30)
  label(canvas, "Long: about 3 x 1 cells   /   Circular: about 1.6 cells across   /   Same anchor and scale", Vector2(35, 64), 21)
- for column in Themes.IDS.size():
-  for row in 3:
+ for row in Themes.IDS.size():
+  for column in 3:
    var at := Vector2(35 + column * 490, 125 + row * 395)
    var container := SubViewportContainer.new()
    container.position = at
@@ -121,7 +138,7 @@ func capture() -> void:
    viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
    container.add_child(viewport)
    var p := Presentation.new()
-   p.set_theme_definition(Themes.create(Themes.IDS[column]))
+   p.set_theme_definition(Themes.create(Themes.IDS[row]))
    viewport.add_child(p)
    p._world_environment = WorldEnvironment.new()
    p._world_environment.environment = Environment.new()
@@ -131,21 +148,21 @@ func capture() -> void:
    p.theme_definition.configure_environment(p)
    p._world_environment.environment.background_mode = Environment.BG_COLOR
    p._world_environment.environment.background_color = Color("294451")
-   var slot := {"slot_id": "comparison", "slot_type": "landmark", "placement_hint": "either", "variant_mode": "fixed", "variant_index": row}
+   var slot := {"slot_id": "comparison", "slot_type": "landmark", "placement_hint": "either", "variant_mode": "fixed", "variant_index": column}
    var prop: Node3D = p.decor_skin.instantiate_slot("comparison", slot)
    p.add_child(prop)
    var camera := Camera3D.new()
    camera.projection = Camera3D.PROJECTION_ORTHOGONAL
    camera.keep_aspect = Camera3D.KEEP_WIDTH
-   camera.size = 4.3
+   camera.size = 4.9
    camera.position = Vector3(1.4, 3.2, 6.0)
    p.add_child(camera)
-   camera.look_at(Vector3(0, 0.9, 0))
+   camera.look_at(Vector3(0, 1, 0))
    camera.current = true
-   label(canvas, p.theme_definition.display_name + " / " + ["Upright", "Span / Gateway", "Circular"][row], at + Vector2(0, 317), 22)
+   label(canvas, p.theme_definition.display_name + " / " + ["Upright", "Span / Gateway", "Circular"][column], at + Vector2(0, 317), 22)
    label(canvas, str(prop.get_meta("decor_variant")).capitalize(), at + Vector2(0, 350), 20)
  for frame in 12: await process_frame
  await RenderingServer.frame_post_draw
  DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT.get_base_dir()))
- check(root.get_texture().get_image().save_png(OUTPUT) == OK, "Matched footprint sheet renders")
- canvas.free()
+ check(sheet.get_texture().get_image().save_png(OUTPUT) == OK, "Matched footprint sheet renders")
+ sheet.free()

@@ -158,9 +158,9 @@ func build(p: Node3D) -> void:
 		var z := i*9.
 		var phase := posmod(i,4)
 		var west := Vector3(-4.6-.87*cos(i*1.42),SHELF,z)
-		var east := Vector3(4.0+.96*sin(i*1.72),SHELF+.36,z+2.6)
+		var east := Vector3(4.0+.96*sin(i*1.72),SHELF+(.36 if phase%2==0 else .98),z+2.6)
 		shelf(b,west,4.7,5.68,6.4)
-		shelf(b,east,3.98,4.61,6.6)
+		shelf(b,east,3.98+(1.04 if phase==3 else 0.),4.61,7.2)
 		_workshop(b,west,phase%2)
 		if phase!=1: _workshop(b,east,1-phase%2)
 		if phase%2==0:
@@ -174,6 +174,9 @@ func build(p: Node3D) -> void:
 			var left := saddle+Vector3(-1.25,2.20,.08)
 			b.sheet("12B",left,left+Vector3.RIGHT*2.50,left+Vector3(2.5,-2.36,.91),left+Vector3(0,-2.36,.91))
 			_kite(b,west+Vector3(-.90,3.15,-1.27),.53)
+		elif phase==3:
+			_kite(b,east+Vector3(1.37,2.88,-1.68),.65)
+			_kite(b,east+Vector3(.52,3.49,-1.39),.34)
 		for j in 3:
 			var cloud := SphereMesh.new()
 			cloud.radial_segments = 8

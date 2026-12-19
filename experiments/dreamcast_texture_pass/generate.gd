@@ -34,12 +34,12 @@ func generate() -> void:
  preview.size = Vector2(640, 400)
  preview.position = Vector2(20, 20)
  root.add_child(preview)
- var only := ""
+ var only := PackedStringArray()
  var size_study := "--size-study" in OS.get_cmdline_user_args()
  for argument in OS.get_cmdline_user_args():
-  if argument.begins_with("--only="): only = argument.trim_prefix("--only=")
+  if argument.begins_with("--only="): only = argument.trim_prefix("--only=").split(",")
  for entry: Dictionary in entries:
-  if not only.is_empty() and not str(entry.theme) in only.split(","): continue
+  if not only.is_empty() and entry.theme not in only and entry.source not in only: continue
   var source := Image.load_from_file(ProjectSettings.globalize_path("res://assets/textures/" + str(entry.source)))
   if source == null or source.is_empty():
    push_error("Missing texture source: " + str(entry.source))

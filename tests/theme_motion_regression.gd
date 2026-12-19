@@ -16,7 +16,39 @@ func check(ok: bool, label: String) -> void:
   failures += 1
   push_error(label)
 
+func check_native_scenery() -> void:
+ for sample: Array in [["egg_fleet","rotate",TAU], ["emerald_coast","sway",.14],
+   ["space_colony_ark","sway",.12], ["ice_cap","drift",.4]]:
+  var owner := Motion.new()
+  owner.configure(sample[0])
+  var hinge := Node3D.new()
+  hinge.position = Vector3(3, -1, 2)
+  hinge.rotation.y = .3
+  hinge.scale = Vector3.ONE * .65
+  hinge.set_meta("theme_motion", {"kind":sample[1], "candidate":"C", "axis":Vector3.RIGHT,
+   "period":8.0, "amplitude":sample[2]})
+  root.add_child(hinge)
+  var rest := hinge.transform
+  owner.attach(hinge, true)
+  owner.update(2.0, true)
+  var peak := hinge.transform
+  var label := str(sample[0])
+  check(owner.stats().bindings == 1 and not peak.is_equal_approx(rest), label + " runs the production binding")
+  if sample[1] == "sway":
+   var expected := rest.basis * Basis(Vector3.RIGHT, .8 * float(sample[2]))
+   check(peak.origin == rest.origin and peak.basis.is_equal_approx(expected), label + " swings about the authored local pivot")
+  owner.update(1.0, false)
+  check(hinge.transform == peak, label + " leaves hidden scenery untouched")
+  owner.seek(8002.0)
+  check(hinge.transform.is_equal_approx(peak), label + " seeks without accumulated drift")
+  owner.select("C", "STATIC")
+  owner.update(1.0)
+  check(hinge.transform.is_equal_approx(rest), label + " holds the zero-phase pose in static mode")
+  owner.release()
+  hinge.free()
+
 func run() -> void:
+ check_native_scenery()
  check(Registry.IDS == ["green_hill", "casino_night", "ice_cap", "rooftop_run", "aquarium_park"], "Motion supports the five base-game themes in roster order")
  for theme: String in Registry.IDS:
   var owner := Motion.new()

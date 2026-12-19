@@ -7,7 +7,7 @@ static var _art := {}
 var _decor: RefCounted
 var _deck: Material
 var _guard: Material
-var _rock: Material
+var _rock: StandardMaterial3D
 var _water: Material
 var _sand: Material
 var _sky: Sky
@@ -29,13 +29,14 @@ func _init() -> void:
  side_material = ShaderMaterial.new()
  side_material.shader = preload("res://scripts/themes/terrain_facade.gdshader")
  side_material.set_shader_parameter("surface_texture",texture("3A"))
- side_material.set_shader_parameter("repeat_size",Vector2(1.4,.72))
+ side_material.set_shader_parameter("repeat_size",Vector2(2.6,1.30))
  side_material.set_shader_parameter("fringe_texture",texture("4A"))
  side_material.set_shader_parameter("show_fringe",true)
  side_material.set_shader_parameter("turf_height",TablePresentation.RAIL_HEIGHT+TablePresentation.RAIL_CAP_HEIGHT)
  cliff_material = side_material.duplicate()
  cliff_material.set_shader_parameter("show_fringe",false)
  _rock = prop_finish("3A",true)
+ _rock.uv1_scale = Vector3(.50,1.0,.50)
  _sand = prop_finish("1A",true)
  _decor = Decor.new({"rock":_rock,"grass":prop_finish("5A",true),"deck":prop_finish("7A"),
   "hut":prop_finish("9B"),"frond":prop_finish("11A")})
@@ -190,21 +191,23 @@ func build_background(p: Node3D) -> void:
  var half_width: float = p.table_bounds.size.x*p.SCALE*.5
  var shoal_count := ceili(maxf(p.table_bounds.size.y*p.SCALE,72.0)/10.5)
  for index in shoal_count*2:
-  var i := index%3
+  var i: int = [0,2,1,0,2,1,2,0,1,2,0,1,2,1][index%14]
   var side := -1 if index%2==0 else 1
   var row := index/2
   var along := (row-(shoal_count-1)*0.5)*10.5+(2.5 if side>0 else -2.5)
   var key := Node3D.new()
   key.name = "OffshoreShoal%d"%index
   p.scenery_root.add_child(key)
-  key.position=center+Vector3(side*(half_width+4+i),-1.42,along)
-  key.rotation.y=.37+i*1.74
+  key.position=center+Vector3(side*(half_width+3.1+i*.86),-1.42,along+1.6*sin(row*1.73))
+  key.rotation.y=.37+i*1.74+.28*sin(index*1.53)
   sandbar(key,2.15+i*.43,.92+i*.17)
   if i==1:
    attach(key,"sea_arch",Vector3(-.45,.10,0),1.01)
+   attach(key,"palm",Vector3(1.22,.14,-.2),.48,-1.34)
   elif i==0:
    attach(key,"palm",Vector3(.24,.17,0),.85)
-   attach(key,"palm",Vector3(-.52,.17,.09),.60,2.2)
+   if row%3 == 0: attach(key,"beach_hut",Vector3(-.82,.15,.13),.79,.21)
+   else: attach(key,"palm",Vector3(-.52,.17,.09),.60,2.2)
   else:
    attach(key,"sunshade",Vector3(.2,.19,0),.75)
    attach(key,"surfboards",Vector3(-.48,.18,0),.68)

@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+MATERIAL_INSPECTIONS | green_hill | uncached=63 cached=17
+MATERIAL_DIRECT_CONVERSIONS | green_hill | avoided_copies=13
+MATERIAL_INSPECTIONS | crisis_city | uncached=62 cached=12
+MATERIAL_DIRECT_CONVERSIONS | crisis_city | avoided_copies=8
+MATERIAL_INSPECTIONS | crazy_gadget | uncached=66 cached=11
+MATERIAL_DIRECT_CONVERSIONS | crazy_gadget | avoided_copies=6
+MATERIAL_INSPECTIONS | cryptic_castle | uncached=66 cached=11
+MATERIAL_DIRECT_CONVERSIONS | cryptic_castle | avoided_copies=12
+MATERIAL_INSPECTIONS | prism_foundry | uncached=66 cached=10
+MATERIAL_DIRECT_CONVERSIONS | prism_foundry | avoided_copies=12
+RESULT | Stream material staging | 94 checks | 0 failures

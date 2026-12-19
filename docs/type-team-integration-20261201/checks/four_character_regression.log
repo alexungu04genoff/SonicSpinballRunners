@@ -1,0 +1,61 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS | Save authored session fixture
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+GREEN_HILL_READY | Enter roll in | Q/E flippers | arrows steer | F1 physics tuning | F4 retro filter | O overview | C study
+AUTHORED_MAIN_READY | Load 2.66 ms | Terrain 0.54 ms | Objects 0.21 ms | Rings 0.09 ms | Presentation 410.91 ms | Ready 1348.22 ms
+PASS | Power requires full charge
+PASS | Power spends full meter before remote awards
+PASS | Starting the jump pays no radial awards
+PASS | The physical Ball holds its table position during the jump
+PASS | The dive starts at the apex after one second
+PASS | The wave waits until the final physics step of the descent
+PASS | Table Smash pays two distinct bumpers and two rings at base plus Team Sonic, excluding distant targets
+PASS | Remote smash impersonates no contacts, combo links or timer refresh
+PASS | Table Smash excludes stateful system: switch_target
+PASS | Table Smash excludes stateful system: wall_switch
+PASS | Table Smash excludes stateful system: drop_target_bank
+PASS | Table Smash excludes stateful system: one_way_gate
+PASS | Table Smash excludes stateful system: diverter
+PASS | Table Smash excludes stateful system: slingshot
+PASS | Table Smash excludes stateful system: spring
+PASS | Table Smash excludes stateful system: elevated_rail
+PASS | Table Smash excludes stateful system: dash_panel
+PASS | Table Smash excludes stateful system: spinner
+PASS | Table Smash excludes stateful system: lane_barrier
+PASS | Overlapping claims and same-target area calls are deduplicated
+PASS | Immediate physical callback after smash cannot duplicate points or meter
+PASS | Later genuine contact can score and recharge normally
+PASS | Table Smash radius has a hard 600px safety ceiling even with oversized tuning
+PASS | Configured partial meter cost is spent exactly once without remote recharge
+PASS | Switching character cancels the pending impact
+PASS | Sonic and Shadow share the exact Speed tuning resource
+PASS | Amy shares the exact Speed tuning resource
+PASS | Rouge shares the exact Flight tuning resource
+PASS | Blaze shares the exact Power tuning resource
+PASS | Big shares the exact Power tuning resource
+PASS | Cream shares the exact Flight tuning resource
+PASS | Shared Speed uses identical base physics profiles
+PASS | Selection uses shared Type profile: sonic
+PASS | Selection names the shared type action: sonic
+PASS | Selection uses shared Type profile: tails
+PASS | Selection names the shared type action: tails
+PASS | Selection uses shared Type profile: knuckles
+PASS | Selection names the shared type action: knuckles
+PASS | Selection uses shared Type profile: shadow
+PASS | Selection names the shared type action: shadow
+PASS | Selection uses shared Type profile: rouge
+PASS | Selection names the shared type action: rouge
+PASS | Selection uses shared Type profile: amy
+PASS | Selection names the shared type action: amy
+PASS | Selection uses shared Type profile: blaze
+PASS | Selection names the shared type action: blaze
+PASS | Selection uses shared Type profile: cream
+PASS | Selection names the shared type action: cream
+PASS | Selection uses shared Type profile: big
+PASS | Selection names the shared type action: big
+PASS | Selection uses shared Type profile: sage
+PASS | Selection names the shared type action: sage
+PASS | Guidance bounds per-step acceleration
+PASS | Distance increases approach time, not speed
+RESULT | Shared character types | 55 checks | 0 failures

@@ -328,8 +328,26 @@ ring_trails = [{
 "start": Vector2(300, 350),
 "timeout": PackedByteArray("AwAAAAAAyEE=")
 }]
-decor_seed = ""
-decor_slots = []
+decor_seed = "5d0f55ec47904b5ebe9b9cec6b5b93cf"
+decor_slots = [{
+"placement_hint": "either",
+"position": Vector2(471, 324),
+"rotation_degrees": PackedByteArray("AwAAAAAANEI="),
+"scale": PackedByteArray("AwAAAAAAYD8="),
+"slot_id": "bfd9057fdfd248afa8842341d58f9b4d",
+"slot_type": "small",
+"variant_index": 1,
+"variant_mode": "fixed"
+}, {
+"placement_hint": "either",
+"position": Vector2(462, 348),
+"rotation_degrees": PackedByteArray("AwAAAAAAB0M="),
+"scale": PackedByteArray("AwAAAAAAID8="),
+"slot_id": "ddf395285acd4c1dabda5aeaf29850e5",
+"slot_type": "small",
+"variant_index": 2,
+"variant_mode": "fixed"
+}]
 entry_start_x = 5
 entry_width = 2
 exit_start_x = 5

@@ -20,6 +20,36 @@ At 1,000 points Bro cleared all nine with Sonic using left taps, right taps, hel
 
 Alex picked the 2×2 blend after trying smooth transparency and a few sizes of dither. The shared play camera now looks past upper terrain and decor when more than half the Ball is hidden. It samples the same fixed circle for every pose. Keep the deck and hardware solid and stop at the wall’s foot. The [Casino Night wall and Green Hill palm review](../experiments/runner_cutaway/README.md) runs the gameplay shader. Use those shots to judge the blend.
 
+## What sits beyond the rails — 2026-12-18
+
+The [scenery review](dreamcast-art-audit/scenery.md) pairs the serve with a wider look across all 17 Zones. Those tiny panels drifting over Earth belong to the ARK background. Bro also found that the landmark check ran out of names at Egg Fleet. It now covers 51 fixed landmarks and all three placement hints. The newer sets use their own little supporting props to fill the shared slot, so a change of Zone keeps the anchor and span. Look for the specimen markers beside the ribs and the yarn basket by the mill.
+
+The five original motion comparisons still have their own roster. Emerald Coast, Egg Fleet and the ARK use the same Zone clock for scenery. Keep a moving part under its own pivot when batching. The hull, pier and pole should stay still. Rebuild both local bake pools after pulling these changes.
+
+## Model details at play height — 2026-12-14
+
+The [model inventory](dreamcast-art-audit/models.md) covers 63 named scenery variants across the 17 Zones, including models that share parts. The ice bridge finally has a flat span of its own. Look for loose yarn, a book on the garden bench and a crank on the brass valve. The hardware pass keeps the rubber outlines and moving parents intact. The four pairs of marks at a free serve disappear on launch. Tube starts use their own dock. The goal clasps follow the existing lock state. No new gameplay captures for this pass.
+
+## The outer shelves and ramp supports — 2026-12-14
+
+The [Act follow-up](dreamcast-art-audit/acts.md#placement-follow-up) brings the nine Prototype Acts to 214 scenery slots. GateDash has one small accent and DropTarget has two. RampMania still gets its character from the bend itself. Look for the broader joints under the deck, the cooler feet on Green Hill’s rocks and the long blue layers on Ice Cap’s cliff. Each checkout needs its own Prototype and Endless bakes. The new placements still need a gameplay look.
+
+## The other twelve Zones got their art pass — 2026-12-14
+
+The [second pass](THEME_IDENTITY.md#second-art-pass-across-the-other-twelve-zones) carries the audit through all 17 Zones. Look for the pale mortar on Rooftop Run, the vermilion koi and the way each landmark reads from the side. The original audit is still our before set. Alex asked to skip checks for this batch, so the twelve updates still need a gameplay look.
+
+## The first five art audit picks are in — 2026-12-14
+
+The [17-Zone audit](dreamcast-art-audit/README.md) keeps the original cameras and counts. We changed Egg Fleet’s engine backs, Ice Cap’s snow, the amber shard and log in Amber Archive, and Emerald Coast’s limestone and arch. ARK now has 13 docking props in the existing slots. Its empty column in the audit is historical. Check the [launch and upper views](dreamcast-art-audit/landmarks.jpg) before adjusting the collars. The tall one needs room for Earth and the low one sits close to the rings. No Act edits, physics changes or new atmosphere settings.
+
+## Type and Team foundation joins the completed environment work — 2026-12-01
+
+The character foundation now shares main with the environment consolidation and Compatibility correction. All 17 Zones, 149 appearances and 59 tracked Act resources/sidecars stay unchanged, as do the renderer and Buddy implementations. The focused integration checks pass; comparing the parent and merge isolates the remaining editor gesture failures and missing local bake/test fixtures as existing issues. [Milestone verification and preservation](type-team-integration-20261201/README.md) keep the details. This closes the integration milestone, not the still-open passive-balance and movement-feel review. All recent development notes below remain intact.
+
+## Environment branches consolidated into main — 2026-12-01
+
+The completed Three-Zone integration and Castle/Original Era atmosphere work now share main. The registry has 17 physical Zones and 149 saved appearances, including Defaults. Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park retain the same default rotation. Every saved catalog is retained from its completed source branch, including weights, enabled flags and approved smooth lighting. The shared atmosphere vocabulary keeps both branches' palette and sky bindings. The 25 Castle/Original Era drafts and sixteen Three-Zone alternates remain manual selections pending approval. Existing galleries remain the appearance evidence; this merge does not retune artwork. Authored Acts, their sidecars and the separate Compatibility renderer work are outside this consolidation. [Combined verification and preservation audit](environment-integration-20261201/README.md).
+
 ## Types own gameplay, Teams own passives — 2026-12-01
 
 Alex confirmed the roguelite foundation. Our ten installed characters now reference shared Types and Teams. Speed really uses Sonic's profile, Fly really uses Tails', and Power really uses Knuckles'; the old per-character movement differences no longer apply to playable definitions. Type also owns Special and meter tuning. Art identity stays individual.
@@ -36,10 +66,19 @@ Chaos Island, Crazy Gadget and Crisis City now share `codex/three-zone-integrati
 
 Crazy Gadget is an opt-in orbital test lab from SA2. Green-lit steel, paired red ramp inserts and red gravity hardware carry Default. Purple shows up on occasional test blocks outside the hull. The authored slots use the same 3 Small, 4 Medium, 3 Big and 3 Landmark pattern as Ice Cap and Aquarium Park. Five alternate atmospheres are selectable by hand. Default alone is enabled for random selection inside the Zone. Crazy Gadget stays outside the five-Zone rotation. [Frames, catalog and Play Act command](crazy-gadget-review/README.md) · [Six-appearance comparison](crazy-gadget-review/atmospheres/README.md)
 
+## Compatibility needs its own rendering response, not another palette
+
+The December 1 backend investigation reproduced the bright VIP/Ice/Aquarium floors and dark Final Fortress in matched baked Prototype captures. Bro found three causes: Compatibility adds gamma-encoded shadow-light contributions, the shared atmosphere transforms received sRGB instead of linear inputs, and spatial weather/haze blended their linear paint in an sRGB framebuffer. The [investigation and comparison](backend-lighting-20261201/README.md) keep the evidence and limits. Shared Compatibility helpers correct the transfer/overlay response and normalize only the gameplay's shadowed key after atmosphere interpolation. Forward+ keeps its existing picture. No Acts, atmosphere catalogs, palettes, Retro presets or quality defaults changed; normal source-hash rules require rebuilding derived bakes. This is a cheap readability correction, not an HDR, bloom or SSAO recreation.
 
 ## Smooth shadows on the approved artwork
 
 The December 1 pass tuned 43 looks across 13 Zones on the Atmosphere Review Act. Sunset Hill keeps a long palm shadow, Final Fortress gets weak storm light, and Hydrocity keeps a small contact patch under the gold pillars. The settings live in the individual atmosphere records. The [Zone sheets and settings](lighting-consistency-20261201/README.md) show which looks were reviewed and how their shadows changed.
+
+## Cryptic Castle and Original Era atmosphere drafts
+
+Cryptic Castle, Meridian Garden, Prism Foundry, Amber Archive and Tapestry Heights each have five saved alternates in the Atmosphere Lab and the manual Prototype picker. All 25 are disabled for random rotation pending Alex’s visual review. Each family has 100 proposed weight units, with 40 on the inherited Default. The December 1 completion pass merged main’s standardized lighting Defaults unchanged, authored smooth cast/contact shadows for all 25 drafts, and reduced the brightest floor exposures. The refreshed [comparison gallery](atmosphere-review-original-era/README.md) contains full-resolution review frames, silent motion clips and explicit remaining readability notes. Visual approval is still pending; the proposed weights do not enable rotation.
+
+The castle has separate controls for painted sky ink, masonry, lanterns and witchfire. The Original Zones expose their clockwork and flowers, optical glass and metals, fossil bone and minerals, or timber, rope and cloth. The Neon hue controls also reach the Foundry’s painted glass and the Archive’s fossil-bearing resin, including its cut edges.
 
 ## Cryptic Castle in Play Act
 

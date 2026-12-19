@@ -77,6 +77,9 @@ static func _moving_bumper(p, root: Node3D, item: Dictionary, style: Dictionary)
  for layer: Dictionary in [{"radius": 0.5, "y": 0.07, "mat": style.body}, {"radius": 0.46, "y": 0.12, "mat": style.trim}, {"radius": 0.38, "y": 0.15, "mat": style.light}]:
   var disc := _disc(p, puck, width * float(layer.radius), 0.06, Vector3.UP * float(layer.y), layer.mat, "Oval", 24)
   disc.scale.z = 0.48
+ var hub := _disc(p,puck,width*.176,.012,Vector3.UP*.184,style.body,"PatrolHub",12)
+ hub.scale.z = .58
+ _box(p,puck,Vector3(width*.232,.009,width*.052),Vector3.UP*.194,style.trim,"PatrolInlay")
  return {"kind": "moving_bumper", "item": item, "root": root, "puck": puck}
 
 static func _score_chute(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dictionary:
@@ -102,7 +105,10 @@ static func _gate(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
  _box(p, panel, Vector3(width, 0.14, 8.0 * p.SCALE), Vector3(0, 0.1, 0), style.body, "Barrier")
  _box(p, panel, Vector3(width * 0.9, 0.025, 0.085), Vector3(0, 0.175, 0), style.trim, "Cap")
  for side: float in [-1.0, 1.0]:
-  _disc(p, root, 0.032, 0.19, Vector3(side * (width * 0.5 - 0.025), 0.095, 0), style.trim, "Hinge", 8)
+  var hinge := Vector3(side * (width * .5 - .025),0,0)
+  _disc(p,root,.046,.048,hinge+Vector3.UP*.024,style.body,"HingeSeat",8)
+  _disc(p,root,.032,.17,hinge+Vector3.UP*.109,style.trim,"Hinge",8)
+  _disc(p,root,.022,.018,hinge+Vector3.UP*.20,style.body,"HingePin",6)
  var light := _box(p, panel, Vector3(width * 0.78, 0.025, 0.012), Vector3(0, 0.14, -0.045), style.light, "StateLight")
  match style.kind:
   "flap":
@@ -182,20 +188,21 @@ static func _spring(p, root: Node3D, item: Dictionary) -> Dictionary:
  steel.metallic = 0.7
  var width: float = float(item.properties.width) * p.SCALE
  var radius := width * 0.5
- _box(p, root, Vector3(width * 0.68, 0.04, 0.10), Vector3(0, 0.02, 0.025), blue, "SpringFoot")
+ var depth := maxf(.10,radius*.53)
+ _box(p,root,Vector3(width*.68,.04,depth),Vector3(0,.02,depth*.25),blue,"SpringFoot")
  var pad := Node3D.new()
  pad.name = "SpringPad"
  pad.position = Vector3(0, radius * 0.85, 0)
  # Face points toward the launch direction, tipped upward for table readability.
  pad.rotation.x = deg_to_rad(-20.0)
  root.add_child(pad)
- for i in 3:
-  var coil := TorusMesh.new()
-  coil.inner_radius = radius * 0.38
-  coil.outer_radius = radius * 0.47
-  coil.rings = 12
-  coil.ring_segments = 4
-  p.mesh_node(coil, steel, Vector3(0, -0.02 - i * 0.018, 0), pad).name = "MetalCoil"
+ # Reuse the plunger helix. The support follows the existing pad transform.
+ var travel := maxf(.028,(pad.position.y-.029)/cos(pad.rotation.x))
+ var spring := preload("res://scripts/authored_act/launch_tube_visual.gd").coil_mesh(radius*.42,travel,minf(radius*.059,travel*.113))
+ var coil: MeshInstance3D = p.mesh_node(spring,steel,Vector3.DOWN*.009,pad)
+ coil.name = "MetalCoil"
+ coil.rotation.x = PI*.5
+ _disc(p,root,radius*.53,.031,Vector3(0,.031,travel*.342),blue,"CoilSeat",12)
  _disc(p, pad, radius, 0.055, Vector3(0, 0.018, 0), red, "RoundedPad", 24)
  _disc(p, pad, radius * 0.88, 0.012, Vector3(0, 0.05, 0), yellow, "YellowRim", 24)
  _disc(p, pad, radius * 0.75, 0.014, Vector3(0, 0.061, 0), blue, "BlueInset", 24)
@@ -309,7 +316,12 @@ static func _dash_panel(p, root: Node3D, item: Dictionary, style: Dictionary) ->
  var emitters: Array[MeshInstance3D] = []
  _box(p, root, Vector3(width, 0.035, 0.36), Vector3(0, 0.0175, 0), dark, "DashChassis")
  for side: float in [-1.0, 1.0]:
-  _box(p, root, Vector3(0.035, 0.025, 0.36), Vector3(side * (width * 0.5 - 0.0175), 0.0425, 0), violet, "VioletFrame")
+  var axle := side * (width * .5 - .0175)
+  _box(p,root,Vector3(.035,.025,.32),Vector3(axle,.0425,0),violet,"VioletFrame")
+  for end: float in [-1.0,1.0]:
+   var roller := _disc(p,root,.026,.035,Vector3(axle,.034,end*.153),violet,"BeltRoller",8)
+   roller.rotation.z = PI*.5
+  _box(p,root,Vector3(.018,.007,.13),Vector3(axle,.057,0),dark,"RailSlot")
   for offset: float in [-0.12, 0.12]:
    _disc(p, root, 0.011, 0.006, Vector3(side * (width * 0.5 - 0.0175), 0.058, offset), style.trim, "FrameBolt", 6)
  for offset: float in [-0.09, 0.01, 0.11]:
@@ -354,6 +366,13 @@ static func _drop_bank(p, root: Node3D, item: Dictionary, style: Dictionary) -> 
   var pad := Node3D.new()
   pad.position = at
   root.add_child(pad)
-  _box(p, pad, Vector3(float(item.properties.target_size) * p.SCALE, 0.18, 8 * p.SCALE), Vector3(0, 0.09, 0), material, "TargetFace")
+  var width: float = float(item.properties.target_size) * p.SCALE
+  _box(p,pad,Vector3(width,.165,8*p.SCALE),Vector3(0,.0825,0),material,"TargetFace")
+  _box(p,pad,Vector3(width*.85,.016,8*p.SCALE),Vector3(0,.172,0),style.trim,"TargetCap")
+  # Reverse-facing banks carry the same inset. All pieces retract with the pad.
+  for side: float in [-1.0,1.0]:
+   var badge := minf(.059,width*.42)
+   var inlay := _box(p,pad,Vector3(badge,badge,.007),Vector3(0,.094,side*4*p.SCALE),style.trim,"TargetDiamond")
+   inlay.rotation.z = PI*.25
   pads.append(pad)
  return {"kind": "drop_target_bank", "root": root, "item": item, "pads": pads}

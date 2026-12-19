@@ -74,6 +74,7 @@ static func prepare(material: Material, terrain_faces := false) -> void:
 
 static func decor_copy(source: Material) -> Material:
  var result: Material = source.duplicate()
- result.set_meta("atmosphere_hue", "foliage" if preload("res://scripts/themes/theme_atmosphere.gd").is_foliage(source) else "decor")
+ var group := "foliage" if preload("res://scripts/themes/theme_atmosphere.gd").is_foliage(source) else "decor"
+ result.set_meta("atmosphere_hue", source.get_meta("atmosphere_decor_group", group))
  prepare(result)
  return result

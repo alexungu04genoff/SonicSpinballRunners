@@ -170,6 +170,10 @@ func texture_evidence() -> Array[Dictionary]:
     if source_digest != digest: error = "Imported texture pixels differ from current source; reimport before baking: " + resource.resource_path
  var matches: Array[Dictionary] = []
  var directory: String = "res://assets/textures/" + receipt.theme
+ # Emerald Coast still reads swatches directly from the two art studies.
+ if receipt.theme == "emerald_coast":
+  const Coast = preload("res://scripts/themes/emerald_coast_theme.gd")
+  directory = Coast.REFINED if "--coast-refined" in OS.get_cmdline_user_args() else Coast.SWATCHES
  # Selected/approved artwork supersedes the original generated material set.
  for subdirectory: String in ["selected", "approved"]:
   if DirAccess.dir_exists_absolute(directory.path_join(subdirectory)):

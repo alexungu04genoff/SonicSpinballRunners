@@ -134,7 +134,9 @@ func build_background(p: Node3D) -> void:
    for i in block_count:
     if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
     var at := center + Vector3(block_x, STREET_LEVEL + 0.18, (i - (block_count - 1) * 0.5) * 3.5 + layer * 1.65)
-    var size := Vector3(2.1 + (i % 2) * 0.45, 1.25 + float((i * 3 + layer) % 5) * 0.36, 2.3)
+    var block := (i+side+1+layer*3)%7
+    var roofline: float = [1.32,1.92,2.67,2.08,1.54,1.76,2.42][block]
+    var size := Vector3(2.1 + (i % 2) * 0.45, roofline+layer*.47, 2.3)
     var footing: MeshInstance3D = _library.box(city, "stone", at + Vector3.UP * 0.08, Vector3(size.x + 0.14, 0.16, size.z + 0.14))
     footing.material_override = _district_material("foundation", Color("99866c"))
     if layer == 0:
@@ -146,6 +148,11 @@ func build_background(p: Node3D) -> void:
      cornice.material_override = _district_material("trim", Color("beb4a1"))
      var roof: MeshInstance3D = _library.piece(city, "roof", "roof", at + Vector3.UP * (size.y + 0.06), Vector3(size.x * 1.14, 0.65, size.z * 1.14))
      roof.material_override = _district_material("roof", Color("9d6959"))
+     if block == 2:
+      var belfry := at+Vector3.UP*(size.y+.51)
+      _library.box(city,"ochre",belfry,Vector3(.82,1.52,.88))
+      _library.box(city,"shutter",belfry+Vector3.UP*.43,Vector3(.83,.43,.54))
+      _library.piece(city,"roof","roof",belfry+Vector3.UP*.76,Vector3(1.1,.65,1.1))
  # One short arcade and one clock retain the skyline's strongest silhouettes.
  var far_z: float = center.z - district_span * 0.5 - 3.5
  var span := _library.build_variant("aqueduct", false) as Node3D

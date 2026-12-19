@@ -67,6 +67,8 @@ Telemetry v6 separates normal, Team and Buddy score at Act/run/target boundaries
 
 Focused deterministic coverage: `tests/character_team_regression.gd`. Real Prototype selection, score wiring, retry, pause, archive and fresh-run coverage: `tests/character_team_runtime_regression.gd`. Existing scoring, Buddy, character, physics and telemetry suites retain their contracts with Team-inclusive totals. No authored Acts, imported artwork, renderer settings or Buddy draft rules change.
 
+Run the headless runtime suite with `-- --no-bakes`: its generated three-Act fixtures intentionally use authoring construction. The production menu still validates its own disk bakes. [Main integration verification](type-team-integration-20261201/README.md) records the focused rerun and compares outstanding failures against the main parent.
+
 Verified locally with Godot 4.7.2 on 2026-12-01:
 
 | Headless regression | Checks | Result |

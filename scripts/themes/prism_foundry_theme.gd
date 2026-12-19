@@ -117,12 +117,12 @@ func build_background(p: Node3D) -> void:
   var west := _decor.bank_x(-1,z)
   var east := _decor.bank_x(1,z+4.0)
   var kiln: String = ["casting_hall","furnace","annealing_tower"][phase]
-  _workshop(root,kiln,Vector3(west-2.85,Glassworks.WEST_QUAY,z),1.12 if phase == 0 else 1.65,-0.25)
+  var setback := .85 if posmod(i, 2) else 0.0
+  _workshop(root,kiln,Vector3(west-2.85-setback,Glassworks.WEST_QUAY,z),1.12 if phase == 0 else 1.65,-.25+.36*setback)
   var cold: String = ["glasshouse","drawing_mill","glasshouse"][phase]
-  _workshop(root,cold,Vector3(east+3.0,Glassworks.EAST_QUAY,z+4.0),1.44,0.12)
+  _workshop(root,cold,Vector3(east+3.0,Glassworks.EAST_QUAY,z+4.0),1.22+.16*phase,.12-.27*setback)
   if phase != 1:
    _workshop(root,"drawing_mill",Vector3(east+6.85,Glassworks.EAST_QUAY,z-0.45),1.10,0.22)
-  if phase != 1:
    var sluice_z := z+1.00
    _workshop(root,"spillway",Vector3(_decor.bank_x(1,sluice_z),Glassworks.EAST_QUAY,sluice_z),1.0,0.0)
   if phase == 1:
@@ -138,7 +138,7 @@ func build_background(p: Node3D) -> void:
   if phase == 2:
    _workshop(root,"cooling_aqueduct",Vector3(east+8.8,Glassworks.EAST_QUAY,z+1.5),1.82,-0.6)
   else:
-   _workshop(root,"annealing_tower",Vector3(west-7.9,Glassworks.WEST_QUAY,z-2.1),1.86,0.42)
+   _workshop(root,"annealing_tower",Vector3(west-7.9,Glassworks.WEST_QUAY,z-2.1),1.56+.52*setback,0.42)
 
 func _workshop(root: Node3D, id: String, at: Vector3, size: float, yaw: float) -> void:
  var prop := _decor.model(id)

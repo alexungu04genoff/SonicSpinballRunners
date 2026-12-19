@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Weaving implements in authored slot units. Background workshops share their construction details.
 const Builder := preload("res://scripts/decor/tapestry_mesh.gd")
 const ART := "res://assets/textures/tapestry_heights/"
@@ -38,8 +39,21 @@ func _init() -> void:
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		finishes[id] = mat
 
-func slot_model(_type: String, id: String) -> Node3D:
-	return model(id)
+	var palette := preload("res://scripts/themes/theme_atmosphere.gd")
+	for id: String in ["cedar","cut","end","9A","10B"]:
+		palette.color(finishes[id], "workshop_timber", "tint")
+	palette.color(finishes.rope, "workshop_rope", "tint")
+	for id: String in ["teal","violet","rose","gold","linen","5A","11A","12B"]:
+		palette.color(finishes[id], "dyed_cloth", "tint")
+
+func slot_model(tier: String, id: String) -> Node3D:
+	if tier != "landmark": return model(id)
+	if id == "master_loom": return Setting.mount(model(id), .65, finishes.cedar, true, Vector3(0,0,-.032))
+	if id == "tapestry_gate": return Setting.mount(model(id), .95, finishes.cedar)
+	var mill := Setting.mount(model(id), 1.0, finishes.cedar)
+	Setting.place(mill, model("yarn_basket"), 1.1, Vector3(-1.16,.096,0))
+	Setting.place(mill, model("cloth_roll_rack"), .73, Vector3(1.16,.096,0))
+	return mill
 
 func model(id: String) -> MeshInstance3D:
 	if not _meshes.has(id):
@@ -80,6 +94,8 @@ func _shuttle(b: Builder) -> void:
 		b.rod("cut",a,cheek,.018,.052,6)
 		b.rod("cedar",cheek,z,.052,.016,6)
 	spool(b,Vector3(-.10,.10,0),Vector3(.10,.10,0),.06,"teal")
+	b.rod("teal",Vector3(-.038,.136,.02),Vector3(.045,.139,.092),.012,.012,5)
+	b.rod("teal",Vector3(.045,.139,.092),Vector3(.136,.032,.149),.012,.009,5)
 	b.box("end",Vector3(0,.034,0),Vector3(.34,.068,.12))
 
 func _basket(b: Builder) -> void:
@@ -90,6 +106,10 @@ func _basket(b: Builder) -> void:
 	b.rod("rope",Vector3(-.09,.36,0),Vector3(.09,.36,0),.018,.018)
 	spool(b,Vector3(-.09,.19,-.052),Vector3(.016,.265,.022),.076,"11A")
 	spool(b,Vector3(.036,.19,.075),Vector3(.105,.26,.004),.063,"teal")
+	# A length of yarn hooks over the rim and pools beside the basket.
+	var tail := [Vector3(.067,.239,.053),Vector3(.076,.216,.19),Vector3(.103,.024,.185),Vector3(.196,.014,.134),Vector3(.172,.014,.076)]
+	for i in tail.size()-1:
+		b.rod("teal",tail[i],tail[i+1],.015,.015,5)
 
 func frame(b: Builder, at: Vector3, w: float, h: float, depth: float) -> void:
 	for side: int in [-1,1]:
@@ -104,12 +124,15 @@ func _creel(b: Builder) -> void:
 		var y := .31 if z>0 else .49
 		b.rod("cedar",Vector3(-.35,y,z),Vector3(.35,y,z),.032,.032)
 		spool(b,Vector3(-.23,y,z),Vector3(.23,y,z),.105,"11A" if z>0 else "teal")
+		var guide := Vector3(.13 if z>0 else -.13,.65,.051)
+		b.rod("gold",Vector3(guide.x,y,z),guide,.011,.011,5)
+		b.rod("cut",guide-Vector3.UP*.04,guide+Vector3.UP*.05,.03,.021,6)
 
 func _rolls(b: Builder) -> void:
 	b.box("10B",Vector3.UP*.05,Vector3(.76,.10,.41))
 	for i in 3:
 		var at := Vector3((i-1)*.23,.10,(i%2)*.10-.05)
-		var h := .50+i*.085
+		var h: float = [.55,.69,.43][i]
 		spool(b,at,at+Vector3.UP*h,.112,["5A","teal","11A"][i])
 	b.box("cedar",Vector3(0,.26,.14),Vector3(.76,.075,.05))
 
@@ -125,6 +148,8 @@ func _kite_bench(b: Builder) -> void:
 	b.triangle("gold",apex,tail,left,Vector2.ZERO,Vector2.ONE,Vector2.DOWN)
 	b.rod("cut",apex,tail,.012,.012,5)
 	b.rod("cut",left,right,.012,.012,5)
+	b.rod("rose",tail,Vector3(.16,.29,.26),.018,.016,5)
+	b.rod("rose",Vector3(.16,.29,.26),Vector3(.10,.19,.27),.016,.01,5)
 
 func _cleat(b: Builder) -> void:
 	b.box("10B",Vector3.UP*.30,Vector3(.16,.60,.17))
@@ -137,6 +162,11 @@ func _cleat(b: Builder) -> void:
 			b.rod("rope",center+Vector3(a.x*.116,a.y*.18,0),center+Vector3(z.x*.116,z.y*.18,0),.014,.014,5)
 	b.box("cedar",Vector3.UP*.04,Vector3(.34,.08,.28))
 
+func _hem(b: Builder, a: Vector3, z: Vector3, drop: float) -> void:
+	var edge := Vector3.DOWN*drop
+	b.sheet("gold",a,z,z+edge,a+edge)
+	b.sheet("violet",a+edge,z+edge,z+edge*1.6,a+edge*1.6)
+
 func loom(b: Builder, at: Vector3, w: float, h: float, master: bool) -> void:
 	frame(b,at,w,h,w*.58)
 	for side: int in [-1,1]:
@@ -147,7 +177,17 @@ func loom(b: Builder, at: Vector3, w: float, h: float, master: bool) -> void:
 	var se := sw+Vector3.RIGHT*w*.76
 	b.sheet("9A",nw,ne,se,sw,Rect2(.25,.19,.50,.21))
 	var bottom := sw+Vector3(0,-h*.36,w*.15)
-	b.sheet("9A",sw,se,bottom+Vector3.RIGHT*w*.76,bottom,Rect2(.25,.415,.50,.37))
+	if master:
+		# The loose corner lifts off the roller, pulling the hem diagonally.
+		var crease := sw.lerp(se,.56)
+		var belly := bottom+Vector3(w*.45,h*.032,w*.096)
+		var corner := bottom+Vector3(w*.88,h*.205,w*.056)
+		b.sheet("9A",sw,crease,belly,bottom,Rect2(.25,.415,.28,.37))
+		b.sheet("9A",crease,se,corner,belly,Rect2(.53,.415,.22,.37))
+		_hem(b,bottom,belly,h*.03)
+		_hem(b,belly,corner,h*.03)
+	else:
+		b.sheet("9A",sw,se,bottom+Vector3.RIGHT*w*.76,bottom,Rect2(.25,.415,.50,.37))
 	for level: Vector3 in [nw,sw,bottom]:
 		b.rod("cut",level-Vector3.RIGHT*w*.16,level+Vector3.RIGHT*w*.92,h*.037,h*.037)
 	b.box("10B",at+Vector3(0,h*.12,w*.15),Vector3(w*.77,h*.05,w*.14),Basis(Vector3.RIGHT,-.21))
@@ -161,6 +201,8 @@ func _winder(b: Builder) -> void:
 	for i in 3:
 		var at := Vector3((i-1)*.33,.60,0)
 		spool(b,at+Vector3(0,0,-.24),at+Vector3(0,0,.24),.176,["teal","11A","violet"][i])
+		b.rod("rope",at+Vector3(0,-.044,.149),at+Vector3(.031,-.292,.31),.019,.014,5)
+	b.rod("cut",Vector3(-.49,.309,.31),Vector3(.49,.309,.31),.034,.034,8)
 	b.rod("end",Vector3(.53,.56,0),Vector3(.65,.56,0),.048,.048)
 	b.rod("cut",Vector3(.65,.56,0),Vector3(.65,.73,.11),.033,.033)
 	b.rod("gold",Vector3(.65,.73,.11),Vector3(.74,.73,.11),.044,.044)
@@ -173,7 +215,10 @@ func _rack(b: Builder) -> void:
 	for i in 3:
 		var x := (i-1)*.33
 		var a := Vector3(x-.14,.91,.01)
-		b.sheet(["12B","5A","2A"][i],a,a+Vector3.RIGHT*.28,a+Vector3(.28,-.48,.06),a+Vector3(0,-.48,.06))
+		var loose := a+Vector3(0,-.48,.052+i*.034)
+		var corner := loose+Vector3(.28,.028+i*.024,.035)
+		b.sheet(["12B","5A","2A"][i],a,a+Vector3.RIGHT*.28,corner,loose)
+		_hem(b,loose,corner,.023)
 	b.sheet("12B",Vector3(-.67,1.04,-.31),Vector3(.67,1.04,-.31),Vector3(.67,.93,.35),Vector3(-.67,.93,.35))
 
 func wheel(b: Builder,hub: Vector3,r: float) -> void:

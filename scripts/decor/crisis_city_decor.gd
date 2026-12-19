@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Authored slot art in cell units. The same kit supplies larger, off-course architecture.
 const Atmosphere := preload("res://scripts/themes/theme_atmosphere.gd")
 const SIZES := {
@@ -18,7 +19,7 @@ func _init() -> void:
    pools[size][hint] = SIZES[size]
  factory = build_variant
  var colors := {"concrete":"9c9790", "spall":"716f70", "steel":"576570", "rebar":"886858",
-  "char":"353a42", "glass":"63818a", "petrol":"355e65", "ivory":"d7cdb5", "taxi":"bd944d",
+  "char":"353a42", "glass":"63818a", "petrol":"355e65", "ivory":"d7cdb5", "taxi":"bd944d", "cab_light":"ffca37",
   "signal":"a54f38", "fire":"f07e3b", "core":"ffb65c", "smoke":"69515a", "haze":"776569"}
  for id: String in colors:
   var mat := StandardMaterial3D.new()
@@ -39,7 +40,7 @@ func _init() -> void:
   elif id in ["smoke","haze"]: Atmosphere.color(mat,"skyline_tint","tint")
   elif id in ["steel","rebar"]: Atmosphere.color(mat,"metal_tint","tint")
   elif id in ["glass","petrol"]: Atmosphere.color(mat,"glass_tint","tint")
-  elif id == "taxi": Atmosphere.color(mat,"wreck_tint","tint")
+  elif id in ["taxi","cab_light"]: Atmosphere.color(mat,"wreck_tint","tint")
   elif id == "ivory": Atmosphere.color(mat,"marking_tint","tint")
   else: Atmosphere.color(mat,"architecture_tint","tint")
   materials[id] = mat
@@ -193,8 +194,13 @@ func group(root: Node3D, pos: Vector3, size: Vector3 = Vector3.ONE) -> Node3D:
 func street_sign(root: Node3D, height: float) -> void:
  var sign := group(root,Vector3.ZERO)
  sign.rotation.z = -.12
- box(sign,"steel",Vector3(0,height*.5,0),Vector3(.028,height,.032))
+ var bend := Vector3(-.052,height*.37,.018)
+ beam(sign,"steel",Vector3.ZERO,bend,.028,.032)
+ beam(sign,"steel",bend,Vector3(0,height,0),.028,.032)
  box(sign,"ivory",Vector3(0,height,0),Vector3(.32,.147,.024))
+ # The back keeps the municipal mounting rail and a rusted fold.
+ box(sign,"steel",Vector3(0,height,-.022),Vector3(.27,.032,.016))
+ piece(sign,"shard","rebar",Vector3(-.125,height-.072,.022),Vector3(.067,.043,.009))
  box(sign,"petrol",Vector3(0,height,.014),Vector3(.30,.13,.012))
  piece(sign,"arrow","ivory",Vector3(.064,height-.044,.024),Vector3(.12,.086,.009))
  for i in 2:
@@ -206,7 +212,7 @@ func car(root: Node3D, wreck := true) -> void:
  box(root,"taxi",Vector3(-.13,.53,0),Vector3(.36,.042,.45)).rotation.z = -.07
  for side in [-1,1]:
   beam(root,"char",Vector3(-.12,.31,side*.234),Vector3(-.17,.54,side*.234),.031,.016)
-  box(root,"char",Vector3(0,.21,side*.272),Vector3(1.0,.029,.014))
+  box(root,"char",Vector3(-.057,.211,side*.272),Vector3(.79,.055,.016))
   for x in [-.38,.38]:
    if wreck and x>0 and side==1:
     var rotor := piece(root,"drum","rebar",Vector3(x,.13,.25),Vector3(.14,.08,.14))
@@ -218,7 +224,10 @@ func car(root: Node3D, wreck := true) -> void:
    hub.rotation.x = PI*.5
   box(root,"ivory",Vector3(.555,.24,side*.18),Vector3(.045,.054,.084))
  box(root,"char",Vector3(.60,.14,0),Vector3(.056,.067,.43)).rotation.z = -.11
- box(root,"ivory",Vector3(-.15,.571,0),Vector3(.16,.047,.18))
+ var meter := group(root,Vector3(-.142,.555,0))
+ meter.rotation.z = -.07
+ box(meter,"char",Vector3.ZERO,Vector3(.239,.033,.305))
+ box(meter,"cab_light",Vector3.UP*.057,Vector3(.177,.093,.267))
  if wreck:
   var bonnet := group(root,Vector3(.23,.31,0))
   bonnet.rotation.z = .66
@@ -265,6 +274,16 @@ func trestle(root: Node3D, x: float, h: float) -> void:
   beam(root,"concrete",Vector3(x,h-.33,s*.06),Vector3(x,h,s*.32),.20,.14)
  box(root,"steel",Vector3(x,h,0),Vector3(.38,.09,.65))
 
+func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type != "landmark": return super.slot_model(slot_type, variant)
+ var prop := build_variant(variant)
+ if variant == "ruined_transit_rotunda": return prop
+ if variant == "severed_expressway": return Setting.mount(prop, 1.0, materials.char)
+ var block := Setting.mount(prop, 1.0, materials.spall)
+ Setting.place(block, build_variant("folded_streetlight"), 1.12, Vector3(-1.17,.096,-.12))
+ Setting.place(block, build_variant("barrier_end"), 1.4, Vector3(1.11,.096,.07))
+ return block
+
 func build_variant(id: String) -> Node3D:
  var root := Node3D.new()
  root.name = id.to_pascal_case()
@@ -277,9 +296,13 @@ func build_variant(id: String) -> Node3D:
     box(h,"rebar",Vector3(0,0,s*.055),Vector3(.38,.12,.028))
    box(h,"steel",Vector3.ZERO,Vector3(.38,.027,.11))
    piece(root,"broken","spall",Vector3(.07,0,.03),Vector3(.22,.13,.20))
+   beam(root,"rebar",Vector3(.07,.08,.05),Vector3(.13,.21,.076),.02,.022)
+   beam(root,"rebar",Vector3(.13,.21,.076),Vector3(.18,.229,.069),.02,.022)
   "barrier_end":
-   var end := piece(root,"barrier","concrete",Vector3.ZERO,Vector3(.18,.22,.38))
+   var end := piece(root,"barrier","concrete",Vector3(-.029,0,0),Vector3(.18,.22,.322))
    end.rotation.y = PI*.5
+   piece(root,"broken","spall",Vector3(.156,0,0),Vector3(.068,.218,.088))
+   piece(root,"shard","concrete",Vector3(.151,0,.022),Vector3(.082,.122,.091))
    for x in [-.11,.035]:
     box(root,"taxi",Vector3(x,.163,.055),Vector3(.057,.061,.012)).rotation.z = -.36
   "folded_streetlight":
@@ -288,17 +311,25 @@ func build_variant(id: String) -> Node3D:
    beam(root,"steel",Vector3(-.11,.58,0),Vector3(.20,.69,0),.032,.04)
    piece(root,"hood","char",Vector3(.20,.64,0),Vector3(.20,.063,.10))
    box(root,"ivory",Vector3(.20,.631,0),Vector3(.15,.021,.077))
+   box(root,"char",Vector3(-.11,.58,0),Vector3(.085,.069,.083)).rotation.z = .34
+   beam(root,"rebar",Vector3(-.1,.56,0),Vector3(.05,.46,.017),.016,.016)
+   beam(root,"rebar",Vector3(.05,.46,.017),Vector3(.176,.64,.02),.016,.016)
   "signal_mast":
    beam(root,"steel",Vector3.ZERO,Vector3(.09,.65,0),.055,.052)
    box(root,"char",Vector3(.08,.47,.02),Vector3(.17,.37,.11)).rotation.z = -.15
    for i in 3:
     var lens := piece(root,"drum","signal" if i==0 else "steel",Vector3(.10-i*.014,.58-i*.104,.088),Vector3(.08,.036,.08))
     lens.rotation.x = PI*.5
+    var visor := piece(root,"hood","char",lens.position+Vector3(0,.036,.012),Vector3(.114,.026,.10))
+    visor.rotation.z = -.15
   "hydrant_and_main":
    piece(root,"drum","steel",Vector3(0,.076,0),Vector3(.16,.51,.16)).rotation.z = PI*.5
    piece(root,"drum","signal",Vector3(.05,.24,0),Vector3(.21,.36,.21))
    piece(root,"hood","signal",Vector3(.05,.407,0),Vector3(.24,.085,.23))
    box(root,"steel",Vector3(.05,.295,0),Vector3(.33,.096,.11))
+   for side: int in [-1,1]:
+    piece(root,"drum","signal",Vector3(.05+side*.158,.295,0),Vector3(.14,.053,.14)).rotation.z = PI*.5
+   box(root,"steel",Vector3(.05,.493,0),Vector3(.078,.039,.078))
   "crushed_car_door":
    var door := group(root,Vector3(-.02,.06,0))
    door.rotation = Vector3(-.33,.2,-.18)
@@ -324,9 +355,19 @@ func build_variant(id: String) -> Node3D:
     piece(root,"broken","glass",Vector3(x,.09,.14),Vector3(.21,.36,.025))
    piece(root,"shard","fire",Vector3(.22,.13,.13),Vector3(.19,.39,.065))
    piece(root,"shard","core",Vector3(.19,.13,.17),Vector3(.092,.20,.035))
-   var awning := box(root,"petrol",Vector3(-.09,.56,.11),Vector3(1.04,.105,.48))
+   var awning := group(root,Vector3(-.09,.56,.11))
    awning.rotation = Vector3(.16,0,-.08)
-   box(root,"ivory",Vector3(-.15,.55,.355),Vector3(.54,.048,.022)).rotation.z = -.08
+   box(awning,"petrol",Vector3.ZERO,Vector3(1.04,.105,.48))
+   # Broken shop fascia turns back along both ends of the awning.
+   box(awning,"ivory",Vector3(-.124,.003,.246),Vector3(.813,.107,.026))
+   box(awning,"ivory",Vector3(.449,.003,.246),Vector3(.16,.107,.026))
+   for side: int in [-1,1]:
+    box(awning,"ivory",Vector3(.519*side,.003,.024),Vector3(.028,.107,.447))
+   var panel := group(awning,Vector3(.253,-.033,.238))
+   panel.rotation = Vector3(-.12,.24,-.48)
+   box(panel,"steel",Vector3(0,-.062,0),Vector3(.028,.16,.026))
+   box(panel,"ivory",Vector3(0,-.176,0),Vector3(.227,.138,.032))
+   box(panel,"petrol",Vector3(0,-.169,.016),Vector3(.177,.08,.008))
   "evacuation_billboard":
    root.scale.y = 1.18
    for x in [-.39,.38]:

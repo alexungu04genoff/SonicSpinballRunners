@@ -5,6 +5,7 @@ const Roster = preload("res://scripts/themes/theme_roster.gd")
 const Variants = preload("res://scripts/atmosphere/variants.gd")
 const Profile = preload("res://scripts/prototype/build_profile.gd")
 const NEW_ZONES := ["chaos_island", "crazy_gadget", "crisis_city"]
+const EXPANDED_ZONES := ["cryptic_castle", "meridian_garden", "prism_foundry", "amber_archive", "tapestry_heights"]
 const DEFAULTS := ["green_hill", "casino_night", "ice_cap", "rooftop_run", "aquarium_park"]
 var checks := 0
 var failures := 0
@@ -62,6 +63,10 @@ func run() -> void:
  check(not game.loading_act and game.last_source_error.is_empty(), "Review Act finishes loading before switching themes")
  var panel = game.lighting_controls
  var registry := Variants.new()
+ var appearance_count := 0
+ for theme: String in Themes.IDS:
+  appearance_count += registry.read(theme).size()
+ check(appearance_count == 149, "Combined catalog contains 149 appearances, including Defaults")
  var world_id: int = game.world.get_instance_id()
  var act_hash: String = game.authored_document.fingerprint()
  check(game.theme_selector.item_count == 17, "Atmosphere Lab exposes all 17 Zones")
@@ -92,6 +97,9 @@ func run() -> void:
    await frames(1)
    check(panel.variants.context.selected == record.id, "Picker activates " + theme + "/" + record.id)
    check(registry.choose(theme, 18, 0, record.id).values == record.values, "Explicit runtime selection retains saved appearance: " + theme + "/" + record.id)
+   for key: String in record.values:
+    if key.begins_with("palette/"):
+     check(panel.emission.palette_originals.has(key), "Saved palette role binds to loaded artwork: " + theme + "/" + record.id + "/" + key)
    for material: Material in sources:
     var current := material_state(material)
     if current != sources[material]:
@@ -99,14 +107,14 @@ func run() -> void:
       if current[key] != sources[material].get(key): print("SOURCE_DIFF | ", theme, "/", record.id, " | ", material.resource_name, " | ", key, " | ", sources[material].get(key), " -> ", current[key])
     check(current == sources[material], "Atmosphere preserves shared source material: " + theme + "/" + record.id)
    check(game.world.get_instance_id() == world_id and game.authored_document.fingerprint() == act_hash, "Atmosphere switching preserves physics and authored Act")
-   if theme in NEW_ZONES:
+   if theme in NEW_ZONES or theme in EXPANDED_ZONES:
     check(record.enabled == (record.id == "default"), "Unapproved alternate stays outside rotation")
     check(record.values.get("shadow/levels", -1) == 0 and record.values.get("ssao/levels", -1) == 0, "New Zone uses smooth shadows")
     check(float(record.values.get("ssao/strength", 0)) > 0, "New Zone requests native contact shading")
     check(game.terrain_shadows.cast_levels == 0 and game.terrain_shadows.contact_levels == 0, "Live renderer receives smooth shadow settings")
     var environment: Environment = game.presentation._world_environment.environment
     check(environment.ssao_enabled == (RenderingServer.get_current_rendering_method() == "forward_plus"), "Native SSAO follows renderer support")
-  if theme in NEW_ZONES:
+  if theme in NEW_ZONES or theme in EXPANDED_ZONES:
    for seed_value in 20: check(registry.choose(theme, seed_value, 0).id == "default", "Random selection excludes alternates: " + theme)
   print("ZONE_INTEGRATION | ", theme, " | appearances=", records.size(), " | sources=", sources.size())
  game.free()

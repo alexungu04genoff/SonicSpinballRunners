@@ -17,7 +17,7 @@ static func combine(root: Node3D) -> void:
   while ancestor != root:
    if ancestor.has_meta("atmosphere_scenery"):
     scenery_kind = str(ancestor.get_meta("atmosphere_scenery"))
-   if ancestor.get_script() != null:
+   if ancestor.has_meta("theme_motion") or ancestor.get_script() != null:
     animated = true
     break
    ancestor = ancestor.get_parent()

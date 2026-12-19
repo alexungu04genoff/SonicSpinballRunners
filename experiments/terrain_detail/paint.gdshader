@@ -31,11 +31,30 @@ vec2 plates(vec2 uv,float count) {
  }
  return vec2(second-first,tint);
 }
+// A tapered tongue of snow. Wrap the centre before shearing so the pointed
+// ends can cross the edge of the tile without leaving a seam.
+float snow_tongue(vec2 uv,vec2 center,vec2 size) {
+ vec2 p=fract(uv-center+.5)-.5;
+ p.y+=.36*p.x;
+ p/=size;
+ return 1.-abs(p.x)-abs(p.y+.28*p.x*p.x);
+}
+
 vec3 snowfield(vec2 uv,vec3 guide_color) {
  vec2 wind=vec2(uv.x,uv.y+uv.x+.035*sin(TAU*uv.x*2.));
  float pocket=smoothstep(.14,.42,guide_color.b-guide_color.r);
  float drift=.72*grain(wind,vec2(4,11))+.24*grain(wind,vec2(12,32))+.04*grain(wind,vec2(24,63))+.14*pocket;
- float snowline=surface==0 ? .561 : .584;
+ float snowline=surface==0 ? .50 : .584;
+ if(surface==0) {
+  // Keep the playable ice blue. Cluster the drifts on one part of the
+  // repeat, with a second smaller break across the exposed ice.
+  float bank=max(snow_tongue(uv,vec2(.98,.34),vec2(.29,.094)),
+                 snow_tongue(uv,vec2(.86,.44),vec2(.19,.064)));
+  bank=max(bank,snow_tongue(uv,vec2(.14,.32),vec2(.118,.032)));
+  bank=max(bank,snow_tongue(uv,vec2(.79,.81),vec2(.18,.046)));
+  bank=max(bank,snow_tongue(uv,vec2(.73,.88),vec2(.073,.018)));
+  drift=snowline-.24*bank+.055*(grain(wind,vec2(12,32))-.5)+.09*pocket;
+ }
  float glass=smoothstep(snowline-.029,snowline+.029,drift);
  float lip=smoothstep(snowline-.065,snowline-.022,drift)*(1.-smoothstep(snowline-.016,snowline+.014,drift));
  float lee=smoothstep(snowline-.004,snowline+.019,drift)*(1.-smoothstep(snowline+.023,snowline+.075,drift));
@@ -66,6 +85,11 @@ vec3 snowfield(vec2 uv,vec3 guide_color) {
  float trough=1.-smoothstep(.02,.18,abs(phase-.35));
  float crest=1.-smoothstep(.015,.12,abs(phase-.52));
  snow+=ridges*(vec3(.057,.054,.04)*crest-vec3(.075,.067,.045)*trough);
+ if(surface==0) {
+  // Preserve the polished pockets from the reflection and relief maps.
+  ice=mix(ice,vec3(.29,.60,.83),.39)-vec3(.058,.034,.012)*pocket;
+  snow=mix(vec3(.49,.73,.89),snow,.34);
+ }
  return clamp(mix(snow,ice,glass)+lip*vec3(.068,.066,.041)-lee*vec3(.07,.065,.044),0.,1.);
 }
 

@@ -126,6 +126,17 @@ vec3 stone(vec2 uv,vec3 c) {
  c+=vec3(.04,.033,.022)*smoothstep(.59,.77,grain(uv,vec2(47)));
  return c+bevel(uv,1.4)*.8;
 }
+// Rooftop paving keeps the original brick coordinates for the relief maps.
+// Borrow colour from either side of the mortar to soften the dark lower lip.
+vec3 paving(vec2 uv, vec3 c) {
+ vec2 tap = vec2(2.5) / tile_size;
+ vec3 bed = .25 * (source(uv + tap) + source(uv - tap)
+                 + source(uv + vec2(tap.x,-tap.y)) + source(uv - vec2(tap.x,-tap.y)));
+ float joint = smoothstep(.025,.16,luminance(bed)-luminance(c));
+ vec3 slab = mix(c,bed,.15+.47*joint);
+ slab = mix(slab,vec3(.76,.71,.60),.17);
+ return pigment(slab,1.05,1.10) * (.948+.104*field(uv)) + bevel(uv,1.4)*.20;
+}
 vec3 wood(vec2 uv,vec3 c) {
  float warp=grain(uv,vec2(3,8));
  vec2 q=uv+vec2(0,.018*sin(uv.x*TAU*2.0)+.024*(warp-.5));
@@ -203,6 +214,19 @@ vec3 ice(vec2 uv,vec3 c) {
  c+=vec3(.08,.12,.17)*smoothstep(.55,.78,ribbon);
  return c+bevel(uv,1.5);
 }
+vec3 glacier_cliff(vec2 uv,vec3 c) {
+ // Two long, fractured layers across the column faces. Leave the snow lip pale.
+ float fold=abs(fract(uv.x*2.0+.12)-.5);
+ float depth=uv.y+.18*fold-.08*abs(fract(uv.x*3.0-.17)-.5);
+ float blue=smoothstep(.35,.37,depth)-smoothstep(.64,.66,depth);
+ float shelf=1.0-smoothstep(.008,.025,abs(depth-.64));
+ float face=grain(uv,vec2(8,2));
+ vec3 ice_blue=pigment(c,1.10,1.08)*vec3(.92,.98,1.04);
+ ice_blue*=.90+.16*face;
+ ice_blue-=vec3(.063,.044,.014)*blue;
+ ice_blue+=vec3(.105,.13,.14)*shelf*smoothstep(.18,.67,face);
+ return mix(ice_blue,c,smoothstep(.68,.92,luminance(c)))+.45*bevel(uv,1.0);
+}
 vec3 water(vec2 uv,vec3 c) {
  float n=grain(uv+vec2(.02*sin(uv.y*TAU*4.0),0),vec2(18,53));
  float wave=grain(uv,vec2(8,29));
@@ -269,6 +293,8 @@ void fragment() {
  else if(material_kind==13) c=pigment(c,1.07,1.10)*(.94+.08*grain(uv,vec2(31,11)))+bevel(uv,1.0)*.5;
  else if(material_kind==14) c=meadow(uv,c);
  else if(material_kind==15) c=striped_turf(uv,c);
+ else if(material_kind==16) c=paving(uv,c);
+ else if(material_kind==17) c=glacier_cliff(uv,c);
  else c=pigment(c,1.06,1.08);
  COLOR=vec4(clamp(c,vec3(0),vec3(1)),neutral?1.0:original.a);
 }

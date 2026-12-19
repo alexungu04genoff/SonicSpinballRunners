@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Castle props in authored slot units. The outer court reuses the same meshes.
 const Builder := preload("res://scripts/decor/tapestry_mesh.gd")
 const SLOTS := {
@@ -54,12 +55,35 @@ func _init(textures: Dictionary) -> void:
 			mat.emission = Color(entry[1])
 			mat.emission_energy_multiplier = 1.4
 		finishes[entry[0]] = mat
+	var palette := preload("res://scripts/themes/theme_atmosphere.gd")
+	for id: String in ["stone","trim","cliff","basalt","scarp","3A","9B"]:
+		palette.color(finishes[id], "castle_stone", "tint")
+	for id: String in ["amber","lilac","blue"]:
+		palette.color(finishes[id], "castle_lantern" if id == "amber" else "witchfire")
+	palette.tag(slots, "emission", "castle_lantern")
+	palette.tag(wisp, "emission", "witchfire")
+	for id: String in ["10B","rind_edge"]:
+		finishes[id].set_meta("atmosphere_hue", "background")
+		finishes[id].set_meta("atmosphere_decor_group", "background")
 
 func slot_model(tier: String, id: String) -> Node3D:
 	var node := model(id)
-	if node:
-		node.scale *= float({"medium":1.08,"landmark":1.12}.get(tier,1.0))
-	return node
+	if tier == "landmark":
+		if id == "lantern_keep": return Setting.mount(node, 1.06, finishes.stone, true, Vector3(.127,0,.025))
+		var tower := id == "watchfire_belfry"
+		var court := Setting.mount(node, .88 if tower else .70, finishes.stone, false, Vector3(0,0,-.044))
+		for side: int in [-1,1]:
+			var wing := model("winged_headstone" if tower else "thorn_lantern")
+			Setting.place(court, wing, 1.06, Vector3(side*1.09,.096,0))
+		return court
+	if not node or tier != "medium": return node
+	# Play Act sets the slot transform on the root. Keep the model's own
+	# proportions on a child, just as in the other scaled decor skins.
+	var anchor := Node3D.new()
+	anchor.name = node.name
+	node.scale *= 1.08
+	anchor.add_child(node)
+	return anchor
 
 func model(id: String) -> MeshInstance3D:
 	if not meshes.has(id):
@@ -100,6 +124,8 @@ func _candles(b: Builder) -> void:
 	for candle: Vector3 in [Vector3(-.065,.19,.015),Vector3(.028,.29,-.042),Vector3(.085,.14,.037)]:
 		var foot := Vector3(candle.x,0,candle.z)
 		disc(b,"wax",foot,.043,candle.y,.036,.034,7)
+		var wax := foot+Vector3(.013,candle.y,.028)
+		b.rod("wax",wax,wax+Vector3(.006,-candle.y*.30,.005),.014,.009,5)
 		b.rod("amber",foot+Vector3.UP*candle.y,foot+Vector3(.011,candle.y+.055,0),.018,.001,5)
 
 func _marker(b: Builder) -> void:
@@ -107,6 +133,12 @@ func _marker(b: Builder) -> void:
 	b.box("stone",Vector3.UP*.17,Vector3(.29,.26,.115))
 	b.rod("stone",Vector3(0,.27,-.057),Vector3(0,.27,.057),.145,.145,10)
 	face(b,"11A",Vector3(0,.061,.059),.265,.28)
+	# Raised wing tips and a spine carry the carved motif onto the back.
+	b.box("trim",Vector3(0,.20,-.062),Vector3(.041,.312,.031))
+	for side: int in [-1,1]:
+		var shoulder := Vector3(side*.119,.199,0)
+		b.rod("trim",shoulder,Vector3(side*.215,.326,-.039),.053,.009,5)
+		b.rod("stone",shoulder,Vector3(side*.192,.244,-.022),.041,.012,5)
 
 func _bowl(b: Builder) -> void:
 	for i in 3:
@@ -114,6 +146,9 @@ func _bowl(b: Builder) -> void:
 		b.rod("iron_edge",pos*.13,pos*.09+Vector3.UP*.083,.028,.020,5)
 	disc(b,"iron",Vector3.ZERO,.057,.142,.096,.156)
 	disc(b,"brass",Vector3.ZERO,.139,.161,.161,.158)
+	for s: int in [-1,1]:
+		b.rod("iron_edge",Vector3(s*.138,.135,0),Vector3(s*.165,.208,0),.026,.018,5)
+		b.rod("ivory",Vector3(s*.165,.208,0),Vector3(s*.123,.247,0),.018,.002,5)
 	# Orthogonal cards keep the tongue visible from the Act camera and both sides.
 	fire(b,Vector3.UP*.158,.17,.205)
 
@@ -130,9 +165,13 @@ func _lamp(b: Builder) -> void:
 	b.rod("iron",Vector3.UP*.06,knee,.060,.038,6)
 	b.rod("iron",knee,crook,.041,.028,6)
 	b.rod("iron_edge",crook,tip,.030,.015,6)
+	b.rod("ivory",crook,crook+Vector3(.086,.082,0),.031,.003,5)
+	b.rod("brass",knee.lerp(crook,.66),knee.lerp(crook,.82),.048,.043,6)
 	b.rod("ivory",knee,knee+Vector3(-.11,.12,.02),.033,.001,5)
 	b.rod("iron",tip,tip+Vector3.DOWN*.072,.012,.012)
-	var foot := Vector3(tip.x,.36,0)
+	_cage(b,Vector3(tip.x,.36,0))
+
+func _cage(b: Builder, foot: Vector3) -> void:
 	disc(b,"brass",foot,0,.040,.050,.095,6)
 	disc(b,"amber",foot,.040,.159,.069,.076,6)
 	disc(b,"iron",foot,.15,.204,.106,.032,6)
@@ -221,7 +260,7 @@ func _yew(b: Builder) -> void:
 		b.rod("umber",axis*.28,Vector3.UP*.14,.021,.115,5)
 		var joint := (p if i%2==0 else q)
 		var elbow := joint+axis*(.27+.04*(i%2))+Vector3.UP*.17
-		var tip := elbow+axis*.11+Vector3.UP*(.25+.038*i)
+		var tip := elbow+axis*.11+Vector3.UP*(.25+.038*i)+Vector3(-.089,0,.03)
 		b.rod("wood",joint,elbow,.067,.039,6)
 		b.rod("umber",elbow,tip,.039,.004,5)
 		b.rod("wood",elbow.lerp(tip,.42),elbow+axis.rotated(Vector3.UP,1.0)*.20+Vector3.UP*.20,.025,.002,5)
@@ -243,6 +282,19 @@ func turret(b: Builder, at: Vector3, radius: float, height: float, crown: bool) 
 
 func _belfry(b: Builder) -> void:
 	turret(b,Vector3.ZERO,.44,1.43,true)
+	# On the launch side, a pointed reveal sits below the high watchfire.
+	var turn := Basis(Vector3.UP,-PI*.5)
+	b.box("iron",Vector3(-.427,.682,0),Vector3(.15,.43,.045),turn)
+	b.box("iron",Vector3(-.426,.889,0),Vector3(.107,.107,.041),turn*Basis(Vector3.BACK,PI*.25))
+	b.box("lilac",Vector3(-.452,.697,0),Vector3(.052,.32,.012),turn)
+	b.box("lilac",Vector3(-.452,.857,0),Vector3(.037,.037,.012),turn*Basis(Vector3.BACK,PI*.25))
+	var knee := Vector3(-.443,.894,.283)
+	var tip := Vector3(-.48,.834,.53)
+	b.rod("iron",Vector3(-.32,.56,.201),knee,.055,.038,6)
+	b.rod("iron_edge",knee,tip,.04,.021,6)
+	b.rod("ivory",knee,knee+Vector3(-.044,.11,.064),.033,.002,5)
+	b.rod("iron",tip,tip+Vector3.DOWN*.118,.015,.015,5)
+	_cage(b,tip+Vector3.DOWN*.32)
 	for i in 4:
 		var axis := Vector3(cos(i*TAU/4),0,sin(i*TAU/4))
 		var elbow := axis*.38+Vector3.UP*1.73

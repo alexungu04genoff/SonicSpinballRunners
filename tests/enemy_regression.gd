@@ -2,18 +2,22 @@ extends "res://tests/pinball_editor_regression.gd"
 const Enemies = preload("res://scripts/enemies/enemy_runtime.gd")
 const Buddies = preload("res://scripts/prototype/buddies.gd")
 const FIXTURE := "res://data/acts/buzz_bomber_test.tres"
+# Only pointer-to-Act coordinates need tolerance. Saved values must round-trip exactly.
+const POINTER_TOLERANCE_PX := 0.001
+var viewport_input := "--viewport-input" in OS.get_cmdline_user_args()
 var game: Node
 
 func pointer(point: Vector2, pressed: bool, button := MOUSE_BUTTON_LEFT, shift := false) -> void:
  var event := InputEventMouseButton.new()
  event.position = editor.canvas.local_pixels_to_screen(point)
  event.button_index = button
+ event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed and button == MOUSE_BUTTON_LEFT else 0
  event.pressed = pressed
  event.alt_pressed = true
  event.shift_pressed = shift
  # Patrol drawing moved to Ctrl+Shift; Shift-wheel remains proportional sizing.
  event.ctrl_pressed = shift and button == MOUSE_BUTTON_LEFT
- editor.canvas._gui_input(event)
+ send_pointer(event)
 
 func capture(label: String) -> void:
  if "--capture" not in OS.get_cmdline_user_args() or DisplayServer.get_name() == "headless": return
@@ -24,10 +28,26 @@ func capture(label: String) -> void:
 func drag_to(point: Vector2, shift := false) -> void:
  var event := InputEventMouseMotion.new()
  event.position = editor.canvas.local_pixels_to_screen(point)
+ event.button_mask = MOUSE_BUTTON_MASK_LEFT
  event.alt_pressed = true
  event.shift_pressed = shift
  event.ctrl_pressed = shift
- editor.canvas._gui_input(event)
+ send_pointer(event)
+
+func send_pointer(event: InputEventMouse) -> void:
+ if viewport_input:
+  event.position = editor.canvas.get_global_transform_with_canvas() * event.position
+  event.global_position = event.position
+  root.push_input(event, true)
+ else:
+  editor.canvas._gui_input(event)
+
+func patrol_matches(position: Vector2, left: float, right: float) -> bool:
+ if editor.document.gameplay_objects.size() != 1: return false
+ var item: Dictionary = editor.document.gameplay_objects[0]
+ return (item.position.distance_to(position) < POINTER_TOLERANCE_PX
+  and absf(item.properties.patrol_left - left) < POINTER_TOLERANCE_PX
+  and absf(item.properties.patrol_right - right) < POINTER_TOLERANCE_PX)
 
 func shoot(at: Vector2, velocity: Vector2, id: String) -> void:
  game.ball.teleport_to(at, velocity, false)
@@ -100,9 +120,17 @@ func check_enemy_presentations() -> void:
 func run() -> void:
  DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://test-results"))
  root.size = Vector2i(1440, 1000)
+ print("EDITOR_INPUT | display=", DisplayServer.get_name(), " | route=", "viewport" if viewport_input else "canvas", " | screen=", root.current_screen)
  editor = EditorScene.instantiate()
  root.add_child(editor)
  await process_frame
+ editor.choose_gameplay("buzz_bomber")
+ var patrol_anchor := Vector2(200, 300)
+ pointer(patrol_anchor, true)
+ pointer(patrol_anchor, false)
+ check(patrol_matches(patrol_anchor, -60.0, 60.0), "Plain click places one Buzz with the brush's default patrol")
+ editor.undo()
+ check(editor.document.gameplay_objects.is_empty(), "Undo removes the plain placement")
  editor.choose_gameplay("buzz_bomber")
  pointer(Vector2(200, 300), true, MOUSE_BUTTON_LEFT, true)
  drag_to(Vector2(335.25, 480))
@@ -110,40 +138,44 @@ func run() -> void:
  check(editor.document.gameplay_objects.size() == 1, "Ctrl+Shift-drag creates one enemy through the real editor")
  var item: Dictionary = editor.document.gameplay_objects[0]
  var id: String = item.object_id
- var original_endpoint: float = item.properties.patrol_right
- check(item.position.distance_to(Vector2(200, 300)) < 0.001 and item.properties.patrol_left == 0.0 and absf(original_endpoint - 135.25) < 0.001, "Patrol line stays horizontal with unsnapped local endpoints")
+ var original := item.duplicate(true)
+ check(patrol_matches(patrol_anchor, 0.0, 135.25), "Patrol line stays horizontal with unsnapped local endpoints")
  editor.canvas.set_gameplay_brush({})
  editor.canvas.select_gameplay(0)
  pointer(Vector2(335.25, 300), true)
  drag_to(Vector2(390.5, 260))
  pointer(Vector2(390.5, 260), false)
- check(editor.document.gameplay_objects[0].properties.patrol_right == 190.5, "Selected endpoint handle resizes the line without Shift")
+ check(patrol_matches(patrol_anchor, 0.0, 190.5), "Selected endpoint handle resizes the line without Shift")
+ var resized: Dictionary = editor.document.gameplay_objects[0].duplicate(true)
  editor.undo()
- check(editor.document.gameplay_objects[0].properties.patrol_right == original_endpoint, "One patrol drag is one Undo step, restoring exact sampled coordinates")
+ check(editor.document.gameplay_objects == [original], "One patrol drag is one Undo step, restoring the exact saved object")
  editor.redo()
- check(editor.document.gameplay_objects[0].properties.patrol_right == 190.5, "Redo restores patrol geometry")
+ check(editor.document.gameplay_objects == [resized], "Redo restores the exact committed patrol geometry and identity")
  editor.choose_gameplay("buzz_bomber")
  pointer(Vector2(200, 300), true, MOUSE_BUTTON_LEFT, true)
  drag_to(Vector2(450, 300), true)
  pointer(Vector2(450, 300), false)
- check(editor.document.gameplay_objects.size() == 1 and editor.document.gameplay_objects[0].properties.patrol_right == 250.0, "Ctrl+Shift edits an existing Buzz while its placement brush is active, without stamping another")
+ check(patrol_matches(patrol_anchor, 0.0, 250.0) and editor.document.gameplay_objects[0].object_id == id, "Ctrl+Shift edits an existing Buzz while its placement brush is active, without stamping another")
  editor.undo()
  editor.canvas.select_gameplay(0)
  pointer(Vector2(200, 300), true)
  drag_to(Vector2(100, 300), true)
  pointer(Vector2(100, 300), false)
- check(editor.document.gameplay_objects[0].position.distance_to(Vector2(200, 300)) < 0.001 and editor.document.gameplay_objects[0].properties.patrol_left == -100.0, "Pressing Ctrl+Shift after mouse-down extends the left patrol without moving the anchor")
+ check(patrol_matches(patrol_anchor, -100.0, 190.5), "Pressing Ctrl+Shift after mouse-down extends the left patrol without moving the anchor or right endpoint")
  editor.undo()
  editor.canvas.select_gameplay(0)
  pointer(Vector2(300, 300), true, MOUSE_BUTTON_LEFT, true)
  drag_to(Vector2(500, 300), true)
  pointer(Vector2(500, 300), false)
- check(editor.document.gameplay_objects[0].properties.patrol_right == 300.0, "Ctrl+Shift-drag anywhere on the selected patrol line extends its endpoint")
+ check(patrol_matches(patrol_anchor, 0.0, 300.0), "Ctrl+Shift-drag anywhere on the selected patrol line extends its endpoint")
  editor.undo()
+ check(editor.document.gameplay_objects == [resized], "Each patrol edit undoes in one step without moving or replacing the enemy")
  editor.canvas.select_gameplay(0)
  await capture("editor")
  editor.duplicate_selected()
- check(editor.document.gameplay_objects.size() == 2 and editor.document.gameplay_objects[1].object_id != id and editor.document.gameplay_objects[1].properties.patrol_right == 190.5, "Duplication preserves patrol but assigns a fresh object ID")
+ check(editor.document.gameplay_objects.size() == 2 and editor.document.gameplay_objects[0] == resized
+  and editor.document.gameplay_objects[1].object_id != id
+  and editor.document.gameplay_objects[1].properties == resized.properties, "Duplication copies exact patrol properties, preserves the source and assigns a fresh object ID")
  var path := "res://test-results/buzz-authoring.tres"
  check(editor.save_to(path), "Enemy and exact patrol data save through Act Editor")
  var fingerprint: String = editor.document.fingerprint()

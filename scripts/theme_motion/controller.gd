@@ -20,6 +20,7 @@ var _seen := {}
 var _seen_materials := {}
 var _running := false
 var _foreground_active := false
+var _has_native_motion := false
 
 func configure(theme_id: String, zone_index := 0) -> void:
  theme = theme_id
@@ -36,7 +37,7 @@ func configure(theme_id: String, zone_index := 0) -> void:
   tier = "NATIVE"
 
 func attach(root: Node, scenery := false) -> void:
- if theme not in Registry.IDS: return
+ if theme not in Registry.SCENERY_IDS: return
  var nodes: Array[Node] = [root]
  nodes.append_array(root.find_children("*", "", true, false))
  for node: Node in nodes:
@@ -70,6 +71,7 @@ func attach(root: Node, scenery := false) -> void:
      push_error(error)
      continue
    _bindings.append(entry)
+   if spec.candidate == "C": _has_native_motion = true
   if node is GeometryInstance3D:
    _material(node.material_override, node)
    _material(node.material_overlay, node)
@@ -105,7 +107,7 @@ func _material(material: Material, node: GeometryInstance3D) -> void:
  _material(material.next_pass, node)
 
 func select(state := "C", quality := "NATIVE") -> bool:
- if theme not in Registry.IDS or state not in ["C", "A", "B"] or quality not in Registry.TIERS: return false
+ if theme not in Registry.SCENERY_IDS or state not in ["C", "A", "B"] or quality not in Registry.TIERS: return false
  candidate = state
  tier = quality
  _apply()
@@ -130,7 +132,7 @@ func update(delta: float, visible := true) -> void:
  if not visible and not _foreground_active: return
  if delta <= 0.0: return
  if time >= 0.0 or tier == "STATIC": return
- if candidate == "C": return
+ if candidate == "C" and not _has_native_motion: return
  var started := Time.get_ticks_usec()
  _apply_nodes(true)
  cpu_motion_usec = Time.get_ticks_usec() - started
@@ -180,6 +182,11 @@ func _apply_nodes(visible_only := false) -> void:
    if selected:
     var axis: Vector3 = spec.axis.normalized()
     if spec.kind == "drift": pose.origin += axis * float(spec.amplitude) * sin(angle)
+    elif spec.kind == "sway":
+     # Hold the authored hinge still. A small second harmonic breaks up
+     # the swing without accumulating rotations or exceeding the envelope.
+     var arc := float(spec.amplitude) * (.8 * sin(angle) + .2 * sin(2.0 * angle))
+     pose.basis = entry.base.basis * Basis(axis, arc)
     elif spec.kind == "rotate": pose.basis = entry.base.basis * Basis(axis, fposmod(angle, TAU) * float(spec.amplitude) / TAU)
    # One native transform submission per changed pose. Inactive candidates and
    # repeated paused seeks do not dirty unchanged descendants or render bounds.
@@ -233,5 +240,6 @@ func release() -> void:
  _seen.clear()
  _seen_materials.clear()
  _seen_gpu_nodes.clear()
+ _has_native_motion = false
  _running = false
  _foreground_active = false

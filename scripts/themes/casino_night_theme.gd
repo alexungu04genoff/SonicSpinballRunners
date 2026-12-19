@@ -94,8 +94,8 @@ func build_background(p: Node3D) -> void:
    var landmark: Node3D = _library.build_variant(frontage_variants[(i + (1 if side > 0 else 0)) % frontage_variants.size()])
    landmark.name = "CityFrontage%d_%d" % [side, i]
    city.add_child(landmark)
-   landmark.scale = Vector3.ONE * 1.45
-   landmark.rotation.y = side * -0.20
+   landmark.scale = Vector3.ONE * (1.29+.12*((i+side+1)%3))
+   landmark.rotation.y = side * (-.22+.10*sin(i*1.72))
    var bounds := SceneryLayout.group_bounds(landmark)
    landmark.position = center + Vector3(side * (width * 0.5 + 2.4) - (bounds.end.x if side < 0 else bounds.position.x), -3.4, (float(i) + 0.5) * city_span / frontage_count - city_span * 0.5)
    bounds = SceneryLayout.group_bounds(landmark)
@@ -103,7 +103,8 @@ func build_background(p: Node3D) -> void:
   for depth_row in 2:
    for i in hotel_count:
     if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
-    var height := 2.6 + float((i * 3 + depth_row) % 5) * 0.55
+    var district := (i+side+1+depth_row*2)%7
+    var height: float = [2.4,3.8,3.1,4.7,3.5,2.7,3.0][district]+depth_row*.6
     var at := center + Vector3(side * (width * 0.5 + 3.2 + depth_row * 3.6 + (i % 2) * 0.5), -5.8, (i - (hotel_count - 1) * 0.5) * hotel_spacing + depth_row * hotel_spacing * 0.5)
     var footprint := Rect2(Vector2(at.x - 1.325, at.z - 1.275), Vector2(2.65, 2.55))
     if frontage_footprints.any(func(reserved: Rect2): return reserved.intersects(footprint)): continue
@@ -114,7 +115,12 @@ func build_background(p: Node3D) -> void:
     var facade := "purple" if (i + depth_row) % 3 == 0 else "navy"
     _library.box(hotel, facade, Vector3.UP * height * 0.5, Vector3(2.5, height, 2.4))
     _library.box(hotel, "purple", Vector3.UP * height, Vector3(2.65, 0.17, 2.55))
-    _library.box(hotel, "navy", Vector3.UP * (height + 0.30), Vector3(1.65, 0.60, 1.55))
+    if district in [1,3]:
+     for step in 3:
+      _library.box(hotel,"navy",Vector3.UP*(height+.17+step*.34),Vector3(2.16-step*.57,.34,1.81-step*.48))
+     _library.box(hotel,"gold_light",Vector3.UP*(height+1.052),Vector3(.86,.064,.75))
+    else:
+     _library.box(hotel, "navy", Vector3.UP * (height + 0.30), Vector3(1.65, 0.60, 1.55))
     for row in 2:
      _library.box(hotel, "gold_light", Vector3(0, height * (0.3 + row * 0.38), 1.22), Vector3(1.7, 0.13, 0.025))
      _library.box(hotel, "gold_light", Vector3(-side * 1.27, height * (0.3 + row * 0.38), 0), Vector3(0.025, 0.13, 1.6))

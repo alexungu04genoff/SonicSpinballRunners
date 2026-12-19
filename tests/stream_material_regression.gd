@@ -81,7 +81,14 @@ func configured(theme: String, environment: Environment, sun: DirectionalLight3D
  return runtime
 
 func run() -> void:
- for theme: String in Registry.IDS:
+ var themes: Array = Registry.IDS.duplicate()
+ for argument: String in OS.get_cmdline_user_args():
+  if argument.begins_with("--themes="): themes = Array(argument.trim_prefix("--themes=").split(","))
+ check(not themes.is_empty() and themes.all(func(theme: String): return theme in Registry.IDS), "Requested material themes are registered")
+ if failures:
+  quit(1)
+  return
+ for theme: String in themes:
   var baked: Resource = load(Bake.path_for(ACT, theme))
   check(baked != null, "Production bake exists: " + theme)
   if baked == null: continue

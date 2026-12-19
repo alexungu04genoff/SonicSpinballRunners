@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://scripts/rendering/compatibility_color.gdshaderinc"
 render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_disabled, shadows_disabled;
 
 uniform sampler2D depth_texture : hint_depth_texture, repeat_disable, filter_nearest;
@@ -36,4 +37,11 @@ void fragment() {
  float progress = clamp((distance_px - fog_start) / max(fog_length, 1.0), 0.0, 1.0);
  ALBEDO = fog_color.rgb * fog_brightness;
  ALPHA = clamp(fog_density * pow(progress, max(fog_curve, 0.01)), 0.0, 1.0);
+ #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+ if (compatibility_color_response) {
+  vec3 linear_color = compatibility_to_linear(fog_color.rgb) * fog_brightness;
+  ALBEDO = compatibility_to_srgb(linear_color);
+  ALPHA = compatibility_overlay_alpha(linear_color, ALPHA);
+ }
+ #endif
 }

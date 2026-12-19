@@ -228,12 +228,13 @@ func build(p: Node3D) -> void:
    var z := -56.+i*12.+side*2.4
    var x := side*(9.4+1.6*sin(i*1.8+side))
    var pos := Vector3(x,-3.3+.66*cos(i+side),z)
-   shelf(b,pos,Vector2(5.6,6.6),4.4,i+side)
+   var width := 5.4+.88*cos(i*2.+side)
+   shelf(b,pos,Vector2(width,6.6+.78*sin(i*1.73)),4.4,i+side)
    match posmod(i+side,4):
     0:
      pool(b,pos+Vector3(-side*.91,.15,1.19),2.85,.2)
      pool(b,pos+Vector3(side*1.13,.14,-1.85),1.62,.8)
-     art.chimneys(b,pos+Vector3(side*.63,.16,-.45),3.1)
+     art.chimneys(b,pos+Vector3(side*.63,.16,-.45),2.6+.81*side)
     1:
      for n in 4:
       var pad := pos+Vector3(sin(n*.56)*1.1,.10,-3.1+n*1.67)
@@ -241,7 +242,7 @@ func build(p: Node3D) -> void:
       if n<2: b.block("stone",pad+Vector3(0,1.93,.75),Vector3(.73,.29,1.92),Basis(Vector3.RIGHT,.12*n))
     2:
      art.organ(b,pos+Vector3(0,.1,.7),2.6)
-     art.organ(b,pos+Vector3(-side*1.6,.1,-1.46),1.63)
+     art.organ(b,pos+Vector3(-side*1.6,.1,-1.46),1.41+.48*sin(i*1.4))
     3:
      art.ribs(b,pos+Vector3(-side*.6,.1,.46),2.55)
      b.block("weathered",pos+Vector3(side*.6,.28,-1.98),Vector3(2.4,.65,1.2),Basis(Vector3.UP,.23))
