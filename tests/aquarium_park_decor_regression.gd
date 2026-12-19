@@ -42,6 +42,18 @@ func _initialize() -> void:
    check(not skin.variant_warning(slot).is_empty() and skin.resolve("act", slot) == automatic, "Missing fixed index warns and retains deterministic fallback")
  check(built.size() == 13, "Thirteen distinct original props")
  check(skin.primitive("roof") == skin.primitive("roof"), "Repeated curved roofs share one mesh")
+ for variant: String in ["moon_bridge", "moon_gate", "waterside_pavilion"]:
+  var near_model: Node3D = skin.build_variant(variant)
+  var far_model: Node3D = skin.build_variant(variant, true)
+  var close_parts := near_model.find_children("*", "MeshInstance3D", true, false)
+  var far_parts := far_model.find_children("*", "MeshInstance3D", true, false)
+  check(only_visual(far_model) and far_parts.size() < close_parts.size(), variant + " simplifies only its backdrop")
+  var lamps := func(part: MeshInstance3D) -> bool: return part.material_override == skin.materials.paper
+  var positions := func(part: MeshInstance3D) -> Vector3: return part.position
+  var close_lights := close_parts.filter(lamps).map(positions)
+  check(not close_lights.is_empty() and close_lights == far_parts.filter(lamps).map(positions), variant + " keeps the lantern positions and emissive material")
+  near_model.free()
+  far_model.free()
  # Exercise the actual placement path at a non-round authored angle.
  var p := Presentation.new()
  p.set_theme_definition(theme)

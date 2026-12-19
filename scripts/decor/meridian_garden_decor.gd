@@ -76,7 +76,7 @@ func model(id: String) -> MeshInstance3D:
   var parts := {}
   match id:
    "sundial": _dial(parts, Vector3.ZERO, 0.88)
-   "fern_bed": _bed(parts, Vector3.ZERO, 0.60)
+   "fern_bed": _bed(parts, Vector3.ZERO, 0.60, true)
    "dial_bed":
     _bed(parts, Vector3.ZERO, 0.94)
     _dial(parts, Vector3(-0.15,0.27,0.20), 0.85)
@@ -202,7 +202,7 @@ func _root(parts: Dictionary, points: PackedVector3Array, radii: PackedFloat32Ar
     surface.add_vertex(rings[i-1+corner.y][j+corner.x])
   station = next
 
-func _bed(parts: Dictionary, base: Vector3, radius: float) -> void:
+func _bed(parts: Dictionary, base: Vector3, radius: float, small := false) -> void:
  _drum(parts, "limestone", base + Vector3.UP*0.10*radius, radius*0.91, radius, 0.2*radius)
  _drum(parts, "copper", base + Vector3.UP*0.219*radius, radius, radius, 0.045*radius)
  # A full planar UV disk keeps the planting scale independent of the pot's side UVs.
@@ -229,6 +229,10 @@ func _bed(parts: Dictionary, base: Vector3, radius: float) -> void:
   for i in 2:
    var spike := center + Vector3(i*0.085,0.12+i*0.045,0)*radius
    _drum(parts, "leaf", spike, radius*0.012, radius*0.012, radius*0.26, 5)
+   if small:
+    # One gold seed head reads against the existing painted fern disk.
+    _drum(parts, "amber", spike+Vector3.UP*0.147*radius, radius*0.055, radius*0.031, radius*0.118, 5)
+    continue
    for tier in 3:
     var bloom := spike + Vector3(0.022*(1 if tier%2 else -1),0.11+tier*0.037,0)*radius
     _drum(parts,"amber",bloom,radius*(0.041-tier*0.005),radius*(0.031-tier*0.005),0.044*radius,5)
@@ -379,16 +383,18 @@ func _fern_grove(parts: Dictionary) -> void:
    var lateral := Vector3(-radial.z,0,radial.x)
    var reach := (1.13+0.31*(i%3))*size
    var previous := PackedVector3Array()
-   for step in 9:
-    var t := step/8.0
+   # Keep all nine tips and their staggered reach. One pair of side
+   # blades per frond carries the sawtooth outline at the play camera.
+   for step in 5:
+    var t := step/4.0
     var tip := crown+radial*(t*reach)+Vector3.UP*(sin(PI*t)*0.39-t*t*0.46)*size
-    var width := sin(PI*t)*(0.35 if step%2 == 0 else 0.21)*size
+    var width := sin(PI*t)*(0.37 if step%2 == 0 else 0.29)*size
     var row := PackedVector3Array([tip-lateral*width,tip+Vector3.UP*width*0.34,tip+lateral*width])
     if step > 0:
      for face in 2:
       var finish := "crown_light" if (face+i)%3 == 0 else "crown_dark"
       _garden_quad(_surface(parts,finish," canopy"),previous[face],row[face],row[face+1],previous[face+1])
-    if step in [2,4,6]:
+    if step == 2:
      for side: int in [-1,1]:
       var middle := tip+lateral*side*width*0.70
       var blade := tip+radial*0.24*size+lateral*side*(width+0.19*size)-Vector3.UP*0.08*size
