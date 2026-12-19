@@ -238,7 +238,6 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
  var roster := GridContainer.new()
  roster.name = "RunnerRoster"
  roster.accessibility_name = "Choose a runner"
- roster.add_theme_constant_override("v_separation", 10)
  stack.add_child(roster)
  var surface := overlay_root
  var fit_picker := func():
@@ -248,12 +247,15 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
    card.reparent(parent, false)
    if parent == stack: stack.move_child(card, 1)
   card.layout_setup(stage, surface.size.y < 700)
-  # A single row leaves room for Play and the footer on short windows.
-  var short := surface.size.y < 580 and surface.size.x >= 500
-  roster.columns = clampi(roster.get_child_count(), 1, 10 if short else 5)
-  roster.add_theme_constant_override("h_separation", 6 if short else 10)
+  # Keep teams in columns and Types in rows as the window changes size.
+  roster.columns = clampi(roster.get_child_count(), 1, Art.TEAM_COUNT)
+  var compact := surface.size.y < 680 or surface.size.x < 520
+  var gap := 5 if compact else 8
+  roster.add_theme_constant_override("h_separation", gap)
+  roster.add_theme_constant_override("v_separation", gap)
+  var tile_height := clampi(roundi((surface.size.y - 430) / 5.0), 38, 64)
   for tile: Button in roster.get_children():
-   tile.custom_minimum_size.y = 44 if short else 64
+   tile.custom_minimum_size.y = tile_height
  card.show_runner(selected_character)
  var group := ButtonGroup.new()
  for id: String in Run.RunPlan.Configuration.Profile.character_ids():

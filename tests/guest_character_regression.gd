@@ -2,7 +2,8 @@ extends SceneTree
 ## Real menu, fresh runs, shared Specials, presentation switches and retry snapshots.
 const Session = preload("res://scripts/prototype/session.gd")
 const Art = preload("res://scripts/prototype/menu_style.gd")
-const IDS := ["metal_sonic", "emerl", "chaos", "eggman"]
+const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
+const IDS := ["espio", "marine", "metal_sonic", "emerl", "charmy", "silver", "tikal", "omega", "vector", "chaos", "eggman"]
 const ACT := "res://data/acts/Experiments/Lockbox.tres"
 var session: Control
 var failures := 0
@@ -26,7 +27,6 @@ func run() -> void:
  session.run_configuration.selected_theme_ids = ["green_hill"]
  DirAccess.make_dir_recursive_absolute("res://test-results/guest-roster")
  root.add_child(session)
- var portraits := "--portraits" in OS.get_cmdline_user_args()
  var capture := "--capture" in OS.get_cmdline_user_args()
  for id: String in IDS:
   var button: Button = session.overlay_root.find_child(id, true, false)
@@ -41,7 +41,7 @@ func run() -> void:
   var saved := ConfigFile.new()
   saved.load(session.settings_path)
   check(saved.get_value("player", "character", "") == id, "Selection persists " + id)
-  if not portraits: check(Art.face(id) != null, "Menu portrait loads " + id)
+  check(Art.face(id) != null and Art.portrait(id) != null, "Menu portrait loads " + id)
   await session._start_configured_run(session.run_configuration, id, true, 314)
   var deadline := Time.get_ticks_msec() + 90000
   while not session.game.started and session.game.last_source_error.is_empty() and Time.get_ticks_msec() < deadline:
@@ -57,19 +57,8 @@ func run() -> void:
   game.ball._teleport_pending = false
   game.auto_launch_time = -1.0
   var pose: Node = game.combo_celebration.character_pose
-  if "--portraits-only" in OS.get_cmdline_user_args():
-   for guest_id: String in IDS:
-    game.specials.select_character(guest_id)
-    pose.start_trick(0.4)
-    await portrait(guest_id, game)
-   session.archive_attempted = true
-   await session._close_run("portrait-capture")
-   session.free()
-   print("PORTRAITS_COMPLETE | four native character portraits")
-   quit()
-   return
   check(game.character_id == id and game.tuning.base == game.specials.definition.profile and game.scorecraft.team == game.specials.definition.team, "Fresh run resolves Type and Team " + id)
-  check((pose.runners_roll != null and pose.motion_player != null) if id == "metal_sonic" else (pose.guest != null and pose.guest.animated), "Native character visual loads " + id)
+  check((pose.runners_roll != null and pose.motion_player != null) if Assets.CURLS.has(id) else (pose.guest != null and pose.guest.animated), "Native character visual loads " + id)
   check(game.character.find_children("*", "CollisionObject3D", true, false).is_empty(), "Character visual has no gameplay collisions " + id)
   var position_before: Vector2 = game.ball.position
   var velocity_before: Vector2 = game.ball.linear_velocity
@@ -77,7 +66,6 @@ func run() -> void:
   check(game.ball.position == position_before and game.ball.linear_velocity == velocity_before, "Animation preserves authoritative Ball " + id)
   game.combo_celebration.consider(id, 2, 100)
   check(pose.guest.victory_hold > 0.0 if pose.guest else pose.visible, "Combo uses native character pose " + id)
-  if portraits: await portrait(id, game)
   pose.restore_ball()
   await special(id, game)
   pose._on_traversal_launch(&"spring", Vector2(30, -300))
@@ -136,56 +124,11 @@ func special(id: String, game: Node) -> void:
  if activated:
   if power: game.specials._advance_smash(1.1)
   pose._process(0.1)
-  check(pose.motion == &"target_boost" or power, "Special selects native presentation " + id)
+  var expected := &"target_boost" if game.specials.definition.character_type == "speed" else &"flight"
+  if power: expected = &"smash" if pose.motion_rig else &""
+  check(pose.motion == expected and (not power or game.specials.smash_remaining > 0.0), "Special selects native presentation " + id)
  game.specials.reset(false, "Guest regression")
  game.playfield.bumpers.erase(target)
  target.free()
  game.ball.teleport_to(game.active.spawn(), Vector2.ZERO)
  game.ball.serve_pending = false
-
-func portrait(id: String, game: Node) -> void:
- if DisplayServer.get_name() == "headless": return
- var pose: Node = game.combo_celebration.character_pose
- var viewport := SubViewport.new()
- viewport.size = Vector2i(288, 288)
- viewport.own_world_3d = true
- viewport.transparent_bg = true
- viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
- root.add_child(viewport)
- var art: Node3D
- if pose.guest:
-  if id == "eggman":
-   pose.restore_ball()
-   pose.guest.yaw = 0.0
-   pose.guest.pitch = 0.0
-   pose.guest.bank = 0.0
-  pose.guest.advance_on_ball(pose, 0.12)
-  art = pose.guest_snapshot()
- else:
-  var mesh := MeshInstance3D.new()
-  mesh.mesh = pose.tricks[0]
-  mesh.scale = Vector3.ONE * pose.radius
-  art = mesh
- viewport.add_child(art)
- var environment := WorldEnvironment.new()
- environment.environment = Environment.new()
- environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
- environment.environment.ambient_light_color = Color.WHITE
- environment.environment.ambient_light_energy = 0.65
- viewport.add_child(environment)
- var light := DirectionalLight3D.new()
- light.rotation_degrees = Vector3(-35, -30, 0)
- light.light_energy = 1.4
- viewport.add_child(light)
- var camera := Camera3D.new()
- camera.projection = Camera3D.PROJECTION_ORTHOGONAL
- camera.size = pose.radius * 4.5
- viewport.add_child(camera)
- camera.position = Vector3(0, pose.radius * (3.3 if id == "eggman" else 1.1), pose.radius * 6.0)
- var focus := 1.05 if id == "chaos" else (0.6 if id == "eggman" else 0.3)
- camera.look_at(Vector3(0, pose.radius * focus, 0))
- for frame in 5: await process_frame
- await RenderingServer.frame_post_draw
- DirAccess.make_dir_recursive_absolute("res://assets/ui/runners/guests")
- viewport.get_texture().get_image().save_png("res://assets/ui/runners/guests/%s.png" % id)
- viewport.free()

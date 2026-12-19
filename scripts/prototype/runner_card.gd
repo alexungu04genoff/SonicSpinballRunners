@@ -1,9 +1,6 @@
 extends BoxContainer
 ## Shared runner artwork for selection and the final scoreboard.
 const Art = preload("res://scripts/prototype/menu_style.gd")
-const LINEUP = preload("res://assets/ui/runners/lineup.png")
-const CELL := 288
-const COLUMNS := 5
 var in_setup := false
 var type_icon := Art.TypeIcon.new()
 
@@ -36,15 +33,7 @@ func layout_setup(stage: Rect2, compact: bool) -> void:
 
 func show_runner(id: String, points := -1) -> void:
  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
- var index := Art.FACE_IDS.find(id)
- if index >= 0:
-  var image := AtlasTexture.new()
-  image.atlas = LINEUP
-  image.region = Rect2((index % COLUMNS) * CELL, floori(float(index) / COLUMNS) * CELL, CELL, CELL)
-  image.filter_clip = true
-  $Portrait.texture = image
- else:
-  $Portrait.texture = Art.guest_portrait(id)
+ $Portrait.texture = Art.portrait(id)
  $Details/RunnerName.text = definition.display_name.to_upper()
  $Details/Ability.visible = points < 0
  type_icon.show_type(definition.character_type)

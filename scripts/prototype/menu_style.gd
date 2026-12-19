@@ -2,19 +2,14 @@ extends Control
 ## Screen art sits behind the interactive containers and never captures input.
 const TITLE = preload("res://assets/ui/runners/title.png")
 const FACES = preload("res://assets/ui/runners/faces.png")
-const FACE_IDS := ["sonic", "tails", "knuckles", "amy", "shadow", "blaze", "rouge", "big", "cream", "sage"]
-const GUEST_FACES := {
- "metal_sonic": Rect2(88, 65, 116, 116), "emerl": Rect2(110, 80, 85, 85),
- "chaos": Rect2(88, 51, 110, 110), "eggman": Rect2(110, 60, 104, 104),
-}
-# Symmetric padding around each 88 px crop equalizes visible area across the
-# different silhouettes. Keep the texture cells intact for crisp small icons.
-const FACE_PADDING := [4, 4, 0, 0, 6, 8, 10, 4, 9, 21]
+const LINEUP = preload("res://assets/ui/runners/lineup.png")
+const TEAM_COUNT := 7
 const SETUP_WIDTH := 520.0
 const INK := Color("0a162b")
 const CYAN := Color("70e1ff")
 const GOLD := Color("ffda45")
 static var faces := {}
+static var portraits := {}
 var screen := "results"
 
 # Reserve the same space for the illustration and the menu, even during resize.
@@ -109,31 +104,22 @@ class PauseButton extends Button:
    draw_rect(Rect2(center + Vector2(offset, -11), Vector2(6, 22)), tint)
 
 static func face(character: String) -> Texture2D:
- if GUEST_FACES.has(character):
-  if not faces.has(character):
-   var portrait := guest_portrait(character)
-   if portrait:
-    var crop := AtlasTexture.new()
-    crop.atlas = portrait
-    crop.region = GUEST_FACES[character]
-    crop.filter_clip = true
-    faces[character] = crop
-  return faces.get(character)
- var index := FACE_IDS.find(character)
- if index < 0: return null
- if not faces.has(character):
-  var image := AtlasTexture.new()
-  image.atlas = FACES
-  image.region = Rect2(index * 96 + 4, 4, 88, 88)
-  var pad := Vector2.ONE * float(FACE_PADDING[index])
-  image.margin = Rect2(pad, pad * 2)
-  image.filter_clip = true
-  faces[character] = image
- return faces[character]
+ return _runner_art(character, FACES, 96, faces)
 
-static func guest_portrait(character: String) -> Texture2D:
- var path := "res://assets/ui/runners/guests/%s.png" % character
- return load(path) if ResourceLoader.exists(path) else null
+static func portrait(character: String) -> Texture2D:
+ return _runner_art(character, LINEUP, 384, portraits)
+
+static func _runner_art(character: String, atlas: Texture2D, cell: int, cache: Dictionary) -> Texture2D:
+ if not cache.has(character):
+  # Both atlases use the full roster order, including in limited playtest builds.
+  var index := CharacterSpecials.CHARACTERS.keys().find(character)
+  if index < 0: return null
+  var image := AtlasTexture.new()
+  image.atlas = atlas
+  image.region = Rect2(index % TEAM_COUNT * cell, floori(float(index) / TEAM_COUNT) * cell, cell, cell)
+  image.filter_clip = true
+  cache[character] = image
+ return cache[character]
 
 static func icon(texture: Texture2D, dimensions: Vector2) -> TextureRect:
  var view := TextureRect.new()

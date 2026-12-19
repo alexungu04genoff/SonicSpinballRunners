@@ -33,6 +33,11 @@ func start_character(id: String) -> Node:
  check(game.score == 0 and game.special_meter == 0 and game.buddies.levels.is_empty() and game.telemetry.run_team_contributions == Session.Telemetry.empty_team_contributions(), "New run resets score, meter, Buddies and Team telemetry: " + id)
  return game
 
+func shows_cell(texture: Texture2D, cell: Vector2i, size: int) -> bool:
+ if not texture is AtlasTexture: return false
+ var atlas := texture as AtlasTexture
+ return atlas.region == Rect2(Vector2(cell * size), Vector2.ONE * size) and Rect2(Vector2.ZERO, atlas.atlas.get_size()).encloses(atlas.region)
+
 func run() -> void:
  session = Session.new()
  session.settings_path = "res://test-results/types-teams-session.cfg"
@@ -44,10 +49,17 @@ func run() -> void:
  session.run_configuration.selected_theme_ids = ["green_hill"]
  root.add_child(session)
  var card: Control = session.overlay_root.find_child("RunnerCard", true, false)
+ var roster: GridContainer = session.overlay_root.find_child("RunnerRoster", true, false)
+ var teams := ["sonic", "dark", "rose", "chaotix", "eggman", "sol_future", "ancients"]
+ var types := ["speed", "fly", "power"]
+ check(roster.columns == teams.size() and roster.get_child_count() == teams.size() * types.size(), "Full picker has seven Team columns and three Type rows")
  for id: String in CharacterSpecials.CHARACTER_IDS:
   var button: Button = session.overlay_root.find_child(id, true, false)
   button.button_pressed = true
   button.pressed.emit()
+  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
+  var cell := Vector2i(teams.find(definition.team.id), types.find(definition.character_type))
+  check(button.get_index() == cell.y * teams.size() + cell.x and button.text.is_empty() and shows_cell(button.icon, cell, 96) and shows_cell(card.get_node("Portrait").texture, cell, 384), "Team cell has its own icon and full portrait: " + id)
   check(card.get_node("Details/Team").text == CharacterSpecials.CHARACTERS[id].team_label and button.tooltip_text.contains(CharacterSpecials.CHARACTERS[id].team.passive_description()), "Selection card and tooltip expose current Team: " + id)
  if DisplayServer.get_name() != "headless":
   print("TEAM_UI_DISPLAY | screen=", root.current_screen, " position=", DisplayServer.screen_get_position(root.current_screen))
