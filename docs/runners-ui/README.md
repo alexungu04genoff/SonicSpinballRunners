@@ -16,9 +16,9 @@ The picker lists only saved variants marked as authored. **Random** uses the wei
 
 ## In play
 
-The bottom-left action bar repeats the Type badge from setup. A red shoe means Speed, a curled wing means Fly and a spiked glove means Power. The bar shows the equipped Special and its charge percentage. When the runner can spend the charge, the rim and fill turn gold and the percentage changes to **READY**.
+The bottom-left action bar repeats the Type silhouette from setup. Speed uses a blue shoe, Fly an amber wing and Power a red spiked glove. The bar shows the equipped Special and its charge percentage. When the runner can spend the charge, the icon turns white, the bar turns gold and the percentage changes to **READY**. Spending the charge restores the Type color.
 
-![Type badges and the charging and ready states of all three actions](type-badges.png)
+![Type silhouettes and the charging and ready states of all three actions](type-badges.png)
 
 The top-left target strip turns gold when the Goal Ring opens. The Act name and Ring counter share the same translucent background. The player menu and HUD omit the trailing “· Authored” marker from atmosphere names. Saved names and atmosphere IDs stay intact.
 
@@ -32,7 +32,7 @@ The captures show Sage in Godot 4.7.2 with Forward+ and Vulkan. A scripted Green
 
 ## Artwork
 
-The [three SVG badges](../../assets/ui/runners/types) redraw the shoe, wing and glove from the project's original Speed, Fly and Power references. Godot imports each at 128 pixels and uses filtered mipmaps for the 32-pixel badges in the menu and HUD.
+The [three SVG silhouettes](../../assets/ui/runners/types) use white shapes with transparent gaps for the shoe strap, feathers and glove spikes. Godot imports each at 128 pixels and uses filtered mipmaps for the 32-pixel icons. The menu and HUD share the same textures and apply the Type color at runtime.
 
 The title combines the English Sonic and Runners marks and star trail from SEGA's `ui_title_Atlas` with the project's Spinball lettering. The first nine faces come from the local `ui_result_Atlas`. Each face occupies a 96-pixel cell. The shared portrait helper pads each silhouette according to its visible area so wider ears and taller hair fit alongside compact faces.
 

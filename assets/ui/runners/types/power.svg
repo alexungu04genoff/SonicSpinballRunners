@@ -1,16 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <circle cx="64" cy="64" r="58" fill="#f52638"/>
-  <path fill="#c80729" d="M22 104Q79 80 103 21A58 58 0 0 1 22 104Z"/>
-  <g transform="translate(2 5)">
-    <!-- Wrist and folded thumb behind the knuckles. -->
-    <g stroke="#172443" stroke-width="6" stroke-linejoin="round">
-      <path fill="#c4d6ef" d="M56 86L82 57L98 76L87 99Q67 96 56 86Z"/>
-      <path fill="#fff" d="M78 53Q86 42 100 52Q116 61 112 71Q108 84 91 86L79 77Z"/>
-      <path fill="#f9fcff" d="M32 81Q22 65 34 44Q41 29 59 28Q82 27 89 55Q94 69 85 77Q75 86 55 95Q42 102 32 81Z"/>
-    </g>
-    <path fill="#b0c9e8" d="M31 71Q40 93 61 81L79 69Q86 64 85 53Q94 70 76 79L54 92Q39 99 31 71Z"/>
-    <path fill="#fff" stroke="#172443" stroke-width="5" stroke-linejoin="round"
-          d="M45 42Q49 27 63 12Q74 27 75 40Q65 49 45 42ZM36 43Q24 40 10 42Q16 59 29 68Q38 63 36 43Z"/>
-    <path fill="#afc7e6" d="M62 20L72 39Q65 43 55 41ZM15 46L32 51Q33 59 28 64Z"/>
+  <g fill="#fff">
+    <path d="M49 40Q54 22 64 10Q66 7 69 11Q78 24 81 39Q68 46 49 40Z"/>
+    <path d="M7 46Q19 44 36 48Q37 62 26 73Q12 64 5 50Q3 46 7 46Z"/>
+    <path d="M45 47Q66 55 87 45C101 64 99 78 83 87L54 105C42 112 26 101 22 82Q43 71 45 47Z"/>
+    <path d="M99 48Q122 55 122 73Q122 85 105 95L97 109Q93 117 83 113L66 107L89 93Q114 77 99 48Z"/>
   </g>
 </svg>

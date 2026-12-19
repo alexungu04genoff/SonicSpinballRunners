@@ -67,36 +67,29 @@ class LoadingScreen extends ColorRect:
   var extent := TITLE.get_size() * (radius * 1.62 / TITLE.get_width())
   draw_texture_rect(TITLE, Rect2(center - extent * 0.5, extent), false)
 
-class TypeIcon extends Control:
- const BADGES := {
+class TypeIcon extends TextureRect:
+ const ICONS := {
   "speed": preload("res://assets/ui/runners/types/speed.svg"),
   "fly": preload("res://assets/ui/runners/types/fly.svg"),
   "power": preload("res://assets/ui/runners/types/power.svg"),
  }
- const DIAMETER := 32.0
+ const COLORS := {"speed": Color("4cafff"), "fly": Color("ffbf30"), "power": Color("ff5966")}
+ const SIDE := 32.0
  var kind := ""
- var tint := CYAN
 
  func _init() -> void:
-  custom_minimum_size = Vector2.ONE * DIAMETER
+  custom_minimum_size = Vector2.ONE * SIDE
+  expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+  stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
   texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
   size_flags_vertical = Control.SIZE_SHRINK_CENTER
   mouse_filter = Control.MOUSE_FILTER_IGNORE
 
- func show_type(next: String, color := CYAN) -> void:
-  if kind == next and tint == color: return
-  kind = next
-  tint = color
-  queue_redraw()
-
- func _draw() -> void:
-  if not BADGES.has(kind): return
-  # Keep the Type colors intact while the rim follows the Special meter.
-  var side := minf(size.x, size.y)
-  var center := size * 0.5
-  draw_circle(center, side * 0.5 - 0.5, tint, true, -1, true)
-  var extent := Vector2.ONE * side
-  draw_texture_rect(BADGES[kind], Rect2(center - extent * 0.5, extent), false)
+ func show_type(next: String, charged := false) -> void:
+  if kind != next:
+   kind = next
+   texture = ICONS.get(kind)
+  self_modulate = Color.WHITE if charged else COLORS.get(kind, Color.WHITE)
 
 class PauseButton extends Button:
  func _draw() -> void:

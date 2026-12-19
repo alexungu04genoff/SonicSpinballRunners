@@ -52,7 +52,7 @@ func _ready() -> void:
  for line: Label in [action_name, action_status]:
   line.theme_type_variation = &"RaceHeading"
   line.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
- action_name.offset_left = action_icon.offset_left + Art.TypeIcon.DIAMETER + 6
+ action_name.offset_left = action_icon.offset_left + Art.TypeIcon.SIDE + 6
  action_name.offset_top = -68
  action_status.offset_left = ACTION_WIDTH - 72
  action_status.offset_right = ACTION_WIDTH - 5
@@ -110,7 +110,7 @@ func update_values(character: String, balls: String, amount: float, target_fract
  var width := maxf(286, content_right + 20)
  var value := clampf(amount / definition.meter_capacity, 0.0, 1.0)
  var meets_cost := amount >= definition.meter_cost
- action_icon.show_type(definition.character_type, Art.GOLD if meets_cost else Art.CYAN)
+ action_icon.show_type(definition.character_type, meets_cost)
  var charge_changed := charged != meets_cost or not is_equal_approx(charge, value)
  if action_status.text.is_empty() or charge_changed:
   action_status.text = "READY" if meets_cost else "%d%%" % clampi(floori(amount * 100.0 / definition.meter_capacity), 0, 100)

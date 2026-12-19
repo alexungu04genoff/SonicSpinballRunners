@@ -67,11 +67,11 @@ func run() -> void:
  check(bounds.encloses(game.player_hud.action_name.get_rect()) and bounds.encloses(game.player_hud.action_status.get_rect()), "Both Special labels fit inside the HUD at startup")
  var icon: Art.TypeIcon = game.player_hud.action_icon
  check(bounds.encloses(icon.get_rect()) and icon.get_rect().end.x < game.player_hud.action_name.position.x, "The Type icon has its own space beside the action")
- check(icon.kind == "speed" and icon.tint == Art.CYAN, "The initial action shows the Speed shoe with a cyan rim")
- check(icon.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "Type badges use filtered mipmaps at HUD scale")
+ check(icon.kind == "speed" and icon.self_modulate == Art.TypeIcon.COLORS.speed, "The initial action shows the blue Speed shoe")
+ check(icon.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "Type icons use filtered mipmaps at HUD scale")
  for kind: String in ["speed", "fly", "power"]:
-  var badge: Texture2D = Art.TypeIcon.BADGES[kind]
-  check(badge.get_width() == badge.get_height() and badge.get_width() >= 4 * icon.size.x, "The %s badge has a high-resolution square source" % kind)
+  var source: Texture2D = Art.TypeIcon.ICONS[kind]
+  check(source.get_width() == source.get_height() and source.get_width() >= 4 * icon.size.x, "The %s icon has a high-resolution square source" % kind)
  check(game.player_hud.action_name.get_rect().end.x < game.player_hud.action_status.position.x, "Target Boost leaves space for its charge status")
  check(game.player_hud.action_name.text == "Target Boost" and game.player_hud.action_status.text == "0%", "The bar starts with the equipped action and zero charge")
  check(game.diagnostics.text == "hidden" and game.breakdown_calls == 0, "Hidden diagnostics do no formatting work")
@@ -94,19 +94,21 @@ func run() -> void:
  game.balls_remaining = 2
  game._process(0.01)
  check(game.player_hud.charged and game.player_hud.action_status.text == "READY" and game.player_hud.lives.text == "× 2", "Full Special marks the action ready and updates remaining Balls")
+ check(icon.texture == Art.TypeIcon.ICONS.speed and icon.self_modulate == Color.WHITE, "Ready turns the same shoe white")
  check(is_equal_approx(game.player_hud.target_progress, 0.15), "The target bar shows Act points independently of run score")
  game.character_id = "tails"
  game._process(0.01)
  check(game.player_hud.action_name.text == "Flight" and game.player_hud.action_status.text == "READY", "Switching runner changes the action label and retains charge")
- check(icon.kind == "fly" and icon.tint == Art.GOLD, "The Flight wing gets a gold rim when ready")
+ check(icon.kind == "fly" and icon.self_modulate == Color.WHITE, "Switching to Flight while ready shows a white wing")
  var has_prompt := game.player_hud.find_children("*", "Label", true, false).any(func(label: Label) -> bool: return label.text == "FLIGHT" or label.text.contains("SPACE / A"))
  check(not has_prompt, "The charged meter leaves the playfield clear of Special prompts")
  game.special_meter = 0.0
  game._process(0.01)
  check(not game.player_hud.charged and game.player_hud.charge == 0.0 and game.player_hud.action_status.text == "0%", "Spending the Special resets the fill and charge text")
+ check(icon.texture == Art.TypeIcon.ICONS.fly and icon.self_modulate == Art.TypeIcon.COLORS.fly, "Spending the Special restores the amber wing")
  game.character_id = "knuckles"
  game._process(0.01)
- check(icon.kind == "power" and icon.tint == Art.CYAN and game.player_hud.action_name.text == "Table Smash", "Power shows the spiked glove beside Table Smash")
+ check(icon.kind == "power" and icon.self_modulate == Art.TypeIcon.COLORS.power and game.player_hud.action_name.text == "Table Smash", "Power shows the red spiked glove beside Table Smash")
  check(game.player_hud.action_name.get_rect().end.x < game.player_hud.action_status.position.x, "Table Smash leaves space for its charge status")
  game.practice_mode = true
  game.exit_unlocked = true
