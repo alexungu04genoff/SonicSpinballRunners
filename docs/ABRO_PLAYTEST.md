@@ -5,7 +5,7 @@ No Godot installation, repository, launcher or administrator access is required.
 Use a Windows x64 PC with a Vulkan-capable graphics driver.
 
 The first launch is preset to **Sonic**, **Practice** (unlimited retries),
-**Scoring sounds off**, and **3 Zones / 9 Acts**.
+**Sound effects off**, and **3 Zones / 9 Acts**.
 
 The selected theme pool is **Green Hill, Chemical Plant, Casino Night and Rooftop Run**.
 Each run shuffles three of those four themes, with three Acts in each Zone.

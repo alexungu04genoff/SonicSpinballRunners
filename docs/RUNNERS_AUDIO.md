@@ -1,6 +1,6 @@
 # Sonic Runners gameplay audio
 
-Prototype and editor **Play Act** share the original Sonic Runners cues through `scripts/prototype/score_sounds.gd`. The existing **Scoring sounds** checkbox still controls them. Endless remains the separate presentation stress test and does not instantiate this Prototype audio controller.
+Prototype and editor **Play Act** share the original Sonic Runners cues through `scripts/prototype/score_sounds.gd`. **Sound effects** starts off. Enable it under **Settings → Options** for scoring, status cues and thunder. Existing profiles keep their saved choice. Lightning remains visible with sound effects off. Standalone Endless is a separate presentation stress test and does not instantiate the Prototype audio controller.
 
 ## Sources and mapping
 

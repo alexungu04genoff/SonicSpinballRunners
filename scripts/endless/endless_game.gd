@@ -24,6 +24,7 @@ var terrain_shadows := preload("res://scripts/rendering/terrain_shadows.gd").new
 var retro_filter: RetroFilter
 var retro_controls: CanvasLayer
 var _composite_view: SubViewport
+var sound_effects_enabled := false
 var run_seed := 18
 var act_rotation := "--act-rotation" in OS.get_cmdline_user_args()
 var _opening_document: Resource
@@ -632,6 +633,10 @@ func _blend_lighting(from_zone: int, to_zone: int, weight: float) -> void:
  var weather_values := weather.mix_values(before.values, after.values, weight)
  weather.apply_surface(presentation.camera, weather_values)
  weather.apply_air(_composite_view, weather_values)
+ # A weather blend can restore thunder volume. Keep the flash and mute only its voice.
+ if not sound_effects_enabled:
+  var air := _composite_view.get_node_or_null("WeatherAir")
+  if air != null and air.rumble != null: air.rumble.volume_linear = 0.0
  var light: DirectionalLight3D = presentation._key_light
  light.quaternion = before.lighting.quaternion.slerp(after.lighting.quaternion, weight)
  for property: String in ["light_color", "light_energy", "light_specular", "light_angular_distance", "shadow_blur", "shadow_opacity", "shadow_bias", "shadow_normal_bias", "directional_shadow_max_distance"]:

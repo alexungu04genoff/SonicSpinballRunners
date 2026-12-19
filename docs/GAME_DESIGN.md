@@ -111,7 +111,7 @@ Open **Details** beside the roster in the draft or pause menu to inspect each ac
 
 ## Gameplay sound effects — 2026-11-28
 
-**Confirmed and implemented:** Prototype and editor Play Act use original Sonic Runners sound effects for Rings, enemy destruction, bumper impacts, scoring ticks, feature completion, Goal readiness, Ball retries, Act entry and victory. The existing Scoring sounds option controls playback. Per-cue cooldowns and a bounded voice pool limit bursts; run-state cues have a separate voice. Audio only observes scoring and run state. Mixing remains provisional pending listening in normal play. [Clip sources, mapping and reproduction](RUNNERS_AUDIO.md).
+**Confirmed and implemented.** Prototype and editor Play Act use original Sonic Runners sound effects for Rings, enemy destruction, bumper impacts, scoring ticks, feature completion, Goal readiness, Ball retries, Act entry and victory. **Sound effects** starts off and also controls thunder. Saved preferences take priority. Per-cue cooldowns and a bounded voice pool limit bursts. Run-state cues have a separate voice. Audio only observes scoring and run state. Mixing remains provisional pending listening in normal play. [Clip sources, mapping and reproduction](RUNNERS_AUDIO.md).
 
 ## Big decor
 

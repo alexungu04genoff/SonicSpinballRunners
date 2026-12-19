@@ -16,7 +16,26 @@ func check(value: bool, label: String) -> void:
 func wait_audio(seconds: float) -> void:
  await create_timer(seconds).timeout
 
+func check_preferences() -> void:
+ var path := "user://sound-options-%d.cfg" % Time.get_ticks_usec()
+ var partial := ConfigFile.new()
+ partial.set_value("player", "character", "sonic")
+ for profile: String in ["fresh", "missing key", "saved on", "saved off"]:
+  if profile == "missing key": partial.save(path)
+  var menu := Session.new()
+  menu.settings_path = path
+  root.add_child(menu)
+  var option: CheckButton
+  for child in menu.setup_menu.advanced.options.get_children():
+   if child is CheckButton and child.text == "Sound effects": option = child
+  var expected := profile == "saved on"
+  check(menu.sound_enabled == expected and option != null and option.button_pressed == expected, "Sound effects setting matches %s profile" % profile)
+  if option != null and profile in ["missing key", "saved on"]: option.button_pressed = not expected
+  menu.free()
+ DirAccess.remove_absolute(path)
+
 func run() -> void:
+ check_preferences()
  var session := Session.new()
  session.settings_path = "user://runners-sfx-review.cfg"
  session.archive_directory = "user://telemetry/runs/_validation/runners_sfx"
@@ -42,7 +61,7 @@ func run() -> void:
  var sounds: Node
  for child: Node in game.get_children():
   if child.get_script() == Sounds: sounds = child
- check(sounds != null and sounds.enabled, "Session owns the original Runners audio player")
+ check(sounds != null and sounds.enabled and game.sound_effects_enabled, "Opt-in enables the Runners audio player and weather sounds")
  var recorder := AudioEffectRecord.new()
  AudioServer.add_bus_effect(0, recorder)
  recorder.set_recording_active(true)

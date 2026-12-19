@@ -111,7 +111,8 @@ func run() -> void:
   "resident_peak": rows.map(func(row): return row.resident_acts).max(),
   "waiting_ms": rows.reduce(func(total, row): return total + (row.frame_ms if row.waiting else 0.0), 0.0),
   "rebuilds": game.library.fallback_builds,
-  "note": "Input-only Challenge session with HUD, sounds and telemetry. Launches and steers normally; no score grants, teleports or forced clears. Dynamic paths can diverge across runs."})
+  "sound_effects": game.sound_effects_enabled,
+  "note": "Input-only Challenge session with HUD and telemetry. Launches and steers normally without score grants, teleports or forced clears. Dynamic paths can diverge across runs."})
  for key: String in ["draws", "objects", "render_cpu_ms", "render_gpu_ms"]:
   var values: Array = rows.map(func(row): return row[key])
   values.sort()

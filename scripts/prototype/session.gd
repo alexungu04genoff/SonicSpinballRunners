@@ -28,7 +28,7 @@ var page_back: Button
 var state := "menu"
 var transitioning := false
 var selected_character := "sonic"
-var sound_enabled := true
+var sound_enabled := false
 var practice_mode := false
 var pc_bindings := Bindings.new()
 var best_score := 0
@@ -89,7 +89,7 @@ func _ready() -> void:
   run_configuration.read_preferences(settings, available_act_paths)
   var saved := str(settings.get_value("player", "character", "sonic"))
   if saved in Run.RunPlan.Configuration.Profile.character_ids(): selected_character = saved
-  sound_enabled = bool(settings.get_value("player", "sound", true))
+  sound_enabled = bool(settings.get_value("player", "sound", false))
   practice_mode = bool(settings.get_value("player", "practice", false))
   # Retain existing completion records across run setups and course versions.
   practice_best_score = maxi(0, int(settings.get_value(PRACTICE_RECORDS, "score", 0)))
@@ -355,7 +355,7 @@ func _show_menu() -> void:
  goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var sound := CheckButton.new()
- sound.text = "Scoring sounds"
+ sound.text = "Sound effects"
  sound.add_theme_icon_override("checked", preload("res://assets/ui/runners/selection/on.svg"))
  sound.add_theme_icon_override("unchecked", preload("res://assets/ui/runners/selection/off.svg"))
  sound.custom_minimum_size.y = 42
@@ -588,6 +588,7 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
  last_json = ""
  archived_json = ""
  game = Run.new()
+ game.sound_effects_enabled = sound_enabled
  game.initial_play_camera = _read_play_camera()
  game.play_camera_changed.connect(_save_play_camera)
  game.run_configuration = Run.RunPlan.Configuration.new(configuration.selected_act_paths)

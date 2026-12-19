@@ -33,6 +33,10 @@ func run() -> void:
  sounds.game = game
  game.add_child(sounds)
  sounds.set_process(false)
+ sounds._play("ring")
+ sounds._play("act", true)
+ check(not sounds.enabled and sounds.last_ticks.is_empty() and not sounds.status_player.playing, "Fresh voices ignore scoring and status cues until enabled")
+ sounds.enabled = true
  for cue: String in Sounds.CUES:
   var stream: AudioStreamWAV = Sounds.CUES[cue]
   check(stream.get_length() > 0.05 and stream.get_length() < 3.0 and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, cue + " imports as a finite one-shot")
@@ -88,8 +92,15 @@ func run() -> void:
  check(sounds.status_player.stream == Sounds.CUES.win, "Duplicate completion cannot replace the result cue")
  paused = false
  var observation: WeakRef = weakref(sounds)
+ var last_voice: WeakRef = weakref(sounds.status_player.get_stream_playback())
  game.free()
  check(observation.get_ref() == null, "Run teardown releases all audio ownership")
+ # Audio mixing runs on wall time even when the headless test uses fixed frames.
+ var deadline := Time.get_ticks_msec() + 1000
+ while last_voice.get_ref() != null and Time.get_ticks_msec() < deadline:
+  OS.delay_msec(5)
+  await process_frame
+ check(last_voice.get_ref() == null, "The mixer retires the final voice after teardown")
  await process_frame
  await process_frame
  print("PROTOTYPE_SOUNDS | %d checks, %d failures" % [checks, failures])

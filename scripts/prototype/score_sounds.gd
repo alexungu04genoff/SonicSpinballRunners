@@ -16,7 +16,7 @@ const COOLDOWNS := {"ring": 65, "enemy": 80, "bumper": 65, "score": 100, "featur
 const LEVELS := {"ring": -18.0, "ring_b": -18.0, "enemy": -14.0, "bumper": -20.0,
  "score": -25.0, "feature": -19.0, "unlock": -16.0, "drain": -18.0, "act": -17.0, "win": -17.0}
 var game: Node
-var enabled := true:
+var enabled := false:
  set(value):
   enabled = value
   if not enabled:
