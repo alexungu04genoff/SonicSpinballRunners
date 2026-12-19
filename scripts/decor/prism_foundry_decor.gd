@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Collisionless glassworks. Repeated stations share one mesh per design.
 const ART := "res://assets/textures/prism_foundry/"
 var _finishes := {}
@@ -33,6 +34,15 @@ func _init() -> void:
   mat.albedo_color = Color(entry[1])
   mat.roughness = 0.72
   _finishes[entry[0]] = mat
+ var palette := preload("res://scripts/themes/theme_atmosphere.gd")
+ palette.color(_finishes.teal, "cool_glass")
+ palette.color(_finishes.violet, "ribbon_glass")
+ palette.color(_finishes.amber, "molten_glass")
+ for id: String in ["iron","copper","brass"]:
+  palette.color(_finishes[id], "foundry_metal", "tint")
+ for id: String in ["10B","11A","12A"]:
+  _finishes[id].set_meta("atmosphere_hue", "neon")
+  _finishes[id].set_meta("atmosphere_decor_group", "neon")
  for entry: Array in [["quay","1B","9b94a0",0.47],["abutment","3B","797783",0.54]]:
   var stone := StandardMaterial3D.new()
   stone.albedo_texture = preload("res://scripts/themes/dreamcast_textures.gd").texture(ART + entry[1] + ".png")
@@ -56,9 +66,16 @@ func _init() -> void:
   _finishes[id] = dock
 
 func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type == "landmark":
+  if variant == "annealing_tower": return Setting.mount(model(variant), .72, _finishes.iron, true)
+  if variant == "cooling_aqueduct": return Setting.mount(model(variant), .72, _finishes.stone)
+  var yard := Setting.mount(model(variant), .50, _finishes.iron)
+  for side: int in [-1,1]:
+   Setting.place(yard, model("crucible"), .38, Vector3(side*1.22,.096,0))
+  return yard
  var anchor := Node3D.new()
  var prop := model(variant)
- prop.scale *= float({"small": 0.38, "medium": 0.52, "large": 0.60, "landmark": 0.72}.get(slot_type, 1.0))
+ prop.scale *= float({"small": 0.38, "medium": 0.52, "large": 0.60}.get(slot_type, 1.0))
  anchor.add_child(prop)
  return anchor
 
@@ -265,6 +282,7 @@ func _cullet_bin(parts: Dictionary) -> void:
  for side: int in [-1, 1]:
   _block(parts, "copper", Vector3(0, 0.34, side * 0.32), Vector3(1.02, 0.09, 0.07))
   _block(parts, "copper", Vector3(side * 0.48, 0.34, 0), Vector3(0.07, 0.09, 0.69))
+  _block(parts, "brass", Vector3(side*.31,.18,0), Vector3(.075,.36,.70))
  var shards := [
   [Vector3(-0.31, 0.30, 0.08), Vector3(-0.43, 0.74, 0.12), "teal"],
   [Vector3(-0.09, 0.29, -0.02), Vector3(-0.15, 0.94, -0.04), "opal"],
@@ -299,6 +317,10 @@ func _pipe_junction(parts: Dictionary) -> void:
    var collar := hub.lerp(end, band)
    _rod(parts, "brass", collar - axis * 0.039, collar + axis * 0.039, 0.245, 0.245)
   _rod(parts, "iron", end, end + axis * 0.02, 0.16, 0.16)
+ # A pressure dial on the upward branch faces the overhead camera.
+ var gauge := hub + Vector3.UP * .596
+ _drum(parts,"opal",gauge,.137,.137,.024)
+ _rod(parts,"iron",gauge+Vector3.UP*.016,gauge+Vector3(.069,.016,-.075),.024,.012,5)
 
 func _blowing_bench(parts: Dictionary) -> void:
  for side: int in [-1, 1]:
@@ -311,8 +333,11 @@ func _blowing_bench(parts: Dictionary) -> void:
   _block(parts, "brass", Vector3(0.24, 0.72, z), Vector3(0.08, 0.20, 0.10))
   var tip := Vector3(0.48 + 0.07 * side, 0.87, z)
   _rod(parts, "iron", Vector3(-0.23, 0.78, z), tip, 0.025, 0.032)
-  _rod(parts, "teal" if side < 0 else "violet", tip, tip + Vector3(0.15, 0.02, 0), 0.045, 0.145)
-  _rod(parts, "opal", tip + Vector3(0.15, 0.02, 0), tip + Vector3(0.28, 0.04, 0), 0.145, 0.045)
+  if side > 0:
+   _ribbon(parts,tip,.30,.21)
+  else:
+   _rod(parts,"teal",tip,tip+Vector3(.15,.02,0),.045,.145)
+   _rod(parts,"opal",tip+Vector3(.15,.02,0),tip+Vector3(.28,.04,0),.145,.045)
 
 func _crucible_hoist(parts: Dictionary) -> void:
  _block(parts, "stone", Vector3.UP * 0.11, Vector3(2.06, 0.22, 1.00))
@@ -376,13 +401,30 @@ func _annealing_tower(parts: Dictionary) -> void:
 func _lens(parts: Dictionary) -> void:
  _drum(parts, "copper", Vector3.UP * 0.07, 0.32, 0.28, 0.14)
  _drum(parts, "brass", Vector3.UP * 0.26, 0.11, 0.07, 0.30)
- _panel(parts, "11A", Vector3.UP * 0.69, Vector2(1.05, 0.70), Basis(Vector3.RIGHT, -0.57))
+ # Project the painted optic onto both convex faces of the brass bezel.
+ var center := Vector3.UP*.69
+ var tilt := Basis(Vector3.RIGHT,-.57)
+ var glass := _surface(parts,"11A")
+ _rod(parts,"brass",center-tilt.z*.045,center+tilt.z*.045,.307,.307,16)
+ _rod(parts,"copper",center-Vector3.RIGHT*.38,center+Vector3.RIGHT*.38,.046,.046)
+ for side: float in [-1.0,1.0]:
+  for i in 16:
+   var a := Vector2.from_angle(side*TAU*i/16.0)
+   var b := Vector2.from_angle(side*TAU*(i+1)/16.0)
+   for v: Vector2 in [Vector2.ZERO,b,a]:
+    glass.set_normal(tilt * Vector3(v.x*.47,v.y*.47,side).normalized())
+    glass.set_uv(Vector2(.5,.5)+v*Vector2(.262,-.393))
+    glass.add_vertex(center+tilt*Vector3(v.x*.277,v.y*.277,side*(.106-.060*v.length())))
 
 func _crucible(parts: Dictionary, foot: Vector3, scale_factor: float, standing := true) -> void:
  if standing:
   _drum(parts, "stone", foot + Vector3.UP * 0.11 * scale_factor, 0.52 * scale_factor, 0.43 * scale_factor, 0.22 * scale_factor)
  _drum(parts, "copper", foot + Vector3.UP * 0.40 * scale_factor, 0.38 * scale_factor, 0.62 * scale_factor, 0.42 * scale_factor)
  _drum(parts, "brass", foot + Vector3.UP * 0.62 * scale_factor, 0.64 * scale_factor, 0.64 * scale_factor, 0.08 * scale_factor)
+ if standing:
+  for side: int in [-1, 1]:
+   var axle := foot + Vector3(side*.47,.49,0)*scale_factor
+   _rod(parts,"iron",axle,axle+Vector3.RIGHT*side*.23*scale_factor,.103*scale_factor,.103*scale_factor,8)
  # A separate horizontal disk gives the molten surface a planar UV chart.
  var disk := _surface(parts, "13A")
  for i in 16:
@@ -393,6 +435,12 @@ func _crucible(parts: Dictionary, foot: Vector3, scale_factor: float, standing :
 
 func _basin(parts: Dictionary) -> void:
  _block(parts, "stone", Vector3.UP * 0.11, Vector3(1.85, 0.22, 0.84))
+ # An angled pour lip and a pair of fluted glass blanks in the cooling bath.
+ _rod(parts,"copper",Vector3(-.79,.26,-.26),Vector3(-.60,.39,-.13),.082,.115)
+ for i in 2:
+  var foot := Vector3(-.31+i*.39,.215,.03)
+  _rod(parts,"teal" if i == 0 else "violet",foot,foot+Vector3.UP*.17,.09,.16)
+  _rod(parts,"opal",foot+Vector3.UP*.17,foot+Vector3.UP*.21,.16,.135)
  _panel(parts, "10B", Vector3.UP * 0.228, Vector2(1.74, 0.73), Basis(Vector3.RIGHT, -PI * 0.5))
  for side: int in [-1, 1]:
   _block(parts, "brass", Vector3(0, 0.25, side * 0.40), Vector3(1.85, 0.07, 0.065))
@@ -404,7 +452,28 @@ func _bridge(parts: Dictionary) -> void:
   var pier := Vector3(side * 0.84, 0, 0)
   _drum(parts, "stone", pier + Vector3.UP * 0.66, 0.105, 0.085, 0.88)
   _drum(parts, "brass", pier + Vector3.UP * 1.12, 0.13, 0.13, 0.085)
- _panel(parts, "12A", Vector3.UP * 1.16, Vector2(1.70, 0.58), Basis(Vector3.RIGHT, -0.36))
+ _ribbon(parts,Vector3(-.85,1.16,0),1.70,.57)
+
+func _ribbon(parts: Dictionary, start: Vector3, span: float, width: float) -> void:
+ # A continuous half-turn keeps a wide face visible above the basin.
+ var strip := _surface(parts,"12A")
+ strip.set_smooth_group(-1)
+ var top := PackedVector3Array()
+ var bottom := PackedVector3Array()
+ for i in 9:
+  var t := i/8.0
+  var center := start+Vector3(span*t,.30*width*sin(PI*t),0)
+  var axis := Vector3.UP.rotated(Vector3.RIGHT,-.24-t*(PI-.48))
+  top.append(center+axis*width*.5)
+  bottom.append(center-axis*width*.5)
+  if i == 0: continue
+  for corner: Vector2i in [Vector2i(0,0),Vector2i(1,0),Vector2i(1,1),
+    Vector2i(0,0),Vector2i(1,1),Vector2i(0,1)]:
+   var index := i-1+corner.x
+   strip.set_uv(Vector2(index/8.0,corner.y))
+   strip.add_vertex(top[index] if corner.y==0 else bottom[index])
+  _rod(parts,"opal",top[i-1],top[i],width*.031,width*.031,5)
+ strip.generate_normals()
 
 func _furnace(parts: Dictionary) -> void:
  _drum(parts, "stone", Vector3.UP * 0.13, 0.93, 0.92, 0.26)

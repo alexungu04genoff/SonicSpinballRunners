@@ -1,0 +1,10 @@
+ERROR: The green_hill:1 bake is missing. Run Bake Endless.cmd, then restart Endless mode.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _startup_error (res://scripts/endless/endless_game.gd:855)
+       [1] _ready (res://scripts/endless/endless_game.gd:159)
+ERROR: FAIL | Prototype starts as sonic
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/character_team_runtime_regression.gd:14)
+       [1] start_character (res://tests/character_team_runtime_regression.gd:21)

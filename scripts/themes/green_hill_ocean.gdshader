@@ -20,6 +20,8 @@ void fragment() {
  vec2 p = world_position.xz;
  // B: a broad, slowly travelling tide beneath the existing smaller ripples.
  if (motion_candidate == 2) p.y += sin(p.x * 0.055 + theme_time() * 0.19) * 1.1;
+ // Two currents cross at a shallow angle, breaking up long parallel stripes.
+ if (motion_candidate == 0) p.y += .24 * sin(p.x*.62 + p.y*.19 + theme_time()*wave_speed*.17);
  float broad = sin(p.y * 0.85 + p.x * 0.21 + theme_time() * wave_speed * 0.24);
  float ripple = sin(p.y * 2.2 - p.x * 0.34 - theme_time() * wave_speed * 0.31 + broad * 0.65);
  float wave = 0.5 + broad * 0.30 + ripple * 0.20;

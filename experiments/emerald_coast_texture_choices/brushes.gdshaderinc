@@ -200,6 +200,31 @@ vec3 resort_tile(vec2 p, bool stripe) {
 	return mix(base,ink(0x528e95),1.0-smoothstep(.12,.14,grid.x+grid.y));
 }
 
+// 3A. Two limestone beds split by a broken ledge. Each joint dies out
+// inside its own bed so the cliff never turns into a wall of bricks.
+vec3 limestone(vec2 p) {
+	float x = p.x;
+	float ledge = .51 + .19 * abs(fract(x + .14) - .5)
+		- .083 * abs(fract(3.0*x + .17) - .5) + .048 * noise_at(p,vec2(12,4));
+	float y = fract(p.y + .08 + .055*abs(fract(x*2.0) - .5) + .012*noise_at(p,vec2(16,6)));
+	bool upper = y < ledge;
+	float h = upper ? y / ledge : (y - ledge) / (1.0 - ledge);
+	float u = x * (upper ? 3.0 : 2.0) + (upper ? .16 : .67);
+	float split = u + .08 * h - .19 * max(0.0,h-.28) + .19 * max(0.0,h-.61);
+	float face = hash_cell(vec2(mod(floor(split),upper ? 3.0 : 2.0),upper ? 2.0 : 5.0));
+	float edge = fract(split);
+	float chip = .15 * abs(fract(2.0*split+.3)-.5) + .085 * abs(edge-.5);
+	vec3 c = upper ? ink(0xdac6a0) : ink(0xbda989);
+	c += .09*(face-.5) + .055*(noise_at(p,vec2(8,12))-.5);
+	c = mix(c, upper ? ink(0xa78870) : ink(0x7d8981),smoothstep(.77,.79,h-chip));
+	c = mix(c,ink(0x706963),smoothstep(.86,.95,h-chip));
+	c += .085 * (1.0-smoothstep(.04,.065,h-chip));
+	c -= .12 * smoothstep(.95,.995,edge) * (1.0-smoothstep(.21,.76,h));
+	c += .07 * (1.0-smoothstep(.04,.065,edge)) * (1.0-smoothstep(.25,.82,h));
+	c += .068 * band(h-.6*chip,.33,.017) * smoothstep(.45,.7,noise_at(p,vec2(6,5)));
+	return c + .044 * grain(p);
+}
+
 vec3 coast(vec2 p, int item, bool b) {
 	vec3 aqua = ink(0x339c9e);
 	vec3 ivory = ink(0xf2e9d0);
@@ -212,15 +237,10 @@ vec3 coast(vec2 p, int item, bool b) {
 		return mix(c,rope(p),band(p.y,.5,.13));
 	}
 	if (item == 3) {
-		vec3 c = b ? rock(p,vec2(7,4),ink(0x454e4f),ink(0xa3a998),false) : rock(p,vec2(4,8),ink(0x666355),ink(0xe7ddbb),true);
-		if (!b) {
-			float slip = noise_at(p,vec2(8,7));
-			float bed = fract(p.y*6.0 + p.x*3.0 + .49*slip + .1*noise_at(p,vec2(26,15)));
-			c *= .90+.14*smoothstep(.06,.21,bed);
-			c += .095*band(bed,.16,.021)*smoothstep(.18,.72,slip);
-		}
+		if (!b) { return limestone(p); }
+		vec3 c = rock(p,vec2(7,4),ink(0x454e4f),ink(0xa3a998),false);
 		float patch = noise_at(p,vec2(7,5)) + .25*noise_at(p,vec2(22,17));
-		return mix(c,ink(b ? 0x528246 : 0x7f8c51)+grain(p)*.12,smoothstep(b ? .73 : .91,1.03,patch)*.82);
+		return mix(c,ink(0x528246)+grain(p)*.12,smoothstep(.73,1.03,patch)*.82);
 	}
 	if (item == 4) {
 		if (!b) { return ashlar(p,vec2(5,1),ink(0xe3d0a7),ink(0xa5987e),.13); }

@@ -115,6 +115,9 @@ func _vent(b: Stone) -> void:
  b.cylinder("strata",Vector3.UP*.085,Vector3(.024,.18,0),.163,.098,7,.80)
  b.band("lava",Vector3(.024,.18,0),.084,.055,.016,Basis(Vector3.RIGHT,PI*.5),9)
  b.cylinder("obsidian",Vector3(.024,.176,0),Vector3(.024,.181,0),.054,.054,8)
+ # A low basalt lip on the windward side leaves the hot opening exposed.
+ b.cylinder("basalt",Vector3(-.128,0,.048),Vector3(-.103,.122,.042),.075,.055,5,.79)
+ b.cylinder("sulfur",Vector3(-.103,.119,.042),Vector3(-.076,.204,.044),.053,.016,5,.79)
 
 func _shard(b: Stone) -> void:
  b.block("weathered",Vector3.UP*.032,Vector3(.35,.064,.26))
@@ -122,19 +125,27 @@ func _shard(b: Stone) -> void:
  b.block("ceramic",Vector3(0,.17,0),Vector3(.12,.29,.12),tilt)
  b.block("stone",Vector3(-.059,.15,0),Vector3(.055,.20,.14),tilt)
  b.block("circuit",Vector3(.026,.197,.061),Vector3(.025,.12,.012),tilt)
+ b.block("circuit",Vector3(.065,.245,.061),Vector3(.067,.024,.012),tilt)
+ b.block("circuit",Vector3(.087,.238,0),Vector3(.014,.024,.129),tilt)
+ var splinter := Basis(Vector3.BACK,.47)
+ b.block("ceramic",Vector3(-.122,.094,.035),Vector3(.052,.13,.062),splinter)
 
 func chimneys(b: Stone, at: Vector3, size: float) -> void:
  for chimney: Vector3 in [Vector3(-.14,.50,.02),Vector3(.054,.65,-.07),Vector3(.19,.28,.092),Vector3(-.012,.23,.14)]:
   var base := at+Vector3(chimney.x,0,chimney.z)*size
   var h := chimney.y*size
-  var bend := base+Vector3(.021*size,h*.65,0)
+  var bend := base+Vector3(chimney.x*.20*size,h*.65,0)
   b.cylinder("sulfur",base,bend,h*.27,h*.17,6,.83)
-  b.cylinder("chalk",bend,base+Vector3(-.027*size,h,0),h*.17,h*.045,6,.83)
+  var lip := base+Vector3(-.027*size,h,0)
+  b.cylinder("chalk",bend,lip,h*.17,h*.081,6,.83)
+  b.cylinder("obsidian",lip,lip+Vector3.UP*h*.009,h*.056,h*.056,6,.83)
 
 func pillar(b: Stone, at: Vector3, height: float) -> void:
  b.block("weathered",at+Vector3.UP*.10*height,Vector3(.54,.20,.46)*height)
  b.block("stone",at+Vector3.UP*.51*height,Vector3(.35,.66,.33)*height)
  b.block("light_stone",at+Vector3.UP*.90*height,Vector3(.56,.20,.42)*height)
+ b.block("cut",at+Vector3.UP*.763*height,Vector3(.42,.047,.39)*height)
+ b.block("weathered",at+Vector3.UP*.808*height,Vector3(.48,.068,.40)*height)
  for s: int in [-1,1]:
   b.beam("cut",at+Vector3(-.08,.24,s*.16)*height,at+Vector3(.07,.41,s*.16)*height,.042*height,.029*height)
   b.beam("cut",at+Vector3(.07,.41,s*.16)*height,at+Vector3(.07,.78,s*.16)*height,.04*height,.028*height)
@@ -167,7 +178,6 @@ func organ(b: Stone, at: Vector3, size: float) -> void:
    b.beam("lava",foot+Vector3(0,.04*size,radius*.87),foot+Vector3(.015*size,c.y*.55*size,radius*.77),.032*size,.019*size)
 
 func _screw(b: Stone) -> void:
- var flat := Basis(Vector3.RIGHT,PI*.5)
  b.cylinder("basalt",Vector3.ZERO,Vector3.UP*.20,.40,.24,8,.80)
  b.cylinder("metal",Vector3.UP*.18,Vector3.UP*1.04,.066,.072,6)
  for i in 18:
@@ -176,9 +186,20 @@ func _screw(b: Stone) -> void:
    var t := float(j)/18.
    var a := TAU*1.55*t
    ends.append(Vector3(cos(a)*(.085+.33*t),.23+.82*t,sin(a)*(.085+.33*t)))
-  b.beam("silver",ends[0],ends[1],.066,.084)
- b.band("ceramic",Vector3.UP*1.06,.46,.32,.09,flat)
- b.band("metal",Vector3.UP*1.115,.45,.37,.025,flat)
+  b.beam("metal",ends[0],ends[1],.076,.096)
+  var lip := PackedVector3Array()
+  for p: Vector3 in ends:
+   lip.append(p+Vector3(p.x,0,p.z).normalized()*.029+Vector3.UP*.031)
+  b.beam("light_stone",lip[0],lip[1],.033,.036)
+ # The last turn levels off into a broken landing with a gap at the front.
+ var last := Vector3(-.395,1.05,-.128)
+ for i in range(1,11):
+  var a := TAU*(1.55+i/16.0)
+  var end := Vector3(.394*cos(a),1.05+i*.009,.394*sin(a))
+  b.beam("ceramic",last,end,.117,.127)
+  b.beam("silver",last+Vector3.UP*.059,end+Vector3.UP*.059,.044,.040)
+  last = end
+ b.block("light_stone",last,Vector3(.155,.14,.12),Basis(Vector3.UP,-.48),.61)
 
 func ribs(b: Stone, at: Vector3, size: float) -> void:
  b.block("weathered",at+Vector3.UP*.08*size,Vector3(1.20,.16,.75)*size)
@@ -206,6 +227,16 @@ func _vault(b: Stone) -> void:
  b.band("ceramic",Vector3.UP*1.58,.385,.276,.24)
  b.band("signal",Vector3.UP*1.58,.301,.270,.252)
  b.cylinder("core",Vector3(0,1.58,-.045),Vector3(0,1.58,.045),.069,.069,12)
+ # Wrap the recess over the broken left cheek. A narrow, discontinuous
+ # arc shows at the side without adding another eye to the vault.
+ var arc := [Vector3(-.31,1.75,.137),Vector3(-.49,1.67,.184),Vector3(-.512,1.56,.082),
+  Vector3(-.506,1.43,-.055),Vector3(-.445,1.35,-.17),Vector3(-.30,1.39,-.14)]
+ for i in arc.size()-1:
+  var a: Vector3 = arc[i]
+  var c: Vector3 = arc[i+1]
+  var offset := Vector3(-.05,0,.03 if i<2 else -.03)
+  b.beam("ceramic",a,c,.095,.105)
+  b.beam("signal",a+offset,c+offset,.031,.042)
  for s: int in [-1,1]:
   b.beam("signal",Vector3(.01,1.03,s*.155),Vector3(.16,1.23,s*.155),.038,.017)
   b.band("signal",Vector3(0,.96,s*.155),.086,.060,.022,Basis.IDENTITY,10)

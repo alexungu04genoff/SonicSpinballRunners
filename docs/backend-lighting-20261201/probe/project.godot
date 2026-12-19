@@ -1,0 +1,8 @@
+config_version=5
+[application]
+config/name="Backend color probe"
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=400
+[rendering]
+renderer/rendering_method="gl_compatibility"

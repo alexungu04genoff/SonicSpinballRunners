@@ -1,4 +1,5 @@
 // Only explicitly bound terrain, decor and scenery materials use this layer.
+#include "res://scripts/rendering/compatibility_color.gdshaderinc"
 uniform float atmosphere_hue = 0.0;
 uniform float atmosphere_saturation = 1.0;
 uniform float atmosphere_brightness = 1.0;
@@ -28,7 +29,7 @@ vec3 atmosphere_range_settings(float h) {
  return mix(atmosphere_range_magenta, atmosphere_range_red, smoothstep(5.0 / 6.0, 1.0, h));
 }
 
-vec3 atmosphere_transform(vec3 c, float hue, float saturation, float brightness, bool ranges) {
+vec3 atmosphere_transform_linear(vec3 c, float hue, float saturation, float brightness, bool ranges) {
  if (hue == 0.0 && saturation == 1.0 && !ranges) return c * brightness;
  vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
@@ -46,6 +47,18 @@ vec3 atmosphere_transform(vec3 c, float hue, float saturation, float brightness,
  }
  vec3 rgb = clamp(abs(fract(hsv.xxx + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0) - 1.0, 0.0, 1.0);
  return hsv.z * mix(vec3(1.0), rgb, hsv.y);
+}
+
+// Compatibility supplies source_color inputs in sRGB and decodes ALBEDO after
+// fragment(). Keep the shared authored HSV/brightness operation in the same
+// linear domain as Forward+, then return to the backend's expected domain.
+vec3 atmosphere_transform(vec3 c, float hue, float saturation, float brightness, bool ranges) {
+ #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+ if (compatibility_color_response && (hue != 0.0 || saturation != 1.0 || brightness != 1.0 || ranges)) {
+  return compatibility_to_srgb(atmosphere_transform_linear(compatibility_to_linear(c), hue, saturation, brightness, ranges));
+ }
+ #endif
+ return atmosphere_transform_linear(c, hue, saturation, brightness, ranges);
 }
 vec3 atmosphere_shift(vec3 c) {
  return atmosphere_transform(c, atmosphere_hue, atmosphere_saturation, atmosphere_brightness, atmosphere_ranges_enabled);

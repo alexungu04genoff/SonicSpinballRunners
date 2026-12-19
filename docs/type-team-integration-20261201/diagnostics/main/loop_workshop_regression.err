@@ -1,0 +1,19 @@
+ERROR: Disk-only Prototype loads: Missing/stale production bake: green_hill. Bake this Act with scenes/act_baker.tscn first.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/loop_workshop_regression.gd:29)
+       [1] run (res://tests/loop_workshop_regression.gd:326)
+ERROR: The selected Act file does not exist.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _startup_error (res://scripts/endless/endless_game.gd:855)
+       [1] _ready (res://scripts/endless/endless_game.gd:113)
+       [2] streaming (res://tests/loop_workshop_regression.gd:291)
+       [3] run (res://tests/loop_workshop_regression.gd:337)
+ERROR: Endless stream opens Green Hill disk Act
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/loop_workshop_regression.gd:29)
+       [1] streaming (res://tests/loop_workshop_regression.gd:292)
+       [2] wait_for (res://tests/loop_workshop_regression.gd:39)
+       [3] frames (res://tests/loop_workshop_regression.gd:34)

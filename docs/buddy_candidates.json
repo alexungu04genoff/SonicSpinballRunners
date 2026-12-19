@@ -1,0 +1,1201 @@
+{
+  "as_of": "2026-12-01",
+  "game": "Sonic Rumble Party",
+  "name_and_rarity_authority": "Community-maintained Rumble Party roster, corroborated visually by matching gallery references; limited publisher cross-checks",
+  "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+  "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+  "candidates": [
+    {
+      "id": "froggy",
+      "name": "Froggy",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic Adventure",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Froggy",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/2/21/SRumbleFroggy.png/revision/latest?cb=20251008202751",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleFroggy.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleFroggy.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+20% individual lane score.",
+        "thematic_justification": "A fishing companion rewards threading narrow lanes.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Rose",
+          "Sol/Future"
+        ],
+        "limitations": "Big cameo is cosmetic only, with no collision or Big-only stat."
+      }
+    },
+    {
+      "id": "omochao",
+      "name": "Omochao",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Adventure",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Omochao",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/a/a1/SRumbleOmochao.png/revision/latest?cb=20251008193348",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleOmochao.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleOmochao.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+15% floor and wall switch score.",
+        "thematic_justification": "An unsolicited tutorial guide rewards hitting the controls.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Rose",
+          "Sol/Future"
+        ],
+        "limitations": "Keep the annoying voice as optional, rate-limited presentation. Clips need separate provenance and permission."
+      }
+    },
+    {
+      "id": "lock_on_cartridge",
+      "name": "Lock-On Cartridge",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic & Knuckles / Mega Drive lock-on hardware",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Lock-on_technology",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/a/ac/SRPLock-OnCartridge.png/revision/latest?cb=20260609184820",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRPLock-OnCartridge.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRPLock-OnCartridge.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Legendary",
+        "effect": "At draft, bind one owned eligible static scoring Buddy and add a separate copy at its current level.",
+        "thematic_justification": "Lock-on combines two cartridges into one build.",
+        "infrastructure": "new",
+        "team_synergies": [
+          "Sonic",
+          "Dark",
+          "Rose",
+          "Chaotix",
+          "Ancients"
+        ],
+        "limitations": "Knuckles follower is cosmetic. Snapshot the source, exclude copy/amplifier cards, and add target-selection UI."
+      }
+    },
+    {
+      "id": "dreamcast",
+      "name": "Dreamcast",
+      "rumble_rarity": "Legendary",
+      "identity_origin": "Sega Dreamcast hardware",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Dreamcast",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/6/69/SRPDreamcast.png/revision/latest?cb=20260505090411",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRPDreamcast.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRPDreamcast.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Legendary",
+        "effect": "Amplify eligible static Buddy score bonuses by 25% of their rate before rounding.",
+        "thematic_justification": "The VMU tracks and boosts the loadout.",
+        "infrastructure": "new",
+        "team_synergies": [
+          "Sonic",
+          "Dark",
+          "Rose",
+          "Chaotix",
+          "Ancients"
+        ],
+        "limitations": "Show a passive VMU tally. Exclude copy effects and Team rates, and review hardware artwork and marks separately."
+      }
+    },
+    {
+      "id": "chip",
+      "name": "Chip",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic Unleashed",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Chip",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/a/aa/SRumbleChip.png/revision/latest?cb=20251008202237",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleChip.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleChip.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "Once per run, rescue the final lost Ball in Challenge.",
+        "thematic_justification": "Sonic's companion returns for an emergency save.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "All"
+        ],
+        "limitations": "Reuse the current Chip identity and rescue use ledger in any migration. Offer value is low in Practice."
+      }
+    },
+    {
+      "id": "shahra",
+      "name": "Shahra",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic and the Secret Rings",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Shahra",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/1/11/SRPShahra.png/revision/latest?cb=20260414141434",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRPShahra.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRPShahra.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "Draft for one extra starting Ball next Act, consuming no persistent slot.",
+        "thematic_justification": "A single wish buys breathing room on the next table.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "All"
+        ],
+        "limitations": "Shares the RC Tornado mechanical niche. Rotate or replace that offer instead of running both by default."
+      }
+    },
+    {
+      "id": "caliburn",
+      "name": "Caliburn",
+      "rumble_rarity": "Legendary",
+      "identity_origin": "Sonic and the Black Knight",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Caliburn",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/6/60/SRumbleCaliburn.png/revision/latest?cb=20251008202327",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleCaliburn.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleCaliburn.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "First successful Special impact each Act adds +150 Buddy points to its accepted award.",
+        "thematic_justification": "A talking sword gives the first decisive strike extra weight.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Eggman",
+          "Dark",
+          "Ancients"
+        ],
+        "limitations": "Speed and Power qualify on the first accepted scoring impact. Flight has no native impact, so offer only to Speed and Power unless a separate Flight rule is designed."
+      }
+    },
+    {
+      "id": "master_king_koco",
+      "name": "Master King Koco",
+      "rumble_rarity": "Legendary",
+      "identity_origin": "Sonic Frontiers",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Master_King",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/2/28/SRPMasterKingKoco.png/revision/latest?cb=20260521230656",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRPMasterKingKoco.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRPMasterKingKoco.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Epic",
+        "effect": "Each cleared Act since acquisition adds +2 percentage points to bumper bonuses, capped at +12%.",
+        "thematic_justification": "Training grows stronger across courts.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Ancients",
+          "Sol/Future"
+        ],
+        "limitations": "Start at 0% and show remaining draft horizon. Count a cleared Act once."
+      }
+    },
+    {
+      "id": "mini_mother_wisp",
+      "name": "Mini Mother Wisp",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic Colors (Nintendo DS), Mother Wisp",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Mother_Wisp",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/7/79/SRumbleMiniMotherWisp.png/revision/latest?cb=20251210100248",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleMiniMotherWisp.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleMiniMotherWisp.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Epic",
+        "effect": "First completed physical Ring Link in each Act grants +10 base Special charge.",
+        "thematic_justification": "The mother of Wisps turns a coordinated pickup chain into energy.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Chaotix",
+          "Eggman",
+          "Sol/Future"
+        ],
+        "limitations": "Use the real Link event and existing charge path. Track retained charge and avoid charge at cap waste."
+      }
+    },
+    {
+      "id": "dooms_eye",
+      "name": "Doom's Eye",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Shadow the Hedgehog (2005)",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Doom%27s_Eye",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/f/fb/SRDoom%27sEye.png/revision/latest?cb=20251202032421",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRDoom%27sEye.png",
+        "metadata_url": null,
+        "width": null,
+        "height": null,
+        "format": null,
+        "mime": null,
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "+10% all score with one fewer starting Ball per Challenge Act.",
+        "thematic_justification": "Black Doom's bargain trades safety for power.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "All"
+        ],
+        "limitations": "Direct overlap with Dark Chaos. Test as a replacement; avoid Practice-only upside in comparative balance."
+      }
+    },
+    {
+      "id": "orbot",
+      "name": "Orbot",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic Unleashed (SA-55 precursor); named Orbot in Sonic Colors",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Orbot",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/a/ac/SRumbleOrbot.png/revision/latest?cb=20260206132145",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleOrbot.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleOrbot.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+25% spinner half-turn score.",
+        "thematic_justification": "An orderly assistant rewards repeatable mechanical work.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Rose",
+          "Sol/Future"
+        ],
+        "limitations": "Low base tick values make rounding visible. Avoid uncapped per-tick flat additions."
+      }
+    },
+    {
+      "id": "cubot",
+      "name": "Cubot",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic Colors",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Cubot",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/d/d8/SRumbleCubot.png/revision/latest?cb=20260406120921",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleCubot.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleCubot.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "Every fourth newly accepted floor or wall switch in an Act adds +80 Buddy points.",
+        "thematic_justification": "An erratic helper works in bursts.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Rose",
+          "Sol/Future"
+        ],
+        "limitations": "Count unique active-Act switch IDs; ignore retries and duplicate notifications."
+      }
+    },
+    {
+      "id": "orca",
+      "name": "Orca",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Adventure, Emerald Coast chase",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Orca",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/e/ea/SRPOrca.png/revision/latest?cb=20260505090351",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRPOrca.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRPOrca.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Epic",
+        "effect": "At the last available Challenge Ball, accepted fresh bumper hits gain +25% Buddy score.",
+        "thematic_justification": "The chase raises pressure when escape options run out.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Ancients",
+          "Sol/Future"
+        ],
+        "limitations": "Read authoritative Ball stock after retry/rescue. Exclude Practice and used bumpers."
+      }
+    },
+    {
+      "id": "chao",
+      "name": "Chao",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Adventure",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Chao",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/8/8b/SRumbleChao.png/revision/latest?cb=20251008190720",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleChao.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleChao.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+3% all score.",
+        "thematic_justification": "A friendly companion supplies a low-complexity baseline.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "All"
+        ],
+        "limitations": "Overlap with Hero Chaos. Keep one baseline in the initial pool."
+      }
+    },
+    {
+      "id": "cheese",
+      "name": "Cheese",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Advance 2",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Cheese",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/9/92/SRumbleCheese.png/revision/latest?cb=20251008203538",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleCheese.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleCheese.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+20% Ring Rack completion score.",
+        "thematic_justification": "Cream's companion rewards completing a collection.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Rose",
+          "Chaotix"
+        ],
+        "limitations": "Only applies to rack completion, not the individual Rings already scored."
+      }
+    },
+    {
+      "id": "hero_chao",
+      "name": "Hero Chao",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Adventure 2",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Hero_Chao",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/9/90/SRumbleHeroChao.png/revision/latest?cb=20251008191740",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleHeroChao.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleHeroChao.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "Finish a Challenge Act with no lost Ball to queue one extra Ball for the next Act, once per run.",
+        "thematic_justification": "Careful play earns protection for the next stage.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "All"
+        ],
+        "limitations": "Needs a clear-time drain count and visible earned/spent state; suppress offer if no next Act."
+      }
+    },
+    {
+      "id": "dark_chao",
+      "name": "Dark Chao",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Adventure 2",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Dark_Chao",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/b/b5/SRumbleDarkChao.png/revision/latest?cb=20251008191629",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleDarkChao.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleDarkChao.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+20% enemy score and one virtual Ring per accepted enemy defeat.",
+        "thematic_justification": "A mischievous companion hunts enemies.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Dark",
+          "Sol/Future"
+        ],
+        "limitations": "Keep virtual Rings counter-only. Evaluate this as the existing card's migration."
+      }
+    },
+    {
+      "id": "yacker",
+      "name": "Yacker",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Colors",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Yacker",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/b/b8/SRumbleYacker.png/revision/latest?cb=20251008202112",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleYacker.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleYacker.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+25% Ring magnet radius through the existing modifier.",
+        "thematic_justification": "A guide points toward pickups already within reach.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Chaotix",
+          "Eggman"
+        ],
+        "limitations": "Only increases the active magnet radius where a magnet effect already applies."
+      }
+    },
+    {
+      "id": "yellow_wisp",
+      "name": "Yellow Wisp",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Colors, Drill",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Yellow_Wisp",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/8/8a/SRumbleYellowWisp.png/revision/latest?cb=20251008202909",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleYellowWisp.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleYellowWisp.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "+25% Loop completion score.",
+        "thematic_justification": "Drill's momentum suits a full enclosed track ride.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Rose",
+          "Sol/Future"
+        ],
+        "limitations": "Uses existing loop award kind. Only draft where remaining Acts have the mechanism."
+      }
+    },
+    {
+      "id": "pink_wisp",
+      "name": "Pink Wisp",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Colors, Spikes",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Pink_Wisp",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/5/50/SRumblePinkWisp.png/revision/latest?cb=20251008203029",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumblePinkWisp.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumblePinkWisp.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "First successful rail exit in each Act extends the active combo by one second.",
+        "thematic_justification": "Spikes cling to tracks and hold a route together.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Sol/Future",
+          "Rose"
+        ],
+        "limitations": "Use confirmed completion, excluding rollback. Define cap and decay interaction without adding a tier."
+      }
+    },
+    {
+      "id": "blue_wisp",
+      "name": "Blue Wisp",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Colors, Cube",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Blue_Wisp",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/d/d4/SRumbleBlueWisp.png/revision/latest?cb=20251008203107",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleBlueWisp.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleBlueWisp.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+25% Drop Target Bank completion score.",
+        "thematic_justification": "Cube breaks obstacles and rewards clearing a target bank.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Rose",
+          "Sol/Future"
+        ],
+        "limitations": "The current switch_bank kind covers both Drop Target Banks and ordinary Switch Banks. This variant needs reliable subtype provenance from the existing event; otherwise prototype Egg Golem instead."
+      }
+    },
+    {
+      "id": "orange_wisp",
+      "name": "Orange Wisp",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Colors, Rocket",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Orange_Wisp",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/a/ab/SRumbleOrangeWisp.png/revision/latest?cb=20251008202949",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleOrangeWisp.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleOrangeWisp.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "First accepted spring traversal in each Act grants +12 base Special charge.",
+        "thematic_justification": "Rocket turns a launch into stored energy.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Eggman"
+        ],
+        "limitations": "Springs stay scoreless. Deduplicate per Act and suppress when no eligible spring remains."
+      }
+    },
+    {
+      "id": "jade_wisp",
+      "name": "Jade Wisp",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Team Sonic Racing, Ghost",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Jade_Wisp",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/a/ad/SRumbleJadeWisp.png/revision/latest?cb=20251008203220",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleJadeWisp.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleJadeWisp.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Epic",
+        "effect": "Once per run, refund the first Ball lost before reaching the current Act target.",
+        "thematic_justification": "Ghost slips through a dangerous drain.",
+        "infrastructure": "new",
+        "team_synergies": [
+          "All"
+        ],
+        "limitations": "Distinct from last-Ball rescue. Requires a defined refund order and no repeat on retries; test alongside Chip."
+      }
+    },
+    {
+      "id": "flicky",
+      "name": "Flicky",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Flicky (arcade); Sonic animal companion",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Flicky",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/8/8c/SRumbleFlicky.png/revision/latest?cb=20251104020928",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleFlicky.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleFlicky.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "Every five physical Rings award one virtual Ring.",
+        "thematic_justification": "Small birds flock together as the collection grows.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Chaotix",
+          "Eggman"
+        ],
+        "limitations": "Virtual Rings are display/counter only. Low-priority unless another system makes that counter valuable."
+      }
+    },
+    {
+      "id": "clucky",
+      "name": "Clucky",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic animal companion; first game not independently checked",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Clucky",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/9/90/SRumbleClucky.png/revision/latest?cb=20251217142034",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleClucky.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleClucky.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "Every third distinct bumper scored in an Act adds +50 Buddy points.",
+        "thematic_justification": "A pecking rhythm rewards changing targets.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Ancients",
+          "Sol/Future"
+        ],
+        "limitations": "Track stable accepted bumper IDs across retries; no points from replaying the same bumper."
+      }
+    },
+    {
+      "id": "pecky",
+      "name": "Pecky",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic animal companion; first game not independently checked",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Pecky",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/1/14/SRPPecky.png/revision/latest?cb=20260724092533",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRPPecky.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRPPecky.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+20% Spinner Goal completion score.",
+        "thematic_justification": "Rapid pecking builds to a mechanical milestone.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Rose",
+          "Sol/Future"
+        ],
+        "limitations": "Availability depends on spinner goals, not ordinary spinner ticks."
+      }
+    },
+    {
+      "id": "picky",
+      "name": "Picky",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic the Hedgehog (16-bit, 1991)",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Picky",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/2/2f/SRPPicky.png/revision/latest?cb=20260625135324",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRPPicky.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRPPicky.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "After three distinct physical Ring Racks clear since acquisition, add +2% all score, once.",
+        "thematic_justification": "A forager turns collected stores into lasting value.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Chaotix",
+          "Rose",
+          "Sonic"
+        ],
+        "limitations": "Requires remaining-rack density, stable rack identity, and progress display; defer if too sparse."
+      }
+    },
+    {
+      "id": "ricky",
+      "name": "Ricky",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic animal companion; first game not independently checked",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Ricky",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/6/6f/SRumbleRicky.png/revision/latest?cb=20260205073320",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleRicky.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleRicky.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "First physical Ring Link per Act adds +90 Buddy points to its final pickup.",
+        "thematic_justification": "A quick woodland companion rewards a clean streak.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Chaotix",
+          "Sol/Future"
+        ],
+        "limitations": "Bonus belongs to the receipt once, with no extra physical pickup or Team multiplication."
+      }
+    },
+    {
+      "id": "koco",
+      "name": "Koco",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Frontiers",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Koco",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/1/14/SRumbleKoco.png/revision/latest?cb=20251008201436",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleKoco.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleKoco.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+25% Lane Set completion score.",
+        "thematic_justification": "Reuniting small companions fits completing a set.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Rose",
+          "Sol/Future"
+        ],
+        "limitations": "Route-density check. Individual lane effects remain Froggy's niche."
+      }
+    },
+    {
+      "id": "hero_koco",
+      "name": "Hero Koco",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic Frontiers Koco; exact variant origin unconfirmed",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Koco",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/1/17/SRumbleHeroKoco.png/revision/latest?cb=20251008201604",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleHeroKoco.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleHeroKoco.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Epic",
+        "effect": "Every two distinct accepted Special uses since acquisition raise the Buddy's physical Ring bonus by 5 percentage points, capped at +20%.",
+        "thematic_justification": "A trial companion rewards practicing the Type's Special.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Eggman",
+          "Chaotix"
+        ],
+        "limitations": "Count accepted uses once, including Flight activation. Keep growth run-local and show remaining cap."
+      }
+    },
+    {
+      "id": "tornado",
+      "name": "Tornado",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic the Hedgehog 2, Tails’s biplane",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Tornado",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/c/c7/SRumbleTornado.png/revision/latest?cb=20251008202405",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleTornado.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleTornado.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "The first builder after a successful rail exit in each Act adds +100 Buddy points.",
+        "thematic_justification": "Tails's biplane escorts the Ball back into play.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Sol/Future",
+          "Ancients",
+          "Dark"
+        ],
+        "limitations": "Expire on drain or Act change. Require a real exit and an accepted builder."
+      }
+    },
+    {
+      "id": "tornado_2",
+      "name": "Tornado 2",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic Adventure",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Tornado_2",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/b/bf/SRumbleTornado2.png/revision/latest?cb=20251008202521",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleTornado2.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleTornado2.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Epic",
+        "effect": "First time each Act reaching ×4, gain +15 base Special charge.",
+        "thematic_justification": "The upgraded plane rewards reaching full speed.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Eggman",
+          "Sol/Future"
+        ],
+        "limitations": "Watch a real tier advance, not a cap refresh. A distinct trigger, but stage one Tornado card first."
+      }
+    },
+    {
+      "id": "egg_golem",
+      "name": "Egg Golem",
+      "rumble_rarity": "Rare",
+      "identity_origin": "Sonic Adventure 2",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Egg_Golem_(Sonic_Adventure_2)",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/3/34/SRPEggGolem.png/revision/latest?cb=20260909083759",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRPEggGolem.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRPEggGolem.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Common",
+        "effect": "+25% Switch Bank completion score.",
+        "thematic_justification": "A heavy guardian fits breaking a whole set of targets.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Rose"
+        ],
+        "limitations": "Compare against Blue Wisp. Pick Egg Golem as the initial full-bank effect or make Blue Wisp subtype-specific later."
+      }
+    },
+    {
+      "id": "mini_ark",
+      "name": "Mini ARK",
+      "rumble_rarity": "Legendary",
+      "identity_origin": "Sonic Adventure 2, Space Colony ARK",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Space_Colony_ARK",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/6/67/SRMiniARK.png/revision/latest?cb=20251202030842",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRMiniARK.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRMiniARK.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Epic",
+        "effect": "First accepted enemy defeat at ×4 each Act adds +300 Buddy points.",
+        "thematic_justification": "The colony's weapon represents a high-combo payoff.",
+        "infrastructure": "hook",
+        "team_synergies": [
+          "Dark",
+          "Sol/Future"
+        ],
+        "limitations": "Use the award tier rather than a post-finisher combo snapshot. Require a real defeat."
+      }
+    },
+    {
+      "id": "egg_carrier",
+      "name": "Egg Carrier",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic Adventure",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Egg_Carrier",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/5/54/SRPEggCarrier06.png/revision/latest?cb=20261105095121",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRPEggCarrier06.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRPEggCarrier06.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 512,
+        "height": 512,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Rare",
+        "effect": "+20% score-chute completion score.",
+        "thematic_justification": "A carrier takes deliveries through a dedicated exit.",
+        "infrastructure": "existing",
+        "team_synergies": [
+          "Rose"
+        ],
+        "limitations": "Keep the reward tied to the existing chute event. Gate by remaining Act content."
+      }
+    },
+    {
+      "id": "death_egg",
+      "name": "Death Egg",
+      "rumble_rarity": "Epic",
+      "identity_origin": "Sonic the Hedgehog 2, the station",
+      "identity_source_url": "https://sonic.fandom.com/wiki/Death_Egg",
+      "roster_url": "https://sonic.fandom.com/wiki/Buddy?oldid=3160188#Sonic_Rumble_Party",
+      "gallery_url": "https://sonic.fandom.com/wiki/Sonic_Rumble_Party/Gallery?oldid=3160592#Buddies",
+      "artwork": {
+        "url": "https://static.wikia.nocookie.net/sonic/images/0/07/SRumbleDeathEgg.png/revision/latest?cb=20251008202442",
+        "file_page_url": "https://sonic.fandom.com/wiki/File:SRumbleDeathEgg.png",
+        "metadata_url": "https://sonic.fandom.com/api.php?action=query&titles=File:SRumbleDeathEgg.png&prop=imageinfo&iiprop=url%7Csize%7Cmime&format=json",
+        "width": 256,
+        "height": 256,
+        "format": "PNG",
+        "mime": "image/png",
+        "filename_extension": "png",
+        "transparent_pixels": null,
+        "cdn_status": "blocked_http_403",
+        "redistribution_permission": "not_established"
+      },
+      "proposal": {
+        "rarity": "Legendary",
+        "effect": "At acquisition choose Ring, bumper, enemy or gimmick. Earn +35% on that category; lose 10% of normal points on the other three.",
+        "thematic_justification": "Eggman's superweapon commits the whole build to one plan.",
+        "infrastructure": "new",
+        "team_synergies": [
+          "Dark",
+          "Rose",
+          "Chaotix",
+          "Ancients",
+          "Sonic"
+        ],
+        "limitations": "Needs signed Buddy attribution, a category selector and positive-total bounds. Defer until score receipts and draft previews handle penalties."
+      }
+    }
+  ]
+}

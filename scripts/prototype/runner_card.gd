@@ -23,7 +23,7 @@ func show_runner(id: String, points := -1) -> void:
   image.filter_clip = true
   $Portrait.texture = image
  else:
-  $Portrait.texture = null
+  $Portrait.texture = Art.guest_portrait(id)
  $Details/RunnerName.text = definition.display_name.to_upper()
  $Details/Ability.visible = points < 0
  $Details/Ability/Badge.texture = Art.TYPE_BADGES[definition.character_type]

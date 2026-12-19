@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Original cell-scale models for the orbital gravity laboratory.
 const POOL := {
  "small": ["vector_switch","cross_crate","field_emitter"],
@@ -82,6 +83,10 @@ func emitter(root: Node3D, at: Vector3, scale_factor: float) -> void:
  disc(base,"alloy",Vector3(0,.17,0),Vector3(.33,.10,.33))
  disc(base,"cell",Vector3(0,.25,0),Vector3(.19,.12,.19))
  collar(base,"ceramic",Vector3(0,.23,0),.34)
+ # Insulated clamps split the circular housing into three sectors.
+ for i in 3:
+  var a := TAU*i/3.0
+  slab(base,"graphite",Vector3(.147*cos(a),.228,.147*sin(a)),Vector3(.094,.071,.061),Vector3(0,-a,0))
 
 func tube_mouth(root: Node3D, at: Vector3, size: float) -> void:
  var neck := group(root,at)
@@ -92,17 +97,37 @@ func tube_mouth(root: Node3D, at: Vector3, size: float) -> void:
  collar(neck,"green_field",Vector3(0,.18,0),.58)
  disc(neck,"graphite",Vector3(0,.155,0),Vector3(.40,.02,.40))
 
+func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type != "landmark": return super.slot_model(slot_type, variant)
+ var prop := build_variant(variant)
+ if variant == "containment_well": return Setting.mount(prop, .96)
+ if variant == "gravity_spindle": return Setting.mount(prop, 1.0, finishes.graphite)
+ var deck := Setting.mount(prop, .70, finishes.graphite, false, Vector3(0,0,.084))
+ for side: int in [-1,1]:
+  Setting.place(deck, build_variant("cross_crate"), 1.12, Vector3(side*1.28,.096,0))
+ return deck
+
 func build_variant(id: String) -> Node3D:
  var root := Node3D.new()
  root.name = id.to_pascal_case()
  match id:
   "vector_switch":
    disc(root,"alloy",Vector3(0,.035,0),Vector3(.34,.07,.29))
-   beam(root,"gravity",Vector3(0,.05,0),Vector3(0,.22,-.045),.065,.08)
-   arrow(root,Vector3(0,.29,-.06),.28)
+   # A recessed split dial distinguishes the low pivot from the raised arrow.
+   var pivot := group(root,Vector3(0,.174,-.015))
+   pivot.rotation.x = .55
+   disc(pivot,"gravity",Vector3.ZERO,Vector3(.278,.153,.278))
+   disc(pivot,"graphite",Vector3.UP*.077,Vector3(.232,.02,.232))
+   disc(pivot,"alloy",Vector3.UP*.091,Vector3(.181,.018,.181))
+   slab(pivot,"graphite",Vector3.UP*.101,Vector3(.041,.012,.188),Vector3(0,.43,0))
+   disc(pivot,"cell",Vector3.UP*.113,Vector3(.061,.019,.061))
+   disc(root,"graphite",Vector3(0,.129,-.018),Vector3(.106,.334,.106),Vector3(0,0,PI*.5))
   "cross_crate":
    slab(root,"shell",Vector3(0,.135,0),Vector3(.30,.27,.29))
+   slab(root,"graphite",Vector3(0,.271,0),Vector3(.186,.018,.104))
+   slab(root,"green",Vector3(0,.286,0),Vector3(.128,.018,.042))
    for side: int in [-1,1]:
+    slab(root,"alloy",Vector3(side*.127,.145,0),Vector3(.035,.268,.303))
     slab(root,"green",Vector3(0,.14,side*.15),Vector3(.245,.035,.02),Vector3(0,0,.70))
     slab(root,"green",Vector3(0,.14,side*.15),Vector3(.245,.035,.02),Vector3(0,0,-.70))
   "field_emitter": emitter(root,Vector3.ZERO,1.0)
@@ -115,6 +140,10 @@ func build_variant(id: String) -> Node3D:
    slab(panel,"graphite",Vector3(-.06,.07,0),Vector3(.40,.03,.24))
    slab(panel,"green_field",Vector3(-.07,.091,-.018),Vector3(.29,.012,.09))
    slab(panel,"signal",Vector3(.24,.065,.09),Vector3(.075,.03,.08))
+   disc(panel,"alloy",Vector3(.22,.072,-.07),Vector3(.094,.042,.094))
+   var lever := Vector3(.25,.204,-.07)
+   beam(panel,"graphite",Vector3(.22,.082,-.07),lever,.03,.03)
+   disc(panel,"yellow",lever,Vector3(.073,.064,.073))
   "warp_socket":
    disc(root,"gravity",Vector3(0,.08,0),Vector3(.59,.16,.50))
    tube_mouth(root,Vector3(0,.30,0),.76)
@@ -123,6 +152,9 @@ func build_variant(id: String) -> Node3D:
    disc(root,"cell",Vector3(0,.29,0),Vector3(.30,.31,.30))
    for y: float in [.19,.38]: collar(root,"ceramic",Vector3(0,y,0),.43)
    disc(root,"gravity",Vector3(0,.50,0),Vector3(.45,.14,.45))
+   disc(root,"graphite",Vector3(0,.57,0),Vector3(.31,.035,.31))
+   for side: int in [-1,1]:
+    slab(root,"alloy",Vector3(side*.069,.605,0),Vector3(.044,.075,.119))
   "axis_indicator":
    disc(root,"graphite",Vector3(0,.06,0),Vector3(.43,.12,.42))
    slab(root,"yellow",Vector3(0,.29,0),Vector3(.12,.38,.16))
@@ -131,6 +163,7 @@ func build_variant(id: String) -> Node3D:
    slab(root,"shell",Vector3(0,.09,0),Vector3(.95,.18,.63))
    for x: int in [-1,1]:
     beam(root,"gravity",Vector3(x*.39,.15,0),Vector3(x*.28,.83,0),.15,.22)
+    disc(root,"yellow",Vector3(x*.41,.74,0),Vector3(.145,.044,.145),Vector3(0,0,PI*.5))
    disc(root,"alloy",Vector3(0,.74,0),Vector3(.22,.80,.22),Vector3(0,0,PI*.5))
    collar(root,"graphite",Vector3(0,.80,0),.66,Vector3(PI*.48,0,0))
    arrow(root,Vector3(0,.80,0),.34)
@@ -140,6 +173,10 @@ func build_variant(id: String) -> Node3D:
    cell(root,"yellow",Vector3(.39,.98,0),.39)
    cell(root,"green",Vector3(-.39,.59,0),.39)
    cell(root,"red",Vector3(-.39,.20,-.39),.39)
+   var end_face := Vector3(PI*.5,0,0)
+   disc(root,"graphite",Vector3(.39,.20,.20),Vector3(.303,.056,.303),end_face)
+   disc(root,"alloy",Vector3(.39,.20,.232),Vector3(.19,.018,.19),end_face)
+   disc(root,"graphite",Vector3(.39,.20,.244),Vector3(.112,.014,.112),end_face)
   "barrier_gate":
    for x: int in [-1,1]:
     slab(root,"graphite",Vector3(x*.54,.10,0),Vector3(.32,.20,.69))

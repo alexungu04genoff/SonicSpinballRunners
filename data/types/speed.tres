@@ -6,4 +6,4 @@ script = ExtResource("1")
 profile = ExtResource("2")
 kind = 0
 action_name = "Target Boost"
-description = "Boost toward a clear enemy or bumper and turn to follow it. Physical hit pays base × combo + 400, then ends the chain. Controlled recoil returns to normal physics."
+description = "Boost toward a clear target. Contact pays base × current combo + 400. Defeat an enemy to build the combo or hit a bumper to cash it out."

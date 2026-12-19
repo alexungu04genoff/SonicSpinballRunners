@@ -3,6 +3,7 @@ extends "res://scripts/presentation.gd"
 var touring := false
 var tour_focus := Vector2.ZERO
 var ring_spin := RingSpin.new()
+var _checkpoint: MeshInstance3D
 
 func build_authored(_runtime: Dictionary, bounds: Rect2, cell_size: float) -> void:
  authored_mode = true
@@ -14,12 +15,26 @@ func build_authored(_runtime: Dictionary, bounds: Rect2, cell_size: float) -> vo
  ring_field.rings = saved_rings
  get_node("TableFloor").queue_free()
  camera.far = 180.0
+ # Use a broken outline beneath the waiting Ball so this cannot be
+ # mistaken for a collectible or an open goal. Tubes have their own dock.
+ var enamel := material(Color("7ac9c4"))
+ enamel.roughness = .42
+ _checkpoint = PinballModels.index_marks(1.0,0.0,enamel,true)
+ _checkpoint.name = "CheckpointSeat"
+ _checkpoint.visible = false
+ add_child(_checkpoint)
 
 func _clamp_focus(point: Vector2) -> Vector2:
  # A growing connected course has no camera stop at the active Act's top edge.
  return point
 
 func _update_camera(delta: float) -> void:
+ if is_instance_valid(_checkpoint):
+  _checkpoint.visible = not touring and ball.serve_pending and not is_instance_valid(ball.launch_tube)
+  if _checkpoint.visible:
+   var radius := ball.radius*SCALE*1.52
+   _checkpoint.scale = Vector3.ONE*radius
+   _checkpoint.position = map_point(ball.serve_position,.006+radius*.05)
  if touring:
   camera_focus = tour_focus
   camera_target = tour_focus

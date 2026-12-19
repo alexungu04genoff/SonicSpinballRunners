@@ -1,0 +1,20 @@
+ERROR: The green_hill:0 bake is missing. Run Bake Endless.cmd, then restart Endless mode.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _startup_error (res://scripts/endless/endless_game.gd:855)
+       [1] _ready (res://scripts/endless/endless_game.gd:159)
+ERROR: Starts supported route: disk
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/pixel_quality_regression.gd:12)
+       [1] route_check (res://tests/pixel_quality_regression.gd:84)
+ERROR: The rooftop_run:4 bake is missing. Run Bake Endless.cmd, then restart Endless mode.
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _startup_error (res://scripts/endless/endless_game.gd:855)
+       [1] _ready (res://scripts/endless/endless_game.gd:159)
+ERROR: Starts supported route: endless
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] check (res://tests/pixel_quality_regression.gd:12)
+       [1] route_check (res://tests/pixel_quality_regression.gd:84)

@@ -118,13 +118,16 @@ func build_variant(variant: String, landmark_layout := true) -> Node3D:
   "neon_star":
    box(root, "navy", Vector3(0, 0.035, 0), Vector3(0.30, 0.07, 0.22))
    star(root, Vector3(0, 0.23, 0), 0.42, "pink")
+   for side: float in [-1.0,1.0]:
+    box(root,"gold",Vector3(side*.096,.092,0),Vector3(.04,.115,.074)).rotation.z = -side*.29
   "chip_stack": chips(root)
   "diamond_ornament":
    piece(root, "cylinder", "gold", Vector3(0, 0.045, 0), Vector3(0.17, 0.09, 0.17))
    var diamond := box(root, "blue", Vector3(0, 0.25, 0), Vector3(0.24, 0.24, 0.10))
    diamond.rotation.z = PI * 0.25
-   var inset := box(root, "aqua", Vector3(0, 0.25, 0.06), Vector3(0.14, 0.14, 0.02))
-   inset.rotation.z = PI * 0.25
+   for side: float in [-1.0,1.0]:
+    box(root,"gold",Vector3(0,.25,side*.055),Vector3(.193,.193,.018)).rotation.z = PI*.25
+    box(root,"aqua",Vector3(0,.25,side*.067),Vector3(.137,.137,.018)).rotation.z = PI*.25
   "reel_cabinet": reels(root)
   "neon_palm": palm(root)
   "crown_lamp": crown(root)
@@ -148,13 +151,15 @@ func build_variant(variant: String, landmark_layout := true) -> Node3D:
 
 func chips(root: Node3D) -> void:
  for i in 4:
-  piece(root, "cylinder", "red" if i % 2 == 0 else "blue", Vector3(0, 0.035 + i * 0.065, 0), Vector3(0.18, 0.06, 0.18))
+  var slip := Vector3(.023 if i == 2 else -.013*i,0,.021 if i == 1 else 0)
+  piece(root, "cylinder", "red" if i % 2 == 0 else "blue", slip+Vector3(0, 0.035 + i * 0.065, 0), Vector3(0.18, 0.06, 0.18))
   for j in 6:
-   var angle := TAU * j / 6.0
-   var mark := box(root, "ivory", Vector3(cos(angle) * 0.17, 0.035 + i * 0.065, sin(angle) * 0.17), Vector3(0.045, 0.045, 0.028))
+   var angle := TAU * j / 6.0 + i*.29
+   var mark := box(root, "ivory", slip+Vector3(cos(angle) * 0.17, 0.035 + i * 0.065, sin(angle) * 0.17), Vector3(0.045, 0.045, 0.028))
    mark.rotation.y = PI * 0.5 - angle
  # Solid embossed cap avoids resembling a collectible ring.
- piece(root, "cylinder", "gold", Vector3(0, 0.265, 0), Vector3(0.10, 0.012, 0.10))
+ piece(root, "cylinder", "gold", Vector3(-.039, .265, 0), Vector3(.10,.012,.10))
+ box(root,"red",Vector3(-.039,.275,0),Vector3(.093,.012,.093)).rotation.y = PI*.25
 
 func reels(root: Node3D) -> void:
  box(root, "housing", Vector3(0, 0.34, 0), Vector3(0.72, 0.68, 0.48))
@@ -167,6 +172,10 @@ func reels(root: Node3D) -> void:
   reel.rotation.z = PI * 0.5
   star(root, Vector3(x, 0.40, 0.423), 0.13, "pink" if i == 1 else "aqua")
  box(root, "blue", Vector3(0, 0.64, 0.015), Vector3(0.78, 0.09, 0.52))
+ # The two amber returns meet the front bezel, then step down the cabinet side.
+ for side: int in [-1,1]:
+  box(root,"amber",Vector3(.34*side,.585,.064),Vector3(.065,.027,.45))
+  box(root,"gold_light",Vector3(.36*side,.405,-.15),Vector3(.035,.34,.06))
 
 func palm(root: Node3D) -> void:
  piece(root, "cylinder", "gold", Vector3(0, 0.04, 0), Vector3(0.23, 0.08, 0.23))
@@ -194,7 +203,10 @@ func cards(root: Node3D) -> void:
   root.add_child(card)
   card.position = Vector3((i - 1) * 0.18, 0.33, i * 0.035)
   card.rotation.z = (1 - i) * 0.25
+  card.rotation.y = (i-1)*.10
   box(card, "ivory", Vector3.ZERO, Vector3(0.28, 0.43, 0.025))
+  box(card, "blue", Vector3(0,0,-.015),Vector3(.237,.39,.008))
+  box(card, "gold", Vector3(0,0,-.021),Vector3(.122,.122,.009)).rotation.z = PI*.25
   var diamond := box(card, "red" if i % 2 == 0 else "blue", Vector3(0, 0, 0.02), Vector3(0.10, 0.13, 0.018))
   diamond.rotation.z = PI * 0.25
 
@@ -244,7 +256,12 @@ func palace(root: Node3D, wide: bool) -> void:
  reels(cabinet)
  box(root, "blue", Vector3(0, 1.68, 0), Vector3(1.32, 0.28, 0.85))
  frame(root, Vector3(0, 1.68, 0.44), Vector2(1.28, 0.25), "pink")
- star(root, Vector3(0, 2.00, 0), 0.52, "amber", true)
+ box(root,"purple",Vector3(0,1.874,0),Vector3(.96,.108,.73))
+ box(root,"gold_light",Vector3(0,1.965,0),Vector3(.64,.074,.60))
+ star(root, Vector3(0, 2.00, .326), 0.52, "amber", true)
+ for side: int in [-1,1]:
+  box(root,"pink",Vector3(.657*side,1.793,.08),Vector3(.035,.038,.72))
+  box(root,"amber",Vector3(.581*side,1.215,.06),Vector3(.038,.05,.69))
  for side: int in [-1, 1]:
   box(root, "red", Vector3(side * (1.02 if wide else 0.55), 0.45, 0), Vector3(0.72 if wide else 0.25, 0.70, 0.70))
   box(root, "gold_light", Vector3(side * (1.02 if wide else 0.55), 0.84, 0), Vector3(0.77 if wide else 0.30, 0.08, 0.77))

@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | green_hill | nodes=56 | instantiate_ms=17.158 | graphics_ms=91.439 | retire_ms=0.767
+ENDLESS_DISK_WARM | green_hill | nodes=525 | instantiate_ms=91.752 | graphics_ms=76.986 | retire_ms=26.651
+ENDLESS_DISK_WARM | green_hill | nodes=660 | instantiate_ms=85.033 | graphics_ms=83.583 | retire_ms=7.264
+ENDLESS_PREPARED | green_hill:0 | source=disk | ms=1594.608 | GPU warm frames=36 | cached=1 | geometry loaded=28 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=Switch Court — Open the Sky Lane
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | crisis_city | nodes=58 | instantiate_ms=16.379 | graphics_ms=92.239 | retire_ms=1.13
+ENDLESS_DISK_WARM | crisis_city | nodes=23 | instantiate_ms=2.271 | graphics_ms=27.514 | retire_ms=0.418
+ENDLESS_DISK_WARM | crisis_city | nodes=502 | instantiate_ms=139.343 | graphics_ms=65.334 | retire_ms=14.031
+ENDLESS_PREPARED | crisis_city:0 | source=disk | ms=2229.18 | GPU warm frames=28 | cached=1 | geometry loaded=19 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=Switch Court — Open the Sky Lane
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | crazy_gadget | nodes=50 | instantiate_ms=3.625 | graphics_ms=75.377 | retire_ms=0.723
+ENDLESS_DISK_WARM | crazy_gadget | nodes=96 | instantiate_ms=3.233 | graphics_ms=26.614 | retire_ms=6.669
+ENDLESS_DISK_WARM | crazy_gadget | nodes=553 | instantiate_ms=78.612 | graphics_ms=63.583 | retire_ms=12.02
+ENDLESS_PREPARED | crazy_gadget:0 | source=disk | ms=1497.362 | GPU warm frames=24 | cached=1 | geometry loaded=19 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=Switch Court — Open the Sky Lane
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | cryptic_castle | nodes=74 | instantiate_ms=11.529 | graphics_ms=98.378 | retire_ms=6.894
+ENDLESS_DISK_WARM | cryptic_castle | nodes=39 | instantiate_ms=1.308 | graphics_ms=15.011 | retire_ms=0.594
+ENDLESS_DISK_WARM | cryptic_castle | nodes=483 | instantiate_ms=119.895 | graphics_ms=67.552 | retire_ms=3.484
+ENDLESS_PREPARED | cryptic_castle:0 | source=disk | ms=1444.594 | GPU warm frames=27 | cached=1 | geometry loaded=19 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=Switch Court — Open the Sky Lane
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+ACT_ENGINE_READY | Godot 4.7.2-stable (official) | 120 Hz | 2D collisions / 3D presentation
+ENDLESS_DISK_WARM | prism_foundry | nodes=68 | instantiate_ms=5.225 | graphics_ms=96.523 | retire_ms=0.602
+ENDLESS_DISK_WARM | prism_foundry | nodes=58 | instantiate_ms=1.112 | graphics_ms=21.59 | retire_ms=0.502
+ENDLESS_DISK_WARM | prism_foundry | nodes=490 | instantiate_ms=50.124 | graphics_ms=63.173 | retire_ms=6.282
+ENDLESS_PREPARED | prism_foundry:0 | source=disk | ms=1103.598 | GPU warm frames=28 | cached=1 | geometry loaded=19 | geometry generated=0
+ENDLESS_CHECKPOINT | zone=1 act=1 template=Switch Court — Open the Sky Lane
+ENDLESS_READY | seed=3648962628 | Acts=1 | cached variants=1 | normal pinball controls
+RESULT | Prototype appearance regression | 50 checks | 0 failures

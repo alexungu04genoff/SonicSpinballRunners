@@ -1,5 +1,66 @@
 # Theme identity: one imaginary SEGA game
 
+## Scenery at the gameplay camera
+
+The [17-Zone comparison](dreamcast-art-audit/scenery.md) pairs a serve at zoom 1.3 with a wider view at 0.6. Use the first to judge the Ball, rings and rail contrast. Use the second to spot repeated rooflines, gaps between islands and scenery crowding the edge. The earlier counts and captures below describe their respective milestones. Egg Fleet now separates the six moving blades from the stationary engine sleeve on foreground models.
+
+## Egg Fleet and Ice Cap
+
+These are the first two changes from the [December art audit](dreamcast-art-audit/README.md). Judge the model from above and behind, and the floor with the rings, Ball and HUD visible. The comparison crops use the same review Act, Default lighting, zoom 1.3 and production Retro. The insets show the engines in isolation.
+
+![Egg Fleet engine backs and Ice Cap ring visibility before and after the polish pass](dreamcast-art-audit/benchmark.jpg)
+
+**Egg Fleet** keeps the front fan and gives the rear a recessed grille with three amber slats. A short stripe carries the colour over the top. The [shared pod](../scripts/decor/egg_fleet_decor.gd) uses flat facets for the side panels. The six blades and two collars share one steel mesh. The twin assembly went from 31 to 19 mesh instances before batching. The review Act went from 2,232 to 2,271 baked records and the shared background from 2,944 to 2,961. These counts measure different stages of the bake. Frame time still needs a separate profile.
+
+**Ice Cap** reserves the brightest snow for raised shelves. The [offline painter](../experiments/terrain_detail/paint.gdshader) groups the lower drifts into two tapered clusters that wrap at the tile edges. The original guide still locates the polished patches. The floor keeps its repeat size, relief and reflection maps. Review both the launch lane and the upper court before adjusting the snow coverage.
+
+## Amber Archive, Emerald Coast and Space Colony ARK
+
+These are the remaining three experiments from the [December art audit](dreamcast-art-audit/README.md). Compare the same camera crops on First Try Smooth Decor at serve and at the upper island. Emerald Coast uses two crops of the serve to show the cliff and the arch together. Both sets use seed 18, Default lighting, zoom 1.3, production Retro and the disk-baked Prototype.
+
+![Before and after views of the amber inclusion, petrified wood, sea arch, cliff and orbital docks](dreamcast-art-audit/landmarks.jpg)
+
+**Amber Archive** folds the painted dragonfly across two facets of the [large amber shard](../scripts/decor/amber_archive_decor.gd). From the launch lane the player sees the insect through the turn. The small specimen retains its original mount. The fallen trunk has two oblique cuts with off-centre mineral rings.
+
+**Emerald Coast** uses opposing undercuts on the [arch feet](../scripts/decor/emerald_coast_decor.gd) and a stepped grass cap. Two limestone beds replace the diagonal pebble pattern on the walls, arch and track sides. Rebuild only [3A](../experiments/emerald_coast_texture_choices/swatches/3A.png) by running Godot with `--script res://experiments/emerald_coast_texture_choices/bake.gd -- 3A`. The [offline brush](../experiments/emerald_coast_texture_choices/brushes.gdshaderinc) retains the other choices. The existing sand, timber, turf and sea textures are unchanged.
+
+**Space Colony ARK** has [13 docking props](dreamcast-art-audit/models/orbital-docks.jpg). The low collar clears the line of rings, while the larger dock frames the edge of Earth. Each [design](../scripts/decor/space_colony_ark_decor.gd) shares a single mesh across instances. Its metal follows the deck alloy tint and its lamps sample the existing guide and warning lenses. All 211 slots across the nine authored Acts now select a design. The count measures selection before terrain checks, independent of how many props appear in a given view.
+
+## Second art pass across the other twelve Zones
+
+These are source changes following the [December review](dreamcast-art-audit/zones.md). The original plates show the earlier art. This pass has no new appearance captures or playtest results.
+
+| Zone | Change |
+|---|---|
+| Rooftop Run | The paving painter softens mortar and bevels on 1A alone. The pennant has a folded swallowtail and one cream stripe. A flower spray overlaps the urn lip. |
+| Aquarium Park | Both tanks and the palace use the same painted koi. The reef pair swim at different heights and angles. The glass, drift system and lantern emission retain their existing settings. |
+| Green Hill | The eight petals cup around an upward-facing bloom. The flower patch has three distinct leans and the tall rock has a cut shoulder. |
+| Casino Night | Amber trim turns onto the sides of the reel cabinets. The palace marquee steps up behind its star. |
+| Stardust Speedway | A flared bell branches from the tallest pipe of the rising brass manifold. |
+| Meridian Garden | Overlapping leaf beds replace the fern plinth. The pillar roots divide around a broken stone corner. |
+| Prism Foundry | A half-turn in the glass ribbon carries a pale edge across the bridge. A smaller version starts on the blowing bench. |
+| Tapestry Heights | The lifted cloth on the master loom shares a two-colour hem with the rack. The floor blends the existing floral inlay with the underlying weave. |
+| Cryptic Castle | The belfry repeats the thorn lantern's cage below the crown, next to a pointed window. |
+| Chaos Island | A sliver of the red recess runs over one cheek. A pale spiral edge leads to a broken landing. |
+| Crazy Gadget | The low pivot has a split dial. The tall indicator keeps its arrow. The stacked blocks share a dark elbow socket. |
+| Crisis City | The torn fascia wraps around the shop awning. The taxi has a raised yellow roof light and a wider door stripe. |
+
+Regenerate only the Rooftop Run paving with `--script res://experiments/dreamcast_texture_pass/generate.gd -- --only=rooftop_run/approved/1A.png`. The current artwork retains the approved guide, UVs and relief maps.
+
+## Cliff layers and Act composition
+
+Ice Cap’s [9A cliff](../assets/textures/dreamcast/ice_cap/selected/9A.png) uses two long, angular blue layers below the snow rim. The [offline shader](../experiments/dreamcast_texture_pass/albedo.gdshader) preserves the columns from the original guide. To repaint this tile alone, use the same generator with `--only=ice_cap/selected/9A.png`. The normal and response maps still describe the original relief.
+
+The [Act follow-up](dreamcast-art-audit/acts.md#placement-follow-up) groups small props along the outer edges. Green Hill’s stone texture picks up a cooler tint at the base of each rock. Rail and bridge posts have a wider joint under the deck, aligned with the route and pitched along its slope. The deck, path and collision geometry are unchanged.
+
+Prototype and Endless store local bakes in each checkout. Rebuild them after pulling the art changes. The audit images predate this follow-up.
+
+## Scenery and pinball models
+
+The [model inventory](dreamcast-art-audit/models.md) traces the next pass through all 17 Zone sets. Small props should have a distinct profile when viewed from above or behind. The return pipe on ARK’s coolant stack, the folded beach pennant and the hand crank on Stardust’s valve wheel each show a way to do that with the existing palette.
+
+Keep the outer rubber of each flipper and bumper aligned with contact. Put taper, corner cuts and stamped marks on the inset faces. At a serve, split brackets frame the Ball until launch. The goal has a continuous hoop with four single clasps. The lock state controls their colour.
+
 ## Close-camera playfield textures
 
 Ice Cap uses 1024 × 1024 albedos for its lower snowfield and raised shelf. Broken wind ridges outline the snow, and fine fractures catch light inside the larger ice plates. Egg Fleet’s main deck and Aquarium Park’s garden paving use 512 × 512 albedos. The steel has two-sided stamped treads, fasteners and recessed panel lips. The paving follows the existing grout, cobalt inlays and red trim.

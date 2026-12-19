@@ -8,9 +8,9 @@ Implemented 2026-12-01. Architecture and assignments are confirmed; passive perc
 
 | Type | Shared movement | Special | Existing characters |
 | --- | --- | --- | --- |
-| Speed | `data/balanced.tres` (Sonic) | Target Boost | Sonic, Shadow, Amy |
+| Speed | `data/balanced.tres` (Sonic) | Target Boost | Sonic, Shadow, Amy, Metal Sonic, Emerl |
 | Fly | `data/tails.tres` | Flight | Tails, Rouge, Cream, Sage |
-| Power | `data/knuckles.tres` | Table Smash | Knuckles, Big, Blaze |
+| Power | `data/knuckles.tres` | Table Smash | Knuckles, Big, Blaze, Chaos 0, Eggman |
 
 `PhysicsTuning` still resolves profile, session overrides and centralized temporary/Buddy modifiers with existing clamps. Floaty and historical experimental profile files remain available. Playable definitions no longer use individual Shadow/Amy/Rouge/Cream/Sage/Big/Blaze profiles. Character changes use the existing profile reset; same-character replay preserves session tuning. Presentation identity stays individual.
 
@@ -22,11 +22,11 @@ Each resource in `data/teams/` is the authoritative configurable passive. Select
 | `dark.tres` | +15% enemy score | Shadow, Rouge |
 | `rose.tres` | +15% gimmick score | Amy, Cream, Big |
 | `chaotix.tres` | +30% physical Ring score | None yet |
-| `eggman.tres` | +20% Special charge | Sage |
+| `eggman.tres` | +20% Special charge | Sage, Metal Sonic, Eggman |
 | `sol_future.tres` | +20% combo duration | Blaze |
-| `ancients.tres` | +25% bumper score | None yet |
+| `ancients.tres` | +25% bumper score | Emerl, Chaos 0 |
 
-Chaotix and Ancients have working passive resources and tests. They add no selectable characters; the roster remains exactly ten.
+The roster contains fourteen selectable characters. Chaotix has a working passive resource but no selectable characters yet. Metal Sonic retains his Runners animations; Emerl and Chaos 0 reuse their Visual Lab models. Eggman uses his Eggmobile and the existing Power action, with a cosmetic bomb during the dive. All four use the same authoritative 2D Ball and shared Type resources as the original roster.
 
 ## Categories and award order
 
@@ -51,7 +51,7 @@ total = normal_total + team_bonus + sum(buddy_bonus)
 
 Each contribution uses Godot `roundi` independently: positive halves round up, with no fractional carry. A 300-point bumper with Team Sonic, Hero Chaos Lv.1 and Knuckles Omochao Lv.1 pays `300 + 15 + 6 + 75 = 396`. A 15-point Ring with Chaotix and Hero Chaos pays `15 + 5 + 0 = 20`. Nonpositive normal awards produce no points or receipt.
 
-Target Boost's +400 belongs to the normal award and receives the target category. It still uses the pre-hit combo and ends the chain. Table Smash still pays fixed base awards without building, refreshing or charging Special; Team/Buddy additions apply afterward. Fixed completions never inherit combo multiplication. Virtual Rings never call Scorecraft or charge Special. Buddy draft rules, slots, upgrades, virtual Ring cadence, rescues and one-shot lifecycle stay unchanged. Draft examples include the same Team addition on both sides.
+Target Boost uses the pre-hit combo. Its +400 belongs to the normal award and receives the target category. Bumper hits end the chain. Every enemy defeated by Target Boost or Table Smash builds the combo once. Table Smash pays fixed base awards without charging Special. Team and Buddy additions apply afterward. Fixed completions never inherit combo multiplication. Virtual Rings never call Scorecraft or charge Special. Buddy draft rules, slots, upgrades, virtual Ring cadence, rescues and one-shot lifecycle stay unchanged. Draft examples include the same Team addition on both sides.
 
 ## Charge, combo and resets
 
@@ -66,6 +66,8 @@ Team effects are references, never accumulating temporary modifiers. Combo/Speci
 Telemetry v6 separates normal, Team and Buddy score at Act/run/target boundaries and snapshots Team identity and rates. `team_contributions` records score, score by explicit category, retained additional Special charge, extra seconds assigned to combo windows and their count. Assigned seconds are **not** measured extra survival time: later refreshes can overwrite them. Normal category and combo buckets exclude passive additions. [Field definitions](PROTOTYPE_TELEMETRY.md).
 
 Focused deterministic coverage: `tests/character_team_regression.gd`. Real Prototype selection, score wiring, retry, pause, archive and fresh-run coverage: `tests/character_team_runtime_regression.gd`. Existing scoring, Buddy, character, physics and telemetry suites retain their contracts with Team-inclusive totals. No authored Acts, imported artwork, renderer settings or Buddy draft rules change.
+
+Run the headless runtime suite with `-- --no-bakes`: its generated three-Act fixtures intentionally use authoring construction. The production menu still validates its own disk bakes. [Main integration verification](type-team-integration-20261201/README.md) records the focused rerun and compares outstanding failures against the main parent.
 
 Verified locally with Godot 4.7.2 on 2026-12-01:
 

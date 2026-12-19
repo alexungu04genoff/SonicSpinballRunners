@@ -60,14 +60,16 @@ def game_files():
                     files.add(digest)
 
     for character in sorted(path.stem for path in Path("data/characters").glob("*.tres")):
+        if character in {"chaos", "eggman", "metal_sonic"}:
+            continue  # Procedural Chaos and the two shared guest rigs are included below.
         files.add(MODELS / character / "motion.glb")
-        if character != "sage":
+        if character not in {"sage", "emerl"}:
             files.update((MODELS / character / "poses.glb", MODELS / character / "poses.png"))
     for badnik in ("beeton", "eggpawn", "ganigani"):
         files.add(MODELS / badnik / "motion.glb")
     for species in ("flicky", "picky", "pecky", "pocky", "ricky", "rocky", "cookie"):
         files.add(MODELS / species / "idle.glb")
-    # Guest preview models live outside the playable roster.
+    # Eggman and Metal Sonic use their existing guest model locations.
     for model in ("bomb", "eggmobile", "metal", "metal_runners_poses"):
         files.add(GUEST / (model + ".glb"))
     files.add(GUEST / "metal_runners_poses.png")
@@ -131,9 +133,9 @@ X             Launch                     Space         Character special
 R             Retry checkpoint           Enter / Esc   Pause
 
 The game includes the authored Acts, theme bakes, character rigs and wildlife.
-The menu has ten playable characters. Eggman and Metal Sonic are included as
-preview model files. Forward+ uses Vulkan, and the game has a laptop quality
-preset. The first run may take longer while the graphics driver warms up.
+The menu has fourteen playable characters, including Metal Sonic, Emerl,
+Chaos 0 and Eggman in his Eggmobile. Forward+ uses Vulkan, and the game has a
+laptop quality preset. The first run may take longer while the driver warms up.
 Settings and run history are saved in your normal Godot user-data folder.
 """
 

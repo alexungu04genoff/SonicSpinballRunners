@@ -1,0 +1,716 @@
+{
+  "baseline": "fda213d",
+  "sources": [
+    "606e0f5",
+    "c031422"
+  ],
+  "zones": 17,
+  "appearances": 149,
+  "source_files_preserved": {
+    "three_zone": 397,
+    "castle_original_era": 140
+  },
+  "authored_files_preserved": 59,
+  "semantic_conflict": "Union of FIELDS and SHADERS; all methods unchanged",
+  "catalogs": {
+    "amber_archive": {
+      "source": "c031422",
+      "sha256": "a44468304548dbed9a196cdb02964be049efcd45bb31d7d030768f8b115e60c1",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 40.0
+        },
+        "dinosaur_jungle": {
+          "enabled": false,
+          "weight": 13.0
+        },
+        "hidden_palace": {
+          "enabled": false,
+          "weight": 13.0
+        },
+        "sandopolis": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "fossil_frost": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "amber_afterglow": {
+          "enabled": false,
+          "weight": 10.0
+        }
+      }
+    },
+    "aquarium_park": {
+      "source": "606e0f5",
+      "sha256": "6f99f4eb07a756cde60e8d05ca3bc463da2502ff591df87a7c6030bfe0e82770",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 1.0
+        },
+        "AP6": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "AP7": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "AP8": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "AP1": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "AP2": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "AP3": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "AP4": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "AP5": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "dragon_road_night": {
+          "enabled": false,
+          "weight": 1.0
+        }
+      }
+    },
+    "casino_night": {
+      "source": "606e0f5",
+      "sha256": "2ecabcb2e5f4e10ede759ad273404a6afb3b70a658a028bbd63404d0b989d36b",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 1.0
+        },
+        "CN7": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "CN1": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "CN2": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "CN3": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "CN4": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "CN5": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "CN6": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "CN8": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "CN9": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "casino_park": {
+          "enabled": false,
+          "weight": 1.0
+        }
+      }
+    },
+    "chaos_island": {
+      "source": "606e0f5",
+      "sha256": "0b50a3ea041e5b79c9f85a6767a4b61d4caf41dba13f7146479eb9997c6f6eac",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 40.0
+        },
+        "red_mountain": {
+          "enabled": false,
+          "weight": 15.0
+        },
+        "lava_reef_2": {
+          "enabled": false,
+          "weight": 14.0
+        },
+        "flame_core": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "sulfur_veil": {
+          "enabled": false,
+          "weight": 10.0
+        },
+        "obsidian_eclipse": {
+          "enabled": false,
+          "weight": 9.0
+        }
+      }
+    },
+    "crazy_gadget": {
+      "source": "606e0f5",
+      "sha256": "b1dc627ade45e476d6bd503a447fa8bf4589d27cb4ec369730be70870ba30f6e",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 40.0
+        },
+        "chemical_plant": {
+          "enabled": false,
+          "weight": 15.0
+        },
+        "wacky_workbench_good_future": {
+          "enabled": false,
+          "weight": 13.0
+        },
+        "techno_base": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "mad_matrix": {
+          "enabled": false,
+          "weight": 11.0
+        },
+        "overclocked": {
+          "enabled": false,
+          "weight": 9.0
+        }
+      }
+    },
+    "crisis_city": {
+      "source": "606e0f5",
+      "sha256": "61fcbf9cf95395a11292551eaa3f84a9ce4e26d9846dc0f307cbd47f9630b3b7",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 40.0
+        },
+        "westopolis": {
+          "enabled": false,
+          "weight": 14.0
+        },
+        "sunset_heights": {
+          "enabled": false,
+          "weight": 14.0
+        },
+        "after_the_sirens": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "ashfall_morning": {
+          "enabled": false,
+          "weight": 9.0
+        },
+        "null_space": {
+          "enabled": false,
+          "weight": 6.0
+        },
+        "chaotic_inferno": {
+          "enabled": false,
+          "weight": 5.0
+        }
+      }
+    },
+    "cryptic_castle": {
+      "source": "c031422",
+      "sha256": "5b599a2415a0d77bb9eb4a5d5c0eb8b7d962f77efdc6d422434c36fe6fb1412e",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 40.0
+        },
+        "hang_castle": {
+          "enabled": false,
+          "weight": 14.0
+        },
+        "mystic_mansion": {
+          "enabled": false,
+          "weight": 13.0
+        },
+        "pumpkin_hill": {
+          "enabled": false,
+          "weight": 13.0
+        },
+        "night_palace": {
+          "enabled": false,
+          "weight": 10.0
+        },
+        "blood_moon_citadel": {
+          "enabled": false,
+          "weight": 10.0
+        }
+      }
+    },
+    "egg_fleet": {
+      "source": "606e0f5",
+      "sha256": "6e3ff007752d39ac3ad689a9775cea48debdec577ea6da9480c17710e2d5b64d",
+      "records": {
+        "ark_orbital": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "default": {
+          "enabled": true,
+          "weight": 1.0
+        },
+        "EF1": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EF2": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EF3": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EF4": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EF5": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EF6": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EF7": {
+          "enabled": false,
+          "weight": 1.0
+        }
+      }
+    },
+    "emerald_coast": {
+      "source": "606e0f5",
+      "sha256": "456a3181e36ce65ae5a60c754e588d8a1ad796ff91d410c05a51651bf4ffb29d",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 6.0
+        },
+        "heatwave_paradise": {
+          "enabled": true,
+          "weight": 3.0
+        },
+        "tropical_monsoon": {
+          "enabled": true,
+          "weight": 2.0
+        },
+        "moonlit_lagoon": {
+          "enabled": true,
+          "weight": 1.0
+        },
+        "EC1": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC2": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC3": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC4": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC5": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC6": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC7": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC8": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC9": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC10": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "EC11": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "kronos_misty_coast": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "dusty_desert": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "misty_lake": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "burning_angel_island": {
+          "enabled": false,
+          "weight": 1.0
+        }
+      }
+    },
+    "green_hill": {
+      "source": "606e0f5",
+      "sha256": "e2f5042663eae126a51f73d2f1f5357547a56db1ee5e57412d61c4d08fb6469c",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 1.0
+        },
+        "GH1": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "GH2": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "GH3": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "GH4": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "GH5": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "GH6": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "moonlit": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "hill_top": {
+          "enabled": false,
+          "weight": 1.0
+        }
+      }
+    },
+    "ice_cap": {
+      "source": "606e0f5",
+      "sha256": "e8a95d076418452522121a025e2891384eeaabd7449179352cd3f025b59ca1cc",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 1.0
+        },
+        "IC7": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "IC1": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "IC2": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "IC3": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "IC4": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "IC5": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "IC6": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "cool_edge_night": {
+          "enabled": false,
+          "weight": 1.0
+        }
+      }
+    },
+    "meridian_garden": {
+      "source": "c031422",
+      "sha256": "8cec379ebb49147e9bdaa089b476908b8d025da78cc08fc69a75a3d418953b47",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 40.0
+        },
+        "sky_sanctuary": {
+          "enabled": false,
+          "weight": 14.0
+        },
+        "marble_garden": {
+          "enabled": false,
+          "weight": 13.0
+        },
+        "botanic_base": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "golden_equinox": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "clockwork_pyramid": {
+          "enabled": false,
+          "weight": 9.0
+        }
+      }
+    },
+    "prism_foundry": {
+      "source": "c031422",
+      "sha256": "1039b0e4cc176f95a1a182f9b067d16901a5ef36c3d199a74e0f1490e3a6b158",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 40.0
+        },
+        "quartz_quadrant": {
+          "enabled": false,
+          "weight": 15.0
+        },
+        "crystal_egg": {
+          "enabled": false,
+          "weight": 13.0
+        },
+        "evil_foundry": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "ultraviolet": {
+          "enabled": false,
+          "weight": 10.0
+        },
+        "opal_sunrise": {
+          "enabled": false,
+          "weight": 10.0
+        }
+      }
+    },
+    "rooftop_run": {
+      "source": "606e0f5",
+      "sha256": "5e2b2f6e9c20494f9675d5f07d416bfe1c6f17ae34a96401897513c206363fe0",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 1.0
+        },
+        "RR1": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "RR2": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "RR3": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "RR4": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "RR5": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "RR6": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "radical_highway": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "spagonia_night": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "speed_highway": {
+          "enabled": false,
+          "weight": 1.0
+        }
+      }
+    },
+    "space_colony_ark": {
+      "source": "606e0f5",
+      "sha256": "5386bd309cbca452e61e878825dd16054285a49d6c7580a4887918e6e3049b64",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 6.0
+        },
+        "final_chase": {
+          "enabled": true,
+          "weight": 3.0
+        },
+        "emergency_protocol": {
+          "enabled": true,
+          "weight": 2.0
+        },
+        "auroral_orbit": {
+          "enabled": true,
+          "weight": 1.0
+        },
+        "station_eclipse": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "solar_transit": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK1": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK2": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK3": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK4": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK5": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK6": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK7": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK8": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK9": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK10": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "ARK11": {
+          "enabled": false,
+          "weight": 1.0
+        }
+      }
+    },
+    "stardust_speedway": {
+      "source": "606e0f5",
+      "sha256": "0e229ec6f8832c895e0b3a591591e5acd2ab1b423af6987098d83cd3cddf76df",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 1.0
+        },
+        "past": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "present": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "good_future": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "bad_future": {
+          "enabled": false,
+          "weight": 1.0
+        },
+        "mania_encore": {
+          "enabled": false,
+          "weight": 1.0
+        }
+      }
+    },
+    "tapestry_heights": {
+      "source": "c031422",
+      "sha256": "16fe7669532953bdcfcf3c67aaf2b31e1e7b2641dbb24f0b2a2f9dda8c1a1d7d",
+      "records": {
+        "default": {
+          "enabled": true,
+          "weight": 40.0
+        },
+        "windy_valley": {
+          "enabled": false,
+          "weight": 15.0
+        },
+        "kingdom_valley": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "sky_rail": {
+          "enabled": false,
+          "weight": 12.0
+        },
+        "toy_kingdom": {
+          "enabled": false,
+          "weight": 11.0
+        },
+        "stormwoven": {
+          "enabled": false,
+          "weight": 10.0
+        }
+      }
+    }
+  },
+  "failures": 0
+}

@@ -115,9 +115,10 @@ func build_background(p: Node3D) -> void:
    if row%5 == 0: sector = kit.group(root,Vector3.ZERO)
    if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
    var index := row + (2 if side == 1 else 0)
-   var z := (row-(rows-1)*.5)*5.7 + side*1.1
+   var z := (row-(rows-1)*.5)*5.7 + side*1.1 + .57*sin(index*1.54)
    # Suspend polycubes at three elevations and turn their broad faces toward the course.
-   var rig := kit.group(sector,Vector3(side*(half_width+2.35+(index%3)*.65),-2.25-.34*(index%3),z))
+   var gap := 1.48 if index%5 == 3 else 0.0
+   var rig := kit.group(sector,Vector3(side*(half_width+2.35+(index%3)*.65+gap),-2.25-.34*(index%3)-gap*.64,z))
    rig.rotation.y = side*(.35+.53*(index%4))
    rig.rotation.z = side*[0.0,.13,-.17][index%3]
    _block_array(rig,index)
@@ -131,7 +132,7 @@ func build_background(p: Node3D) -> void:
     kit.beam(sector,"hull",start+Vector3.DOWN*.3,end+Vector3.DOWN*.3,.55,.63)
    if row%6 == 2:
     var centrifuge := kit.group(sector,Vector3(side*(half_width+10.5),-5.8,z+2))
-    centrifuge.rotation = Vector3(.38,side*.4,side*.12)
+    centrifuge.rotation = Vector3(.38 if row%12 == 2 else -.56,side*.4,side*.12)
     _pressure_ring(centrifuge)
    if row%4 == 0:
     var truss := kit.group(sector,Vector3(side*(half_width+13.0),-5.0,z))

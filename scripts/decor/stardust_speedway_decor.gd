@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Collisionless stage dressing. Instances of each prop share one mesh.
 var _meshes := {}
 var _enamel := StandardMaterial3D.new()
@@ -96,10 +97,17 @@ func _decor_material(source: Material) -> Material:
  return super._decor_material(source)
 
 func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type == "landmark":
+  if variant == "shell_bandstand": return Setting.mount(model(variant), .50, _brass, true)
+  if variant == "octave_gantry": return Setting.mount(model(variant), .59, _enamel)
+  var stage := Setting.mount(model(variant), .62, _enamel)
+  for side: int in [-1,1]:
+   Setting.place(stage, model("speaker_beacon"), .42, Vector3(side*1.23,.096,0))
+  return stage
  # Authored slots often sit on the sliver of upper floor beside the launch lane.
  var anchor := Node3D.new()
  var prop := model(variant)
- var size: float = {"small": 0.34, "medium": 0.50, "large": 0.58, "landmark": 0.62}.get(slot_type, 1.0)
+ var size: float = {"small": 0.34, "medium": 0.50, "large": 0.58}.get(slot_type, 1.0)
  prop.scale = Vector3.ONE * size
  anchor.add_child(prop)
  return anchor
@@ -187,6 +195,10 @@ func _hoop(parts: Dictionary, mat: Material, at: Vector3, axis: Vector3, radius:
 func _flue(parts: Dictionary, foot: Vector3, height: float, radius: float) -> void:
  var top := foot + Vector3.UP*height
  _tube(parts,_brass,foot,top,radius,radius)
+ # A dark mouth and lower lip distinguish the pipes from chimneys.
+ var mouth := foot.lerp(top,.28)
+ _block(parts,_indigo,mouth+Vector3.BACK*radius*.93,Vector3(radius*1.14,radius*.58,radius*.18))
+ _block(parts,_gold,mouth+Vector3(0,-.34,1.0)*radius,Vector3(radius*1.24,radius*.14,radius*.32))
  _round(parts,_gold,top,radius*1.15,radius*1.15,radius*0.34)
  _round(parts,_indigo,top+Vector3.UP*radius*0.18,radius*0.82,radius*0.82,radius*0.04)
 
@@ -250,6 +262,10 @@ func _speaker_beacon(parts: Dictionary) -> void:
  _tube(parts,_indigo,front-tilt.z*0.025,front+tilt.z*0.014,0.264,0.264)
  _hoop(parts,_gold,front+tilt.z*0.013,tilt.z,0.224,0.025)
  _tube(parts,_violet,front+tilt.z*0.015,front+tilt.z*0.104,0.175,0.112)
+ # Echo the bell flare on the back of the speaker cabinet.
+ var back := center-tilt.z*.132
+ _tube(parts,_indigo,back,back-tilt.z*.083,.22,.128)
+ _tube(parts,_gold,back-tilt.z*.081,back-tilt.z*.11,.133,.137)
 
 func _valve_wheel(parts: Dictionary) -> void:
  _block(parts,_enamel,Vector3.UP*0.10,Vector3(0.81,0.20,0.52))
@@ -262,6 +278,9 @@ func _valve_wheel(parts: Dictionary) -> void:
   var a := TAU*i/3.0
   var tip := center + tilt*Vector3(cos(a),0,sin(a))*0.37
   _tube(parts,_ivory,center,tip,0.038,0.033)
+  if i == 0:
+   _tube(parts,_brass,tip,tip+normal*.105,.038,.033)
+   _tube(parts,_indigo,tip+normal*.09,tip+normal*.182,.073,.058)
  _tube(parts,_gold,center-normal*0.035,center+normal*0.065,0.096,0.085)
 
 func _semaphore(parts: Dictionary) -> void:
@@ -277,6 +296,10 @@ func _semaphore(parts: Dictionary) -> void:
 func _keyboard(parts: Dictionary) -> void:
  for side: int in [-1,1]:
   _block(parts,_enamel,Vector3(side*0.54,0.30,0),Vector3(0.19,0.60,0.47))
+  _block(parts,_gold,Vector3(side*.54,.054,.03),Vector3(.25,.108,.56))
+ _tube(parts,_enamel,Vector3(-.54,.18,-.12),Vector3(.54,.18,-.12),.046,.046)
+ for x: float in [-.09,.09]:
+  _block(parts,_brass,Vector3(x,.13,.024),Vector3(.088,.062,.36),Basis(Vector3.RIGHT,.32))
  _block(parts,_brass,Vector3.UP*0.63,Vector3(1.55,0.15,0.69))
  _keys(parts,Vector3(0,0.75,0.08),1.39,0.46)
  _block(parts,_violet,Vector3(0,0.84,-0.23),Vector3(1.56,0.30,0.16),Basis(Vector3.RIGHT,-0.16))
@@ -308,7 +331,7 @@ func _return_manifold(parts: Dictionary) -> void:
  _block(parts,_indigo,Vector3.UP*0.13,Vector3(1.94,0.26,0.87))
  for i in 3:
   var x := (i-1)*0.61
-  var height := 1.04 + i*0.33
+  var height: float = [.78,1.22,1.78][i]
   var center := Vector3(x,height,-0.12)
   var r := 0.19
   # CD's pipe returns have flat shoulders and short clipped corners.
@@ -320,6 +343,13 @@ func _return_manifold(parts: Dictionary) -> void:
    Vector3(0.12,0.19,0),Vector3(r,0.12,0),Vector3(r,0,0)])
   for j in range(1,path.size()):
    _tube(parts,_gold,center+path[j-1],center+path[j],0.107,0.107)
+ # A short bell tees off the highest return, facing up across the manifold.
+ var axis := Vector3(-.57,.70,.43).normalized()
+ var neck := Vector3(.61,1.97,-.12)
+ var mouth := neck+axis*.38
+ _tube(parts,_brass,neck,mouth,.095,.224)
+ _tube(parts,_gold,mouth-axis*.032,mouth+axis*.035,.237,.237)
+ _tube(parts,_indigo,mouth+axis*.035,mouth+axis*.039,.179,.179)
  _block(parts,_enamel,Vector3(0,0.58,0.025),Vector3(1.78,0.11,0.11))
 
 func _bass_horn(parts: Dictionary) -> void:

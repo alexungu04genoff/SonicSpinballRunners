@@ -284,9 +284,14 @@ func _palm(p: Node3D, base: Vector3, side: int, size: float, target: Node3D = nu
   var piece = p.mesh_node(stem, bark if step % 2 == 0 else bark_light, (previous + tip) * 0.5, palm)
   piece.quaternion = Quaternion(Vector3.UP, (tip - previous).normalized())
   previous = tip
+ var crown := Node3D.new()
+ crown.name = "PalmCrown"
+ crown.position = tip
+ crown.set_meta("theme_motion", {"kind":"sway", "candidate":"C", "axis":Vector3.BACK, "amplitude":.064, "period":5.4+size, "phase":base.x*.81+base.z*1.35+side})
+ palm.add_child(crown)
  for leaf: int in 8:
-  var angle = float(leaf) * TAU / 8.0 + 0.16
-  _palm_frond(p, tip, angle, 1.10 + float(leaf % 3) * 0.09, leaf % 2 == 0, palm)
+  var angle = float(leaf) * TAU / 8.0 + 0.16 + .078*sin(leaf*2.1)
+  _palm_frond(p, Vector3.ZERO, angle, 1.10 + float(leaf % 3) * 0.09, leaf % 2 == 0, crown)
  var coconut = material(Color("704425"))
  for offset: Vector3 in [Vector3(-0.11, -0.07, 0), Vector3(0.10, -0.09, 0.06), Vector3(0, -0.12, -0.10)]:
   p.mesh_node(Density.sphere(0.11, Density.Family.TINY), coconut, tip + offset, palm)
@@ -294,20 +299,25 @@ func _palm(p: Node3D, base: Vector3, side: int, size: float, target: Node3D = nu
 func _palm_frond(p: Node3D, base: Vector3, angle: float, length: float, bright: bool, parent: Node3D) -> void:
  var direction = Vector3(cos(angle), 0, sin(angle))
  var sideways = Vector3(-sin(angle), 0, cos(angle))
+ var droop := .36 if bright else .49
  var surface = SurfaceTool.new()
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  for segment: int in 5:
   var a = float(segment) / 5.0
   var b = float(segment + 1) / 5.0
-  var center_a = base + direction * length * a + Vector3.UP * (sin(a * PI) * 0.33 - a * 0.42)
-  var center_b = base + direction * length * b + Vector3.UP * (sin(b * PI) * 0.33 - b * 0.42)
+  var center_a = base + direction * length * a + Vector3.UP * (sin(a * PI) * 0.33 - a * droop)
+  var center_b = base + direction * length * b + Vector3.UP * (sin(b * PI) * 0.33 - b * droop)
   var width_a = sin(a * PI) * 0.24
   var width_b = sin(b * PI) * 0.24
   for sign_value: int in [-1, 1]:
    var outer_a = center_a + sideways * width_a * sign_value - Vector3.UP * width_a * 0.30
    var outer_b = center_b + sideways * width_b * sign_value - Vector3.UP * width_b * 0.30
+   # Leave a narrow V-cut between the two outer leaflets on each side.
+   if segment == (2 if sign_value > 0 else 3):
+    outer_a = center_a.lerp(outer_a,.49) + direction*.088
+   var normal: Vector3 = (Vector3.UP + sideways*sign_value*.30 - direction*(cos((a+b)*PI*.5)*1.04-droop)/length).normalized()
    for vertex: Vector3 in [center_a, outer_a, center_b, center_b, outer_a, outer_b]:
-    surface.set_normal(Vector3.UP)
+    surface.set_normal(normal)
     surface.add_vertex(vertex)
  var leaves = material(Color("62be30") if bright else Color("329a36"))
  Atmosphere.foliage(leaves)
@@ -325,12 +335,17 @@ func _flower(p: Node3D, base: Vector3, size: float, target: Node3D = null) -> vo
  var parts = preload("res://scripts/decor/sunflower_meshes.gd")
  p.mesh_node(parts.get_part("stem"), green, Vector3(0, 0.185, 0), flower)
  p.mesh_node(parts.get_part("leaf"), green, Vector3(0.08, 0.15, 0), flower)
+ # Pitch the whole bloom up from the stem so side-on flowers still show a face.
+ var head := Node3D.new()
+ head.position = Vector3.UP * .42
+ head.rotation.x = -.52
+ flower.add_child(head)
  var petals = material(Color("ffcf24"))
  for i: int in 8:
   var angle = float(i) * TAU / 8.0
-  var petal = p.mesh_node(parts.get_part("petal"), petals, Vector3(cos(angle) * 0.115, 0.42 + sin(angle) * 0.115, 0), flower)
-  petal.rotation.z = angle - PI * 0.5
- var heart = p.mesh_node(parts.get_part("center"), material(Color("6f3c25")), Vector3(0, 0.42, 0.02), flower)
+  var petal = p.mesh_node(parts.get_part("petal"), petals, Vector3(cos(angle) * .115, sin(angle) * .115, .014), head)
+  petal.basis = Basis(Vector3.BACK, angle - PI * .5) * Basis(Vector3.RIGHT, .27)
+ var heart = p.mesh_node(parts.get_part("center"), material(Color("6f3c25")), Vector3(0, 0, .02), head)
  heart.rotation.x = PI * 0.5
 
 func _rock(p: Node3D, base: Vector3, size: float) -> void:
@@ -394,18 +409,18 @@ func build_background(p: Node3D) -> void:
  Atmosphere.color(distant_soil, "shore_tint", "tint")
  var center = p.table_bounds.get_center() * TablePresentation.SCALE
  var decor := GreenHillDecor.new(p)
- # Repeat the existing four silhouettes with broad open-water gaps along
- # both sides, including the downstream courts of the shared backdrop.
+ # Alternate paired headlands with solitary stacks and long open-water gaps.
  var island_count := ceili(maxf(p.table_bounds.size.y * TablePresentation.SCALE, 72.0) / 10.5)
  for index: int in island_count * 2:
-  var i := index % 4
+  var row := index / 2
+  var i: int = [0,3,2,1,2,3,0,1,2,1,0,3,2,3][index % 14]
   if p.has_method("stream_checkpoint"): await p.stream_checkpoint()
   var side := -1 if i % 2 == 0 else 1
   var offset: float = [3.4, 4.0, 5.3, 5.8][i]
-  var row := index / 2
-  var along := (row - (island_count - 1) * 0.5) * 10.5 + (2.5 if side > 0 else -2.5)
+  var along := (row - (island_count - 1) * 0.5) * 10.5 + side*(2.5+1.6*sin(row*1.83))
   var radius: float = [1.8, 1.7, 1.5, 1.1][i]
   var height: float = [1.3, 0.7, 1.8, 0.95][i]
+  if row % 3 == 1: height *= 1.28
   var island := Node3D.new()
   island.name = "OffshoreBluff"
   island.position = Vector3(center.x + side * (p.table_bounds.size.x * TablePresentation.SCALE * 0.5 + offset), -2.2, center.y + along)
@@ -423,6 +438,10 @@ func build_background(p: Node3D) -> void:
   # A few readable silhouettes give every island a destination. Stretch only
   # the land meshes, keeping palms, flowers and rocks in their original shapes.
   var top := height + 0.21
+  if i == 2:
+   var stack := Vector3(side*radius*1.32,-.09,-.63)
+   p.mesh_node(_offshore_cliff(.59,height*.66,.74,.92),distant_soil,stack,island)
+   p.mesh_node(p.cylinder(.455,.085),distant_dark,stack+Vector3.UP*(height*.66+.025),island)
   var palm_size: float = [0.66, 0.48, 0.66, 0.54][i]
   var palm_front := 0.40 if i == 1 else 0.10
   _palm(p, Vector3(side * radius * 0.18, top, radius * stretch * palm_front), -side, palm_size, island)

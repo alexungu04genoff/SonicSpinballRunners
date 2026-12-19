@@ -1,0 +1,250 @@
+{
+  "quality": {
+    "authored_faces": true,
+    "clean_eight_shadows": false,
+    "directional_shadow_cascades": 4,
+    "directional_shadow_resolution": 4096,
+    "fxaa": true,
+    "low_ssao": false,
+    "msaa": 4,
+    "scale_percent": 100,
+    "shadow_treatment": 0,
+    "ultra_filter": false
+  },
+  "renderer": {
+    "api": "3.3.0 NVIDIA 616.64",
+    "command_line": [
+      "--script",
+      "res://tests/backend_appearance_capture.gd"
+    ],
+    "device": "NVIDIA GeForce RTX 4060",
+    "driver": "opengl3",
+    "engine": "4.7.2-stable (official)",
+    "renderer": "gl_compatibility",
+    "user_arguments": [
+      "--theme=egg_fleet",
+      "--variant=EF2",
+      "--output=E:\\SSR-GL\\test-results\\backend\\performance-desktop\\gl_compatibility\\egg_fleet",
+      "--profile"
+    ]
+  },
+  "samples": [
+    {
+      "draw_calls_max": 2686,
+      "draw_calls_min": 2686,
+      "enabled": false,
+      "frame": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 18.164,
+        "median_ms": 10.478,
+        "p95_ms": 13.772,
+        "p99_ms": 17.376
+      },
+      "gpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 8.27900022268295,
+        "median_ms": 4.19200007617474,
+        "p95_ms": 5.73299989104271,
+        "p99_ms": 6.87999978661537
+      },
+      "render_cpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 14.824000120163,
+        "median_ms": 8.07900029420853,
+        "p95_ms": 10.8660001158714,
+        "p99_ms": 14.3569999337196
+      }
+    },
+    {
+      "draw_calls_max": 2686,
+      "draw_calls_min": 2686,
+      "enabled": true,
+      "frame": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 13.465,
+        "median_ms": 10.384,
+        "p95_ms": 11.728,
+        "p99_ms": 12.834
+      },
+      "gpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 6.23399987816811,
+        "median_ms": 4.17700010538101,
+        "p95_ms": 5.17199993133545,
+        "p99_ms": 5.76099994778633
+      },
+      "render_cpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 10.8580001294613,
+        "median_ms": 7.98299989104271,
+        "p95_ms": 9.24399989843369,
+        "p99_ms": 10.3480001091957
+      }
+    },
+    {
+      "draw_calls_max": 2686,
+      "draw_calls_min": 2686,
+      "enabled": true,
+      "frame": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 15.016,
+        "median_ms": 10.446,
+        "p95_ms": 11.711,
+        "p99_ms": 14.389
+      },
+      "gpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 6.73200023174286,
+        "median_ms": 4.18199995160103,
+        "p95_ms": 4.96100002527237,
+        "p99_ms": 6.19700002670288
+      },
+      "render_cpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 12.2070000767708,
+        "median_ms": 8.01799979805946,
+        "p95_ms": 9.17300015687943,
+        "p99_ms": 11.6519999504089
+      }
+    },
+    {
+      "draw_calls_max": 2686,
+      "draw_calls_min": 2686,
+      "enabled": false,
+      "frame": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 19.304,
+        "median_ms": 10.576,
+        "p95_ms": 15.1,
+        "p99_ms": 18.254
+      },
+      "gpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 8.38399988412857,
+        "median_ms": 4.24400007724762,
+        "p95_ms": 6.61099997162819,
+        "p99_ms": 8.24400013685226
+      },
+      "render_cpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 15.9300001859665,
+        "median_ms": 8.11500012874603,
+        "p95_ms": 12.1850002110004,
+        "p99_ms": 15.3419997096062
+      }
+    },
+    {
+      "draw_calls_max": 2686,
+      "draw_calls_min": 2686,
+      "enabled": false,
+      "frame": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 17.329,
+        "median_ms": 10.49,
+        "p95_ms": 12.066,
+        "p99_ms": 13.955
+      },
+      "gpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 7.57499974966049,
+        "median_ms": 4.20100006461143,
+        "p95_ms": 5.06599992513657,
+        "p99_ms": 6.0320001244545
+      },
+      "render_cpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 14.1379998326302,
+        "median_ms": 8.04399994015694,
+        "p95_ms": 9.33399993181229,
+        "p99_ms": 11.3969999849796
+      }
+    },
+    {
+      "draw_calls_max": 2686,
+      "draw_calls_min": 2686,
+      "enabled": true,
+      "frame": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 17.149,
+        "median_ms": 11.005,
+        "p95_ms": 13.586,
+        "p99_ms": 15.872
+      },
+      "gpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 7.49499982595444,
+        "median_ms": 4.3910000026226,
+        "p95_ms": 5.92199990153313,
+        "p99_ms": 7.22000008821487
+      },
+      "render_cpu": {
+        "count": 240,
+        "frames_over_100_ms": 0,
+        "frames_over_50_ms": 0,
+        "max_ms": 13.9809999465942,
+        "median_ms": 8.44900012016296,
+        "p95_ms": 11.021999835968,
+        "p99_ms": 12.7959999442101
+      }
+    }
+  ],
+  "state": {
+    "act_score": 0,
+    "ball": "(460.0, 2360.0)",
+    "camera_fov": 52.0,
+    "camera_projection": 0,
+    "camera_settings": {
+      "dead_zone_x": 18.0,
+      "dead_zone_y": 12.0,
+      "horizontal_response": 2.0,
+      "look_ahead": 0.0,
+      "max_speed": 4000.0,
+      "screen_margin_y": 0.22,
+      "screen_target_y": 0.55,
+      "vertical_response": 28.0,
+      "zoom": 1.3
+    },
+    "camera_size": 1.0,
+    "camera_transform": "[X: (1.0, 0.0, 0.0), Y: (0.0, 0.642788, -0.766044), Z: (0.0, 0.766044, 0.642788), O: (3.0, 5.916103, 25.9642)]",
+    "document": "ab44f5c912ab0a4a961974efe3ff622ba7986451bb22c78895ff250a2c646bde",
+    "goal_unlocked": false,
+    "rings": 0,
+    "score": 0,
+    "serve_pending": true,
+    "velocity": "(0.0, 0.0)"
+  }
+}

@@ -40,6 +40,7 @@ func primitive(kind: String) -> Mesh:
  var result: Mesh
  match kind:
   "box": result = BoxMesh.new()
+  "pennant", "pennant_stripe": result = _cloth(kind == "pennant_stripe")
   "tiny_sphere":
    var density = preload("res://scripts/presentation_density.gd")
    result = density.sphere(1.0, density.Family.TINY)
@@ -158,22 +159,46 @@ func flower_urn(root: Node3D) -> void:
  piece(root, "pot", "roof", Vector3(0, 0.11, 0), Vector3(0.17, 0.22, 0.17))
  piece(root, "cylinder", "cream", Vector3(0, 0.21, 0), Vector3(0.14, 0.04, 0.14))
  piece(root, "sphere", "leaf", Vector3(0, 0.29, 0), Vector3(0.18, 0.10, 0.15))
- for i in 3:
-  var angle := TAU * i / 3.0
-  piece(root, "tiny_sphere", "flower", Vector3(cos(angle) * 0.10, 0.36, sin(angle) * 0.10), Vector3.ONE * 0.055)
+ # The trailing spray breaks the outline of the cream lip.
+ piece(root,"tiny_sphere","leaf_light",Vector3(.096,.235,.12),Vector3(.07,.105,.07)).rotation.z = .34
+ for pos: Vector3 in [Vector3(-.085,.355,-.03),Vector3(.04,.36,.04),
+   Vector3(.118,.303,.113),Vector3(.087,.22,.168)]:
+  piece(root,"tiny_sphere","flower",pos,Vector3(.072,.059,.069))
 
 func chimney(root: Node3D) -> void:
  box(root, "stone", Vector3(0, 0.13, 0), Vector3(0.34, 0.26, 0.23))
  box(root, "cream", Vector3(0, 0.27, 0), Vector3(0.39, 0.06, 0.28))
  for x: float in [-0.10, 0.10]:
-  piece(root, "cylinder", "roof", Vector3(x, 0.36, 0), Vector3(0.055, 0.15, 0.055))
-  piece(root, "cylinder", "dark", Vector3(x, 0.44, 0), Vector3(0.037, 0.012, 0.037))
+  var rise := .157 if x < 0 else .109
+  piece(root,"cylinder","roof",Vector3(x,.30+rise*.5,0),Vector3(.055,rise,.055))
+  piece(root,"cylinder","ochre",Vector3(x,.29+rise,0),Vector3(.071,.034,.071))
+  piece(root,"cylinder","dark",Vector3(x,.31+rise,0),Vector3(.042,.012,.042))
 
 func pennant(root: Node3D) -> void:
  box(root, "stone", Vector3(0, 0.04, 0), Vector3(0.2, 0.08, 0.2))
  bar(root, "dark", Vector3.ZERO, Vector3(0, 0.68, 0), 0.025)
- box(root, "red", Vector3(0.12, 0.51, 0), Vector3(0.23, 0.24, 0.018))
- box(root, "cream", Vector3(0.12, 0.41, 0), Vector3(0.23, 0.025, 0.021))
+ var cloth := Node3D.new()
+ cloth.position.y = .51
+ cloth.set_meta("theme_motion",{"kind":"sway","candidate":"C","axis":Vector3.UP,"period":3.35,"amplitude":.30})
+ root.add_child(cloth)
+ piece(cloth,"pennant","red",Vector3.ZERO,Vector3.ONE)
+ piece(cloth,"pennant_stripe","cream",Vector3.ZERO,Vector3.ONE)
+
+func _cloth(stripe: bool) -> ArrayMesh:
+ # Both sides of the cloth share the same fold and a bias-cut awning stripe.
+ var points := [Vector3(0,.12,0),Vector3(0,-.12,0),
+  Vector3(.075,.115,.045),Vector3(.045,-.125,.03),
+  Vector3(.125,.108,.053),Vector3(.095,-.132,.038),
+  Vector3(.31,.144,-.028),Vector3(.204,.013,.012),Vector3(.30,-.10,-.038)]
+ var faces := [2,4,5,2,5,3] if stripe else [0,2,3,0,3,1,4,6,7,4,7,5,5,7,8]
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ surface.set_smooth_group(-1)
+ for i in range(0,faces.size(),3):
+  for j in [0,1,2,2,1,0]:
+   surface.add_vertex(points[faces[i+j]])
+ surface.generate_normals()
+ return surface.commit()
 
 func bench(root: Node3D) -> void:
  for x: float in [-0.26, 0.26]:
@@ -193,6 +218,8 @@ func planter(root: Node3D) -> void:
 func awning(root: Node3D) -> void:
  for x: float in [-0.34, 0.34]:
   bar(root, "dark", Vector3(x, 0, -0.15), Vector3(x, 0.67, -0.15), 0.03)
+  bar(root,"dark",Vector3(x,.385,-.15),Vector3(x,.573,.184),.022)
+  bar(root,"wood",Vector3(x,.20,-.13),Vector3(x,.05,.083),.045)
  for i in 6:
   var canopy := box(root, "red" if i % 2 == 0 else "cream", Vector3((i - 2.5) * 0.13, 0.62, 0), Vector3(0.13, 0.035, 0.51))
   canopy.rotation.x = 0.20
@@ -243,6 +270,8 @@ func clock_tower(root: Node3D) -> void:
   var wall_depth := 0.31 if side % 2 == 0 else 0.325
   var clock_depth := 0.33 if side % 2 == 0 else 0.35
   box(face, "shutter", Vector3(0, 1.12, wall_depth + 0.018), Vector3(0.22, 0.33, 0.018))
+  box(face,"cream",Vector3(0,.966,wall_depth+.026),Vector3(.304,.055,.085))
+  box(face,"dark",Vector3(0,1.126,wall_depth+.030),Vector3(.026,.275,.015))
   var bezel := piece(face, "cylinder", "shutter", Vector3(0, 1.60, clock_depth + 0.012), Vector3(0.215, 0.022, 0.215))
   bezel.rotation.x = PI * 0.5
   var clock := piece(face, "cylinder", "cream", Vector3(0, 1.60, clock_depth + 0.030), Vector3(0.19, 0.018, 0.19))

@@ -1,4 +1,5 @@
 extends "res://scripts/decor/decor_skin.gd"
+const Setting := preload("res://scripts/decor/landmark_setting.gd")
 ## Shared collisionless carriers for the garden's clock face, root and planting albedos.
 var _meshes := {}
 var _finishes := {}
@@ -37,6 +38,12 @@ func _init(dial: Texture2D, wood: Texture2D, planting: Texture2D) -> void:
  for key: String in ["fern", "jade", "leaf", "amber","hedge","myrtle","crown_dark","crown_light","flower"]:
   _finishes[key].set_meta("atmosphere_hue", "foliage")
  for key: String in ["park_stone","gravel"]: _finishes[key].set_meta("atmosphere_hue","background")
+ var palette := preload("res://scripts/themes/theme_atmosphere.gd")
+ for id: String in ["bronze","copper","dial"]:
+  palette.color(_finishes[id], "clockwork_tint", "tint")
+ for id: String in ["limestone","ceramic","gravel","park_stone"]:
+  palette.color(_finishes[id], "observatory_stone", "tint")
+ palette.color(_finishes.flower, "flower_petals")
  var pond := ShaderMaterial.new()
  pond.shader = preload("res://scripts/themes/meridian_pond.gdshader")
  pond.set_meta("atmosphere_hue","background")
@@ -49,10 +56,17 @@ func _init(dial: Texture2D, wood: Texture2D, planting: Texture2D) -> void:
  _finishes["park"] = ground
 
 func slot_model(slot_type: String, variant: String) -> Node3D:
+ if slot_type == "landmark":
+  if variant == "water_clock": return Setting.mount(model(variant), .45, _finishes.limestone, true)
+  if variant == "sighting_arch": return Setting.mount(model(variant), .45, _finishes.limestone)
+  var garden := Setting.mount(model(variant), .28, _finishes.hedge)
+  for side: int in [-1,1]:
+   Setting.place(garden, model("hourflower"), .62, Vector3(side*1.05,.096,0))
+  return garden
  # The presenter applies the Act cell scale to the returned anchor.
  var anchor := Node3D.new()
  var prop := model(variant)
- var span: float = {"small": 0.53, "medium": 0.72, "large": 0.79, "landmark": 0.45}.get(slot_type, 1.0)
+ var span: float = {"small": 0.53, "medium": 0.72, "large": 0.79}.get(slot_type, 1.0)
  prop.scale *= span
  anchor.add_child(prop)
  return anchor
@@ -140,6 +154,11 @@ func _dial(parts: Dictionary, base: Vector3, size: float) -> void:
  var face := QuadMesh.new()
  face.size = Vector2.ONE*0.505*size
  _primitive(parts, "dial", face, center + tilt.y*0.034*size, tilt * Basis(Vector3.RIGHT,-PI*0.5))
+ # The gnomon needs a profile even when the dial is edge-on.
+ var foot := center + tilt.y*.036*size
+ var tip := foot + tilt*Vector3(0,.20,-.11)*size
+ _rod(parts,"copper",foot,tip,.038*size,.016*size,5)
+ _rod(parts,"bronze",foot+tilt.z*.17*size,tip,.019*size,.011*size,5)
 
 func _leaf(parts: Dictionary, at: Vector3, heading: float, span: float, lift: float, width: float) -> void:
  var dir := Vector3(cos(heading),0,sin(heading))
@@ -395,17 +414,23 @@ func _hoop(parts: Dictionary, finish: String, at: Vector3, radius: float, thickn
  _primitive(parts, finish, ring, at, basis)
 
 func _fern_coil(parts: Dictionary) -> void:
- _drum(parts, "limestone", Vector3.UP*0.075, 0.34, 0.28, 0.15, 8)
+ # Uneven fans grow directly from a pair of overlapping mounds.
+ _drum(parts,"jade",Vector3(-.105,.036,-.018),.26,.17,.072,7)
+ _drum(parts,"leaf",Vector3(.126,.027,.077),.195,.12,.054,6)
  var center := Vector3(0, 0.52, 0)
- var last := Vector3(-0.25, 0.13, 0)
+ var last := Vector3(-.25,.04,0)
  for i in 12:
   var a := PI - i*0.47
   var radius := 0.30 - i*0.020
   var tip := center + Vector3(cos(a)*radius, sin(a)*radius, 0)
   _rod(parts, "bronze", last, tip, 0.043, 0.041, 6)
   last = tip
- for i in 3:
-  _leaf(parts, Vector3(0,0.14,0), i*2.15, 0.35, 0.18 + i*0.04, 0.10)
+ for i in 6:
+  _leaf(parts,Vector3(-.075,.062,.015),i*1.05,.31+.06*(i%3),.12+.09*(i%2),.098)
+ var shoot := Vector3(.135,.035,.075)
+ for offset: Vector3 in [Vector3(.27,.20,.10),Vector3(.24,.29,.12),Vector3(.16,.27,.11)]:
+  _rod(parts,"copper",shoot,offset,.027,.023,6)
+  shoot = offset
 
 func _petal(parts: Dictionary, finish: String, at: Vector3, radial: Vector3, reach: float, width: float, depth: float) -> void:
  # A broad pointed blade presents a petal face to the play camera.
@@ -424,11 +449,13 @@ func _hourflower(parts: Dictionary) -> void:
  var head := Vector3(0, 0.78, 0)
  _rod(parts,"patina",Vector3.UP*0.17,head,0.083,0.055)
  _leaf(parts, Vector3(0,0.34,0), 0.32, 0.43, 0.20, 0.12)
+ _leaf(parts, Vector3(0,.27,0), 3.48, .34, .18, .19)
  var tilt := Basis(Vector3.RIGHT, -0.55)
  for i in 6:
   var a := TAU*i/6.0
   _petal(parts,"amber" if i%2 == 0 else "copper",head,tilt*Vector3(cos(a),sin(a),0),0.42,0.135,0.074)
  _rod(parts,"bronze",head-tilt.z*0.065,head+tilt.z*0.10,0.14,0.12)
+ _rod(parts,"amber",head+tilt.z*.1,head+tilt.z*.17,.083,.045,6)
 
 func _equatorial_dial(parts: Dictionary) -> void:
  _drum(parts,"limestone",Vector3.UP*0.09,0.36,0.30,0.18)
@@ -457,6 +484,9 @@ func _seedpod_cup(parts: Dictionary) -> void:
  _drum(parts,"limestone",Vector3.UP*0.08,0.38,0.34,0.16,10)
  _drum(parts,"bronze",Vector3.UP*0.35,0.13,0.11,0.41,8)
  _bowl(parts,Vector3.UP*0.65,0.43)
+ # A sculpted copper float beside the graduated stem.
+ _drum(parts,"copper",Vector3(.09,.672,.05),.102,.14,.12,8)
+ _drum(parts,"amber",Vector3(.09,.765,.05),.14,.024,.07,8)
  var gauge := Vector3(-0.24,0.66,-0.10)
  _rod(parts,"copper",gauge,gauge+Vector3.UP*0.38,0.031,0.031,6)
  for i in 3:
@@ -469,12 +499,21 @@ func _reading_bench(parts: Dictionary) -> void:
   _rod(parts,"bronze",Vector3(x,0.29,-0.15),Vector3(x,0.66,-0.20),0.044,0.036)
  _block(parts,"limestone",Vector3.UP*0.36,Vector3(1.34,0.11,0.52))
  _block(parts,"patina",Vector3(0,0.60,-0.20),Vector3(1.28,0.16,0.073),Basis(Vector3.RIGHT,-0.14))
+ # An open folio on one end of the reading bench.
+ for page: float in [-1.0,1.0]:
+  var at := Vector3(-.22+page*.099,.443,.022)
+  var hinge := Basis(Vector3.BACK,page*.17)
+  _block(parts,"bronze",at,Vector3(.209,.025,.26),hinge)
+  _block(parts,"limestone",at+hinge.y*.023,Vector3(.184,.032,.235),hinge)
  for side: int in [-1,1]:
   _block(parts,"copper",Vector3(side*0.59,0.48,0),Vector3(0.072,0.085,0.43))
   _rod(parts,"bronze",Vector3(side*0.59,0.39,0.16),Vector3(side*0.59,0.50,0.16),0.033,0.033)
 
 func _root_pillar(parts: Dictionary) -> void:
- _drum(parts,"limestone",Vector3.UP*0.12,0.54,0.45,0.24,8)
+ # Leave a chipped corner between the two exposed roots.
+ _block(parts,"limestone",Vector3(-.145,.12,0),Vector3(.62,.24,.82))
+ _block(parts,"limestone",Vector3(.31,.105,-.145),Vector3(.29,.21,.53))
+ _block(parts,"limestone",Vector3(.32,.058,.285),Vector3(.21,.116,.195),Basis(Vector3.UP,.31))
  _drum(parts,"limestone",Vector3.UP*0.91,0.31,0.26,1.42,8)
  _drum(parts,"bronze",Vector3.UP*1.62,0.42,0.42,0.10,8)
  _drum(parts,"ceramic",Vector3.UP*1.72,0.40,0.23,0.14,8)
@@ -486,6 +525,10 @@ func _root_pillar(parts: Dictionary) -> void:
   spine.append(Vector3(cos(a)*r,0.14+i*0.17,sin(a)*r))
   widths.append(0.14 - 0.007*i)
  _root(parts,spine,widths)
+ _root(parts,PackedVector3Array([spine[1],Vector3(.246,.198,.32),Vector3(.201,.071,.48),Vector3(.095,.012,.535)]),
+  PackedFloat32Array([.104,.094,.062,.018]))
+ _root(parts,PackedVector3Array([spine[1],Vector3(.43,.209,.179),Vector3(.51,.066,.244),Vector3(.55,.012,.34)]),
+  PackedFloat32Array([.103,.083,.05,.016]))
  for i in 5:
   _leaf(parts,Vector3(0,1.78,0),TAU*i/5.0,0.45,0.18+(i%2)*0.14,0.10)
 

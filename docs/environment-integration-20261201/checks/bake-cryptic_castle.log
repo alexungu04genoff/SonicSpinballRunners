@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ENDLESS_PREPARE_SLICE | shared objects ms=32.463
+ENDLESS_PREPARE_SLICE | shared objects ms=22.654
+ENDLESS_PREPARE_SLICE | environment ms=58.627
+ENDLESS_PREPARE_SLICE | background ms=51.973
+ENDLESS_BATCHED | cryptic_castle:0 | Act={ "records_before": 483, "records_after": 483, "source_meshes": 401, "instances": 0, "batches": 0, "removed_nodes": 0 } | theme={ "records_before": 39, "records_after": 39, "source_meshes": 35, "instances": 0, "batches": 0, "removed_nodes": 0 }
+ACT_BAKED | res://data/acts/Authored/RampMania.bake/cryptic_castle.res | jobs=19
+ENDLESS_PREPARED | cryptic_castle:0 | source=offline | ms=6888.001 | GPU warm frames=0 | cached=1 | geometry loaded=0 | geometry generated=19
+ACT_BAKE_COMPLETE | Acts=1 variants=1

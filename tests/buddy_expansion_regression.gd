@@ -155,13 +155,21 @@ func _event_awards() -> void:
  scoring.award_mechanic(&"enemy", "e2", 200)
  for i in 3: scoring.award_ring(str(i))
  check(charges == {"mini_mother_wisp":10.0, "tornado_2":15.0} and scoring.last_award.buddy_bonuses.is_empty(), "Second link reaches ×4 without a second link reward")
- check(scoring.award_homing(&"enemy","cash",200) == 1500, "Mini ARK reads the accepted tier before homing resets")
- scoring.multiplier = 4
+ check(scoring.award_homing(&"enemy","cash",200) == 1500, "Mini ARK uses the pre-hit tier paid by Target Boost")
+ check(scoring.multiplier == 4, "A Target Boost defeat preserves the combo")
  check(scoring.award_homing(&"enemy","again",200) == 1200, "The second ×4 defeat cannot pay Mini ARK")
  build.begin_act(3, false, 1)
+ scoring.reset("Act changed")
  build.rail_completed(scoring)
  build.ball_lost(true,false)
  check(scoring.award_mechanic(&"enemy", "e3", 200) == 200, "Drain clears pending Tornado")
+ for ability in ["homing", "table_smash"]:
+  equip(["tornado", "caliburn"])
+  build.rail_completed(scoring)
+  if ability == "homing": scoring.award_homing(&"enemy", "target", 200)
+  else: scoring.award_area("enemy", "table_smash", 1, null, "target", 200)
+  check(scoring.last_award.buddy_bonuses == {"tornado":100, "caliburn":150}, "Special defeat is one builder and one impact: " + ability)
+  check(scoring.award_mechanic(&"enemy", "target", 200) == 400, "A respawn builds again without repeating first-hit bonuses")
  equip(["caliburn","clucky","orca"])
  var bumpers := [Node.new(), Node.new(), Node.new()]
  check(scoring.award_bumper(bumpers[0]) == 100, "No Orca before the final Ball")

@@ -106,7 +106,7 @@ func build_edges(p: Node3D) -> void:
 	var layout := scenery_layout(p)
 	var court := Court.new(_castle)
 	var stations := [{"side":-1,"at":.14,"prop":"graveyard_yew"},{"side":1,"at":.37,"prop":"crypt_chapel"},
-		{"side":-1,"at":.65,"prop":"watchfire_belfry"},{"side":1,"at":.85,"prop":"pumpkin_mouth_gate"}]
+		{"side":-1,"at":.65,"prop":"watchfire_belfry"},{"side":1,"at":.85,"prop":"pumpkin_lantern"}]
 	for station: Dictionary in layout.plans(stations):
 		var prop := _castle.model(station.prop)
 		prop.rotation.y = float(station.side)*-.25

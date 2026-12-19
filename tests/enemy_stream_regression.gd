@@ -101,7 +101,8 @@ func run() -> void:
   await process_frame
   if not first.by_id.easy_top.alive: break
  game.ball.freeze = true
- check(game.telemetry.homing.finishers_used == 1 and game.telemetry.homing.successful_hits == 1 and game.telemetry.homing.normal_score == 1200 and game.scorecraft.chain == 0, "Real x4 enemy Homing records one 1200-point cash-out and ends the combo")
+ check(game.telemetry.homing.finishers_used == 1 and game.telemetry.homing.successful_hits == 1 and game.telemetry.homing.normal_score == 1200, "Real x4 Target Boost records one 1200-point enemy defeat")
+ check(game.scorecraft.chain == 4 and game.scorecraft.builder_hits == 5 and game.telemetry.combo_support_by_source.get("builder_refresh", 0) == 1, "Boosting into a respawned enemy at x4 counts a fifth hit and refreshes the capped combo once")
  check(game.telemetry.type_actions.uses == 1 and game.telemetry.type_actions.successful_target_hits == 1, "Shared Speed action telemetry counts Shadow contact once")
  game.buddies.choose("chip")
  game.balls_remaining = 1

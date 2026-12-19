@@ -34,8 +34,12 @@ const CHARACTERS := {
  "cream": preload("res://data/characters/cream.tres"),
  "big": preload("res://data/characters/big.tres"),
  "sage": preload("res://data/characters/sage.tres"),
+ "metal_sonic": preload("res://data/characters/metal_sonic.tres"),
+ "emerl": preload("res://data/characters/emerl.tres"),
+ "chaos": preload("res://data/characters/chaos.tres"),
+ "eggman": preload("res://data/characters/eggman.tres"),
 }
-const CHARACTER_IDS: Array[String] = ["sonic", "tails", "knuckles", "shadow", "rouge", "amy", "blaze", "cream", "big", "sage"]
+const CHARACTER_IDS: Array[String] = ["sonic", "tails", "knuckles", "shadow", "rouge", "amy", "blaze", "cream", "big", "sage", "metal_sonic", "emerl", "chaos", "eggman"]
 const FLIGHT_KEY := "type_flight"
 const SMASH_RISE := 1.0
 const SMASH_DIVE := 1.0
@@ -98,7 +102,7 @@ func charge(base_amount: float) -> void:
 func find_target() -> Node2D:
  var nearest: Node2D
  var best_distance := action.target_range
- var best_priority := 3
+ var best_priority := 2
  var query := PhysicsTestMotionParameters2D.new()
  query.from = game.ball.transform
  query.margin = 0.1 * game.ball.radius / PlaygroundBall.RADIUS
@@ -131,8 +135,9 @@ func find_target() -> Node2D:
 
 func _homing_priority(candidate: Node2D, kind: StringName) -> int:
  var source := str(candidate.get_meta("scoring_source", candidate.get_instance_id()))
+ # All living enemies, including respawns, compete with fresh bumpers.
  if not game.scorecraft.enabled or game.scorecraft.builder_eligible(kind, source): return 0
- return 1 if kind == &"enemy" else 2
+ return 1
 
 func _set_target(value: Node2D) -> void:
  if target != value:
@@ -156,7 +161,7 @@ func activate() -> bool:
   homing_direction = offset.normalized()
   homing_remaining = action.dash_duration(offset.length(), -game.ball.linear_velocity.dot(homing_direction))
   _dash_exit_pending = false
-  feedback = "TARGET BOOST — physical contact cashes out the combo"
+  feedback = "TARGET BOOST — enemy locked" if target.has_meta("enemy_id") else "TARGET BOOST — bumper locked"
   homing_started.emit(pending_target, homing_direction)
  elif action.kind == TypeAction.Kind.FLY:
   flight_remaining = action.flight_duration
@@ -298,9 +303,11 @@ func hit_multiplier(body: Node2D) -> int:
  if homing_remaining > 0.0 and is_instance_valid(pending_target) and body == pending_target:
   _dash_exit_direction = -homing_direction
   clear_homing("Hit")
-  feedback = "TARGET BOOST HIT! Combo cashed out"
+  feedback = "TARGET BOOST HIT!"
+  if game.scorecraft.enabled:
+   feedback += " +1 combo hit" if body.has_meta("enemy_id") else " Combo cashed out"
   special_hit.emit(body, 5)
-  return 5 # Existing Scorecraft cash-out marker, not a new 5x multiplier.
+  return 5 # Existing Scorecraft Target Boost marker, not a 5x multiplier.
  return 1
 
 func clear_homing(reason: String = "Cancelled") -> void:

@@ -92,10 +92,12 @@ func build_background(p: Node3D) -> void:
    _library.box(buildings,"stone",at,Vector3(4.8,0.48,4.4))
    _library.box(buildings,"wood",at+Vector3.UP*0.26,Vector3(4.55,0.04,4.15))
    _water(root,"TerracePool",at+Vector3.UP*0.31,Vector2(3.8,3.2))
-   var prop: Node3D = _library.build_variant("waterside_pavilion" if i%2 == 0 else "reef_aquarium")
+   var row := (i + side + 1)%5
+   var prop: Node3D = _library.build_variant(["waterside_pavilion","reef_aquarium","moon_gate","waterside_pavilion","reef_aquarium"][row])
    buildings.add_child(prop)
    prop.position = at+Vector3(side*0.9,0.33,-0.5)
-   prop.scale = Vector3.ONE*(2.7 if i%2 == 0 else 3.5)
+   prop.rotation.y = -side*(.21 if row != 2 else PI*.32)
+   prop.scale = Vector3.ONE*float([2.68,3.12,2.38,3.06,3.45][row])
    _library.coral(buildings,at+Vector3(-side*1.4,0.32,0.7),1.1)
    _library.lantern(buildings,at+Vector3(-side*1.7,1.2,-1.3),0.22)
    if i < terrace_count - 1:

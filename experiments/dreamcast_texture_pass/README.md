@@ -38,7 +38,7 @@ No commercial reference pixels are used in production assets.
 | Checker earth and rock | Coarse mineral variation and restrained fissures within the original pattern |
 | Wood | Long fibres and irregular growth bands within the existing boards and carved frames |
 | Stone and terracotta | Surface variation, stronger joints and painted edge highlights |
-| Snow and ice | Ice Cap's two snowfields reveal fractured cyan ice through white drifts. Its walls and frozen lake retain longer blue-violet striations. |
+| Snow and ice | Ice Cap's snowfields reveal cyan ice through white drifts. Two long blue layers cross the columns of cliff tile 9A below its pale lip. The lake retains its own striations. |
 | Painted metal | Rolled colour bands, stamped edges, shallow treads on decks, saturated red/blue paint |
 | Cards and paper | Restrained colour adjustment; preserve symbols, frames and readability |
 
@@ -58,6 +58,8 @@ selected/approved PNGs are unchanged, so the source comparison remains repeatabl
 For local image authoring, launch Godot with `--screen` and `--position` appropriate
 to the current non-primary monitor, then `--script res://experiments/dreamcast_texture_pass/generate.gd`.
 The optional user argument `--only=green_hill,ice_cap` limits authoring to named themes.
+Use `--only=rooftop_run/approved/1A.png` for the street paving or
+`--only=ice_cap/selected/9A.png` for the glacier cliff alone.
 
 The live review uses the actual Prototype Act player with `First Try Smooth Decor`.
 Existing baked resources embed their previous images until deliberately rebaked.

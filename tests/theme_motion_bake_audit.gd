@@ -1,5 +1,5 @@
 extends SceneTree
-## Read-only disk authority for the base-game motion pass. Never repairs bakes.
+## Read-only disk authority for all Zones using the motion controller.
 const Bake = preload("res://scripts/endless/geometry_bake.gd")
 const Plan = preload("res://scripts/endless/endless_plan.gd")
 const Prototype = preload("res://scripts/prototype/run_plan.gd")
@@ -28,7 +28,7 @@ func run() -> void:
   if previous is Array:
    for entry: Dictionary in previous: before[str(entry.path).trim_prefix("res://").replace("\\", "/")] = int(entry.bytes)
  var pools := {"prototype":Prototype.source_paths(), "endless":Plan.PATHS}
- for theme: String in Motion.IDS:
+ for theme: String in Motion.SCENERY_IDS:
   var fingerprint := Bake.pipeline_hash(theme)
   _audit(Bake.theme_path(theme), theme, "shared", "", fingerprint)
   for pool: String in pools:
@@ -46,7 +46,7 @@ func run() -> void:
   item.records += int(row.get("records", 0))
   item.motion_bindings += int(row.get("motion_binding_count", 0))
   item.fresh = item.fresh and row.fresh
- var report := {"scope":Motion.IDS, "authority":"Validated disk recipes", "complete":problems.is_empty(),
+ var report := {"scope":Motion.SCENERY_IDS, "authority":"Validated disk recipes", "complete":problems.is_empty(),
   "checks":checks,"failures":problems.size(),"problems":problems,"stale":stale,"summary":summary,"recipes":rows,
   "limitations":["File bytes exclude external shared bake assets.", "Record/material/signature counts are resident recipe inventories, not rendered draws or frame costs.", "Before snapshot contains file bytes only; record/material deltas are unavailable."]}
  DirAccess.make_dir_recursive_absolute(output.get_base_dir())

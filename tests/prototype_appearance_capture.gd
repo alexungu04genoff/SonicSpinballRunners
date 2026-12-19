@@ -17,12 +17,21 @@ func check(value: bool, label: String) -> void:
 
 func run() -> void:
  var act := Fixture.DEFAULT_ACT
+ var scenery_target := Vector2.INF
  var themes: Array = Fixture.Registry.IDS.duplicate()
  for argument: String in OS.get_cmdline_user_args():
   if argument.begins_with("--act="): act = argument.trim_prefix("--act=")
   if argument.begins_with("--output="): output = argument.trim_prefix("--output=")
   if argument.begins_with("--theme="): themes = [argument.trim_prefix("--theme=")]
   if argument.begins_with("--themes="): themes = Array(argument.trim_prefix("--themes=").split(","))
+  if argument.begins_with("--scenery-target="):
+   var xy := argument.trim_prefix("--scenery-target=").split(",")
+   if xy.size() == 2 and xy[0].is_valid_float() and xy[1].is_valid_float():
+    scenery_target = Vector2(float(xy[0]), float(xy[1]))
+   if not scenery_target.is_finite():
+    push_error("Scenery target must be two finite Act coordinates.")
+    quit(1)
+    return
  if DisplayServer.get_name() == "headless" or RenderingServer.get_current_rendering_method() != "forward_plus" or RenderingServer.get_current_rendering_driver_name() != "vulkan":
   push_error("Canonical captures require Forward+/Vulkan with a graphical display.")
   quit(1)
@@ -39,6 +48,8 @@ func run() -> void:
  check(options.pixel_profile().msaa == 4 and options.pixel_profile().scale_percent == 100, "Canonical identity captures retain 4x MSAA and 100% native scale")
  # Freeze shader animation time as well as gameplay for matched review frames.
  var expected := {}
+ var expected_scenery := {}
+ if scenery_target.is_finite(): DirAccess.make_dir_recursive_absolute(output.path_join("scenery"))
  for theme: String in themes:
   var fixture := Fixture.new()
   if not await fixture.open(self, act, theme, output):
@@ -73,6 +84,24 @@ func run() -> void:
    "ultra_filter": options.ultra_filter_enabled(),
    "project_shadow_filter": ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality")}
   receipt["image"] = theme + ".png"
+  # Take a second view in the same paused session. The primary evidence
+  # above always retains the requested gameplay camera and settings.
+  if scenery_target.is_finite():
+   fixture.game.presentation.camera_settings.zoom = .6
+   fixture.game.presentation.reset_camera(scenery_target)
+   fixture.game._process(0.0)
+   var wide := fixture.state()
+   if expected_scenery.is_empty(): expected_scenery = wide
+   check(wide == expected_scenery, "Scenery camera differs between Zones: " + theme)
+   for key: String in before:
+    if not key.begins_with("camera_"): check(wide[key] == before[key], "Scenery view changed " + key)
+   for frame in 12: await process_frame
+   await RenderingServer.frame_post_draw
+   check(fixture.state() == wide and fixture.authority_error().is_empty(), "Scenery view advanced the session: " + theme)
+   check(fixture.still_current(), "Source/bake changed during scenery capture: " + theme)
+   var path := "scenery/" + theme + ".png"
+   check(root.get_texture().get_image().save_png(output.path_join(path)) == OK, "Could not save " + path)
+   receipt["scenery_view"] = {"state":wide, "image":path, "target":str(scenery_target)}
   captures.append(receipt)
   print("PROTOTYPE_APPEARANCE | ", theme, " | ", JSON.stringify(before))
   await fixture.close()

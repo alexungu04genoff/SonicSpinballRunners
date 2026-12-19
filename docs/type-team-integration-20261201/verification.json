@@ -1,0 +1,124 @@
+{
+  "main_parent": "dcb27f3",
+  "character_parent": "bf625a8",
+  "engine": "4.7.2.stable.official.ed1daf0bf",
+  "passing_checks": 1061,
+  "checks": [
+    {
+      "suite": "character_team_regression",
+      "checks": 273,
+      "result": "passed",
+      "mode": "headless"
+    },
+    {
+      "suite": "character_team_runtime_source",
+      "checks": 57,
+      "result": "passed",
+      "mode": "headless",
+      "user_arguments": [
+        "--no-bakes"
+      ]
+    },
+    {
+      "suite": "scorecraft_regression",
+      "checks": 29,
+      "result": "passed",
+      "mode": "headless"
+    },
+    {
+      "suite": "buddy_scoring_regression",
+      "checks": 73,
+      "result": "passed",
+      "mode": "headless"
+    },
+    {
+      "suite": "economy_v1_regression",
+      "checks": 44,
+      "result": "passed",
+      "mode": "headless"
+    },
+    {
+      "suite": "run_telemetry_regression",
+      "checks": 14,
+      "result": "passed",
+      "mode": "headless"
+    },
+    {
+      "suite": "telemetry_evidence_regression",
+      "checks": 31,
+      "result": "passed",
+      "mode": "headless"
+    },
+    {
+      "suite": "four_character_regression",
+      "checks": 55,
+      "result": "passed",
+      "mode": "headless"
+    },
+    {
+      "suite": "physics_regression",
+      "checks": 24,
+      "result": "passed",
+      "mode": "headless"
+    },
+    {
+      "suite": "atmosphere_variants_regression",
+      "checks": 451,
+      "result": "passed",
+      "mode": "headless"
+    },
+    {
+      "suite": "selection",
+      "checks": 10,
+      "result": "passed",
+      "mode": "rendered selection only",
+      "user_arguments": [
+        "--selection-only"
+      ],
+      "screen": 0
+    }
+  ],
+  "diagnostics": [
+    {
+      "suite": "enemy_regression",
+      "classification": "pre-existing editor/test-input assertions",
+      "errors_match_parent": true,
+      "errors": [
+        "ERROR: FAIL | Selected endpoint handle resizes the line without Shift",
+        "ERROR: FAIL | Redo restores patrol geometry",
+        "ERROR: FAIL | Ctrl+Shift edits an existing Buzz while its placement brush is active, without stamping another",
+        "ERROR: FAIL | Pressing Ctrl+Shift after mouse-down extends the left patrol without moving the anchor",
+        "ERROR: FAIL | Ctrl+Shift-drag anywhere on the selected patrol line extends its endpoint",
+        "ERROR: FAIL | Duplication preserves patrol but assigns a fresh object ID"
+      ]
+    },
+    {
+      "suite": "loop_workshop_regression",
+      "classification": "pre-existing fixture gate",
+      "errors_match_parent": true,
+      "errors": [
+        "ERROR: Disk-only Prototype loads: Missing/stale production bake: green_hill. Bake this Act with scenes/act_baker.tscn first.",
+        "ERROR: The selected Act file does not exist.",
+        "ERROR: Endless stream opens Green Hill disk Act"
+      ]
+    },
+    {
+      "suite": "menu-readiness",
+      "classification": "pre-existing fixture gate",
+      "errors_match_parent": true,
+      "errors": []
+    }
+  ],
+  "initial_runtime_invocation": {
+    "checks": 37,
+    "failures": 1,
+    "cause": "Missing --no-bakes for generated multi-Act fixture",
+    "resolved_by": "Unmodified suite passes 57 checks with --no-bakes"
+  },
+  "not_rerun": [
+    "Full six-Act menu run",
+    "Bake-dependent budget and score feedback",
+    "Loop GPU capture",
+    "Environment and backend visual/performance sweeps"
+  ]
+}
