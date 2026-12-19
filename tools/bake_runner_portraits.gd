@@ -3,10 +3,10 @@ extends SceneTree
 ## Pass a RunnersDecomp/Assets path after --. Append --preview to leave game art alone.
 const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
 const Chaos = preload("res://experiments/visual_lab/chaos/actor.gd")
-const Eggmobile = preload("res://experiments/character_reels/eggmobile_presenter.gd")
 const OUT := "res://test-results/roster-art"
 const SHEETS := "res://assets/ui/runners"
-const SOURCE := "res://experiments/visual_lab/local/runners-decomp/RunnersDecomp/Assets"
+const RIGS := "res://experiments/visual_lab/local/runners-decomp"
+const SOURCE := RIGS + "/RunnersDecomp/Assets"
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const NATIVE_FACES := {
  "sonic": 0, "tails": 1, "knuckles": 2, "amy": 3, "shadow": 4, "blaze": 5,
@@ -55,6 +55,29 @@ func setup() -> void:
  stage.add_child(camera)
  camera.make_current()
 
+# A portrait fills hundreds of pixels. Render the original rig once and keep
+# the smaller play-camera meshes out of the portrait sheet whenever possible.
+func portrait_model(id: String) -> Node3D:
+ var path := Assets.MOTION_PATH % id
+ var original := path
+ if id in ["metal_sonic", "eggman"]:
+  var guest := "metal.glb" if id == "metal_sonic" else "eggmobile.glb"
+  var directory := OS.get_environment("EGGMOBILE_ART")
+  if directory.is_empty(): directory = "res://test-results/team-eggman-source-review"
+  original = directory.path_join(guest)
+  path = "res://assets/models/guests/" + guest
+ elif Assets.PREFIX.has(id):
+  original = RIGS.path_join(id).path_join(id.capitalize() + " Runners - original animations.glb")
+ if FileAccess.file_exists(original):
+  path = original
+ else:
+  push_warning("Missing %s. Using %s for this portrait." % [original, path])
+ var document := GLTFDocument.new()
+ var state := Assets.read_state(path, document, false)
+ if state == null: return null
+ print("PORTRAIT MODEL ", id, " ", path)
+ return document.generate_scene(state, 60.0, false, false)
+
 func pose_actor(id: String) -> Node3D:
  if id == "chaos":
   var water := Chaos.new()
@@ -63,13 +86,8 @@ func pose_actor(id: String) -> Node3D:
   water.sample(0, 0.0)
   water.rotation_degrees.y = 6.5
   return water
- var actor: Node3D
- if id == "eggman":
-  var loader := Eggmobile.new()
-  actor = loader.load_model("res://assets/models/guests/eggmobile.glb")
-  loader.free()
- else:
-  actor = Assets.animated_scene(id)
+ var actor := portrait_model(id)
+ if not actor: return null
  stage.add_child(actor)
  var player := actor.find_child("AnimationPlayer", true, false) as AnimationPlayer
  player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -194,7 +212,7 @@ func run() -> void:
   quit(1)
   return
  var args := OS.get_cmdline_user_args()
- var icons := load_faces(args[0] if not args.is_empty() else SOURCE)
+ var icons := load_faces(args[0] if not args.is_empty() and args[0] != "--preview" else SOURCE)
  if icons.size() != NATIVE_FACES.size():
   push_error("Pass the local RunnersDecomp/Assets folder after --.")
   quit(1)
@@ -207,6 +225,11 @@ func run() -> void:
  var index := 0
  for id: String in CharacterSpecials.CHARACTERS:
   var actor := pose_actor(id)
+  if not actor:
+   push_error("Could not load the portrait model for " + id)
+   stage.free()
+   quit(1)
+   return
   var body: Image
   if id == "eggman":
    body = await render(Vector3(0, 0.3, 0), 3.8, 22.0)
