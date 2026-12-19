@@ -123,7 +123,8 @@ func run() -> void:
 		check(baked.bumper_hits == 1 and authored.bumper_hits == 1 and baked.bumper.velocity.distance_to(authored.bumper.velocity) < 0.5, character + ": the same bumper contact applies the same normal impulse", str([baked.bumper, authored.bumper]))
 		check(baked.sling_hits == 1 and authored.sling_hits == 1 and baked.sling.velocity.distance_to(authored.sling.velocity) < 0.5, character + ": the same rotated sling contact produces the same response", str([baked.sling, authored.sling]))
 		check(baked.shot.count == 1 and authored.shot.count == 1 and baked.shot.impulse.distance_to(authored.shot.impulse) < 0.01 and baked.flipper_velocity.distance_to(authored.flipper_velocity) < 0.5, character + ": equal paddle geometry produces the same real strike and launch velocity", str([baked.shot, authored.shot]))
-		check(baked.rings == authored.rings and authored.rings.count == 5 and authored.rings.score == 125, character + ": equal rings use the same collection contacts and Scorecraft awards", str([baked.rings, authored.rings]))
+		# This trace collects five unmultiplied Rings at the 15-point base award.
+		check(baked.rings == authored.rings and authored.rings.count == 5 and authored.rings.score == 5 * 15, character + ": equal rings use the same collection contacts and Scorecraft awards", str([baked.rings, authored.rings]))
 		check(baked.serve.position.distance_to(authored.serve.position) < 0.02 and baked.serve.velocity.distance_to(authored.serve.velocity) < 0.02 and not authored.serve.pending, character + ": normal serve behavior is independent of the source")
 	print("RESULT | Authored source physics | %d checks | %d failures" % [checks, failures])
 	quit(0 if failures == 0 else 1)
