@@ -26,6 +26,7 @@ var theme_validity := {}
 var generation := 0
 var checking := false
 var inspect_bakes := OS.has_feature("editor")
+var _previous_bake: Resource
 
 class ZonePicker extends HBoxContainer:
  signal value_changed(count: int)
@@ -242,8 +243,8 @@ func _validate(ticket: int) -> void:
  start_button.disabled = true
  checking = true
  var error: String = configuration.validation_error()
+ var documents: Array = []
  if error.is_empty():
-  var documents: Array = []
   for path: String in configuration.selected_act_paths:
    var loaded: Dictionary = Plan.Document.load_document(path)
    if loaded.document == null:
@@ -258,7 +259,8 @@ func _validate(ticket: int) -> void:
   var total := selected_paths.size() * selected_themes.size()
   validation_progress.max_value = total
   for theme: String in selected_themes:
-   for path: String in selected_paths:
+   for index in selected_paths.size():
+    var path: String = selected_paths[index]
     checked += 1
     var key := theme + ":" + path
     if not bake_errors.has(key):
@@ -269,7 +271,8 @@ func _validate(ticket: int) -> void:
      if ticket != generation:
       _validate(generation)
       return
-     bake_errors[key] = await _bake_error(path, theme)
+     # Check every theme against the same freshly loaded pool for this ticket.
+     bake_errors[key] = await _bake_error(path, theme, documents[index])
      if is_queued_for_deletion(): return
      if ticket != generation:
       _validate(generation)
@@ -279,6 +282,7 @@ func _validate(ticket: int) -> void:
      recheck_button.visible = inspect_bakes
      break
    if not error.is_empty(): break
+ _previous_bake = null
  checking = false
  validation_progress.hide()
  reason.custom_minimum_size.y = 0
@@ -287,7 +291,7 @@ func _validate(ticket: int) -> void:
  start_button.disabled = not error.is_empty()
  start_button.show()
 
-func _bake_error(path: String, theme: String) -> String:
+func _bake_error(path: String, theme: String, document: Resource = null) -> String:
  var message := "Baked data missing or outdated for %s / %s. Run Bake Prototype.cmd." % [path.get_file(), theme.replace("_", " ")]
  if not OS.has_feature("editor") or ProjectSettings.has_setting("playtest/themes"): message = "Level data is missing. Please use a fresh copy of the game."
  if not ResourceLoader.exists(Bake.theme_path(theme)) or not ResourceLoader.exists(Bake.path_for(path, theme)): return message
@@ -303,14 +307,15 @@ func _bake_error(path: String, theme: String) -> String:
   var background: Resource = await _read_bake(Bake.theme_path(theme))
   theme_validity[theme] = background is Bake and background.kind == "theme" and background.matches_pipeline(theme, fingerprint) and background.visual_recipe != null and background.visual_recipe.has_warm_manifest() and background.preload_recipe != null and background.preload_recipe.has_warm_manifest()
  if not theme_validity[theme]: return message
- var document: Resource = Plan.Document.load_document(path).document
+ if document == null: document = Plan.Document.load_document(path).document
  var baked: Resource = await _read_bake(Bake.path_for(path, theme))
  if document == null or not baked is Bake or not baked.matches(document, theme, fingerprint) or not baked.has_validated_collisions(document) or baked.visual_recipe == null or not baked.visual_recipe.has_warm_manifest(): return message
  return ""
 
 func _read_bake(path: String) -> Resource:
  var result: Resource = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
- # Let queued texture uploads complete before an inspection can release them.
- # Validation yields between combinations; no bake resources are retained by the menu.
+ # Adjacent Acts share external meshes and textures. Keep the last bake alive
+ # until its successor has loaded, then release the final one after the scan.
+ if checking: _previous_bake = result
  if DisplayServer.get_name() != "headless": await validation_draw
  return result
