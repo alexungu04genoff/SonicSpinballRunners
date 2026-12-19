@@ -418,11 +418,17 @@ func _on_retry_requested() -> void:
 
 func _grant_buddy_charge(amount: float, id: String) -> void:
  var before := special_meter
- specials.charge(amount)
+ if id == "shahra": specials.refund(amount)
+ else: specials.charge(amount)
  buddies.record_charge(id, special_meter - before)
 
 func _resolve_buddy_award(details: Dictionary, built: bool) -> void:
- if finished or closing or drafting or is_instance_valid(transfer) or buddies.levels.is_empty(): return
+ if finished or closing or drafting or is_instance_valid(transfer): return
+ # Only a physical claim enters this callback with a Ring award. Attach Flicky's
+ # points to that receipt before the score and telemetry ledgers consume it.
+ if details.kind == "ring" and _ring_award_position != Vector2.INF:
+  buddies.physical_ring_collected(details.object_id, details.buddy_bonuses)
+ if buddies.levels.is_empty(): return
  var source_type := ""
  if details.kind in ["switch", "switch_bank"]:
   # Both drop targets and ordinary switches publish switch awards. Use the actual
@@ -489,10 +495,8 @@ func scoring_target_eligible(body: Node2D) -> bool:
 
 func _on_ring_collected(where: Vector2, source: String = "", multiplier: int = 1) -> void:
  if _accept_scoring():
-  var source_id := ring_field.last_pickup_source_id
   _ring_award_position = where
   super._on_ring_collected(where, source, multiplier)
-  buddies.physical_ring_collected(source_id)
   _ring_award_position = Vector2.INF
 
 func _on_enemy_destroyed(enemy_type: StringName, object_id: String, points: int, source: StringName, owner_id: String = "") -> void:

@@ -72,7 +72,7 @@ func run() -> void:
  game.buddies.choose("hero_chaos")
  game.scorecraft.award_bonuses = game.buddies.modifiers()
  game._on_mechanic_score(&"enemy", "enemy", 200, game.active_scoring_id)
- check(game.score == 214 and game.telemetry.team_contributions.score == 10 and game.buddy_contributions.hero_chaos == 4, "Real adapter independently applies 200 normal + 10 Team + 4 Buddy")
+ check(game.score == 222 and game.telemetry.team_contributions.score == 10 and game.buddy_contributions.hero_chaos == 12, "Real adapter independently applies 200 normal + 10 Team + 12 clean Buddy")
  var before: int = game.score
  var charge: float = game.special_meter
  var receipts: Dictionary = game.telemetry.team_contributions.duplicate(true)
@@ -81,6 +81,7 @@ func run() -> void:
  game._on_mechanic_score(&"enemy", "neighbor", 200, "act:999")
  check(game.score == before, "Inactive ownership cannot manufacture Team or Buddy points")
  game.special_meter = 47
+ check(game._spend_ball(), "A real Ball spend ends the clean bonus")
  game._start_transfer(true)
  check(game.score == before and game.special_meter == 47 and game.scorecraft.chain == 0 and game.scorecraft.team.id == "sonic" and game.telemetry.team_contributions == receipts, "Ball retry retains Team, legitimate contributions, meter and Buddies while clearing combo")
  var until := Time.get_ticks_msec() + 15000
@@ -90,12 +91,12 @@ func run() -> void:
  game.ball.serve_pending = false
  game.ball._teleport_pending = false
  game._on_mechanic_score(&"switch_bank", "goal_award", 1000, game.active_scoring_id)
- check(game.score == 1284 and game.exit_unlocked and game.telemetry.team_at_target == 60, "Goal readiness includes Team and Buddy points with separate target snapshots")
+ check(game.score == 1292 and game.exit_unlocked and game.telemetry.team_at_target == 60, "Goal readiness includes Team and Buddy points with separate target snapshots")
  var goal: Node3D = game.active.runtime.goal_ring
  game._observe_authored_motion(goal.center, goal.center)
  check(game.finished and session.state == "results", "Physical Goal completes the run through the results screen")
  var data: Dictionary = JSON.parse_string(session.run_data_json())
- check(data.normal_score == 1200 and data.team_score == 60 and data.buddy_score == 24 and data.total_score == 1284, "Results and exported run reconcile normal, Team and Buddy totals")
+ check(data.normal_score == 1200 and data.team_score == 60 and data.buddy_score == 32 and data.total_score == 1292, "Results and exported run reconcile normal, Team and Buddy totals")
  var archive: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(session.archive_result.path))
  check(archive.team.id == "sonic" and archive.acts[0].final_team_score == 60 and archive.acts[0].normal_score == 1200, "Automatic archive preserves Team identity and Act contribution")
  game = await start_character("sage")
@@ -104,6 +105,8 @@ func run() -> void:
  check(game.special_meter == 6 and game.telemetry.team_contributions.special_charge == 1 and game.telemetry.run_team_contributions.special_charge == 1, "Eggman actual charge signal reaches separate Act and run telemetry")
  game.specials.reset(false, "Drain")
  check(game.special_meter == 6 and game.telemetry.team_contributions.special_charge == 1, "Drain preserves earned charge and Team contribution")
+ _check_wish(game)
+ _check_ring_rewards(game)
  game = await start_character("blaze")
  if game == null: await finish(); return
  game._on_mechanic_score(&"enemy", "combo", 200, game.active_scoring_id)
@@ -115,10 +118,42 @@ func run() -> void:
  check(is_equal_approx(game.scorecraft.remaining, 3.6), "Pause/draft pause contract freezes extended combo duration")
  game.scorecraft.set_physics_process(false)
  paused = false
+ _check_wish(game)
  game.specials.select_character("amy")
  check(game.scorecraft.team.id == "rose" and game.scorecraft.remaining == 0 and game.tuning.base == PhysicsTuning.BALANCED, "Character selection atomically replaces Team and Type and clears combo")
  await _act_transitions()
  await finish()
+
+func _check_wish(game: Node) -> void:
+ var id: String = game.character_id
+ var team_before: float = game.telemetry.team_contributions.special_charge
+ check(game.buddies.choose("shahra") and game.buddies.begin_act(3, true, 0) == 3, "Wish occupies no Ball on " + id)
+ game.special_meter = 99
+ check(not game.specials.activate() and game.special_meter == 99 and game.buddies.progress("shahra") == "Wish ready", "Failed use preserves the wish on " + id)
+ game.special_meter = 100
+ check(game.specials.activate() and game.special_meter == 50 and game.buddies.run_counters.get("charge:shahra") == 50, "First successful Special refunds exactly 50 on " + id)
+ check(game.telemetry.team_contributions.special_charge == team_before, "Refund earns no extra Team charge")
+ game.specials.reset(false, "Drain")
+ game.special_meter = 100
+ check(game.specials.activate() and game.special_meter == 0, "No second refund after a drain on " + id)
+ game.specials.reset(true, "Next Act")
+ game.buddies.begin_act(3, true, 1)
+ check(game.special_meter == 0 and not game.buddies.can_acquire("shahra"), "Next Act starts without a wish or inherited refund")
+ game.special_meter = 87
+ game.specials.refund(50)
+ check(game.special_meter == 100, "A refund respects remaining meter capacity")
+
+func _check_ring_rewards(game: Node) -> void:
+ check(game.buddies.choose("flicky") and game.buddies.choose("rc_ufo"), "Combine both physical Ring rewards")
+ game.special_meter = 0
+ for i in 20:
+  game.ring_field.last_pickup_source_id = "fixture_%d" % i
+  game._on_ring_collected(Vector2.ZERO, "table_smash", 2)
+ check(game.buddy_contributions.get("flicky") == 100 and game.scorecraft.last_award.buddy_bonuses.get("flicky") == 25, "Flat Flicky points enter the actual Special receipt once")
+ check(is_equal_approx(game.special_meter, 24.0) and is_equal_approx(game.buddies.act_counters.get("charge:rc_ufo", 0.0), 24.0), "RC Spaceship uses base charge with Eggman's 20% bonus")
+ game.award_virtual_rings(100)
+ game.buddies.cleared_act(true, false, true)
+ check(game.buddies.ring_bank == 20 and game.buddies.act_counters.physical_rings == 20 and game.buddies.act_counters.virtual_rings == 9, "Only physical receipts count toward payouts and deposits")
 
 func _act_transitions() -> void:
  # Source-built fixtures exercise real drafts without changing production Acts/bakes.

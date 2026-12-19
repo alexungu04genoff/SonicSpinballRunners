@@ -60,7 +60,7 @@ func run() -> void:
  root.add_child(ui)
  ui.game = game
  ui.add_child(game)
- for id in ["chip", "caliburn", "cubot", "chao", "chao", "orca", "shahra"]:
+ for id in ["chip", "caliburn", "cubot", "chao", "chao", "orca", "shahra", "rc_tornado"]:
   check(game.buddies.choose(id), "Equip " + id)
  var hand := game.buddies.draft_cards()
  ui._on_draft_started(game.results.back(), hand)

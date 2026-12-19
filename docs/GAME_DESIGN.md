@@ -26,6 +26,8 @@ The bottom-right HUD identifies the active Act, theme and atmosphere variant. Th
 
 The remaining course determines specialist eligibility. Whenever possible, the draft includes at least one choice that can help on the upcoming Act. A full roster gets priority for a matching upgrade or one-shot, then a replacement. Practice excludes limited-Ball rewards. Lock-On Cartridge cannot copy bonuses with a Ball cost. See [draft rules and seeded comparisons](ADVENTURE_BUDDIES_AND_BUZZ.md#next-act-draft-checks).
 
+Hero Chaos Chao rewards a clean Ball each Act. Master King Koco grows with equipped clears, and Shahra refunds the first Special of the next Act. Flicky adds flat points and RC Spaceship adds base Special charge on physical Ring pickups. Their virtual Rings remain separate from the bank. See [five effect changes](ADVENTURE_BUDDIES_AND_BUZZ.md#five-effect-changes) for values and stacking rules.
+
 Nine short flippers now catch returns partway up seven tables. Corkscrew Quay and Bell Tower Drop each have two. Latchkey Rise, Ribbon Viaduct, Moonpool Orbit, Switchyard Spiral and Windmill Weave each have one. They use the existing left and right controls. The medium flippers and their open drain remain in place.
 
 ## Authored Act rotation — 2026-12-18
