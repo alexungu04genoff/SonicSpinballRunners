@@ -22,11 +22,19 @@ const SOURCE_RARITIES := {
  "magic_lamp": "Rare", "merlina": "Legendary"
 }
 const DRAW_WEIGHTS := {"Common": 50, "Rare": 30, "Epic": 16, "Legendary": 4}
+# Match the roster to the slot weights at the nearest whole Buddy per tier.
+# Unlisted Buddies keep their source rarity. No effect or upgrade changes tier.
 const GAMEPLAY_OVERRIDES := {
- "rc_tornado": "Rare",
- "chao": "Common", "yacker": "Common", "flicky": "Common", "clucky": "Common", "ricky": "Common",
- "omochao": "Common", "orange_wisp": "Common", "pecky": "Common", "yellow_wisp": "Common", "koco": "Common",
- "chocola": "Common", "red_wisp": "Common",
+ "omochao": "Common", "orca": "Common", "chao": "Common", "cheese": "Common", "yacker": "Common",
+ "yellow_wisp": "Common", "pink_wisp": "Common", "blue_wisp": "Common", "orange_wisp": "Common",
+ "flicky": "Common", "clucky": "Common", "pecky": "Common", "ricky": "Common", "koco": "Common",
+ "egg_golem": "Common", "froggy": "Common", "mini_mother_wisp": "Common", "orbot": "Common",
+ "cubot": "Common", "tornado": "Common", "tornado_2": "Common", "egg_carrier": "Common",
+ "chocola": "Common", "red_wisp": "Common", "cyan_wisp": "Common", "pixel_chao": "Common",
+ "rc_tornado": "Rare", "sonic_omochao": "Rare", "tails_omochao": "Rare", "knuckles_omochao": "Rare",
+ "wizard_chao": "Rare", "rc_ufo": "Rare", "game_gear": "Rare", "shahra": "Rare", "hero_koco": "Rare",
+ "caliburn": "Rare", "mini_ark": "Rare",
+ "hero_chaos": "Epic", "dark_chaos": "Epic", "light_chaos_chao": "Epic", "dreamcast": "Epic",
 }
 const CATEGORIES := {"physical_ring": "Rings", "bumper": "Bumpers", "enemy": "Enemies", "gimmick": "Gimmicks"}
 const ALTERNATIVES := {

@@ -194,8 +194,8 @@ func check_rarity() -> void:
  game.buddies = Buddies.new()
  for id in ["flicky", "dark_chao", "chip", "master_king_koco"]:
   game.buddies.choose(id)
- game.buddies._draft_targets = {"ring":true, "next_act":{"ring":true}}
- for id in ["flicky", "rc_ufo", "hero_chaos"]:
+ game.buddies._draft_targets = {"ring":true, "future_pick":true, "acts":4, "next_act":{"ring":true}}
+ for id in ["flicky", "rc_ufo", "merlina"]:
   game.buddies._append_offer(id)
  game.buddies._draft_open = true
  ui._on_draft_started(game.results.back(), game.buddies.draft_cards())
@@ -213,10 +213,10 @@ func check_rarity() -> void:
   check(offer.accessibility_name.contains(card.rarity) and offer.tooltip_text.contains(card.rarity), "Offer exposes its rarity in text")
   labels.append_array(offer.find_children("*", "RichTextLabel", true, false))
   check(labels.all(func(label): return offer.get_global_rect().grow(1).encloses(label.get_global_rect())), "Offer text stays inside the card for " + card.name)
- var gold := find_control("Buddy_hero_chaos").get_child(0).get_child(0) as PanelContainer
+ var gold := find_control("Buddy_merlina").get_child(0).get_child(0) as PanelContainer
  check(gold.get_theme_stylebox("panel").shadow_size > 0, "A newly revealed Legendary has a gold glow")
  await click(find_control("Remove_chip"))
- gold = find_control("Buddy_hero_chaos").get_child(0).get_child(0) as PanelContainer
+ gold = find_control("Buddy_merlina").get_child(0).get_child(0) as PanelContainer
  check(gold.get_theme_stylebox("panel").shadow_size == 0, "Freeing a slot does not replay the reveal")
 
 func check_keywords() -> void:

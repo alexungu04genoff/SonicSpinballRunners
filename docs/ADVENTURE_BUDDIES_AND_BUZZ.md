@@ -20,11 +20,11 @@ The [Buddy effect review](BUDDY_BALANCE_REVIEW.md) covers the earlier 44-Buddy r
 |---|---|---|
 | Chocola | Common | A physical Ring primes the next Bumper for 30 extra points, or 60 at level two. Repeated pickups hold one bonus. |
 | Red Wisp | Common | Each defeated enemy grants 6 or 12 base Special charge. Team bonuses apply up to the meter cap. |
-| Cyan Wisp | Rare | A Ring Link adds one second to the refreshed combo window. The next normal refresh uses its usual duration. |
-| Pixel Chao | Rare | The first scoring builder at each of ×2, ×3 and ×4 pays 40, 60 and 80 points respectively each Act. |
+| Cyan Wisp | Common | A Ring Link adds one second to the refreshed combo window. The next normal refresh uses its usual duration. |
+| Pixel Chao | Common | The first scoring builder at each of ×2, ×3 and ×4 pays 40, 60 and 80 points respectively each Act. |
 | Magic Lamp | Rare | One wish opens one extra Buddy slot for this run. |
-| Game Gear | Epic | Each successful Special powers three physical Ring pickups this Act. Each powered pickup pays 50 extra points. Another Special adds three more pickups. |
-| Light Chaos Chao | Legendary | Collect a physical Ring, hit a Bumper and defeat an enemy in any order for 200 points. The final hit receives the bonus and starts a fresh set. |
+| Game Gear | Rare | Each successful Special powers three physical Ring pickups this Act. Each powered pickup pays 50 extra points. Another Special adds three more pickups. |
+| Light Chaos Chao | Epic | Collect a physical Ring, hit a Bumper and defeat an enemy in any order for 200 points. The final hit receives the bonus and starts a fresh set. |
 | Merlina | Legendary | Her summoning spell opens two extra Buddy slots for this run. |
 
 The two slot rewards take one draft pick each and occupy no slot. They stack, stay for the run and cannot be removed or upgraded. After taking an unlock, the number of later picks must exceed the number of empty slots for at least one new slot to matter. This keeps both unlocks out of an ordinary six-Act run with only five picks. Longer courses and scored Endless can use them. The timing hint reads **Future drafts**.
@@ -90,16 +90,21 @@ Both Ring effects can trigger on the same pickup. The counters advance only whil
 
 The [catalog](../scripts/prototype/buddy_catalog.gd) keeps the original Rumble Party tier in `source_rarity`. The Spinball Runners tier in `rarity` drives the draw, card label, frame, tooltip and roster. RC Fighter Jet has a blank source tier and retains its provisional Rare gameplay tier.
 
-Twelve Buddies move from Rare to Common for gameplay. Chao provides steady points and Yacker extends magnet range. Chocola and Red Wisp connect pickups to Bumpers and enemy defeats to Special charge. Flicky, Ricky and Clucky reward the recurring Ring and Bumper encounters. Omochao, Orange Wisp, Pecky, Yellow Wisp and Koco provide accessible routes into Switch, Spring, Spinner, Loop and Lane builds. For example, a level-two Yacker still extends magnet range by 50% when a player can afford to replace it with a Legendary. No effects changed with the tier assignments.
+The 52 gameplay tiers follow the slot weights rounded to whole Buddies. The original 12 / 13 / 19 / 8 mix becomes 26 / 16 / 8 / 2. Common picks cover core play and individual table features. Rares include extra Balls, handling changes and Special combinations. Epics include copying and score tradeoffs. The two Legendaries build Bumper score over time or open two extra slots. The tier changes preserve every effect and upgrade.
+
+- **Common (26)** — Blue Wisp, Chao, Cheese, Chocola, Clucky, Cubot, Cyan Wisp, Egg Carrier, Egg Golem, Flicky, Froggy, Koco, Mini Mother Wisp, Omochao, Orange Wisp, Orbot, Orca, Pecky, Pink Wisp, Pixel Chao, Red Wisp, Ricky, Tornado, Tornado 2, Yacker, Yellow Wisp.
+- **Rare (16)** — Caliburn, Dark Chao, Game Gear, Hero Chao, Hero Koco, Jade Wisp, Knuckles Omochao, Magic Lamp, Magician Chao, Mini ARK, Picky, RC Fighter Jet, RC Spaceship, Shahra, Sonic Omochao, Tails Omochao.
+- **Epic (8)** — Chip, Dark Chaos Chao, Death Egg, Doom's Eye, Dreamcast, Hero Chaos Chao, Light Chaos Chao, Lock-On Cartridge.
+- **Legendary (2)** — Master King Koco, Merlina.
 
 Each slot draws a tier from those present in its eligible pool, then a Buddy uniformly within that tier. Drawing a card removes it and its incompatible counterpart from contention. Empty tiers drop out automatically. With only Common and Epic available, the Common chance becomes 50/66. Upgrades, one-shots, replacements and any correction for the next Act use the same rule within their respective pools. When a full roster can expand, the draft reserves an immediately usable pick if available and rolls slot unlocks against the wider pool. A paid reroll uses the same weights. Neither spending nor missing a Legendary increases the weight of the next Legendary.
 
 | Gameplay tier | Frame | Buddies | Slot weight | Initial slots | Paid slots |
 |---|---|---:|---:|---:|---:|
-| Common | Mint | 12 | 50% | 50.40% | 49.70% |
-| Rare | Cyan | 13 | 30% | 29.96% | 30.50% |
-| Epic | Violet | 19 | 16% | 15.66% | 15.63% |
-| Legendary | Gold | 8 | 4% | 3.97% | 4.17% |
+| Common | Mint | 26 | 50% | 50.40% | 49.75% |
+| Rare | Cyan | 16 | 30% | 29.96% | 30.46% |
+| Epic | Violet | 8 | 16% | 15.67% | 15.66% |
+| Legendary | Gold | 2 | 4% | 3.97% | 4.13% |
 
 These are 10,000 seeded first hands and one paid reroll each, or 30,000 slots per column. Both had an empty roster and no table restrictions. A newly dealt Legendary receives a brief gold glow. Freeing a slot preserves the hand without replaying the glow.
 
@@ -111,14 +116,14 @@ One player saves all Rings. The other rerolls as often as the bank allows, even 
 
 | Acts | Spending | Rerolls | Common | Rare | Epic | Legendary | Saw a Legendary |
 |---|---|---:|---:|---:|---:|---:|---:|
-| 6 | Save | 0 | 7.51 | 4.45 | 2.44 | 0.60 | 46.3% |
-| 6 | Spend | 2.11 | 10.72 | 6.33 | 3.39 | 0.89 | 59.0% |
-| 12 | Save | 0 | 16.11 | 9.75 | 5.93 | 1.21 | 68.8% |
-| 12 | Spend | 5.16 | 23.94 | 14.25 | 8.53 | 1.77 | 81.7% |
+| 6 | Save | 0 | 7.56 | 4.46 | 2.45 | 0.53 | 46.3% |
+| 6 | Spend | 2.11 | 10.80 | 6.40 | 3.40 | 0.74 | 58.9% |
+| 12 | Save | 0 | 16.00 | 10.82 | 5.08 | 1.10 | 68.6% |
+| 12 | Spend | 5.16 | 23.65 | 15.94 | 7.29 | 1.61 | 82.2% |
 
-All 39,274 simulated course hands offered three distinct, compatible cards and an option for the next Act. Of those, 12,902 had a full roster. All 7,234 hands with a full roster and an eligible upgrade offered one. Players saw 3,318 hands after opening at least one extra slot. Late upgrade pools can have fewer available tiers, so the observed percentages change with the roster. A 4% Legendary weight gives nearly half of six-Act savers at least one sighting. The simulation cannot predict survival, how often a player chooses a replacement or whether they keep the Legendary. The [earlier ten-table simulation](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/0d101be9/docs/ADVENTURE_BUDDIES_AND_BUZZ.md#run-simulation) used different pickup data.
+All 39,274 simulated course hands offered three distinct, compatible cards and an option for the next Act. Of those, 12,602 had a full roster. All 6,293 full hands with an eligible upgrade offered one. Players saw 4,171 hands after opening at least one extra slot.
 
-The first trial put the slot rewards in the small pool of upgrades and one-shots. That pushed twelve-Act Legendary sightings to 81.3% for savers and 95.2% for frequent rerollers. The wider pool brought those rates down while preserving the full-roster upgrade guarantee.
+On six-Act runs, only Master King Koco can appear at Legendary because Merlina's extra space cannot be used. Once Koco is taken, the remaining tiers share the weight. Across both policies, 887 of 10,000 finite drafts opened with no eligible Legendary. In scored Endless, that happened in 346 of 22,000 drafts. Before reclassifying the roster, the [same simulation](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/eb84b2fa/docs/ADVENTURE_BUDDIES_AND_BUZZ.md#run-simulation) produced Legendary sightings in 46.3% and 59.0% of six-Act runs and 68.8% and 81.7% of twelve-Act samples.
 
 ### Artwork
 

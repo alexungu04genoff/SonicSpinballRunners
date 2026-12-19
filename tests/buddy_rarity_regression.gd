@@ -40,11 +40,15 @@ func _catalog_and_shortages() -> void:
   check(card.rarity in TIERS and card.rarity == Catalog.gameplay_rarity(id), "Gameplay tier for " + id)
   check(card.source_rarity == ("" if id == "rc_tornado" else Catalog.SOURCE_RARITIES[id]), "Provenance for " + id)
   counts[TIERS.find(card.rarity)] += 1
- check(counts == [12, 13, 19, 8], "The 52 Buddies fill the intended gameplay tiers")
+ check(counts == [26, 16, 8, 2], "The 52 Buddies fill the intended gameplay tiers")
+ for i in TIERS.size():
+  var quota := Buddies.CATALOG.size() * float(Catalog.DRAW_WEIGHTS[TIERS[i]]) / 100.0
+  check(counts[i] == roundi(quota), "Roster share rounds to the slot target for " + TIERS[i])
  var additions := {"chocola": "Rare", "red_wisp": "Rare", "cyan_wisp": "Rare", "pixel_chao": "Rare",
   "game_gear": "Epic", "light_chaos_chao": "Legendary", "magic_lamp": "Rare", "merlina": "Legendary"}
  for id: String in additions:
-  var tier: String = "Common" if id in ["chocola", "red_wisp"] else additions[id]
+  var tier: String = {"chocola":"Common", "red_wisp":"Common", "cyan_wisp":"Common", "pixel_chao":"Common",
+   "game_gear":"Rare", "light_chaos_chao":"Epic"}.get(id, additions[id])
   check(Catalog.definition(id).source_rarity == additions[id] and Catalog.gameplay_rarity(id) == tier, "Rumble Party and gameplay tiers for " + id)
  check(Catalog.definition("flicky").source_rarity == "Rare" and Catalog.gameplay_rarity("flicky") == "Common", "A Common can retain Rare source metadata")
  check(Catalog.gameplay_rarity("rc_tornado") == "Rare", "Unlisted RC Fighter Jet keeps the game's Rare tier")
@@ -52,8 +56,8 @@ func _catalog_and_shortages() -> void:
  rng.seed = 9341
  var commons := 0
  for i in 10000:
-  var id := Buddies._weighted_pick(["chao", "chip", "orbot", "shahra", "cubot"], rng)
-  if id == "chao": commons += 1
+  var id := Buddies._weighted_pick(["froggy", "chip", "death_egg", "dark_chaos", "light_chaos_chao"], rng)
+  if id == "froggy": commons += 1
  check(absf(commons / 10000.0 - 50.0 / 66.0) < 0.02, "Missing tiers redistribute proportionally without weighting by roster size")
  check(Buddies._weighted_pick(["mini_ark"], rng) == "mini_ark", "Last remaining entry is always reachable")
  var build := Buddies.new()
@@ -61,6 +65,14 @@ func _catalog_and_shortages() -> void:
   build.choose(id)
  var valid := build.draft_cards({"challenge":false})
  check(valid.size() == 3 and valid.all(func(card): return card.rarity != "Common"), "A course without eligible Commons still fills the hand")
+ var capped := Buddies.new()
+ for id in ["master_king_koco", "merlina"]:
+  check(Catalog.gameplay_rarity(id) == "Legendary" and capped.choose(id), "Can take the Legendary " + id)
+ capped.ring_bank = capped.reroll_cost()
+ for hand in 2:
+  if hand: check(capped.reroll(), "An exhausted Legendary pool still allows a paid draw")
+  var cards := capped.draft_cards()
+  check(cards.size() == 3 and cards.all(func(card): return card.rarity != "Legendary"), "No reoffers after both Legendaries are owned")
 
 func _record(cards: Array, counts: Array) -> void:
  var ids := cards.map(func(card): return card.id)
@@ -96,6 +108,8 @@ func _courses(endless: bool, seeds: int) -> void:
  var saved := [0, 0, 0, 0]
  var spent := [0, 0, 0, 0]
  var saw_gold := [0, 0]
+ var no_gold_available := [0, 0]
+ var legendary := Buddies.CATALOG.keys().filter(func(id): return Catalog.gameplay_rarity(id) == "Legendary")
  var purchases := 0
  var affordable := [0, 0]
  var full := 0
@@ -129,6 +143,8 @@ func _courses(endless: bool, seeds: int) -> void:
     if last: continue
     if policy == 0 and act < 2 and build.ring_bank >= build.reroll_cost(): affordable[act] += 1
     var cards := build.draft_cards(targets)
+    if not legendary.any(func(id): return build._eligible(id) and build._matches(id, targets)):
+     no_gold_available[policy] += 1
     if act == 0 and policy == 0: _record(cards, opening)
     while true:
      _record(cards, saved if policy == 0 else spent)
@@ -151,4 +167,4 @@ func _courses(endless: bool, seeds: int) -> void:
     check(build.persistent_slots() <= build.slot_capacity() and build.slot_capacity() <= 8, "Capacity respected")
   if saved[3] > prior[0]: saw_gold[0] += 1
   if spent[3] > prior[1]: saw_gold[1] += 1
- print("COURSE | endless=", endless, " pairs=", seeds, " open=", opening, " save=", saved, " spend=", spent, " gold_runs=", saw_gold, " purchases=", purchases, " full=", full, " upgrades=", upgrade_hands, " expanded=", expanded, " affordable=", affordable)
+ print("COURSE | endless=", endless, " pairs=", seeds, " open=", opening, " save=", saved, " spend=", spent, " gold_runs=", saw_gold, " no_gold_available=", no_gold_available, " purchases=", purchases, " full=", full, " upgrades=", upgrade_hands, " expanded=", expanded, " affordable=", affordable)
