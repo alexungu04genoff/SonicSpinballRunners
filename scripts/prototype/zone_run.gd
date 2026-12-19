@@ -217,7 +217,7 @@ func _activate(act: RefCounted, initial := false) -> void:
   drafting = true
   controls.input_blocked = true
   get_tree().paused = true
-  draft_started.emit(results.back().duplicate(true), buddies.offers(draft_targets()))
+  draft_started.emit(results.back().duplicate(true), buddies.draft_cards(draft_targets()))
   return
  _begin_act(act, initial)
 
@@ -233,8 +233,7 @@ func _begin_act(act: RefCounted, initial: bool) -> void:
  buddies.run_seed = run_seed
  starting_balls = buddies.begin_act(BALLS_PER_ACT, practice_mode, int(act.plan.zone))
  balls_remaining = starting_balls
- scorecraft.award_bonuses = buddies.modifiers()
- tuning.set_temporary("run_buddies", buddies.physics_modifier())
+ _apply_buddies()
  act_started_at = elapsed
  telemetry.begin_act(elapsed, act.document, character_id)
  if exit_unlocked: telemetry.target_ready(elapsed, act_score, 0)
@@ -252,10 +251,20 @@ func draft_targets() -> Dictionary:
    remaining.append(library.documents[run_plan[index].id])
  return Buddies.Course.targets(remaining, practice_mode, specials.definition.character_type, endless, scorecraft.config.rings_per_link)
 
+func _apply_buddies() -> void:
+ scorecraft.award_bonuses = buddies.modifiers()
+ tuning.set_temporary("run_buddies", buddies.physics_modifier())
+
+func remove_buddy(id: String) -> bool:
+ if not started or finished or closing or not get_tree().paused: return false
+ if not buddies.remove(id): return false
+ _apply_buddies()
+ return true
+
 func choose_buddy(id: String, selection := "") -> bool:
  if not drafting or finished or closing or pending_act == null: return false
  if id.is_empty():
-  if not buddies.offers().is_empty(): return false
+  if not buddies.continue_without_pick(): return false
  elif not buddies.choose(id, selection): return false
  _begin_act(pending_act, false)
  pending_act = null

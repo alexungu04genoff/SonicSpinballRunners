@@ -34,4 +34,4 @@ To refresh the sheets, run Godot 4.7.2 on the secondary screen with `--path . --
 
 Sage's flight study uses the Sonic Team / SEGA model from *Sonic Frontiers*, extracted by HiGuys920 and ported by A b i l. [Flight study source](https://steamcommunity.com/sharedfiles/filedetails/?id=2887936823)
 
-The draft places the [Adventure Buddy portraits](../../assets/ui/buddies/sra/sources.json) on flat, light blue backgrounds. The [interface assets](../../assets/ui/runners) directory retains the earlier artwork for reference.
+The [Buddy draft](buddies.jpg) uses the supplied [Rumble Party portraits](../../assets/ui/buddies/rumble_party/sources.json) on light blue backgrounds. Both rows show rarity in words and by outline color. The white focus ring sits outside the rarity border. The same five slots appear on pause, where the minus signs also work. **Details** shows effects and score contributions.

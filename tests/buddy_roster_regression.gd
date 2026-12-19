@@ -1,0 +1,116 @@
+extends SceneTree
+## Drive the real draft controls without waiting for a whole Zone to load.
+const Buddies = preload("res://scripts/prototype/buddies.gd")
+const Cards = preload("res://scripts/prototype/buddy_cards.gd")
+
+class Draft extends "res://scripts/prototype/session.gd":
+ func _ready() -> void:
+  overlay = CanvasLayer.new()
+  add_child(overlay)
+  set_process(false)
+
+class TestRun extends Node:
+ var buddies := Buddies.new()
+ var specials := {"definition": preload("res://data/characters/sonic.tres")}
+ var pending_act := {"plan": {"theme": "green_hill", "act": 1, "sequence": 4}}
+ var library := {"themes": {"green_hill": {"display_name": "Green Hill"}}}
+ var results := [{"normal_score": 1500, "score": 1700, "team_contributions": {"score": 75}, "buddy_contributions": {"chao": 125}}]
+ var started := false
+ func remove_buddy(id: String) -> bool: return buddies.remove(id)
+ func choose_buddy(id: String, selection: String) -> bool: return buddies.choose(id, selection)
+
+var ui := Draft.new()
+var game := TestRun.new()
+var checks := 0
+var failures := 0
+
+func _initialize() -> void: run.call_deferred()
+
+func check(ok: bool, label: String) -> void:
+ checks += 1
+ if not ok:
+  failures += 1
+  push_error("FAIL | " + label)
+
+func find_control(id: String) -> Control:
+ return ui.overlay_root.find_child(id, true, false)
+
+func settle() -> void:
+ for i in 6: await process_frame
+
+func click(button: Button) -> void:
+ var motion := InputEventMouseMotion.new()
+ motion.position = button.get_global_rect().get_center()
+ root.push_input(motion, true)
+ await process_frame
+ check(root.gui_get_hovered_control() == button, "Can point at " + button.name)
+ for down in [true, false]:
+  var event := InputEventMouseButton.new()
+  event.position = motion.position
+  event.button_index = MOUSE_BUTTON_LEFT
+  event.pressed = down
+  root.push_input(event, true)
+ await settle()
+
+func run() -> void:
+ if "--narrow" in OS.get_cmdline_user_args():
+  root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+  root.size = Vector2i(480, 720)
+ root.add_child(ui)
+ ui.game = game
+ ui.add_child(game)
+ for id in ["chip", "caliburn", "cubot", "chao", "chao", "orca", "shahra"]:
+  check(game.buddies.choose(id), "Equip " + id)
+ var hand := game.buddies.draft_cards()
+ ui._on_draft_started(game.results.back(), hand)
+ await settle()
+ var slots: Control = find_control("EquippedBuddies")
+ check(slots.get_child_count() == 5 and slots.visible, "All five slots visible without opening an inspector")
+ check(ui.panel_scroll.scroll_vertical == 0 and slots.get_global_rect().end.y <= root.get_visible_rect().size.y, "Initial focus keeps the equipped row in view")
+ check(slots.find_children("Remove_*", "Button", true, false).size() == 5 and not find_control("Remove_shahra"), "Only persistent Buddies have a minus button")
+ for id: String in game.buddies.levels:
+  var card := Buddies.Catalog.definition(id)
+  if not card.persistent: continue
+  var frame := find_control("Equipped_" + id).get_theme_stylebox("panel")
+  check(frame.border_color == Cards.COLORS[card.rarity], "Equipped rarity for " + id)
+ var grid := find_control("BuddyOffers")
+ check(grid.get_child_count() == 3 and grid.position.y > slots.position.y, "Three choices below the current build")
+ for card in hand:
+  var offer: Button = find_control("Buddy_" + card.id)
+  check(offer.disabled and offer.get_theme_stylebox("disabled").border_color == Cards.COLORS[card.rarity], "Locked cards preserve rarity")
+  var text := offer.find_children("*", "Label", true, false).map(func(label): return label.text)
+  check(text.any(func(value): return value.begins_with(card.rarity.to_upper())) and text.has(card.description.replace("\n", " ")), "Offer shows rarity and description")
+ await click(find_control("Remove_cubot"))
+ check(ui.state == "draft" and game.buddies.persistent_slots() == 4 and not find_control("Remove_cubot"), "Remove one Buddy without leaving the draft")
+ for card in hand:
+  var unlocked: Button = find_control("Buddy_" + card.id)
+  check(unlocked != null and not unlocked.disabled and unlocked.get_theme_stylebox("normal").border_color == Cards.COLORS[card.rarity], "Unlock the same card with the same outline")
+ var pick: Button = find_control("Buddy_" + hand[0].id)
+ pick.pressed.emit()
+ check(ui.state == "playing" and game.buddies.persistent_slots() == 5 and game.buddies.levels.has(hand[0].id), "New pick fills exactly one slot")
+ await check_selectors()
+ print("RESULT | Buddy roster | %d checks | %d failures" % [checks, failures])
+ quit(1 if failures else 0)
+
+func check_selectors() -> void:
+ game.buddies = Buddies.new()
+ for id in ["knuckles_omochao", "orbot", "master_king_koco", "mini_mother_wisp"]:
+  game.buddies.choose(id)
+ game.buddies.run_seed = 318
+ ui._on_draft_started(game.results.back(), game.buddies.draft_cards())
+ await settle()
+ var copy: OptionButton = find_control("Buddy_lock_on_cartridge").find_child("BuddyChoice", true, false)
+ var category: OptionButton = find_control("Buddy_death_egg").find_child("BuddyChoice", true, false)
+ copy.select(1)
+ category.select(2)
+ await click(find_control("Remove_knuckles_omochao"))
+ copy = find_control("Buddy_lock_on_cartridge").find_child("BuddyChoice", true, false)
+ category = find_control("Buddy_death_egg").find_child("BuddyChoice", true, false)
+ check(copy.item_count == 1 and ui._card_option(copy) == "orbot", "Only the surviving copy target remains")
+ check(ui._card_option(category) == "enemy", "The chosen Death Egg category survives a removal")
+ var offered := game.buddies.draft_cards()
+ var upgrade := offered.filter(func(card): return card.id == "knuckles_omochao")
+ check(upgrade.size() == 1 and upgrade[0].level == 1 and not upgrade[0].acquired, "A removed upgrade becomes a level-one pick")
+ await click(find_control("Remove_orbot"))
+ check(not find_control("Buddy_lock_on_cartridge") and not game.buddies.choose("lock_on_cartridge", "orbot"), "Removing the last target invalidates a copy offer")
+ check(find_control("BuddyOffers").get_child_count() == 2, "No extra roll replaces the invalid card")

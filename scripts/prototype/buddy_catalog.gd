@@ -1,13 +1,22 @@
 extends RefCounted
 ## Portrait source and gameplay tuning are separate. All effects are pinball adaptations.
-const ADVENTURE := "Sonic Runners Adventure"
-const RUNNERS := "Sonic Runners"
-# Use the existing Runners medal and a short label until a portrait is supplied.
-const EMBLEMS := {
- "froggy": "F", "dreamcast": "DC", "master_king_koco": "MK", "dooms_eye": "DE",
- "cheese": "C", "pink_wisp": "PW", "blue_wisp": "BW", "orange_wisp": "OW",
- "jade_wisp": "JW", "koco": "K", "hero_koco": "HK", "egg_golem": "EG",
- "mini_ark": "ARK", "egg_carrier": "EC"
+const PORTRAITS := "res://assets/ui/buddies/rumble_party/"
+const SOURCE_GAME := "Sonic Rumble Party"
+# RC Fighter Jet retains the project's Rare tier while its roster entry is blank.
+const RARITIES := {
+ "hero_chaos": "Legendary", "dark_chaos": "Legendary", "rc_tornado": "Rare",
+ "knuckles_omochao": "Epic", "sonic_omochao": "Epic", "tails_omochao": "Epic",
+ "rc_ufo": "Epic", "wizard_chao": "Epic",
+ "omochao": "Rare", "orca": "Rare", "chao": "Rare", "cheese": "Rare",
+ "hero_chao": "Rare", "dark_chao": "Rare", "yacker": "Rare", "yellow_wisp": "Rare",
+ "pink_wisp": "Rare", "blue_wisp": "Rare", "orange_wisp": "Rare", "jade_wisp": "Rare",
+ "flicky": "Rare", "clucky": "Rare", "pecky": "Rare", "picky": "Rare",
+ "ricky": "Rare", "koco": "Rare", "egg_golem": "Rare",
+ "froggy": "Epic", "lock_on_cartridge": "Epic", "chip": "Epic", "shahra": "Epic",
+ "mini_mother_wisp": "Epic", "dooms_eye": "Epic", "orbot": "Epic", "cubot": "Epic",
+ "hero_koco": "Epic", "tornado": "Epic", "tornado_2": "Epic", "egg_carrier": "Epic",
+ "death_egg": "Epic", "dreamcast": "Legendary", "caliburn": "Legendary",
+ "master_king_koco": "Legendary", "mini_ark": "Legendary"
 }
 const CATEGORIES := {"physical_ring": "Rings", "bumper": "Bumpers", "enemy": "Enemies", "gimmick": "Gimmicks"}
 const ALTERNATIVES := {
@@ -17,14 +26,14 @@ const ALTERNATIVES := {
 const ENTRIES := {
  "chip": {"name": "Chip", "max_level": 1, "persistent": true, "effects": [{"id": "rescue", "values": [1]}], "descriptions": ["Once per run: rescue your final lost Ball.\nGrants 1 emergency Ball in the current Act."]},
  "dark_chao": {"name": "Dark Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["enemy"], "values": [0.25, 0.50]}, {"id": "enemy_rings", "values": [1, 2]}], "descriptions": ["+25% enemy score; +1 virtual Ring per enemy.", "+50% enemy score; +2 virtual Rings per enemy."]},
- "dark_chaos": {"name": "Dark Chaos", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["*"], "values": [0.08, 0.16]}, {"id": "starting_balls", "values": [-1, -1]}], "descriptions": ["+8% all score. −1 starting Ball per Act.\nMinimum 1; Practice ignores the penalty.", "+16% all score. Still only −1 Ball per Act.\nMinimum 1; Practice ignores the penalty."]},
- "hero_chaos": {"name": "Hero Chaos", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["*"], "values": [0.02, 0.04]}], "descriptions": ["+2% all score.", "+4% all score."]},
+ "dark_chaos": {"name": "Dark Chaos Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["*"], "values": [0.08, 0.16]}, {"id": "starting_balls", "values": [-1, -1]}], "descriptions": ["+8% all score. −1 starting Ball per Act.\nMinimum 1; Practice ignores the penalty.", "+16% all score. Still only −1 Ball per Act.\nMinimum 1; Practice ignores the penalty."]},
+ "hero_chaos": {"name": "Hero Chaos Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["*"], "values": [0.02, 0.04]}], "descriptions": ["+2% all score.", "+4% all score."]},
  "knuckles_omochao": {"name": "Knuckles Omochao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["bumper"], "values": [0.25, 0.50]}], "descriptions": ["+25% Bumper score, after combo and Special.", "+50% Bumper score, after combo and Special."]},
- "rc_tornado": {"name": "RC Tornado", "max_level": 1, "persistent": false, "effects": [{"id": "next_act_balls", "values": [1]}], "descriptions": ["+1 starting Ball for the next Act only.\nOne-shot reward; uses no persistent slot."]},
- "rc_ufo": {"name": "RC UFO", "max_level": 2, "persistent": true, "effects": [{"id": "physical_ring_cadence", "every": 4, "values": [1, 2]}], "descriptions": ["Every 4 physical Rings: +1 virtual Ring.\nProgress carries across Acts this run.", "Every 4 physical Rings: +2 virtual Rings.\nProgress carries across Acts this run."]},
+ "rc_tornado": {"name": "RC Fighter Jet", "max_level": 1, "persistent": false, "effects": [{"id": "next_act_balls", "values": [1]}], "descriptions": ["+1 starting Ball for the next Act only.\nOne-shot reward; uses no persistent slot."]},
+ "rc_ufo": {"name": "RC Spaceship", "max_level": 2, "persistent": true, "effects": [{"id": "physical_ring_cadence", "every": 4, "values": [1, 2]}], "descriptions": ["Every 4 physical Rings: +1 virtual Ring.\nProgress carries across Acts this run.", "Every 4 physical Rings: +2 virtual Rings.\nProgress carries across Acts this run."]},
  "sonic_omochao": {"name": "Sonic Omochao", "max_level": 2, "persistent": true, "effects": [{"id": "physics", "values": [{"rolling_acceleration": 1.10, "max_rolling_speed": 1.08, "max_downward_speed": 1.02}, {"rolling_acceleration": 1.20, "max_rolling_speed": 1.16, "max_downward_speed": 1.04}]}], "descriptions": ["Speed+: rolling acceleration +10%, rolling cap +8%.\nDownward cap +2%.", "Speed+: rolling acceleration +20%, rolling cap +16%.\nDownward cap +4%."]},
  "tails_omochao": {"name": "Tails Omochao", "max_level": 2, "persistent": true, "effects": [{"id": "physics", "values": [{"gravity_scale": 0.92, "max_downward_speed": 0.94}, {"gravity_scale": 0.84, "max_downward_speed": 0.88}]}], "descriptions": ["Float+: gravity −8%, downward cap −6%.\nBall mass stays unchanged.", "Float+: gravity −16%, downward cap −12%.\nBall mass stays unchanged."]},
- "wizard_chao": {"name": "Wizard Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["ring_rack", "switch_bank", "spinner_goal", "lane_set"], "values": [0.25, 0.50]}], "descriptions": ["+25% completion score: Bonus Racks, Switch Banks,\nSpinner Goals and Lane Sets.", "+50% completion score: Bonus Racks, Switch Banks,\nSpinner Goals and Lane Sets."]},
+ "wizard_chao": {"name": "Magician Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["ring_rack", "switch_bank", "spinner_goal", "lane_set"], "values": [0.25, 0.50]}], "descriptions": ["+25% completion score: Bonus Racks, Switch Banks,\nSpinner Goals and Lane Sets.", "+50% completion score: Bonus Racks, Switch Banks,\nSpinner Goals and Lane Sets."]},
  "yacker": {"name": "Yacker", "max_level": 2, "persistent": true, "effects": [{"id": "physics", "values": [{"ring_magnet_radius": 1.25}, {"ring_magnet_radius": 1.50}]}], "descriptions": ["Magnet+: +25% Ring magnet radius.", "Magnet+: +50% Ring magnet radius."]},
  # The Rumble Party shortlist uses the proposed pinball effects. Keep event rewards at one level.
  "froggy": {"name": "Froggy", "requires": "lane", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["lane"], "values": [0.20, 0.40]}], "descriptions": ["+20% on individual lanes.", "+40% on individual lanes."]},
@@ -62,22 +71,14 @@ const ENTRIES := {
  "death_egg": {"name": "Death Egg", "max_level": 1, "persistent": true, "effects": [{"id": "category", "values": [0.35], "penalty": -0.10}], "descriptions": ["+35% in the chosen category. −10% in the other three."]}
 }
 
+static var _sources := {}
+
 static func definition(id: String) -> Dictionary:
  if not ENTRIES.has(id): return {}
+ if _sources.is_empty() and FileAccess.file_exists(PORTRAITS + "sources.json"):
+  _sources = JSON.parse_string(FileAccess.get_file_as_string(PORTRAITS + "sources.json"))
  var item: Dictionary = ENTRIES[id].duplicate(true)
- var folder := "res://assets/ui/buddies/sra/"
- if ResourceLoader.exists("res://assets/ui/buddies/runners/" + id + ".png"):
-  folder = "res://assets/ui/buddies/runners/"
- var source := ADVENTURE if folder.ends_with("sra/") else RUNNERS
- item.merge({"id": id, "display_name": item.name, "source_game": source, "art_path": folder + id + ".png", "source_art_url": "", "prototype_rarity": "unweighted", "consumable": not item.persistent})
- if EMBLEMS.has(id) and source != RUNNERS:
-  item.art_path = "res://assets/ui/runners/star_medallion.png"
-  item.source_game = RUNNERS
-  item.source_art_url = item.art_path
-  item["emblem"] = EMBLEMS[id]
-  return item
- var path := folder + "sources.json"
- if FileAccess.file_exists(path):
-  var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-  if manifest is Dictionary and manifest.has(id): item.source_art_url = manifest[id].get("asset_url", "")
+ item.merge({"id": id, "display_name": item.name, "source_game": SOURCE_GAME,
+  "art_path": PORTRAITS + id + ".png", "source_art_url": _sources.get(id, {}).get("asset_url", ""),
+  "rarity": RARITIES[id], "consumable": not item.persistent})
  return item

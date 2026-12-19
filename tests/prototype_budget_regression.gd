@@ -114,6 +114,17 @@ func run() -> void:
     await capture("return")
    await finish_transfer(game)
    check(game.act_score == 130 and game.scorecraft.award_bonuses.has("wizard_chao"), "Checkpoint retains score and the acquired build")
+   if lost == 1:
+    check(not game.remove_buddy("wizard_chao"), "Playing cannot change a build under the ball")
+    game.toggle_pause()
+    # Session observes SceneTree.paused on its next process tick.
+    for frame in 2: await process_frame
+    var minus: Button = session.overlay_root.find_child("Remove_wizard_chao", true, false)
+    if minus != null: minus.pressed.emit()
+    check(paused and session.state == "paused" and game.buddies.persistent_slots() == 0, "Remove directly from the pause roster without resuming")
+    check(not game.scorecraft.award_bonuses.has("wizard_chao") and game.act_score == 130, "Stop the bonus and retain earned points")
+    game.toggle_pause()
+    for frame in 2: await process_frame
  check(not is_instance_valid(game.transfer), "Final Challenge drain does not start another respawn")
  check(game.finished and session.state == "results" and not session.last_summary.won and paused, "The third lost ball ends Challenge in a failure result")
  check(session.last_summary.acts.size() == 2 and session.last_summary.acts[0].cleared and not session.last_summary.acts[1].cleared, "Failure retains cleared Acts and includes the unfinished Act")
@@ -121,6 +132,7 @@ func run() -> void:
  var data = JSON.parse_string(session.run_data_json())
  check(not data.won and data.acts.size() == 2 and data.acts[1].target_ready_time_seconds == null and data.acts[1].goal_touched_time_seconds == null, "Failed run exports its partial Act with unavailable target and goal times")
  check(data.acts[1].final_score == 130 and data.acts[1].final_team_score == 5 and data.acts[1].final_buddy_score == 25 and data.balls_lost == 4, "Failure telemetry keeps actual points, Buddy contribution and lost balls")
+ check(data.buddies.wizard_chao.get("removed", false) and data.buddies.wizard_chao.score_contribution == 25, "Export keeps a removed Buddy's earned score")
  session._copy_run_data()
  if DisplayServer.get_name() != "headless": check(JSON.parse_string(DisplayServer.clipboard_get()).won == false, "Failure telemetry copies to the OS clipboard")
  check(session.best_score == previous_best, "A failed run cannot replace completed-run records")

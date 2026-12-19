@@ -1,0 +1,109 @@
+extends RefCounted
+## The rarity frame belongs to the card. Keyboard focus draws outside it.
+const COLORS := {
+ "Rare": Color("57cfff"),
+ "Epic": Color("cf96ff"), "Legendary": Color("ffda45")
+}
+static var _portraits := {}
+
+## The supplied PNGs have different amounts of transparent padding.
+## Fit the visible artwork once per texture, keeping the source files intact.
+static func portrait_texture(path: String) -> Texture2D:
+ if not _portraits.has(path):
+  var texture: Texture2D = load(path)
+  var portrait := AtlasTexture.new()
+  portrait.atlas = texture
+  portrait.region = texture.get_image().get_used_rect()
+  _portraits[path] = portrait
+ return _portraits[path]
+
+static func box(fill: Color, edge := Color.TRANSPARENT, thickness := 0, radius := 10) -> StyleBoxFlat:
+ var style := StyleBoxFlat.new()
+ style.bg_color = fill
+ style.set_corner_radius_all(radius)
+ style.set_border_width_all(thickness)
+ style.border_color = edge
+ return style
+
+static func focus_frame(button: Button) -> void:
+ var focus := box(Color.TRANSPARENT, Color.WHITE, 2, 13)
+ focus.draw_center = false
+ focus.set_expand_margin_all(3)
+ button.add_theme_stylebox_override("focus", focus)
+
+static func style_offer(button: Button, rarity: String) -> void:
+ var edge: Color = COLORS[rarity]
+ button.add_theme_stylebox_override("normal", box(Color("192b48"), edge, 2))
+ button.add_theme_stylebox_override("hover", box(Color("29456b"), edge, 2))
+ button.add_theme_stylebox_override("pressed", box(Color("335782"), edge, 2))
+ button.add_theme_stylebox_override("disabled", box(Color("101f39"), edge, 2))
+ focus_frame(button)
+
+static func mat(portrait: TextureRect) -> PanelContainer:
+ var panel := PanelContainer.new()
+ panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ var style := box(Color("c7e8ff"), Color.TRANSPARENT, 0, 7)
+ style.set_content_margin_all(5)
+ panel.add_theme_stylebox_override("panel", style)
+ panel.add_child(portrait)
+ return panel
+
+static func _text(parent: Control, caption: String, font_size: int, color: Color) -> Label:
+ var label := Label.new()
+ label.text = caption
+ label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+ label.add_theme_font_size_override("font_size", font_size)
+ label.add_theme_color_override("font_color", color)
+ parent.add_child(label)
+ return label
+
+static func slot(card: Dictionary, level: int, portrait: TextureRect, remove: Callable) -> PanelContainer:
+ var panel := PanelContainer.new()
+ panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ panel.custom_minimum_size = Vector2(102, 117)
+ var empty := card.is_empty()
+ var edge: Color = Color("304967") if empty else COLORS[card.rarity]
+ var frame := box(Color("0f213c") if empty else Color("192b48"), edge, 1 if empty else 2)
+ frame.set_content_margin_all(7)
+ panel.add_theme_stylebox_override("panel", frame)
+ var stack := VBoxContainer.new()
+ stack.alignment = BoxContainer.ALIGNMENT_CENTER
+ stack.add_theme_constant_override("separation", 2)
+ panel.add_child(stack)
+ if empty:
+  _text(stack, "+", 25, Color("6888aa"))
+  _text(stack, "Empty", 14, Color("96b0cb"))
+  return panel
+ panel.name = "Equipped_" + card.id
+ panel.tooltip_text = "%s · %s · Level %d\n%s" % [card.name, card.rarity, level, card.descriptions[level - 1]]
+ stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ portrait.custom_minimum_size = Vector2(48, 48)
+ var image := mat(portrait)
+ stack.add_child(image)
+ var minus := Button.new()
+ minus.name = "Remove_" + card.id
+ minus.text = "−"
+ minus.accessibility_name = "Remove " + card.name
+ minus.tooltip_text = "Remove %s and free this slot" % card.name
+ minus.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+ minus.add_theme_font_size_override("font_size", 22)
+ minus.add_theme_color_override("font_color", Color.WHITE)
+ minus.add_theme_color_override("font_hover_color", Color.WHITE)
+ minus.add_theme_stylebox_override("normal", box(Color("923446"), Color.TRANSPARENT, 0, 7))
+ minus.add_theme_stylebox_override("hover", box(Color("cd4259"), Color.TRANSPARENT, 0, 7))
+ minus.add_theme_stylebox_override("pressed", box(Color("742331"), Color.TRANSPARENT, 0, 7))
+ focus_frame(minus)
+ portrait.add_child(minus)
+ minus.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+ minus.offset_left = -33
+ minus.offset_right = -2
+ minus.offset_top = 0
+ minus.offset_bottom = 31
+ minus.pressed.connect(remove.bind(card.id))
+ var title := _text(stack, card.name, 15, Color.WHITE)
+ title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ title.size_flags_vertical = Control.SIZE_EXPAND_FILL
+ _text(stack, "%s  ·  Lv.%d" % [card.rarity, level], 13, edge)
+ return panel

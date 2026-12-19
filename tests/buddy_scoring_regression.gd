@@ -34,12 +34,15 @@ func _initialize() -> void:
  check(fresh.offers().size() == 3 and not fresh.choose("unknown"), "Fresh run offers exactly three valid entries")
  var adventure := ["chip", "dark_chao", "dark_chaos", "hero_chaos", "knuckles_omochao", "rc_tornado", "rc_ufo", "sonic_omochao", "tails_omochao", "wizard_chao", "yacker"]
  check(Buddies.CATALOG.size() == 44 and Buddies.CATALOG.has_all(adventure) and not Buddies.CATALOG.has("ring_scout"), "All eleven Adventure Buddies and 33 additional distinct entries form the gameplay catalogue")
+ var sources: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Buddies.Catalog.PORTRAITS + "sources.json"))
+ var reference: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/buddy_candidates.json"))
+ for entry in reference.candidates:
+  check(Buddies.Catalog.RARITIES[entry.id] == entry.rumble_rarity, "Catalog rarity for " + entry.name)
  for id: String in Buddies.CATALOG:
   var definition := Buddies.Catalog.definition(id)
-  var source := "Sonic Runners Adventure" if id in adventure else "Sonic Runners"
-  check(definition.source_game == source and load(definition.art_path) is Texture2D and not definition.source_art_url.is_empty(), "Local artwork and matching source metadata: " + id)
-  if id in adventure:
-   check(definition.art_path == "res://assets/ui/buddies/sra/" + id + ".png" and definition.source_art_url.contains("SRA-"), "Original Adventure portrait retained: " + id)
+  check(definition.source_game == "Sonic Rumble Party" and load(definition.art_path) is Texture2D and definition.source_art_url.begins_with("https://static.wikia.nocookie.net/sonic/"), "Rumble Party artwork and source metadata: " + id)
+  check(definition.art_path == "res://assets/ui/buddies/rumble_party/" + id + ".png" and not definition.has("emblem"), "Dedicated Rumble Party portrait for " + id)
+  check(definition.name == sources[id].buddy and FileAccess.get_sha256(definition.art_path) == sources[id].sha256, "Portrait matches supplied name and checksum for " + id)
  build = Buddies.new()
  for id: String in ["hero_chaos", "dark_chaos", "knuckles_omochao"]: build.choose(id)
  var scoring := Scorecraft.new()

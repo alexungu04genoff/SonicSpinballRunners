@@ -309,6 +309,9 @@ static func export_run(summary: Dictionary) -> Dictionary:
  for points: int in summary.buddy_contributions.values(): buddy_score += points
  for id: String in summary.buddies:
   buddies[id] = {"level": summary.buddies[id], "score_contribution": summary.buddy_contributions.get(id, 0)}
+ var removed: Dictionary = summary.get("buddy_state", {}).get("removed", {})
+ for id: String in removed:
+  buddies[id] = {"level": removed[id], "score_contribution": summary.buddy_contributions.get(id, 0), "removed": true}
  var acts: Array = []
  for row: Dictionary in summary.acts: acts.append(row.telemetry.duplicate(true))
  var difficulties := {}

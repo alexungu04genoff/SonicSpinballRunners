@@ -7,10 +7,12 @@ const Course = preload("res://scripts/prototype/buddy_course.gd")
 const CATALOG = Catalog.ENTRIES
 const PERSISTENT_CAP := 5
 var levels: Dictionary = {}
+var removed_levels: Dictionary = {}
 var run_seed := 0
 var draft_index := 0
 var _pending: Array[Dictionary] = []
 var _draft_open := false
+var _draft_targets := {}
 var next_act_balls := 0
 var rescues_used: Dictionary = {}
 var cadence: Dictionary = {}
@@ -35,11 +37,33 @@ func persistent_slots() -> int:
  return count
 
 func can_acquire(id: String) -> bool:
+ return _eligible(id) and (levels.has(id) or not CATALOG[id].persistent or persistent_slots() < PERSISTENT_CAP)
+
+func _eligible(id: String) -> bool:
  if not CATALOG.has(id): return false
  if levels.has(Catalog.ALTERNATIVES.get(id, "")): return false
  if id in ["dreamcast", "lock_on_cartridge"] and copy_targets().is_empty(): return false
- var level := int(levels.get(id, 0))
- return level < int(CATALOG[id].max_level) and (level > 0 or not CATALOG[id].persistent or persistent_slots() < PERSISTENT_CAP)
+ if id == "chip" and rescues_used.has(id): return false
+ if id in ["hero_chao", "jade_wisp"] and run_counters.has(id): return false
+ return int(levels.get(id, 0)) < int(CATALOG[id].max_level)
+
+func remove(id: String) -> bool:
+ if not levels.has(id) or not CATALOG[id].persistent: return false
+ removed_levels[id] = levels[id]
+ levels.erase(id)
+ if id == "lock_on_cartridge":
+  copied_id = ""
+  copied_level = 0
+ if id == "death_egg": chosen_category = ""
+ if id == "tornado": _rail_armed = false
+ _count("removals")
+ # Keep the draw. Recheck slots, levels and selectors without undoing
+ # points, earned Balls or once-per-run uses.
+ if _draft_open:
+  var ids := _pending.map(func(card): return card.id)
+  _pending.clear()
+  for offered: String in ids: _append_offer(offered)
+ return true
 
 func copy_targets(targets := {}) -> Dictionary:
  var options := {}
@@ -67,41 +91,66 @@ func choose(id: String, selection := "") -> bool:
   elif id == "death_egg": chosen_category = selection
  elif not selection.is_empty(): return false
  levels[id] = int(levels.get(id, 0)) + 1
+ removed_levels.erase(id)
  for effect: Dictionary in CATALOG[id].effects:
   if effect.id == "next_act_balls": next_act_balls += int(_value(id, effect))
  _count("acquisitions")
- _pending.clear()
- _draft_open = false
- draft_index += 1
+ _close_draft()
  return true
 
+func continue_without_pick() -> bool:
+ if not _draft_open or not offers().is_empty(): return false
+ _close_draft()
+ return true
+
+func _close_draft() -> void:
+ _pending.clear()
+ _draft_targets.clear()
+ _draft_open = false
+ draft_index += 1
+
+## Automated play only sees choices that can be taken immediately.
 func offers(targets := {}) -> Array[Dictionary]:
+ return draft_cards(targets).filter(func(card): return not card.needs_slot)
+
+## At capacity also show potential replacements before asking the player to drop a Buddy.
+func draft_cards(targets := {}) -> Array[Dictionary]:
  if _draft_open: return _pending.duplicate(true)
+ _draft_targets = targets.duplicate()
  var valid: Array[String] = []
+ var replacements: Array[String] = []
  var copyable := copy_targets(targets)
  for id: String in CATALOG:
   if not targets.is_empty() and CATALOG[id].has("requires") and not targets.get(CATALOG[id].requires, false): continue
   if id in ["dreamcast", "lock_on_cartridge"] and copyable.is_empty(): continue
   if can_acquire(id): valid.append(id)
+  elif _eligible(id): replacements.append(id)
  var rng := RandomNumberGenerator.new()
  rng.seed = (str(run_seed) + ":buddy-draft:" + str(draft_index)).hash()
- while not valid.is_empty() and _pending.size() < 3:
-  var index := rng.randi_range(0, valid.size() - 1)
-  var id := valid[index]
-  valid.remove_at(index)
-  if Catalog.ALTERNATIVES.has(id): valid.erase(Catalog.ALTERNATIVES[id])
-  var item := Catalog.definition(id)
-  item["level"] = int(levels.get(id, 0)) + 1
-  item["description"] = item.descriptions[item.level - 1]
-  item["acquired"] = levels.has(id)
-  if id == "lock_on_cartridge": item["options"] = copyable
-  if id == "dreamcast": item["example_source"] = copyable.keys()[0]
-  if id == "death_egg": item["options"] = Catalog.CATEGORIES
-  if id == "master_king_koco" and targets.get("acts", -1) > 0:
-   item.description += " %d Acts left." % targets.acts
-  _pending.append(item)
+ while _pending.size() < 3 and (not valid.is_empty() or not replacements.is_empty()):
+  var pool := replacements if valid.is_empty() or (_pending.size() == 2 and not replacements.is_empty()) else valid
+  var id: String = pool.pop_at(rng.randi_range(0, pool.size() - 1))
+  if Catalog.ALTERNATIVES.has(id): pool.erase(Catalog.ALTERNATIVES[id])
+  _append_offer(id)
  _draft_open = true
  return _pending.duplicate(true)
+
+func _append_offer(id: String) -> void:
+ if not _eligible(id): return
+ var item := Catalog.definition(id)
+ item["level"] = int(levels.get(id, 0)) + 1
+ item["description"] = item.descriptions[item.level - 1]
+ item["acquired"] = levels.has(id)
+ item["needs_slot"] = not can_acquire(id)
+ if id in ["lock_on_cartridge", "dreamcast"]:
+  var copyable := copy_targets(_draft_targets)
+  if copyable.is_empty(): return
+  if id == "lock_on_cartridge": item["options"] = copyable
+  else: item["example_source"] = copyable.keys()[0]
+ if id == "death_egg": item["options"] = Catalog.CATEGORIES
+ if id == "master_king_koco" and _draft_targets.get("acts", -1) > 0:
+  item.description += " %d Acts left." % _draft_targets.acts
+ _pending.append(item)
 
 func _value(id: String, effect: Dictionary) -> Variant:
  return effect.values[int(levels[id]) - 1]
@@ -121,7 +170,7 @@ func modifiers() -> Dictionary:
 
 ## Compare the same 100-point play before and after the offered acquisition.
 func score_example(id: String, selection := "") -> Dictionary:
- if not can_acquire(id): return {}
+ if not _eligible(id): return {}
  var active := modifiers()
  var next := active.duplicate()
  var rate := _rate(id, int(levels.get(id, 0)) + 1)
@@ -159,7 +208,7 @@ func _example_total(kind: String, source: String, rates: Dictionary, amplify: bo
 
 func physics_modifier() -> PhysicsModifier:
  var modifier := PhysicsModifier.new()
- modifier.display_name = "Adventure Buddies"
+ modifier.display_name = "Buddies"
  for id: String in levels:
   for effect: Dictionary in CATALOG[id].effects:
    if effect.id != "physics": continue
@@ -340,7 +389,7 @@ func _count(key: String, amount := 1) -> void:
  for counters: Dictionary in [run_counters, zone_counters, act_counters]: counters[key] = int(counters.get(key, 0)) + amount
 
 func state() -> Dictionary:
- return {"rescues_used": rescues_used.duplicate(), "next_act_balls": next_act_balls, "cadence": cadence.duplicate(), "run": run_counters.duplicate(), "zone": zone_counters.duplicate(), "act": act_counters.duplicate(), "summary": summary(), "copied_id": copied_id, "copied_level": copied_level, "chosen_category": chosen_category, "rail_armed": _rail_armed}
+ return {"removed": removed_levels.duplicate(), "rescues_used": rescues_used.duplicate(), "next_act_balls": next_act_balls, "cadence": cadence.duplicate(), "run": run_counters.duplicate(), "zone": zone_counters.duplicate(), "act": act_counters.duplicate(), "summary": summary(), "copied_id": copied_id, "copied_level": copied_level, "chosen_category": chosen_category, "rail_armed": _rail_armed}
 
 func progress(id: String) -> String:
  match id:

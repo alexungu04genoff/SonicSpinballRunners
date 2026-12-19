@@ -4,8 +4,9 @@
 
 As of 2026-12-19, Prototype and scored Endless use **44 distinct Buddies**. The [Sonic Rumble Party proposal](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md) covers 36 of them. Chip, Dark Chao and Yacker keep their Adventure entries. Dark Chao retains its original 25% and 50% rates. The [live catalog](../scripts/prototype/buddy_catalog.gd) defines every effect and level.
 
-- Clearing a nonfinal Act offers up to three seeded choices. Five persistent slots remain available. Upgrades and one-shot Ball rewards consume no additional slots. The proposed rarity tiers do not change the odds.
-- Each run can take one from each overlapping pair. The pairs are Chao and Hero Chaos, Doom's Eye and Dark Chaos, and Shahra and RC Tornado. Picking one removes its counterpart from later offers.
+- The draft and pause screens show five slots. Use the minus sign on a Buddy to remove it. Its ongoing effects stop immediately. Points, awarded Balls, run counters and spent rescues stay recorded. A later acquisition starts at level one. **Details** shows effects, contributions and spent one-shots.
+- Each nonfinal Act offers up to three seeded choices. At capacity, the draft reserves room for a possible replacement when available. Upgrades and one-shots need no free slot. If every choice needs space, the player may keep the full roster and continue. Removing a Buddy rechecks the same cards and drops any choice that loses its last valid target. A removed upgrade becomes a level-one offer.
+- Chao and Hero Chaos Chao, Doom's Eye and Dark Chaos Chao, and Shahra and RC Fighter Jet are mutually exclusive pairs. An equipped Buddy excludes its counterpart from later offers.
 - The [course check](../scripts/prototype/buddy_course.gd) examines the unplayed tables, or the selected pool in scored Endless. Caliburn needs Speed or Power. Cubot needs four different scoring switches on one table. Cheese needs a Bonus Rack and Picky needs three rack clears. Those last three Buddies are available in the larger Prototype pool. The current ten-table rotation lacks their targets.
 - Lock-On Cartridge copies a selected fixed score percentage at its current level. Upgrading the source later leaves the copy unchanged. Dreamcast increases eligible fixed rates by 25% before rounding. It cannot amplify a copy. Death Egg adds 35% to the chosen category and deducts 10% from the other three. Each effect appears separately in the same score award. Team bonuses still use the normal award.
 - Jade Wisp refunds one pre-target loss before Chip checks for a final Ball. That loss still breaks a clean Act for Hero Chao. Each accepted rail finish can arm Tornado until the next builder, drain or Act boundary, with one payout per Act. Pink Wisp adds a second to one active combo after a successful rail finish. Normal refresh and decay rules resume afterward.
@@ -13,11 +14,13 @@ As of 2026-12-19, Prototype and scored Endless use **44 distinct Buddies**. The 
 
 ### Artwork
 
-The eleven [Adventure portraits](../assets/ui/buddies/sra/sources.json) stay in place. The [additional artwork manifest](../assets/ui/buddies/runners/sources.json) records fourteen project-supplied Sonic Runners portraits and five renders of the project's wildlife models. Mini Mother Wisp uses the Mother Wisp image, Yellow Wisp uses Baby Yellow and Clucky uses the chicken model named `cookie`.
+All 44 portraits come from the supplied **Sonic Rumble Party Buddy Portraits.zip**. The [manifest](../assets/ui/buddies/rumble_party/sources.json) records each original file page, asset URL and SHA-256 checksum. Godot fits the visible part of each local PNG on a light blue mat. The draft uses the shared menu theme and track background. No artwork is fetched at runtime.
 
-Fourteen cards use initials on the existing Runners medal while awaiting portraits. These are Froggy, Dreamcast, Master King Koco, Doom's Eye, Cheese, Pink Wisp, Blue Wisp, Orange Wisp, Jade Wisp, Koco, Hero Koco, Egg Golem, Mini ARK and Egg Carrier. A supplied portrait at `assets/ui/buddies/runners/<id>.png` takes priority over the medal. Record its origin and checksum in the manifest. The game makes no network requests for artwork.
+Rarity colors and labels follow the [Rumble Party table](https://sonic.fandom.com/wiki/Buddy#Sonic_Rumble_Party). Rare is cyan, Epic is purple and Legendary is gold. RC Fighter Jet retains the project's provisional Rare tier because its table cell was blank. Rarity has no weight in the draw.
 
-Run `tests/buddy_scoring_regression.gd` for the Adventure rules and artwork, and `tests/buddy_expansion_regression.gd` for course eligibility, score combinations, Ball budgets and event effects.
+The original effect IDs stay stable for telemetry. The display names for `hero_chaos` and `dark_chaos` now include “Chao”. RC Fighter Jet (`rc_tornado`), RC Spaceship (`rc_ufo`) and Magician Chao (`wizard_chao`) keep the original Ball, Ring and completion bonuses.
+
+Run `tests/buddy_scoring_regression.gd` for scoring and artwork, `tests/buddy_expansion_regression.gd` for effects and slot rules, and `tests/buddy_roster_regression.gd` for the draft controls.
 
 ## Original Adventure milestone
 
@@ -59,12 +62,6 @@ All values are provisional gameplay tuning. Percentage contributions independent
 Dark Chaos cannot reduce starting stock below one; Practice ignores its penalty. RC Tornado adds its extra Ball after the minimum-stock rule. Chip's consumed/available status appears in the build summary and results. It does not restore enemies, score or collected Rings. Physics Buddies use a single keyed `PhysicsModifier` contribution alongside existing profile/session/ability modifiers; upgrades replace prior values. They never change Ball mass or multiply arbitrary live velocity.
 
 RC UFO counts physical claims **since acquisition**, including a physical Ring claimed remotely by an ability. Its modulo-four progress persists across Acts, Zones, drains and upgrades for that run. Virtual Rings never enter that hook. The Buddy runtime owns run/Zone/Act counters, levels, acquisition effects, score attribution, rescue usage and draft state. Fresh runs create fresh state.
-
-## Draft and art
-
-Every nonfinal Goal Ring opens three uniformly sampled valid offers, derived from the run seed and draft number. Re-reading the offer preserves it. No duplicates; maxed Buddies and acquired RC Tornado are excluded. The cap is **five unique persistent Buddies**; upgrades consume no new slot. If fewer than three entries remain, show them all; an exhausted build can continue. Rarity metadata is explicitly `prototype_rarity = unweighted`; no canonical rarity or weighted odds are asserted.
-
-Cards show local aspect-preserved portraits, names, next levels, adapted numbers and acquire/upgrade state. All eleven verified **SRA** PNGs were downloaded; no placeholder was needed. Sources and checksums live in [TEMP_ASSET_SOURCES.md](TEMP_ASSET_SOURCES.md) and `assets/ui/buddies/sra/sources.json`. Artwork is temporary fangame/prototype material. No runtime downloads occur.
 
 ## Buzz Bomber
 

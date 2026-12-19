@@ -22,7 +22,7 @@ Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rot
 
 The preview log caught a 4.77-second frame while Casino Night was warming up in the previous Zone. Bro moved the player build and scored Endless to one whole Zone per loading screen. The third Goal parks the Ball while the next three Acts load, then the Buddy draft opens. The bottom-right plate names the current Act and its theme and atmosphere.
 
-**Buddy update.** Alex asked for the whole [36-name Rumble Party list](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md). Chip, Dark Chao and Yacker were already here, so we kept the eleven Adventure cards and added 33. That makes 44. The draft checks the remaining tables. For example, the ten-table rotation has no Bonus Racks, so try Cheese or Picky in the larger Prototype pool. The new effects and upgrade values still need human balance testing. See [the roster notes](ADVENTURE_BUDDIES_AND_BUZZ.md#expanded-roster) for the fourteen missing portraits.
+**Buddy update.** Alex supplied the Rumble Party portraits for all 44 effects, including the whole [36-name list](BUDDY_CATALOG.md). Chip, Dark Chao and Yacker were already here. The draft checks the remaining tables. For example, the ten-table rotation has no Bonus Racks, so try Cheese or Picky in the larger Prototype pool. Rarity is visual. The new effects and upgrades still need human balance testing. See [the roster notes](ADVENTURE_BUDDIES_AND_BUZZ.md#expanded-roster) for the naming changes and slot rules.
 
 Bro added nine short flippers in the side lanes. On Moonpool Orbit a held left input could park the Ball on a sloping bank. Moving the short flipper up to the lip caught that return. The [route table](GAME_DESIGN.md#authored-act-rotation--2026-12-18) has the new launch charges.
 
@@ -3202,7 +3202,7 @@ Potentially:
 
 Windows now has a Low power preset in run setup. It runs the 3D world at 75%, drops MSAA, uses one 1024 shadow map and lowers Forward+ contact-shading quality. The four-preset benchmark plays the same baked Act for each sample. Use the actual target PC to judge the result. [Graphics profiles](DEVICE_SHADOW_QUALITY.md#graphics-profiles)
 
-The Buddy draft doubles as a build check. Open **Your Buddies** there or on pause for current effects, earned points and rescue state. The offered scoring cards show what each pick would add to the existing stack.
+The draft and pause menu show all five Buddy slots. Use a minus sign to free a slot or open **Details** for current effects, earned points and rescue state. The offered scoring cards show what each pick would add to the existing stack.
 
 Potentially:
 
