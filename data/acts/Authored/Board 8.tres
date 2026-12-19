@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 8"
+big_spot = Vector2(449, 510)
 authored_difficulty = 3
 design_thesis = "Knock down the green pickets to open a direct shot through the pass. The side spring fires along the eastern bypass. A second bank guards the bonus pocket on the left."
 grid_size = Vector2i(14, 11)

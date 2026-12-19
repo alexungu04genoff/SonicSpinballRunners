@@ -217,7 +217,11 @@ The Act's top-left is local `(0, 0)`, with X right and Y down. Gameplay placemen
 
 ## Decor slots
 
-The **Decor** palette offers Small, Medium, Big and Landmark slots. Place them on raised terrain. The canvas shows each prop’s footprint at gameplay scale in the selected preview theme. Free placement is the default, with optional grid snapping and Alt override. Select to drag, edit type/hint, exact X/Y and any **Angle °**, or adjust scale from 0.125 to 8. **R / Shift+R**, **Ctrl+D**, **Delete**, undo/redo and overlap cycling work with decor. **Show decor slots** hides only the markers and their hit targets.
+The **Decor** palette offers Small, Medium, Large and Landmark slots. Place them on raised terrain. The canvas shows each prop’s footprint at gameplay scale in the selected preview theme. Free placement is the default, with optional grid snapping and Alt override. Select to drag, edit type/hint, exact X/Y and any **Angle °**, or adjust scale from 0.125 to 8. **R / Shift+R**, **Ctrl+D**, **Delete**, undo/redo and overlap cycling work with decor. **Show decor slots** hides only the markers and their hit targets.
+
+**Big the Cat** has one required spot of his own. In Decor, click the Big the Cat tool and place the purple **BIG** marker on a quiet bank. Click again to move it, or use **Find a spot** for a suggestion. Scatter leaves room for it. **Clear** removes the marker and blocks Save and Save As until you place it again inside the Act. You can undo placement, relocation and clearing. Older Acts get a suggested position on load. Save to keep it.
+
+The footprint previews a Medium prop from the selected theme. Equipping Froggy replaces that prop with Big fishing in every active Act. When Big is the runner, look for Froggy instead. Changing the spot alone requires no terrain rebake.
 
 Slots store generic types, surface/edge/either hints and stable IDs, never Green Hill mesh names. The inspector reports unsupported anchors; those remain saveable but do not spawn over the playable floor. Green Hill currently supplies palms, flowers, rock clusters, shrubs, checker pedestals and a decorative loop. See [Decor Slots](DECOR_SLOTS.md) for three example Acts, captures, deterministic resolution and the future-skin contract.
 

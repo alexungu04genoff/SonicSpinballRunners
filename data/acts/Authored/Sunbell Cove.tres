@@ -7,6 +7,7 @@ script = ExtResource("1_h3ybt")
 format_version = 19
 library_version = 2
 title = "Sunbell Cove"
+big_spot = Vector2(462, 132)
 authored_difficulty = 2
 design_thesis = "Plunge into the bumper bowl. Follow either ring trail up the table and shoot the lit Goal Ring in the opening between the headlands."
 grid_size = Vector2i(10, 13)

@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 16"
+big_spot = Vector2(208, 39)
 authored_difficulty = 3
 design_thesis = "Skim across the hanging island on the long glass rail. Two moving bumpers patrol the low basin and the far balcony."
 grid_size = Vector2i(15, 13)

@@ -33,7 +33,9 @@ The Storybook pair draws on Sonic using the [lamp to bring Shahra back](https://
 
 Chocola, Game Gear, Pixel Chao and Light Chaos Chao keep their Act progress across Ball losses. The next Act resets it. Unequipping a Buddy clears unspent bonuses. Virtual Rings never prime, spend or finish a pickup effect. Chocola and Light Chaos Chao need all their targets on the same board.
 
-Froggy still adds 20% or 40% to individual lane awards. Big and Froggy appear together above the Special meter on the first such bonus each Act. The cameo works with any runner and has no collision or score effect.
+Froggy adds 20% or 40% to individual lane awards. While equipped, Froggy reveals a fishing cameo from the start of every Act, including Acts without lanes. Big sits by his rod unless the player is Big, in which case Froggy waits there instead. With Froggy unequipped, the same spot holds a Medium decoration from the current theme. All three are purely visual.
+
+The fishing pose uses the existing Big runner rig. Froggy's [crouched mesh](../assets/models/froggy/fishing.glb) was posed from the supplied `froggy.zip` (`frogge.obj` and `Rig1_diff.png`). Its two blend shapes animate breathing and blinking while the feet stay on the ground.
 
 ### Next-Act draft checks
 

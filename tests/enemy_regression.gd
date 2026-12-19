@@ -182,6 +182,7 @@ func run() -> void:
   and editor.document.gameplay_objects[1].object_id != id
   and editor.document.gameplay_objects[1].properties == resized.properties, "Duplication copies exact patrol properties, preserves the source and assigns a fresh object ID")
  var path := "res://test-results/buzz-authoring.tres"
+ editor.auto_place_big()
  check(editor.save_to(path), "Enemy and exact patrol data save through Act Editor")
  var fingerprint: String = editor.document.fingerprint()
  check(editor.load_from(path) and editor.document.fingerprint() == fingerprint, "Enemy Save/Load preserves identity, properties and geometry")

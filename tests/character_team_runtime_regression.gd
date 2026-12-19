@@ -142,19 +142,30 @@ func run() -> void:
  await finish()
 
 func _check_froggy(game: Node) -> void:
+ var spot: Node3D = game.fishing_spot
+ var act: RefCounted = game.active
+ var theme: RefCounted = game.library.themes[act.plan.theme]
+ var position := spot.position
  game._on_mechanic_score(&"lane", "unaccompanied", 100, game.active_scoring_id)
- check(not game.player_hud.has_node("BigAndFroggy"), "A lane alone does not trigger Big")
+ check(is_instance_valid(spot.medium) and spot.visitor == null, "Without Froggy the fishing spot holds a themed Medium decoration")
  check(game.buddies.choose("froggy"), "Equip Froggy on Team Rose")
  game._apply_buddies()
+ game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, theme)
+ var cameo: Node3D = spot.visitor
+ check(spot.medium == null and cameo.visible and cameo.has_node("FishingRod/Line") and spot.position == position, "Big fishes before any lanes score, in the same place as the Medium prop")
  game._on_mechanic_score(&"lane_set", "completed", 100, game.active_scoring_id)
- check(not game.player_hud.has_node("BigAndFroggy"), "Set completions are not individual lanes")
+ check(not game.buddy_contributions.has("froggy"), "Set completions are not individual lanes")
  var before: int = game.score
  game._on_mechanic_score(&"lane", "first", 100, game.active_scoring_id)
- var cameo := game.player_hud.get_node_or_null("BigAndFroggy") as Panel
- check(cameo != null and cameo.mouse_filter == Control.MOUSE_FILTER_IGNORE, "The first Froggy receipt shows Big without taking input")
  check(game.score == before + 135 and game.buddy_contributions.froggy == 20, "Big adds no score to the independent Rose and Froggy bonuses")
  game._on_mechanic_score(&"lane", "second", 100, game.active_scoring_id)
- check(game.player_hud._froggy_cameo == cameo and game.buddy_contributions.froggy == 40, "Every lane pays but the cameo plays once per Act")
+ check(spot.visitor == cameo and game.buddy_contributions.froggy == 40 and not game.player_hud.has_node("BigAndFroggy"), "Lanes pay without retriggering the cameo or obscuring the HUD")
+ game.character_id = "big"
+ game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, theme)
+ check(spot.visitor.name == "Froggy" and not is_instance_valid(cameo) and spot.position == position, "A playable Big sees Froggy instead of a second Big")
+ check(game.buddies.remove("froggy"), "Remove Froggy")
+ game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, theme)
+ check(is_instance_valid(spot.medium) and not spot.visitor.visible and not spot.visitor.is_processing(), "Removing Froggy restores the prop and stops the visitor animation")
 
 func _check_wish(game: Node) -> void:
  var id: String = game.character_id

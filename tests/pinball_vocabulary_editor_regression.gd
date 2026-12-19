@@ -24,6 +24,7 @@ func run() -> void:
  editor.canvas.select_gameplay(1)
  editor.set_gameplay_angle(37.0)
  editor.set_gameplay_property("color", "red")
+ editor.auto_place_big()
  check(editor.save_to("user://pinball-editor-test.tres"), "Save authored bank")
  check(editor.load_from("user://pinball-editor-test.tres"), "Reload authored bank")
  check(editor.document.gameplay_objects[1].rotation_degrees == 37.0 and editor.document.gameplay_objects[1].properties.color == "red", "Inspector values survive reload")

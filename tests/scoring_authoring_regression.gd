@@ -93,6 +93,7 @@ func run() -> void:
  editor.set_ring_trail(-1, {"start": Vector2(500, 300), "end": Vector2(600, 300), "spacing": 20.0})
  check(editor.document.ring_trails.back().completion_bonus == 0 and not editor.document.ring_trails.back().bonus_rack, "New ordinary trail explicitly stores zero completion bonus")
  var fingerprint: String = editor.document.fingerprint()
+ editor.auto_place_big()
  check(editor.save_to(SCORING_PATH), "Scoring settings save through the real Act Editor")
  check(editor.load_from(SCORING_PATH) and editor.document.fingerprint() == fingerprint, "Reload preserves exact target, rack timers, identities, spinner and bank settings")
  var clean_document: Resource = editor.document.copy_document()

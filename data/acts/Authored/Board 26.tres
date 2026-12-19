@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 26"
+big_spot = Vector2(523, 66)
 authored_difficulty = 3
 design_thesis = "Let the roaming hand deflect low shots into the switches. The east sundial hides a bonus pocket, while the path above the west paddle stays open."
 grid_size = Vector2i(14, 12)

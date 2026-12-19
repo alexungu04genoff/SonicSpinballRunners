@@ -109,6 +109,7 @@ func run() -> void:
  editor._change_ring_radius(0, 94.125)
  check(editor.document.ring_trails[0].fill == false and is_equal_approx(absf(editor.document.ring_trails[0].end.x - editor.document.ring_trails[0].start.x) * 0.5, 94.125), "Contextual ellipse properties edit fill, angle and radii")
  var fingerprint: String = editor.document.fingerprint()
+ editor.auto_place_big()
  check(editor.save_to(SAVE_PATH), "Editor saves all new authoring data")
  editor.new_document()
  check(editor.load_from(SAVE_PATH) and editor.document.fingerprint() == fingerprint, "Editor reload restores bank IDs, colors, links, scales and ring authoring")

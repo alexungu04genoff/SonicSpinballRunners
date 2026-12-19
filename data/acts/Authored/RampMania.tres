@@ -7,6 +7,7 @@ script = ExtResource("1_avts8")
 format_version = 17
 library_version = 2
 title = "Switch Court — Open the Sky Lane"
+big_spot = Vector2(481, 501)
 grid_size = Vector2i(12, 16)
 placements = [{
 "anchor": Vector2i(0, 0),

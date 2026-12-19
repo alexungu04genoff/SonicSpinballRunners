@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 10"
+big_spot = Vector2(629, 571)
 authored_difficulty = 3
 design_thesis = "Ride the upright loop from the launch lane. Its high bank leads into a moving pair. Catch the miss on the left shelf for another pass."
 grid_size = Vector2i(14, 13)

@@ -6,6 +6,8 @@ var world: Node2D
 var ball: PlaygroundBall
 const ActFlicky = preload("res://scripts/decor/act_flicky.gd")
 var act_flicky: ActFlicky
+const FishingSpot = preload("res://scripts/decor/fishing_spot.gd")
+var fishing_spot: FishingSpot
 var flippers: Array[PlaygroundFlipper] = []
 var ring_field: RingField
 var presentation: TablePresentation
@@ -471,9 +473,9 @@ func _add_scoring_hardware(runtime: Dictionary, document: Resource, offset: Vect
  visuals.add_child(feedback)
  feedback.configure(runtime.mechanics, ring_field, owner_id)
 
-func _show_act_flicky(document: Resource, runtime: Dictionary) -> void:
+func _show_act_decor(document: Resource, runtime: Dictionary, theme: RefCounted) -> void:
+ var offset := Vector2(runtime.get("spawn", document.spawn_position)) - Vector2(document.spawn_position)
  if not runtime.has("flicky_visit"):
-  var offset := Vector2(runtime.get("spawn", document.spawn_position)) - Vector2(document.spawn_position)
   runtime.flicky_visit = ActFlicky.choose_perch(document, runtime, offset, RandomNumberGenerator.new(), ActFlicky.available_species())
  if not is_instance_valid(act_flicky):
   act_flicky = ActFlicky.new()
@@ -482,9 +484,19 @@ func _show_act_flicky(document: Resource, runtime: Dictionary) -> void:
   act_flicky.set_meta("keep_on_playfield_rebuild", true)
   presentation.add_child(act_flicky)
  act_flicky.enter(presentation, runtime.flicky_visit, document.cell_size)
+ if not is_instance_valid(fishing_spot):
+  fishing_spot = FishingSpot.new()
+  fishing_spot.name = "FishingSpot"
+  fishing_spot.set_meta("keep_on_playfield_rebuild", true)
+  presentation.add_child(fishing_spot)
+ if theme == null and presentation is FishingSpot.Themed: theme = presentation.theme_definition
+ fishing_spot.enter(document, runtime, offset, theme, _froggy_equipped(), character_id == "big")
 
-func _activate_scoring_context(document: Resource, runtime: Dictionary, owner_id: String) -> void:
- _show_act_flicky(document, runtime)
+func _froggy_equipped() -> bool:
+ return false
+
+func _activate_scoring_context(document: Resource, runtime: Dictionary, owner_id: String, theme: RefCounted = null) -> void:
+ _show_act_decor(document, runtime, theme)
  active_scoring_id = owner_id
  scorecraft.act_context = owner_id
  scorecraft.reset("Act activated", true)

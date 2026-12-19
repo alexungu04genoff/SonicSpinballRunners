@@ -105,6 +105,7 @@ func run() -> void:
  editor.set_gameplay_property("directional_influence", 63.123456789012345)
  editor.document.spawn_position = Vector2(300, 550)
  var fingerprint: String = editor.document.fingerprint()
+ editor.auto_place_big()
  check(editor.save_to(BATCH_EDITOR_PATH), "Act Editor saves complete mechanic batch")
  check(editor.load_from(BATCH_EDITOR_PATH) and editor.document.fingerprint() == fingerprint, "Act Editor reload retains exact new transforms, properties, posts and actions")
  canvas.select_gameplay(3)

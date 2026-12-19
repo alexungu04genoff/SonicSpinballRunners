@@ -783,6 +783,12 @@ func _build_decor_palette(parent: Node) -> void:
 	decor_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	decor_list.visible = false
 	decor_scroll.add_child(decor_list)
+	_button(decor_list, "decor_big", "Big the Cat · Required", choose_big_spot, "Place or move the fishing spot. Without Froggy it holds a Medium prop.")
+	var fishing_tools := HBoxContainer.new()
+	decor_list.add_child(fishing_tools)
+	_button(fishing_tools, "big_auto", "Find a spot", auto_place_big, "Choose a quiet spot on raised terrain.")
+	_button(fishing_tools, "big_clear", "Clear", set_big_spot.bind(null), "Remove the spot. Place it again before saving.")
+	decor_list.add_child(HSeparator.new())
 	decor_frequency_field = SpinBox.new()
 	decor_frequency_field.min_value = 0
 	decor_frequency_field.max_value = DecorScatter.MAX_FREQUENCY
@@ -875,6 +881,28 @@ func _build_decor_palette(parent: Node) -> void:
 	decor_info.add_theme_color_override("font_color", Color("d6a8ff"))
 	decor_list.add_child(decor_info)
 
+func choose_big_spot() -> void:
+	canvas.set_decor_brush(Decor.big_slot(Vector2.ZERO))
+	canvas.grab_focus()
+	_set_status("Click to place Big the Cat. Click again to move the same spot. Esc finishes.")
+	_refresh()
+
+func auto_place_big() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	set_big_spot(DecorScatter.suggest_big_spot(document, rng.randi()))
+
+func set_big_spot(point: Variant) -> void:
+	if composite_preview_active or document.big_spot == point: return
+	if point != null and not document.terrain_bounds().has_point(point):
+		_set_status("Place Big inside the Act boundary.")
+		return
+	_record_edit()
+	document.big_spot = point
+	canvas.show_decor = true
+	_refresh()
+	_set_status("Big the Cat placed. Froggy reveals the fishing spot during play." if point != null else "Big the Cat is required before saving.")
+
 func choose_decor(type: String) -> void:
 	canvas.set_decor_brush(Decor.make_slot(type))
 	canvas.grab_focus()
@@ -882,6 +910,7 @@ func choose_decor(type: String) -> void:
 	_refresh()
 
 func _active_decor() -> Dictionary:
+	if canvas.decor_brush.get("slot_id") == Decor.BIG_SPOT_ID: return {}
 	if EditorSelectionData.locked(document, "decor", canvas.selected_decor_index): return {}
 	if not canvas.decor_brush.is_empty(): return canvas.decor_brush
 	if canvas.selection_count() > 1: return {}
@@ -889,6 +918,9 @@ func _active_decor() -> Dictionary:
 	return {}
 
 func set_decor_slot(index: int, slot: Dictionary) -> void:
+	if slot.get("slot_id") == Decor.BIG_SPOT_ID:
+		set_big_spot(slot.position)
+		return
 	if index >= 0 and EditorSelectionData.locked(document, "decor", index): return
 	if composite_preview_active or index < -1 or index >= document.decor_slots.size(): return
 	var value := slot.duplicate(true)
@@ -985,6 +1017,10 @@ func _commit_decor_position() -> void:
 	_set_decor_property("position", position)
 
 func _refresh_decor_controls() -> void:
+	buttons.decor_big.text = "Big the Cat · Required" if document.big_spot == null else "Move Big the Cat"
+	buttons.decor_big.disabled = composite_preview_active
+	buttons.big_clear.disabled = composite_preview_active or document.big_spot == null
+	buttons.big_auto.disabled = composite_preview_active
 	decor_frequency_field.editable = not composite_preview_active
 	decor_small_percent_field.editable = not composite_preview_active
 	buttons.decor_randomize.disabled = composite_preview_active
@@ -1005,6 +1041,14 @@ func _refresh_decor_controls() -> void:
 		decor_position_fields[axis].text = _decor_position_text[axis]
 		decor_position_fields[axis].editable = active and canvas.selected_decor_index >= 0
 	decor_info.text = "Auto or fixed variant · theme-independent\nFree movement · exact Angle ° below\nR / Shift+R: ±15° · Ctrl+D: duplicate\nArrows: 1 px (snap: 1 cell)\n\nPlace anchors on raised terrain. Unsupported slots remain editable but do not spawn in play."
+	if canvas.decor_brush.get("slot_id") == Decor.BIG_SPOT_ID:
+		decor_type_field.select(Decor.TYPES.find("medium"))
+		decor_hint_field.select(Decor.HINTS.find("either"))
+		decor_scale_field.set_value_no_signal(1.0)
+		if document.big_spot is Vector2:
+			for axis in 2: decor_position_fields[axis].text = var_to_str(document.big_spot[axis])
+		decor_info.text = "One fishing spot is required per Act. Click on a bank to place it or use Find a spot.\n\nEquip Froggy to see Big fishing. Play as Big to find Froggy there instead.\n\nWithout Froggy, this spot holds a Medium prop from the selected theme."
+		return
 	if active:
 		if DecorScatter.is_scattered(slot):
 			decor_info.text = "Scattered prop: Randomize replaces it.\nEdit or duplicate it to keep it manually.\n\n" + decor_info.text
@@ -1074,7 +1118,7 @@ func _change_palette_tab(index: int) -> void:
 	decor_list.visible = index == 3
 	decor_scroll.visible = index == 3
 	rings_scroll.visible = index == 4
-	palette_heading.text = ["TERRAIN LIBRARY  /  %d stamps" % Shapes.definitions().size(), "GAMEPLAY  /  %d objects" % Objects.definitions().size(), "ACT MARKERS  /  4 tools", "DECOR  /  4 generic slots", "RINGS  /  Line + Circle"][index]
+	palette_heading.text = ["TERRAIN LIBRARY  /  %d stamps" % Shapes.definitions().size(), "GAMEPLAY  /  %d objects" % Objects.definitions().size(), "ACT MARKERS  /  4 tools", "DECOR  /  Big the Cat + 4 sizes", "RINGS  /  Line + Circle"][index]
 	if index == 3 and canvas.selected_decor_index >= 0: _refresh()
 	else: _select_mode()
 
@@ -1914,6 +1958,15 @@ func new_document() -> void:
 	if is_instance_valid(workspace_tools): workspace_tools.changed_document()
 	_set_status("New Act: 12 columns × 12 rows. Choose a terrain stamp to begin.")
 
+func _require_big_spot() -> bool:
+	if document.big_spot is Vector2 and document.terrain_bounds().has_point(document.big_spot):
+		return true
+	pending_action = ""
+	palette_tabs.current_tab = 3
+	choose_big_spot()
+	_set_status("Save blocked. Place Big the Cat inside the Act or choose Find a spot in Decor.")
+	return false
+
 func save_to(path: String) -> bool:
 	_commit_decor_position()
 	decor_scale_field.apply()
@@ -1922,6 +1975,7 @@ func save_to(path: String) -> bool:
 	_commit_gameplay_angle()
 	cell_size_field.apply()
 	_commit_title()
+	if not _require_big_spot(): return false
 	if path.get_extension().to_lower() != "tres":
 		path += ".tres"
 	var result: Error = document.save_document(path)
@@ -1944,6 +1998,8 @@ func load_from(path: String) -> bool:
 	_thesis_edit_recorded = false
 	review_panel.reset_checklist()
 	document = result.document
+	if document.big_spot == null:
+		document.big_spot = DecorScatter.suggest_big_spot(document)
 	selected_bank_id = ""
 	_title_edit_recorded = false
 	current_path = path
@@ -2015,6 +2071,7 @@ func _open_save_dialog() -> void:
 	cell_size_field.apply()
 	_commit_title()
 	canvas.cancel_gesture()
+	if not _require_big_spot(): return
 	if not current_path.is_empty():
 		save_dialog.current_path = ProjectSettings.globalize_path(current_path)
 	else:
@@ -2216,6 +2273,9 @@ func _refresh() -> void:
 	if canvas.selection_count() > 1:
 		mode_label.text = "%d ITEMS SELECTED" % canvas.selection_count()
 		detail_label.text = "Drag freely · Shift snaps · Arrows: 1 px / Shift: grid · R rotates · [ / ] scales · Ctrl+D duplicates"
+	elif canvas.decor_brush.get("slot_id") == Decor.BIG_SPOT_ID:
+		mode_label.text = "PLACE  ·  Big the Cat"
+		detail_label.text = "Required once per Act · Medium prop without Froggy · Click to move"
 	elif not decor.is_empty():
 		mode_label.text = ("PLACE" if not canvas.decor_brush.is_empty() else "SELECTED") + " · " + Decor.display_name(decor.slot_type) + " decor"
 		var variant := "Variant %d" % (int(decor.get("variant_index", 0)) + 1) if decor.get("variant_mode", "auto") == "fixed" else "Auto variant"

@@ -112,6 +112,7 @@ func run() -> void:
  check(panel.facts.counts.buzz_bomber == 0, "Object deletion refreshes review counts")
  var report_before: Dictionary = editor.verification_report()
  panel.checkboxes[0].button_pressed = true
+ editor.auto_place_big()
  check(editor.verification_report() == report_before and editor.save_to(PATH), "Checklist does not change verification or block Save")
  editor.load_from(PATH)
  check(not panel.checkboxes[0].button_pressed, "Load clears stale session checks")

@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 27"
+big_spot = Vector2(523, 34)
 authored_difficulty = 3
 design_thesis = "Sweep from the right branch across the canopy on a high trestle. Play the forked lanes below it to collect the remaining lights."
 grid_size = Vector2i(15, 13)

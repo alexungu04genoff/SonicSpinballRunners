@@ -46,6 +46,13 @@ func run() -> void:
   visitor.bind_model()
   check(visitor.player != null and visitor.player.has_animation(Wildlife.CLIP), id + " animal idle")
   visitor.free()
+ var fishing := preload("res://scripts/decor/fishing_visitor.gd").new()
+ fishing.setup(true)
+ check(fishing._frog != null and fishing._breath >= 0 and fishing._blink >= 0, "Froggy has both idle shapes in the runtime package")
+ if fishing._frog != null:
+  fishing._process(3.2)
+  check(fishing._frog.get_blend_shape_value(fishing._blink) > 0.9, "Froggy blinks during his idle loop")
+ fishing.free()
  var guests := "res://assets/models/guests/"
  for model in ["eggmobile", "bomb", "metal"]:
   var document := GLTFDocument.new()

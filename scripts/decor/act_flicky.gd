@@ -38,6 +38,7 @@ static func choose_perch(document: Resource, runtime: Dictionary, offset: Vector
   if not floor_outline.is_empty() and not Geometry2D.is_point_in_polygon(lane - offset, floor_outline): continue
   if solids.any(func(t: Dictionary): return Geometry2D.is_point_in_polygon(lane, t.points)): continue
   if perch.distance_to(Vector2(document.spawn_position) + offset) < size: continue
+  if document.big_spot is Vector2 and perch.distance_to(document.big_spot + offset) < size: continue
   if hardware.any(func(area: Rect2): return area.has_point(perch)): continue
   var crowded := false
   for slot: Dictionary in document.decor_slots:

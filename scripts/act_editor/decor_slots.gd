@@ -5,11 +5,12 @@ const HINTS := ["surface", "edge", "either"]
 const COLORS := [Color("f4db80"), Color("9cdeb0"), Color("d6a8ff"), Color("ffab8c")]
 const MIN_SCALE := 0.125
 const MAX_SCALE := 8.0
+const BIG_SPOT_ID := "big-the-cat"
 const Shapes = preload("res://scripts/act_editor/terrain_shapes.gd")
 
 ## Keep the published "large" slot ID and variant order in authored Acts.
 static func display_name(slot_type: String) -> String:
- return "Big" if slot_type == "large" else slot_type.capitalize()
+ return slot_type.capitalize()
 
 static func new_id() -> String:
  return Crypto.new().generate_random_bytes(16).hex_encode()
@@ -17,6 +18,10 @@ static func new_id() -> String:
 static func make_slot(slot_type: String) -> Dictionary:
  return {"slot_id": new_id(), "slot_type": slot_type, "placement_hint": "either",
   "position": Vector2.ZERO, "rotation_degrees": 0.0, "variant_mode": "auto", "scale": 1.0}
+
+static func big_slot(position: Vector2) -> Dictionary:
+ return {"slot_id": BIG_SPOT_ID, "slot_type": "medium", "placement_hint": "either",
+  "position": position, "rotation_degrees": 0.0, "variant_mode": "auto", "scale": 1.0}
 
 static func validation_error(slot: Variant) -> String:
  if not slot is Dictionary: return "slot must be a dictionary."

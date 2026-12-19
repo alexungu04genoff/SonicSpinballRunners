@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 13"
+big_spot = Vector2(323, 34)
 authored_difficulty = 2
 design_thesis = "Drop through the staggered chutes to score. Bounce off the left spring to cut across the river and take the high straight."
 grid_size = Vector2i(14, 11)

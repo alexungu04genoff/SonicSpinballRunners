@@ -331,6 +331,7 @@ func check_clipboard() -> void:
  check(editor.document.fingerprint() == pasted_fingerprint, "Redo restores exact pasted identities")
  await shortcut(KEY_V)
  check(editor.document.gameplay_objects[8].position.distance_to(editor.document.gameplay_objects[0].position + Vector2(100, 100)) < 0.001, "Repeated paste offsets each new copy")
+ editor.auto_place_big()
  check(editor.save_to("res://test-results/editor-interactions.tres") and editor.load_from("res://test-results/editor-interactions.tres"), "Edited selection saves and reloads with valid links")
  editor.title_field.grab_focus()
  var count: int = editor.document.gameplay_objects.size()

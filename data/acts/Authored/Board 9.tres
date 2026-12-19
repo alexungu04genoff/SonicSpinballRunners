@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 9"
+big_spot = Vector2(453, 177)
 authored_difficulty = 3
 design_thesis = "Split the three low lanes, then take the upper pair in the opposite direction. Watch the two moving bumpers. Their different rhythms leave a clear line up the inside."
 grid_size = Vector2i(13, 11)

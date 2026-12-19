@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 22"
+big_spot = Vector2(84, 445)
 authored_difficulty = 2
 design_thesis = "Keep the dials turning in a compact court. The moving drums sweep past the side shelves and feed fast rebounds into the center."
 grid_size = Vector2i(12, 10)

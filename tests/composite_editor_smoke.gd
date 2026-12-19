@@ -266,6 +266,7 @@ func check_composite_edits_and_persistence() -> void:
 	check(rotated_points_match(before_rotation, editor.document.placements[0], pivot, PI * 1.5) and editor.document.placements[0].outline == original_outline, "Both mirror transforms reflect geometry while preserving the stored final outline")
 	check(editor.document.validation_errors().is_empty(), "Transformed composite remains valid authoring data")
 	var transformed: String = editor.document.fingerprint()
+	editor.auto_place_big()
 	check(editor.save_to(SAVE_PATH), "Editor saves a transformed composite document")
 	check(editor.load_from(SAVE_PATH), "Editor reloads the saved composite document")
 	check(editor.document.fingerprint() == transformed and editor.document.placements[0].outline == original_outline, "Save/reload retains exact outline coordinates and transforms")
@@ -303,6 +304,7 @@ func check_unchanged_smoothing() -> void:
 func check_protected_primitive() -> void:
 	editor.new_document()
 	editor.add_placement(stamp("rectangle_3x3", Vector2i(2, 3)))
+	editor.auto_place_big()
 	editor.canvas.select_piece(0)
 	editor._refresh()
 	var before: String = editor.document.fingerprint()
@@ -350,6 +352,7 @@ func check_join_controls() -> void:
 	var expected := preview_with_history()
 	await click_control(editor.buttons.composite_apply)
 	check(editor.document.placements.size() == 1 and editor.document.placements[0] == expected and editor.undo_stack.size() == history_size + 1, "Join-only Apply commits one exact composite in one history step")
+	editor.auto_place_big()
 	check(editor.save_to(SAVE_PATH) and editor.load_from(SAVE_PATH) and editor.document.placements[0] == expected, "500% join-only result saves and reloads exactly without source seams")
 	editor.composite_only_joins.button_pressed = false
 	editor.composite_preserve_corners.button_pressed = false
@@ -402,6 +405,7 @@ func check_corner_pins() -> void:
 	check(editor.document.fingerprint() == before, "Undo restores the exact source after applying manually pinned smoothing")
 	editor.redo()
 	check(editor.document.placements[0] == expected, "Redo restores the exact contour with its protected corners")
+	editor.auto_place_big()
 	check(editor.save_to(SAVE_PATH) and editor.load_from(SAVE_PATH) and editor.document.placements[0] == expected, "The pinned contour survives exact save and reload")
 	# Loading resets history; start a fresh preview to test clear and cancel.
 	editor.canvas.select_piece(0)
@@ -464,6 +468,7 @@ func check_fine_terrain() -> void:
 	editor.rotate_active()
 	check(rotated_points_match(before_rotation, editor.document.placements[0], pivot, PI * 0.5) and Shapes.scaled_size(editor.document.placements[0]).is_equal_approx(Vector2(1.0, 0.5)), "Rotation preserves the free center pivot and half-size footprint")
 	var exact: Dictionary = editor.document.placements[0].duplicate(true)
+	editor.auto_place_big()
 	check(editor.save_to(SAVE_PATH) and editor.load_from(SAVE_PATH) and editor.document.placements[0] == exact, "Free half-size terrain saves and reloads exactly")
 	editor.canvas.select_piece(0)
 	editor._refresh()
@@ -503,6 +508,7 @@ func check_contour_and_rotation() -> void:
 	check(Shapes.angle_degrees(editor.document.placements[0]) == 18.1234567890123, "Fine terrain rotation has one undo step")
 	editor.redo()
 	var exact: Dictionary = editor.document.placements[0].duplicate(true)
+	editor.auto_place_big()
 	check(editor.save_to(SAVE_PATH) and editor.load_from(SAVE_PATH) and editor.document.placements[0] == exact, "Exact fine terrain angle and center survive save and reload")
 	editor.canvas.select_piece(0)
 	editor.composite_strength.value = 500

@@ -99,6 +99,7 @@ func run() -> void:
 	check(editor.document.fingerprint() == first, "Undo restores the complete previous scatter")
 	editor.redo()
 	check(editor.document.fingerprint() == second, "Redo restores the exact reroll")
+	editor.auto_place_big()
 	check(editor.save_to(SAVE) and editor.load_from(SAVE) and editor.document.fingerprint() == second, "Save/reload preserves scatter ownership and transforms")
 	var edited: Dictionary = editor.document.decor_slots[4].duplicate(true)
 	edited.rotation_degrees += 5

@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 30"
+big_spot = Vector2(309, 30)
 authored_difficulty = 3
 design_thesis = "Chip away at the three colors from the left shelf. A pair of angled dash panels draws a rising line toward the open crown."
 grid_size = Vector2i(14, 12)

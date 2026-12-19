@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 7"
+big_spot = Vector2(222, 494)
 authored_difficulty = 2
 design_thesis = "Weave between the staggered sail posts. Catch a low return on the port sling or take a straight shot up the starboard seam."
 grid_size = Vector2i(14, 12)

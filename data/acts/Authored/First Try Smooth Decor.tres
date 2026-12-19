@@ -6,6 +6,7 @@
 script = ExtResource("1_uitji")
 format_version = 17
 library_version = 2
+big_spot = Vector2(310, 289)
 placements = [{
 "anchor": Vector2i(7, 0),
 "base_size": Vector2i(5, 12),

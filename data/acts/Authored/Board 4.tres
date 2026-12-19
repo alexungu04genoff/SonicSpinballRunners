@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 4"
+big_spot = Vector2(479, 354)
 authored_difficulty = 3
 design_thesis = "Hit the two blue switches to open the summit gate. The side spinner pays on repeat visits, and the gate stays open."
 grid_size = Vector2i(12, 11)

@@ -487,6 +487,8 @@ func _draw_decor() -> void:
   if index == _decor_drag_index: slot.position = _decor_drag_position
   if selected_decor_indices.has(index): slot.position += _group_offset
   _draw_decor_slot(slot, selected_decor_indices.has(index), false, document.decor_identity())
+ if document.big_spot is Vector2:
+  _draw_decor_slot(Decor.big_slot(document.big_spot), false, false, document.decor_identity())
  if not decor_brush.is_empty() and _hovering and _inside_grid(_cursor_position):
   var slot := decor_brush.duplicate(true)
   slot.position = placement_position(screen_to_local_pixels(_cursor_position), _alt_held)
@@ -496,11 +498,23 @@ func _draw_decor_slot(slot: Dictionary, selected: bool, ghost: bool, seed: Strin
  var center := local_pixels_to_screen(slot.position)
  var outline := _decor_outline(slot, seed)
  var color: Color = Decor.COLORS[Decor.TYPES.find(slot.slot_type)]
+ var fishing: bool = slot.slot_id == Decor.BIG_SPOT_ID
+ if fishing:
+  color = Color("d18fff")
+  # A tiny footprint can merge adjacent hull points after the screen transform.
+  for i in outline.size(): outline[i] = outline[i].snapped(Vector2(0.25, 0.25))
+  outline = Geometry2D.convex_hull(outline)
+  if not outline.is_empty(): outline.resize(outline.size() - 1)
  if outline.size() >= 3:
-  draw_colored_polygon(outline, Color(color, 0.17 if ghost else 0.35))
+  if not fishing or not Geometry2D.triangulate_polygon(outline).is_empty():
+   draw_colored_polygon(outline, Color(color, 0.17 if ghost else 0.35))
   outline.append(outline[0])
   draw_polyline(outline, SELECTION_COLOR if selected else color, 1.5, true)
  # Keep the placement handle readable even when the prop is smaller than a pixel.
+ if fishing:
+  draw_rect(Rect2(center - Vector2(15, 9), Vector2(30, 18)), color)
+  draw_string(ThemeDB.fallback_font, center + Vector2(-10, 4), "BIG", HORIZONTAL_ALIGNMENT_CENTER, 20, 11, Color("101a25"))
+  return
  draw_circle(center, 5, color)
  var direction := (Vector2.LEFT if slot.get("mirror_x", false) else Vector2.RIGHT).rotated(deg_to_rad(float(slot.rotation_degrees)))
  draw_line(center, center + direction * 10.0, color, 2.0, true)

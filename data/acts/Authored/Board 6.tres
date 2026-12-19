@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 6"
+big_spot = Vector2(194, 531)
 authored_difficulty = 3
 design_thesis = "Skim the ring halo under the magnetic pull. Catch the diagonal dash on the far shore to cut back across the crescent toward the Goal."
 grid_size = Vector2i(14, 12)

@@ -115,7 +115,9 @@ Open **Details** beside the roster in the draft or pause menu to inspect each ac
 
 ## Big decor
 
-The Act editor offers Small, Medium, Big and Landmark slots. Big props have individually authored proportions in each theme. The editor draws their top-down footprints and Play Act uses the preview theme. Existing Acts keep the saved `large` slot type, positions, rotations and variant selections.
+The Act editor offers Small, Medium, Large and Landmark slots. Large props have individually authored proportions in each theme. The editor draws their top-down footprints and Play Act uses the preview theme. Existing Acts keep the saved `large` slot type, positions, rotations and variant selections.
+
+Each Act also reserves one **Big the Cat** position. The editor requires it before Save or Save As. The active Act displays a themed Medium decoration there until Froggy is equipped. Then Big sits fishing, or Froggy appears if Big is the runner. This live, collisionless cameo replaces the old HUD reaction. It has no effect on lane bonuses, scoring, or baked geometry.
 
 ## Green Hill Badnik patrols
 

@@ -31,6 +31,7 @@ func run() -> void:
 	editor.buttons.resize_grid.pressed.emit()
 	check(editor.document.fingerprint() == before and editor.undo_stack.size() == history, "Invalid shrink preserves content and history")
 	var path := "user://grid-resize-regression.tres"
+	editor.auto_place_big()
 	check(editor.save_to(path), "Resized Act saves")
 	check(editor.load_from(path) and editor.document.grid_size == Vector2i(16, 24) and editor.document.spawn_position == Vector2(700, 1100), "Dimensions and content survive reload")
 	DirAccess.remove_absolute(path)

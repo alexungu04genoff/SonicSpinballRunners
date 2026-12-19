@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 23"
+big_spot = Vector2(245, 35)
 authored_difficulty = 2
 design_thesis = "Trace a figure eight through the parade lanes. The magnetic field pushes wide shots back toward the high arch and the open center."
 grid_size = Vector2i(14, 12)

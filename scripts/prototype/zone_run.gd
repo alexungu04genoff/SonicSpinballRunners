@@ -244,6 +244,9 @@ func draft_targets() -> Dictionary:
  var remaining: Array = library.documents if endless else scheduled
  return Buddies.Course.targets(remaining, practice_mode, specials.definition.character_type, endless, scorecraft.config.rings_per_link, upcoming, scheduled)
 
+func _froggy_equipped() -> bool:
+ return buddies.levels.has("froggy")
+
 func _apply_buddies() -> void:
  scorecraft.award_bonuses = buddies.modifiers()
  tuning.set_temporary("run_buddies", buddies.physics_modifier())
@@ -444,8 +447,6 @@ func _on_score_awarded(details: Dictionary) -> void:
  active.runtime.goal_ring.set_unlocked(exit_unlocked)
  if is_instance_valid(score_overlay): score_overlay.add_award(details, _award_position(details))
  status_message = status_message.replace("EXIT OPEN", "GOAL READY")
- if details.buddy_bonuses.has("froggy") and not buddies.act_contributions.has("froggy"):
-  player_hud.show_froggy_cameo(details.buddy_bonuses.froggy)
  buddies.record_score(details)
 
  if exit_unlocked:

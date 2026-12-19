@@ -17,7 +17,7 @@ func run() -> void:
 	await process_frame
 	await choose_tab(3)
 	check(editor.decor_list.visible, "Decor palette opens")
-	check(editor.buttons.decor_large.text == "Big slot" and editor.decor_type_field.get_item_text(2) == "Big" and editor.buttons.decor_landmark.text == "Landmark slot", "Big and Landmark have separate placement tools and keep their published slot order")
+	check(editor.buttons.decor_large.text == "Large slot" and editor.decor_type_field.get_item_text(2) == "Large" and editor.buttons.decor_landmark.text == "Landmark slot", "Large and Landmark remain distinct from Big the Cat and retain their published order")
 	for i in 4:
 		await click_control(editor.buttons["decor_" + Slots.TYPES[i]])
 		var brush_id: String = editor.canvas.decor_brush.slot_id
@@ -123,9 +123,28 @@ func run() -> void:
 	await press_key(KEY_ESCAPE)
 	await mouse_button(pointer, false)
 	check(editor.document.decor_slots[-1].position == original, "Escape cancels a decor drag")
+	var props: Array = editor.document.decor_slots.duplicate(true)
+	var bake_key: String = editor.document.fingerprint()
+	editor.pending_action = "new"
+	editor._open_save_dialog()
+	check(not editor.save_dialog.visible and editor.pending_action.is_empty(), "Missing Big prevents a file prompt or a pending New from discarding edits")
+	check(not editor.save_to(DECOR_SAVE) and editor.canvas.decor_brush.slot_id == Slots.BIG_SPOT_ID, "A missing Big spot blocks saving and selects the required tool")
+	await click_control(editor.buttons.decor_big)
+	await click_at(local_position(Vector2(100, 100)))
+	check(editor.document.big_spot == Vector2(100, 100), "Place Big with the dedicated Decor tool")
+	await click_at(local_position(Vector2(200, 100)))
+	check(editor.document.big_spot == Vector2(200, 100) and editor.document.decor_slots == props and editor.document.fingerprint() == bake_key, "A second click moves the single live spot without changing baked props")
+	await click_control(editor.buttons.big_clear)
+	check(editor.document.big_spot == null and not editor.save_to(DECOR_SAVE), "Clearing Big blocks save again")
+	await press_key(KEY_Z, true)
+	check(editor.document.big_spot == Vector2(200, 100), "Undo restores Big")
 	check(editor.save_to(DECOR_SAVE), "Editor saves decor with shared document workflow")
 	var fingerprint: String = editor.document.fingerprint()
 	check(editor.load_from(DECOR_SAVE) and editor.document.fingerprint() == fingerprint, "Editor reload preserves all decor properties")
+	check(editor.document.big_spot == Vector2(200, 100), "Big's spot survives a save and reload")
+	await choose_tab(3)
+	await click_control(editor.buttons.big_auto)
+	check(editor.document.terrain_bounds().has_point(editor.document.big_spot) and editor.document.decor_slots == props, "Find a spot stays within the Act and preserves ordinary decorations")
 	editor.new_document()
 	editor.choose_decor("landmark")
 	editor._select_decor_variant(2) # Green Hill rope bridge.

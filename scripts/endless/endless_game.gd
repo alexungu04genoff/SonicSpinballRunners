@@ -483,7 +483,7 @@ func _activate(act: RefCounted, initial := false) -> void:
  ring_field.collection_bounds = act.bounds()
  for resident_act: RefCounted in resident:
   resident_act.runtime.mechanics.scoring_active = resident_act == act
- _activate_scoring_context(act.document, act.runtime, "act:%d" % act.plan.sequence)
+ _activate_scoring_context(act.document, act.runtime, "act:%d" % act.plan.sequence, Library.Registry.create(act.plan.theme))
  if not initial:
   specials.act_advanced()
   scorecraft.reset("Act advanced", true)

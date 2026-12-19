@@ -37,6 +37,7 @@ func check_lifecycle_creation() -> void:
 	check(editor.document.grid_size == Vector2i(12, 12) and ActData.RED_GUTTER_CELLS == 1, "System gutter leaves the authored terrain grid at exactly twelve rows")
 	check(editor.document.terrain_bounds() == Rect2(0, 0, 600, 600) and editor.document.red_gutter_bounds() == Rect2(0, 600, 600, 50), "Shared bounds put the one-cell red gutter strictly below terrain")
 	check(editor.palette_tabs.get_tab_title(2) == "Markers" and editor.marker_buttons.size() == 4, "Markers exposes Entry, Exit, Activation and Spawn without a red-zone tool")
+	editor.auto_place_big()
 	check(editor.save_to(DRAFT_SAVE), "An incomplete draft with no connectors or lifecycle markers can be saved")
 	var draft: Dictionary = ActData.load_document(DRAFT_SAVE)
 	check(draft.document != null and draft.document.activation_y == null and draft.document.spawn_position == null, "Incomplete lifecycle metadata remains unset after loading")

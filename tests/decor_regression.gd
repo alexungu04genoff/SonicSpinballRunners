@@ -125,10 +125,45 @@ func run() -> void:
    types[item.slot_type] = true
    supported = supported and Slots.supported_in_document(item.position, example.document)
   check(types.size() == 4 and supported, "Example includes all four sizes on raised terrain: " + file)
+ check_fishing_spots()
  var output: Array = []
  var result := OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tests/decor_regression.gd", "--", "--reload-decor", before, choice], output, true)
  check(result == 0 and str(output).contains("4 checks | 0 failures"), "Fresh-process serialization and variation verified")
  finish()
+
+func check_fishing_spots() -> void:
+ const Themes = preload("res://scripts/themes/theme_registry.gd")
+ const Spot = preload("res://scripts/decor/fishing_spot.gd")
+ const ACTS := "res://data/acts/Authored/"
+ var fixture: Resource
+ for file in DirAccess.get_files_at(ACTS):
+  if not file.ends_with(".tres"): continue
+  var board: Resource = Act.load_document(ACTS + file).document
+  check(board != null and board.big_spot is Vector2 and board.terrain_bounds().has_point(board.big_spot) and Slots.supported_in_document(board.big_spot, board), "Authored bank supports Big on " + file)
+  if board != null and board.big_spot is Vector2: fixture = board
+ check(fixture != null, "Authored Acts include fishing spots")
+ if fixture == null: return
+ var legacy: Resource = fixture.copy_document()
+ legacy.big_spot = null
+ check(legacy.editing_fingerprint() != fixture.editing_fingerprint() and legacy.fingerprint() == fixture.fingerprint(), "Big moves with edit history without invalidating terrain bakes")
+ var suggested := Spot.Scatter.suggest_big_spot(legacy)
+ check(suggested == Spot.Scatter.suggest_big_spot(legacy) and Slots.supported_in_document(suggested, legacy), "Legacy Acts get a repeatable bank without changing the source")
+ var spot := Spot.new()
+ var offset := Vector2(50, -640)
+ var terrain := [{"points": PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]), "closed": true}]
+ for i in 4: terrain[0].points[i] += fixture.big_spot + offset
+ var runtime := {"terrain": terrain}
+ for id: String in Themes.IDS:
+  var theme := Themes.create(id)
+  spot.enter(fixture, runtime, offset, theme, false, false)
+  check(spot.get_child_count() == 1 and is_instance_valid(spot.medium) and spot.medium.get_meta("decor_slot_id") == Slots.BIG_SPOT_ID, "One themed Medium prop without Froggy in " + id)
+ spot.enter(fixture, runtime, offset, null, true, false)
+ var expected := TablePresentation.map_point(fixture.big_spot + offset, TablePresentation.RAIL_HEIGHT + TablePresentation.RAIL_CAP_HEIGHT)
+ check(spot.position.is_equal_approx(expected) and spot.medium == null and spot.visitor.has_node("FishingRod"), "Streaming applies the Act offset once and seats Big on raised terrain")
+ var rod := spot.visitor._rod.rotation.z
+ spot.visitor._process(0.7)
+ check(spot.visitor._rod.rotation.z != rod and spot.find_children("*", "CollisionObject3D", true, false).is_empty(), "Fishing animates without adding collisions")
+ spot.free()
 
 func finish() -> void:
  print("RESULT | Decor data | %d checks | %d failures" % [checks, failures])

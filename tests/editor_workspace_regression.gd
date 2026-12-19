@@ -29,6 +29,7 @@ func check(value: bool, message: String) -> void:
 func reset(document: Resource = null) -> void:
  editor.new_document()
  editor.document = Fixture.linked() if document == null else document
+ editor.document.big_spot = Vector2(30, 30)
  editor.canvas.set_document(editor.document)
  editor.canvas.snap_mode = 0
  editor.canvas.pivot_mode = 0

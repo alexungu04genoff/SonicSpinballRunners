@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 11"
+big_spot = Vector2(478, 61)
 authored_difficulty = 3
 design_thesis = "Bank up the left viaduct for the Goal. The blue jewels open a second arch over the right scoring pocket."
 grid_size = Vector2i(14, 12)

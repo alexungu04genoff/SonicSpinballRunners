@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 18
 library_version = 2
 title = "Untitled Act"
+big_spot = Vector2(479, 193)
 authored_difficulty = 2
 design_thesis = "Clear the drop-target gate for the reliable goal route, or make the harder spring shortcut; lower switches reward controlled flipper play while steering enables—but should not trivialize—precision routing."
 grid_size = Vector2i(12, 10)

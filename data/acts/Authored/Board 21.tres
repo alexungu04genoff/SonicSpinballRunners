@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 21"
+big_spot = Vector2(263, 36)
 authored_difficulty = 3
 design_thesis = "Climb the long curved sail to the masthead. The chutes beneath the rigging pay on return trips through the wide port basin."
 grid_size = Vector2i(15, 12)

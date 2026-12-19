@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 20"
+big_spot = Vector2(213, 37)
 authored_difficulty = 2
 design_thesis = "Spring up the central staircase. The switches unlock a lantern alcove on the left for an extra scoring pass."
 grid_size = Vector2i(13, 11)

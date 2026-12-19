@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 19"
+big_spot = Vector2(146, 515)
 authored_difficulty = 3
 design_thesis = "A crosswind nudges the ball toward the west loop. Ride it up the cape or play the outside ledge to line up the lighthouse shot."
 grid_size = Vector2i(15, 12)

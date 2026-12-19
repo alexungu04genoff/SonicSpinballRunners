@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 3"
+big_spot = Vector2(398, 38)
 authored_difficulty = 2
 design_thesis = "Drop through either toll chute from the broad upper court. The two high flippers shoot into clear lanes on either side of the upper spinner."
 grid_size = Vector2i(13, 11)

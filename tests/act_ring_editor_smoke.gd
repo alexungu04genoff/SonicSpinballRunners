@@ -115,6 +115,7 @@ func run() -> void:
 	await press_key(KEY_ESCAPE)
 	await mouse_button(pointer, false)
 	check(editor.document.ring_trails.size() == before_cancel, "Escape cancels an unfinished trail without history changes")
+	editor.auto_place_big()
 	check(editor.save_to(RING_SAVE), "Editor saves rings with terrain and existing authoring data")
 	var expected: String = editor.document.fingerprint()
 	check(editor.load_from(RING_SAVE) and editor.document.fingerprint() == expected, "Editor reload preserves every exact trail")

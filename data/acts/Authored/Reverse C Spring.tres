@@ -6,6 +6,7 @@
 script = ExtResource("1_cjj3y")
 format_version = 17
 library_version = 2
+big_spot = Vector2(549, 267)
 placements = [{
 "anchor": Vector2i(0, 0),
 "base_size": Vector2i(5, 12),

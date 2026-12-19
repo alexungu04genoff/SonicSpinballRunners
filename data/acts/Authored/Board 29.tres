@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 29"
+big_spot = Vector2(255, 29)
 authored_difficulty = 3
 design_thesis = "Catch a rising draft from either crag to spin the high vane. Two short paddles on the outside ledges give a second chance at the summit."
 grid_size = Vector2i(14, 12)

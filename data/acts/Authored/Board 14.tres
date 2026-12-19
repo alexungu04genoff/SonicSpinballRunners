@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 14"
+big_spot = Vector2(248, 48)
 authored_difficulty = 3
 design_thesis = "The twin kickers face a low loop and a high open orbit. Recover on the narrow right ledge to send the ball back across the sky."
 grid_size = Vector2i(14, 12)

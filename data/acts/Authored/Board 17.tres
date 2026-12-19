@@ -7,6 +7,7 @@ script = ExtResource("1")
 format_version = 19
 library_version = 2
 title = "Board 17"
+big_spot = Vector2(192, 54)
 authored_difficulty = 3
 design_thesis = "Catch the diagonal chute on the way down. Light both switches to reopen the sculptors’ gallery on the far right."
 grid_size = Vector2i(14, 11)

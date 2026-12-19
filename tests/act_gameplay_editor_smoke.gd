@@ -400,6 +400,7 @@ func check_palette_drag() -> void:
 
 
 func check_persistence() -> void:
+	editor.auto_place_big()
 	await select_gameplay(1)
 	var untouched: float = editor.document.gameplay_objects[1].rotation_degrees
 	await click_control(editor.angle_field)

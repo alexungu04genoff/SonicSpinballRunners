@@ -287,6 +287,7 @@ func check_file_workflow() -> void:
 	await process_frame
 	check(editor.unsaved_dialog.visible and not auto_accept_quit, "Operating-system close notification reaches the same unsaved-changes guard")
 	await click_control(editor.unsaved_dialog.get_cancel_button())
+	editor.auto_place_big()
 	await click_control(editor.buttons.save_as)
 	check(editor.save_dialog.visible, "Save As opens an Act resource file picker")
 	# FileDialog emits file_selected after the user accepts a path; invoke that public
@@ -318,6 +319,7 @@ func check_file_workflow() -> void:
 	check(editor.document.placements.is_empty() and not editor.is_dirty(), "Save in unsaved-changes dialog writes the current file, then continues New")
 	await choose_palette("triangle_1x2")
 	await click_at(grid_position(Vector2(5, 5)))
+	editor.auto_place_big()
 	before = editor.document.fingerprint()
 	await press_key(KEY_N, true)
 	await click_control(editor.unsaved_dialog.get_ok_button())
@@ -336,6 +338,7 @@ func check_metadata_and_loaded_frames() -> void:
 	await choose_palette("triangle_1x3")
 	await click_at(grid_position(Vector2(4, 4)))
 	check(editor.document.title == "Precision Act", "Palette and canvas edits retain a typed title")
+	editor.auto_place_big()
 	await click_control(editor.cell_size_field.get_line_edit())
 	await press_key(KEY_A, true)
 	await type_text("47.5")
@@ -457,6 +460,7 @@ func check_connectors() -> void:
 	check(editor.canvas.selected_connector.is_empty() and editor.canvas.selected_index == 0, "Alt-click still reaches terrain beneath a connector annotation")
 	committed = editor.document.fingerprint()
 	var connector_path := "res://test-results/act-editor-connectors.tres"
+	editor.auto_place_big()
 	check(editor.save_to(connector_path), "Editor saves terrain and both authored connectors together")
 	editor.new_document()
 	check(editor.load_from(connector_path) and editor.document.fingerprint() == committed, "Editor reload preserves connector positions, widths and overlapping terrain exactly")
