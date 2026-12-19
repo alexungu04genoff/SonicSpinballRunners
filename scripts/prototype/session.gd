@@ -6,6 +6,7 @@ const Archive = preload("res://scripts/prototype/telemetry_archive.gd")
 const Sounds = preload("res://scripts/prototype/score_sounds.gd")
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const RunnerCard = preload("res://scenes/ui/runner_card.tscn")
+const Profile = Run.RunPlan.Configuration.Profile
 const SETTINGS_PATH := "user://prototype_settings.cfg"
 const EXPORT_DEFAULTS_PATH := "res://data/prototype_export_defaults.cfg"
 const CHALLENGE_RECORDS := "two_zone_challenge_records"
@@ -23,7 +24,8 @@ var best_score := 0
 var best_seconds := 0.0
 var practice_best_score := 0
 var practice_best_seconds := 0.0
-var settings_path := SETTINGS_PATH
+var endless_best_score := 0
+var settings_path := "user://player_settings.cfg" if Profile.player_run() else SETTINGS_PATH
 var last_summary: Dictionary = {}
 var last_run_configuration: RefCounted
 var copy_status: Label
@@ -60,8 +62,11 @@ func _ready() -> void:
  note_timer.wait_time = 0.6
  note_timer.timeout.connect(_flush_run_feel)
  add_child(note_timer)
- available_act_paths = Run.RunPlan.source_paths()
+ available_act_paths = Run.RunPlan.StreamPlan.ROTATION_PATHS.duplicate() if Profile.player_run() else Run.RunPlan.source_paths()
  if run_configuration == null: run_configuration = Run.RunPlan.Configuration.new(available_act_paths)
+ if Profile.player_run() and not run_configuration.single_act_test:
+  run_configuration.endless = true
+  run_configuration.selected_theme_ids = Profile.theme_ids()
  var settings := ConfigFile.new()
  var settings_loaded := settings.load(settings_path) == OK
  if not settings_loaded and FileAccess.file_exists(EXPORT_DEFAULTS_PATH):
@@ -76,6 +81,7 @@ func _ready() -> void:
   practice_best_score = maxi(0, int(settings.get_value(PRACTICE_RECORDS, "score", 0)))
   practice_best_seconds = maxf(0.0, float(settings.get_value(PRACTICE_RECORDS, "seconds", 0.0)))
   best_score = maxi(0, int(settings.get_value(CHALLENGE_RECORDS, "score", 0)))
+  endless_best_score = maxi(0, int(settings.get_value("endless_challenge", "score", 0)))
   best_seconds = maxf(0.0, float(settings.get_value(CHALLENGE_RECORDS, "seconds", 0.0)))
  if selected_character not in Run.RunPlan.Configuration.Profile.character_ids():
   selected_character = Run.RunPlan.Configuration.Profile.character_ids()[0]
@@ -130,6 +136,7 @@ func _save_settings() -> void:
  settings.set_value(PRACTICE_RECORDS, "seconds", practice_best_seconds)
  settings.set_value(CHALLENGE_RECORDS, "score", best_score)
  settings.set_value(CHALLENGE_RECORDS, "seconds", best_seconds)
+ settings.set_value("endless_challenge", "score", endless_best_score)
  if settings.save(settings_path) != OK: push_warning("Could not save prototype preferences.")
 
 func _camera_settings_path() -> String:
@@ -312,7 +319,7 @@ func _show_menu() -> void:
  goal.add_theme_constant_override("separation", 8)
  stack.add_child(goal)
  goal.add_child(Art.icon(preload("res://assets/ui/runners/ring.png"), Vector2(23, 23)))
- _label(goal, "Hit the target score, then shoot the gold Goal Ring.", 16)
+ _label(goal, "Reach the target, hit the Goal Ring, then choose a Buddy.", 16)
  var sound := CheckButton.new()
  sound.text = "Scoring sounds"
  sound.button_pressed = sound_enabled
@@ -411,7 +418,7 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
   return
  transitioning = true
  state = "loading"
- _panel("PREPARING RUN", "Loading the authored Acts…")
+ _panel("PREPARING RUN", "Loading the first Act…")
  await _close_run("restarted")
  archive_attempted = false
  archive_result = {}
@@ -426,6 +433,7 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
  game.run_configuration = Run.RunPlan.Configuration.new(configuration.selected_act_paths)
  game.run_configuration.atmosphere_overrides = configuration.atmosphere_overrides.duplicate(true)
  game.run_configuration.zone_count = configuration.zone_count
+ game.run_configuration.endless = configuration.endless
  game.run_configuration.selected_theme_ids = configuration.selected_theme_ids.duplicate()
  game.run_configuration.single_act_test = configuration.single_act_test
  game.run_configuration.single_act_use_bakes = configuration.single_act_use_bakes
@@ -484,6 +492,7 @@ func _show_pause() -> void:
  _add_exit_actions(stack)
 
 func _can_inspect_character() -> bool:
+ if Profile.player_run(): return false
  if not is_instance_valid(game) or not game.started: return false
  if game.finished or game.closing or game.drafting or game.loading_boundary or is_instance_valid(game.transfer): return false
  var pose = game.combo_celebration.character_pose
@@ -636,6 +645,9 @@ func _choose_buddy(id: String) -> void:
 
 func _on_completed(summary: Dictionary) -> void:
  _archive_run(summary)
+ var endless: bool = summary.run_configuration.get("endless", false)
+ if endless and not summary.practice and summary.termination_reason == "out_of_balls":
+  endless_best_score = maxi(endless_best_score, int(summary.score))
  if summary.won and not run_configuration.single_act_test:
   if summary.practice:
    practice_best_score = maxi(practice_best_score, int(summary.score))
@@ -662,7 +674,7 @@ func _on_completed(summary: Dictionary) -> void:
  _label(stats, "%d %s LOST" % [summary.drains, "BALL" if summary.drains == 1 else "BALLS"], 17)
  var details := VBoxContainer.new()
  details.add_theme_constant_override("separation", 7)
- var details_button := _action(stack, "Run details & feedback", func(): details.visible = not details.visible)
+ var details_button := _action(stack, "Run details" if Profile.player_run() else "Run details & feedback", func(): details.visible = not details.visible)
  details_button.theme_type_variation = &"QuietButton"
  stack.add_child(details)
  details.hide()
@@ -689,7 +701,24 @@ func _on_completed(summary: Dictionary) -> void:
   var state_label := _label(details, summary.buddy_state.summary, 15)
   state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   _label(details, "Buddy virtual Rings: %d · Emergency rescues: %d" % [summary.buddy_state.run.get("virtual_rings", 0), summary.buddy_state.run.get("rescues", 0)], 16)
- if not run_configuration.single_act_test: _label(stack, "%s best (all setups): %d" % ["Practice" if summary.practice else "Challenge", practice_best_score if summary.practice else best_score], 18, Color("8fe9b1"))
+ if endless:
+  var cleared: int = summary.acts.filter(func(act): return act.cleared).size()
+  var record := "" if summary.practice else "   ·   Best score  %d" % endless_best_score
+  _label(stack, "Endless   ·   Acts cleared  %d%s" % [cleared, record], 18, Color("8fe9b1"))
+ elif not run_configuration.single_act_test:
+  _label(stack, "%s best (all setups): %d" % ["Practice" if summary.practice else "Challenge", practice_best_score if summary.practice else best_score], 18, Color("8fe9b1"))
+ if not Profile.player_run(): _add_feedback(details)
+ var run_actions := HBoxContainer.new()
+ stack.add_child(run_actions)
+ if summary.started:
+  var replay := _action(run_actions, "Replay same course", _start_configured_run.bind(last_run_configuration, summary.character, summary.practice, summary.seed), true)
+  replay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ var new_run := _action(run_actions, "New run", start_run, not summary.started)
+ new_run.theme_type_variation = &"PrimaryButton"
+ new_run.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ _add_exit_actions(stack)
+
+func _add_feedback(details: VBoxContainer) -> void:
  _label(details, "Run feel (optional)", 16)
  run_feel = TextEdit.new()
  run_feel.name = "RunFeel"
@@ -706,15 +735,6 @@ func _on_completed(summary: Dictionary) -> void:
  _action(details, "Copy run data", _copy_run_data)
  copy_status = _label(details, "", 14, Color("8fe9b1"))
  copy_status.hide()
- var run_actions := HBoxContainer.new()
- stack.add_child(run_actions)
- if summary.started:
-  var replay := _action(run_actions, "Replay same course", _start_configured_run.bind(last_run_configuration, summary.character, summary.practice, summary.seed), true)
-  replay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- var new_run := _action(run_actions, "New run", start_run, not summary.started)
- new_run.theme_type_variation = &"PrimaryButton"
- new_run.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- _add_exit_actions(stack)
 
 func _archive_run(summary: Dictionary) -> void:
  if archive_attempted: return

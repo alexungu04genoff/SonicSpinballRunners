@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([string]$GodotPath = 'C:\Program Files\Godot\Godot.exe', [switch]$Bake, [string]$Atmosphere = '', [string]$ActPath = '', [string]$Theme = 'green_hill', [int]$Screen = -1, [string]$Position = '', [string]$LogPath = '', [string]$RenderingDriver = 'auto', [string]$Renderer = 'auto', [string]$GraphicsProfile = 'auto')
+param([string]$GodotPath = 'C:\Program Files\Godot\Godot.exe', [switch]$Bake, [switch]$PlayerRun, [string]$Atmosphere = '', [string]$ActPath = '', [string]$Theme = 'green_hill', [int]$Screen = -1, [string]$Position = '', [string]$LogPath = '', [string]$RenderingDriver = 'auto', [string]$Renderer = 'auto', [string]$GraphicsProfile = 'auto')
 $ErrorActionPreference = 'Stop'
 $graphics = & (Join-Path $PSScriptRoot '..\rendering\launch_options.ps1') -Renderer $Renderer -Driver $RenderingDriver -Profile $GraphicsProfile
 if ($Atmosphere -and $Atmosphere -notmatch '^[a-z_][a-z0-9_]*:[a-z_][a-z0-9_]*$') { throw 'Atmosphere must be theme_id:variant_id.' }
@@ -13,6 +13,12 @@ if (-not $themes.Count) { throw 'No production themes found in the theme registr
 $defaultIds = [regex]::Match($registry, '(?m)^const DEFAULT_IDS := \[(.+)\]').Groups[1].Value
 $defaultThemes = @([regex]::Matches($defaultIds, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
 if (-not $defaultThemes.Count) { $defaultThemes = $themes }
+if ($PlayerRun) {
+    $defaultThemes = $themes
+    $plan = Get-Content -LiteralPath (Join-Path $projectRoot 'scripts\endless\endless_plan.gd') -Raw
+    $rotation = [regex]::Match($plan, '(?s)const ROTATION_PATHS := \[(.*?)\]').Groups[1].Value
+    $acts = @($acts | Where-Object { $rotation.Contains('"res://data/acts/Authored/' + $_.Name + '"') })
+}
 $windowArguments = @()
 if ($Screen -ge 0) { $windowArguments += @('--screen', [string]$Screen) }
 if ($LogPath) { $windowArguments += @('--log-file', ('"{0}"' -f $LogPath)) }
@@ -46,14 +52,16 @@ $missing += @(foreach ($theme in $defaultThemes) {
     if (-not (Test-Path -LiteralPath $baked)) { $baked }
 })
 if ($Bake -or $missing) {
-    $arguments = @('--headless', '--path', ('"{0}"' -f $projectRoot), 'res://scenes/act_baker.tscn', '--', '--prototype')
+    $pool = if ($PlayerRun) { '--act-rotation' } else { '--prototype' }
+    $arguments = @('--headless', '--path', ('"{0}"' -f $projectRoot), 'res://scenes/act_baker.tscn', '--', $pool)
     $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
     if ($process.ExitCode -ne 0) { throw 'Prototype baking failed. See the Godot log.' }
 }
 if ($Bake) { return }
 # The player explicitly requested an interactive game window.
 $arguments = $windowArguments + @('--path', ('"{0}"' -f $projectRoot)) + $graphics.Engine + @('res://scenes/prototype_run.tscn')
-if ($graphics.Game.Count -or $Atmosphere) { $arguments += @('--') + $graphics.Game }
+if ($graphics.Game.Count -or $Atmosphere -or $PlayerRun) { $arguments += @('--') + $graphics.Game }
+if ($PlayerRun) { $arguments += '--player-run' }
 if ($Atmosphere) { $arguments += "--atmosphere=$Atmosphere" }
 $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -Wait -PassThru
 if ($process.ExitCode -ne 0) { throw "Prototype exited with code $($process.ExitCode)." }

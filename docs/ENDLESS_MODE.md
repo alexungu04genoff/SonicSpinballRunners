@@ -2,7 +2,9 @@
 
 ## Ten-Act rotation — 2026-12-19
 
-Open **Play Endless Rotation.cmd** to test Kitefall Bend and the [nine new Acts](GAME_DESIGN.md#authored-act-rotation--2026-12-18) together. Run **Bake Endless.cmd -ActRotation** on a fresh checkout or after editing the sources. The baker prepares all ten Acts in every registered theme, currently 170 variants. The command-line equivalent for play is **Play Endless.cmd -ActRotation**. Both shortcuts accept `-Seed` and `-Tour`.
+**Play Endless Rotation.cmd** opens the [scored player run](PLAYABLE_PROTOTYPE.md) with the ten new Acts, Goal Rings and Buddy upgrades. Hold **X** and release to launch. Choose Challenge for three Balls per Act or Practice for unlimited retries.
+
+For the streaming and graphics test, use **Play Endless.cmd -ActRotation**. This command accepts `-Seed` and `-Tour`. Run **Bake Endless.cmd -ActRotation** on a fresh checkout or after editing the sources. The baker prepares all ten Acts in every registered theme, currently 170 variants. The following controls apply to this graphics test.
 
 Seed 18 opens on Windmill Weave in Stardust Speedway. Hold **Enter** or controller **X** and release to launch. Steer with the arrow keys and flip with **Q** and **E**. **R** returns to the current launch tube. To inspect the course quickly, press **T**, use **N** to jump through ready Acts, then press **T** again to play at that checkpoint.
 

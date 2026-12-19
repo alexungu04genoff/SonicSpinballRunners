@@ -135,9 +135,16 @@ func _uses_authoring_builder() -> bool:
  return super._uses_authoring_builder()
 
 func _next_planned_zone(documents: Array) -> Array[Dictionary]:
+ var config := effective_configuration()
+ if config.endless:
+  # Stream one more Zone on demand. The same run owns score, Balls and Buddies.
+  planner.act_rotation = true
+  var zone: Array[Dictionary] = planner.next_zone(documents, config.selected_theme_ids, config.atmosphere_overrides)
+  run_plan.append_array(zone)
+  return zone
  if _planned: return []
  _planned = true
- run_plan = RunPlan.build(documents, run_seed, effective_configuration())
+ run_plan = RunPlan.build(documents, run_seed, config)
  return run_plan.duplicate(true)
 
 func _stream_limit() -> int:
@@ -148,7 +155,7 @@ func _stream_limit() -> int:
  return super._stream_limit()
 
 func _has_next_act() -> bool:
- return active_sequence + 1 < run_plan.size()
+ return effective_configuration().endless or active_sequence + 1 < run_plan.size()
 
 func _score_target_for(_document: Resource, owner_id: String) -> int:
  return RunPlan.target(owner_id.get_slice(":", 1).to_int())
@@ -158,6 +165,7 @@ func act_title(act: RefCounted) -> String:
 
 func progress_text() -> String:
  if effective_configuration().single_act_test: return "ACT TEST · %s · %s" % [act_title(active), library.themes[active.plan.theme].display_name.to_upper()]
+ if effective_configuration().endless: return "ZONE %d · %s · ACT %d / %d" % [active.plan.zone + 1, library.themes[active.plan.theme].display_name.to_upper(), active.plan.act + 1, RunPlan.ACTS_PER_ZONE]
  return "ZONE %d / %d · %s · ACT %d / %d" % [active.plan.zone + 1, effective_configuration().zone_count, library.themes[active.plan.theme].display_name.to_upper(), active.plan.act + 1, RunPlan.ACTS_PER_ZONE]
 
 func act_score_text() -> String:
@@ -452,11 +460,13 @@ func _update_hud(delta: float) -> void:
   _hud_detail_state = state
   heading.text = "%03d" % rings_collected
   player_hud.score.text = str(score)
-  detail.text = "ACT %d / %d    %s" % [active_sequence + 1, run_plan.size(), "GOAL READY" if exit_unlocked else "TARGET  %d / %d" % [act_score, act_score_target]]
+  var position_text := "ZONE %d · ACT %d" % [active.plan.zone + 1, active.plan.act + 1] if effective_configuration().endless else "ACT %d / %d" % [active_sequence + 1, run_plan.size()]
+  detail.text = "%s    %s" % [position_text, "GOAL READY" if exit_unlocked else "TARGET  %d / %d" % [act_score, act_score_target]]
   var target_fraction := 1.0 if exit_unlocked else clampf(float(act_score) / maxi(1, act_score_target), 0.0, 1.0)
   player_hud.update_values(character_id, "∞" if practice_mode else str(balls_remaining), special_meter, target_fraction)
  var hint_text := ""
- if is_instance_valid(ball.launch_tube) and ball.launch_tube.contained: hint_text = ball.launch_tube.feedback
+ if is_instance_valid(ball.launch_tube) and ball.launch_tube.contained:
+  hint_text = ball.launch_tube.feedback.replace("Hold Launch", "Hold X")
  if is_instance_valid(transfer): hint_text = "Returning to spawn…" if transfer.drain else "Next Act…"
  if respawn_time >= 0.0: hint_text = "BALL LOST · Retrying…"
  if loading_boundary: hint_text = "Preparing the next Act…"
@@ -480,6 +490,7 @@ func _build_hud() -> void:
   scorecraft.combo_ended.connect(func(_reason: String, _chain: int, _tier: int): combo_celebration.reset_combo())
  fps_label = Label.new()
  fps_label.name = "FPSCounter"
+ fps_label.visible = not RunPlan.Configuration.Profile.player_run()
  fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
  fps_label.add_theme_font_size_override("font_size", 16)
  fps_label.add_theme_color_override("font_shadow_color", Color.BLACK)

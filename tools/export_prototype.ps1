@@ -10,6 +10,7 @@ param(
     [string[]]$Themes = @(),
     [ValidateSet('sonic', 'tails', 'knuckles', 'shadow')]
     [string[]]$Characters = @(),
+    [switch]$PlayerRun,
     [switch]$StartFullscreen,
     [switch]$NoReadme
 )
@@ -23,9 +24,13 @@ $output = Join-Path $BuildRoot "$BuildName-$stamp"
 if ($DefaultSettings) { $DefaultSettings = (Resolve-Path -LiteralPath $DefaultSettings).Path }
 if ($ReadmePath) { $ReadmePath = (Resolve-Path -LiteralPath $ReadmePath).Path }
 New-Item -ItemType Directory $build, $output | Out-Null
+$exclude = @('*.bake', (Join-Path $repo 'experiments\visual_lab\local'))
+if ($PlayerRun) { $exclude += Join-Path $repo 'data\acts\Authored' }
 foreach ($folder in @('assets', 'data', 'scenes', 'scripts', 'experiments', 'tests', 'third_party')) {
-    # A PCK has no empty directories. Exclude empty local study folders before baking.
-    & robocopy (Join-Path $repo $folder) (Join-Path $build $folder) /S /XD '*.bake' (Join-Path $repo 'experiments\visual_lab\local') /NFL /NDL /NJH /NJS /NP | Out-Null
+    # Player bakes come from the checkout. Preserve the directory layout used
+    # by its source fingerprints, including empty texture folders.
+    $tree = if ($PlayerRun -and $folder -eq 'assets') { '/E' } else { '/S' }
+    & robocopy (Join-Path $repo $folder) (Join-Path $build $folder) $tree /XD $exclude /NFL /NDL /NJH /NJS /NP | Out-Null
     if ($LASTEXITCODE -ge 8) { throw "Could not snapshot $folder" }
 }
 $project = Get-Content (Join-Path $repo 'project.godot') -Raw
@@ -36,8 +41,28 @@ if ($StartFullscreen) {
     $project = $project -replace '(?m)^window/size/mode=.*\r?\n', ''
     $project = $project.Replace('[display]', "[display]`n`nwindow/size/mode=3")
 }
-if ($Themes.Count -or $Characters.Count) {
+if ($PlayerRun) {
+    # Stage only the ten selected tables. The package check below validates every
+    # source, theme, collision receipt and material manifest in the finished PCK.
+    $plan = Get-Content -LiteralPath (Join-Path $build 'scripts\endless\endless_plan.gd') -Raw
+    $rotation = [regex]::Match($plan, '(?s)const ROTATION_PATHS := \[(.*?)\]').Groups[1].Value
+    $sources = [regex]::Matches($rotation, '"res://(data/acts/Authored/[^"]+\.tres)"')
+    if ($sources.Count -lt 3) { throw 'The player rotation needs at least three Acts.' }
+    New-Item -ItemType Directory -Force (Join-Path $build 'data\acts\Authored') | Out-Null
+    foreach ($source in $sources) {
+        $relative = $source.Groups[1].Value
+        $baked = [IO.Path]::ChangeExtension($relative, '.bake')
+        Copy-Item -LiteralPath (Join-Path $repo $relative) -Destination (Join-Path $build $relative)
+        Copy-Item -LiteralPath (Join-Path $repo $baked) -Destination (Join-Path $build $baked) -Recurse
+    }
+    # Baked materials reference deduplicated procedural textures by resource path.
+    foreach ($shared in @('data\endless\themes.bake', 'data\endless\assets.bake')) {
+        Copy-Item -LiteralPath (Join-Path $repo $shared) -Destination (Join-Path $build $shared) -Recurse
+    }
+}
+if ($Themes.Count -or $Characters.Count -or $PlayerRun) {
     $project += "`n[playtest]`n"
+    if ($PlayerRun) { $project += "`nplayer_run=true`n" }
     if ($Themes.Count) { $project += "`nthemes=PackedStringArray(" + (($Themes | Select-Object -Unique | ForEach-Object { '"' + $_ + '"' }) -join ', ') + ")`n" }
     if ($Characters.Count) { $project += "`ncharacters=PackedStringArray(" + (($Characters | Select-Object -Unique | ForEach-Object { '"' + $_ + '"' }) -join ', ') + ")`n" }
 }
@@ -102,10 +127,12 @@ try {
     } finally {
         [IO.File]::WriteAllText($snapshotProject, $project)
     }
-    # Bake the snapshot itself so artwork and pipeline fingerprints cannot race edits in the checkout.
-    $bake = $common + @('res://scenes/act_baker.tscn', '--', '--prototype')
-    Invoke-BuildStep 'bake' $bake
-    Invoke-BuildStep 'import-bakes' ($common + @('--import'))
+    if (-not $PlayerRun) {
+        # Bake the snapshot itself so artwork and pipeline fingerprints cannot race edits in the checkout.
+        $bake = $common + @('res://scenes/act_baker.tscn', '--', '--prototype')
+        Invoke-BuildStep 'bake' $bake
+        Invoke-BuildStep 'import-bakes' ($common + @('--import'))
+    }
     Invoke-BuildStep 'export' ($common + @('--export-release', 'Prototype', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.exe'))))
     Invoke-BuildStep 'verify-package' @('--headless', '--main-pack', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.pck')), '--script', 'res://tests/prototype_package_regression.gd')
     Invoke-BuildStep 'verify-models' @('--headless', '--main-pack', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.pck')), '--script', 'res://tests/runtime_models_regression.gd')

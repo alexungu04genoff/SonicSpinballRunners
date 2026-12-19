@@ -1,5 +1,13 @@
 # Configurable playable prototype
 
+## Player preview
+
+The Windows preview opens with Endless Challenge selected. Hold **X** to charge and release it to launch. Flip with **Q** and **E**, steer with the arrow keys and use **Space** for a charged Special. Hit the score target and shoot the gold Goal Ring. Pick a Buddy or raise an existing Buddy's level between Acts. Targets start at 1,000 and rise by 500 each Act, including when the theme changes. Choose a numbered course for a finish line or Practice for unlimited Balls.
+
+In the checkout, **Play Endless Rotation.cmd** selects this player profile. To package it locally, prepare all 170 combinations with **Bake Endless.cmd -ActRotation**, then run `tools/export_prototype.ps1 -PlayerRun -WindowsTemplate <path-to-release-template> -BuildName "Sonic Spinball Runners Preview" -NoReadme`. The player export copies the selected sources and bakes into a snapshot and verifies them inside the finished PCK.
+
+## Standard Prototype
+
 Extract the Windows ZIP and open **Sonic Spinball Runners.exe**. For an older PC that struggles with the default Vulkan renderer, open **Play Compatibility.cmd** to start with OpenGL and Low power. Keep both launchers beside **Sonic Spinball Runners.pck**. You can also choose **Low power · 75%** in the regular game's graphics settings.
 
 The workflow is **Act Geometry Editor → Play Act → Bake Prototype → Play Prototype**. The production pool combines the authored Acts in `data/acts/Authored` with five base-game themes. The [Loop Workshop](LOOP_WORKSHOP.md) is available through Editor Play. Dated verification counts below describe their original snapshots. Current scoring uses [economy V1](ACT_SCORING.md), with [telemetry v4](PROTOTYPE_TELEMETRY.md), 35 px default rail-ring spacing, and the final configured Goal Ring ending the run.

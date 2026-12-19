@@ -1,0 +1,125 @@
+extends SceneTree
+## Run with --player-run and an isolated user directory, or against the player PCK.
+const Session = preload("res://scripts/prototype/session.gd")
+const Run = Session.Run
+const Plan = Run.RunPlan.StreamPlan
+var failures := 0
+var checks := 0
+
+func _initialize() -> void:
+ run.call_deferred()
+
+func check(ok: bool, label: String) -> void:
+ checks += 1
+ if not ok:
+  failures += 1
+  push_error("FAIL | " + label)
+
+func capture(label: String) -> void:
+ if DisplayServer.get_name() == "headless" or "--captures" not in OS.get_cmdline_user_args(): return
+ for frame in 5: await process_frame
+ await RenderingServer.frame_post_draw
+ root.get_texture().get_image().save_png("user://player-" + label + ".png")
+
+func check_course(config: RefCounted) -> void:
+ var docs := []
+ for path: String in config.selected_act_paths: docs.append(Run.RunPlan.Document.load_document(path).document)
+ var game := Run.new()
+ # This planner-only fixture never enters the tree. Normally _ready owns this node.
+ game.add_child(game.terrain_shadows)
+ game.run_configuration = config
+ game.planner = Plan.new(18)
+ var visited := {}
+ for zone in 18:
+  var batch := game._next_planned_zone(docs)
+  check(batch.size() == 3, "The run continues past seven Zones")
+  if batch.is_empty(): break
+  if zone < 17: visited[batch[0].theme] = true
+  check(batch[0].sequence == zone * 3 and batch[0].zone == zone, "Zone and score sequence increase together")
+ check(visited.has_all(Plan.Registry.IDS), "All themes appear in the opening cycle")
+ check(game.run_plan.size() == 54, "The next theme cycle continues the same course")
+ game.free()
+
+func run() -> void:
+ var session := Session.new()
+ session.settings_path = "user://player-regression.cfg"
+ session.archive_directory = "user://player-regression"
+ DirAccess.remove_absolute(session.settings_path)
+ root.add_child(session)
+ var config: RefCounted = session.run_configuration
+ check(config.endless and not session.practice_mode, "Challenge starts with Endless selected")
+ check(config.selected_act_paths.size() == 10 and config.selected_act_paths.all(func(path): return path in Plan.ROTATION_PATHS), "Only the new rotation is selected")
+ check(config.selected_theme_ids.size() == Plan.Registry.IDS.size(), "Every registered theme is selected")
+ var deadline := Time.get_ticks_msec() + 240000
+ while session.setup_menu.checking and Time.get_ticks_msec() < deadline: await process_frame
+ check(not session.start_button.disabled, "Play is available after validating the course")
+ if failures:
+  quit(1)
+  return
+ session.setup_menu.zones.value = 7
+ check(not config.endless and session.setup_menu.run_length.text == "21 Acts", "A numbered course still sets a finish line")
+ session.setup_menu.zones.value = 0
+ var saved := ConfigFile.new()
+ saved.load(session.settings_path)
+ var restored := Run.RunPlan.Configuration.new()
+ restored.read_preferences(saved, session.available_act_paths)
+ check(restored.endless and restored.fingerprint() == config.fingerprint(), "Player settings restore the same Endless pool")
+ check_course(config)
+ await capture("menu")
+ await session._start_configured_run(config, session.selected_character, false, 18)
+ var game: Node = session.game
+ deadline = Time.get_ticks_msec() + 180000
+ while not game.started and session.state != "error" and Time.get_ticks_msec() < deadline: await process_frame
+ check(game.started, "Player run starts from disk")
+ if not game.started:
+  quit(1)
+  return
+ check(game.balls_remaining == 3 and not game.exit_unlocked, "Challenge starts with three Balls and a locked Goal")
+ check(not game.fps_label.visible and not session._can_inspect_character(), "Developer controls stay out of player view")
+ await capture("play")
+ game.set_physics_process(false)
+ game.ring_field.set_physics_process(false)
+ var upgraded := false
+ for sequence in 6:
+  game.ball.freeze = true
+  game.ball.serve_pending = false
+  game.ball._teleport_pending = false
+  game.auto_launch_time = -1.0
+  game.ball.position = game.active.spawn()
+  var goal: Vector2 = game.active.runtime.goal_ring.center
+  game._observe_authored_motion(goal, goal)
+  check(not game.drafting and not game.exit_unlocked, "Early Goal contact cannot skip the target")
+  check(game.active_sequence == sequence and game.act_score_target == 1000 + sequence * 500, "Targets rise across Zone boundaries")
+  game.active.runtime.mechanics.mechanic_score.emit(&"wall_switch", "player_test", game.act_score_target)
+  deadline = Time.get_ticks_msec() + 120000
+  while not game._next_ready() and Time.get_ticks_msec() < deadline: await process_frame
+  game._observe_authored_motion(goal, goal)
+  check(game.drafting and session.state == "draft" and not game.finished, "The Goal opens a Buddy draft")
+  if not game.drafting: break
+  var offers: Array = game.buddies.offers()
+  if offers.is_empty(): break
+  var choice: Dictionary = offers[0]
+  for offer: Dictionary in offers:
+   if offer.acquired:
+    choice = offer
+    break
+  var level: int = game.buddies.levels.get(choice.id, 0)
+  if sequence == 0: await capture("draft")
+  if level > 0 and not upgraded: await capture("upgrade")
+  upgraded = upgraded or level > 0
+  var button: Button = session.overlay_root.find_child("Buddy_" + choice.id, true, false)
+  button.pressed.emit()
+  deadline = Time.get_ticks_msec() + 20000
+  while is_instance_valid(game.transfer) and Time.get_ticks_msec() < deadline: await process_frame
+  check(game.buddies.levels.get(choice.id, 0) == level + 1 and not game.drafting, "Buddy selection carries into the next Act")
+ check(upgraded and game.active_sequence == 6 and game.act_score_target == 4000, "Upgrades persist into Zone three")
+ check(game.library.fallback_builds == 0, "Every streamed Act uses baked data")
+ for loss in 12:
+  if game.finished: break
+  game._spend_ball()
+ check(game.finished and session.state == "results" and session.endless_best_score == game.score, "Running out of Balls records the Endless best")
+ await capture("results")
+ await session._close_run()
+ session.free()
+ print("RESULT | Player run | %d checks | %d failures" % [checks, failures])
+ quit(1 if failures else 0)

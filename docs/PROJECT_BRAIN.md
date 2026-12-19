@@ -1,8 +1,16 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Endless with Buddies — 2026-12-19
+
+Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.
+
+Bro added nine short flippers in the side lanes. On Moonpool Orbit a held left input could park the Ball on a sloping bank. Moving the short flipper up to the lip caught that return. The [route table](GAME_DESIGN.md#authored-act-rotation--2026-12-18) has the new launch charges.
+
+Seed 18 with Sonic and all ten tables gave us a real ten-Act Challenge clear in simulation. The run reached Act 11 with 47,850 points and a 6,000-point target. Yacker reached Level 2 after Bell Tower Drop. Bro used short steering taps and timed flipper presses without Specials. From Windmill Weave onward the test changed direction after losing a Ball and tried 94% charge, then 82% on the last Ball. Six clears came down to the last Ball. Human difficulty still needs testing. Watch Windmill Weave and the west bank in Moonpool Orbit in person.
+
 ## Nine more Acts after Kitefall Bend — 2026-12-18
 
-For a quick look at all ten with every theme, use [Play Endless Rotation.cmd](ENDLESS_MODE.md#ten-act-rotation--2026-12-19). Seed 18 starts in Stardust Speedway. Hold Enter to charge in Endless. Prototype still uses X.
+For a quick look with the [camera tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19), seed 18 starts in Stardust Speedway.
 
 The [19-Act Prototype pool](GAME_DESIGN.md#authored-act-rotation--2026-12-18) now has enough distinct tables for the first six full Zones. Alex wanted small steering taps and long holds to work on the same layout. Keep the medium flippers and leave the drain open. On Parallax Pier the low portal feeds the spinner from below so it cannot shoot straight back into itself. On Latchkey Rise the gate stays open and players can light the two switches again for points after five seconds.
 

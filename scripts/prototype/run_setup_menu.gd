@@ -28,22 +28,26 @@ var inspect_bakes := OS.has_feature("editor")
 class ZonePicker extends HBoxContainer:
  signal value_changed(count: int)
  var value: int:
-  get: return group.get_pressed_button().get_index() + 1
-  set(count): get_child(clampi(count, 1, 7) - 1).button_pressed = true
+  get: return group.get_pressed_button().get_meta("zone_count")
+  set(count): get_child(7 if count == 0 else clampi(count, 1, 7) - 1).button_pressed = true
  var group := ButtonGroup.new()
 
  func _init(count: int) -> void:
   size_flags_horizontal = Control.SIZE_EXPAND_FILL
-  for number in range(1, 8):
+  for number in [1, 2, 3, 4, 5, 6, 7, 0]:
    var button := Button.new()
-   button.text = str(number)
-   button.accessibility_name = "1 Zone" if number == 1 else "%d Zones" % number
+   button.set_meta("zone_count", number)
+   button.text = "Endless" if number == 0 else str(number)
+   button.accessibility_name = "Endless run" if number == 0 else ("1 Zone" if number == 1 else "%d Zones" % number)
    button.toggle_mode = true
    button.button_group = group
    button.theme_type_variation = &"RaceChoice"
-   button.add_theme_font_override("font", preload("res://assets/ui/runners/score_digits.fnt"))
-   button.add_theme_font_size_override("font_size", 26)
-   button.custom_minimum_size = Vector2(32, 42)
+   if number > 0: button.add_theme_font_override("font", preload("res://assets/ui/runners/score_digits.fnt"))
+   else:
+    button.add_theme_color_override("font_pressed_color", Color("081e52"))
+    button.add_theme_color_override("font_hover_pressed_color", Color("081e52"))
+   button.add_theme_font_size_override("font_size", 26 if number > 0 else 17)
+   button.custom_minimum_size = Vector2(32 if number > 0 else 94, 42)
    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
    add_child(button)
    button.toggled.connect(func(active: bool):
@@ -72,7 +76,7 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  title.theme_type_variation = &"RaceHeading"
  title.add_theme_font_size_override("font_size", 18)
  row.add_child(title)
- zones = ZonePicker.new(configuration.zone_count)
+ zones = ZonePicker.new(0 if configuration.endless else configuration.zone_count)
  row.add_child(zones)
  run_length = Label.new()
  run_length.custom_minimum_size.x = 67
@@ -80,8 +84,8 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  run_length.add_theme_font_size_override("font_size", 18)
  row.add_child(run_length)
  zones.value_changed.connect(func(count: int):
-  if configuration.zone_count == count: return
-  configuration.zone_count = count
+  configuration.endless = count == 0
+  if count > 0: configuration.zone_count = count
   _changed())
  var extras_start := get_child_count()
  _label("Themes and atmospheres")
@@ -128,7 +132,7 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  for path: String in paths:
   var check := CheckBox.new()
   check.text = path.get_file().get_basename()
-  check.tooltip_text = path
+  if not Plan.Configuration.Profile.player_run(): check.tooltip_text = path
   check.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
   check.button_pressed = path in configuration.selected_act_paths
   act_checks[path] = check
@@ -138,8 +142,9 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  reset.text = "Reset run setup"
  reset.pressed.connect(func():
   configuration.zone_count = 2
-  zones.value = configuration.zone_count
-  for id: String in theme_checks: theme_checks[id].set_pressed_no_signal(id in Plan.Configuration.Profile.default_themes())
+  configuration.endless = Plan.Configuration.Profile.player_run()
+  zones.value = 0 if configuration.endless else configuration.zone_count
+  for id: String in theme_checks: theme_checks[id].set_pressed_no_signal(configuration.endless or id in Plan.Configuration.Profile.default_themes())
   configuration.atmosphere_overrides.clear()
   for choice: OptionButton in atmosphere_choices.values(): choice.select(0)
   for path: String in act_checks: act_checks[path].set_pressed_no_signal(true)
@@ -195,7 +200,7 @@ func _selection_actions(checks: Dictionary) -> void:
   row.add_child(button)
 
 func _changed() -> void:
- run_length.text = "%d Acts" % (configuration.zone_count * Plan.ACTS_PER_ZONE)
+ run_length.text = "∞ Acts" if configuration.endless else "%d Acts" % (configuration.zone_count * Plan.ACTS_PER_ZONE)
  for id: String in atmosphere_choices: atmosphere_choices[id].disabled = not theme_checks[id].button_pressed
  configuration.selected_theme_ids = []
  configuration.selected_act_paths = []
@@ -252,13 +257,13 @@ func _validate(ticket: int) -> void:
      break
    if not error.is_empty(): break
  checking = false
- reason.text = error if not error.is_empty() else "%d Acts" % (configuration.zone_count * 3)
+ reason.text = error if not error.is_empty() else run_length.text
  reason.visible = not error.is_empty()
  start_button.disabled = not error.is_empty()
 
 func _bake_error(path: String, theme: String) -> String:
  var message := "Baked data missing or outdated for %s / %s. Run Bake Prototype.cmd." % [path.get_file(), theme.replace("_", " ")]
- if ProjectSettings.has_setting("playtest/themes"): message = "Level data is missing. Please use a fresh copy of the game."
+ if not OS.has_feature("editor") or ProjectSettings.has_setting("playtest/themes"): message = "Level data is missing. Please use a fresh copy of the game."
  if not ResourceLoader.exists(Bake.theme_path(theme)) or not ResourceLoader.exists(Bake.path_for(path, theme)): return message
  # Export verifies every bake in the immutable package. Loading all their meshes
  # and textures again here delays Play and discards them before the run starts.

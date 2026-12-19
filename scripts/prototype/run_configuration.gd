@@ -5,6 +5,7 @@ const Profile = preload("res://scripts/prototype/build_profile.gd")
 const ACTS_PER_ZONE := 3
 var atmosphere_overrides := {}
 var zone_count := 2
+var endless := false
 var selected_theme_ids: Array = []
 var selected_act_paths: Array = []
 var single_act_test := false
@@ -44,6 +45,7 @@ func validation_error() -> String:
   var variants := preload("res://scripts/atmosphere/variants.gd").new().choices(theme)
   if not variants.any(func(record: Dictionary): return record.id == atmosphere_overrides[theme]): return "Unknown atmosphere override."
  if single_act_test:
+  if endless: return "Choose a finite course for an Act test."
   if selected_act_paths.size() != 1 or selected_theme_ids.size() != 1 or zone_count != 1: return "An Act test needs one Act and one theme."
  elif selected_act_paths.size() < ACTS_PER_ZONE: return "Select at least 3 Acts (3 distinct Acts per Zone)."
  if selected_act_paths.size() != _unique(selected_act_paths).size(): return "Select distinct Act sources."
@@ -59,6 +61,9 @@ static func _unique(values: Array) -> Array:
 func snapshot() -> Dictionary:
  var result := {"atmosphere_overrides": atmosphere_overrides.duplicate(true), "zone_count": zone_count, "acts_per_zone": ACTS_PER_ZONE,
   "selected_themes": _unique(selected_theme_ids), "selected_acts": _unique(selected_act_paths)}
+ if endless:
+  result.endless = true
+  result.zone_count = 0
  if single_act_test:
   result["single_act_test"] = true
   result.acts_per_zone = 1
@@ -69,9 +74,10 @@ func fingerprint() -> String:
  return JSON.stringify(snapshot()).sha256_text()
 
 func read_preferences(settings: ConfigFile, available: Array) -> void:
+ endless = bool(settings.get_value("run_setup", "endless", endless))
  zone_count = clampi(int(settings.get_value("run_setup", "zone_count", 2)), 1, 7)
  selected_theme_ids = []
- var saved := Array(settings.get_value("run_setup", "selected_themes", Profile.default_themes()))
+ var saved := Array(settings.get_value("run_setup", "selected_themes", Profile.theme_ids() if Profile.player_run() else Profile.default_themes()))
  for id: Variant in saved:
   if id in Profile.theme_ids() and id not in selected_theme_ids: selected_theme_ids.append(id)
  if not saved.is_empty() and selected_theme_ids.is_empty(): selected_theme_ids = Profile.default_themes()
@@ -91,6 +97,7 @@ func read_preferences(settings: ConfigFile, available: Array) -> void:
  apply_cli_override()
 
 func write_preferences(settings: ConfigFile, available: Array) -> void:
+ settings.set_value("run_setup", "endless", endless)
  settings.set_value("run_setup", "atmosphere_overrides", atmosphere_overrides.duplicate(true))
  settings.set_value("run_setup", "zone_count", zone_count)
  settings.set_value("run_setup", "selected_themes", _unique(selected_theme_ids))

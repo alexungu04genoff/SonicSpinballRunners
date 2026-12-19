@@ -1,19 +1,27 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Scored Endless and the Windows preview — 2026-12-19
+
+The player menu now offers Endless alongside the one-to-seven-Zone courses. It keeps the Prototype rules. Start at 1,000 points and add 500 per Act. Shoot the unlocked Goal Ring to draft or upgrade a Buddy. Each new Zone adds three Acts to the same run. Challenge starts each Act with three Balls before Buddy modifiers and records an Endless best on Ball exhaustion. Practice has unlimited retries. There is no final Zone or score cap in this mode. Targets far beyond Act 21 still need playtesting.
+
+The Windows preview starts in Endless Challenge with the ten new tables and all 17 themes selected. Each shuffle uses every selected Act before repeating, with three different Acts per Zone. Themes also rotate without repeats until each has appeared. Player settings are separate from regular Prototype selections. The [graphics tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) remains available separately.
+
+Nine short flippers now catch returns partway up seven tables. Corkscrew Quay and Bell Tower Drop each have two. Latchkey Rise, Ribbon Viaduct, Moonpool Orbit, Switchyard Spiral and Windmill Weave each have one. They use the existing left and right controls. The medium flippers and their open drain remain in place.
+
 ## Authored Act rotation — 2026-12-18
 
 Kitefall Bend and nine more editable Acts bring the [Prototype pool](../data/acts/Authored/) to 19. Each of the nine pairs two featured mechanics with a launch tube, two starting bumpers, varied upper bumpers, medium flippers and an open drain. Three landmarks anchor each layout. Short ring lines guide the main shots, with occasional halos around a bumper. The existing seeded course planner determines the order.
 
-The optional [Endless rotation](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) runs these ten Acts across every registered theme. It uses continuous travel and unlimited checkpoint retries. The default Endless test keeps its seven snapshots and five themes.
+The [graphics tour](ENDLESS_MODE.md#ten-act-rotation--2026-12-19) can also stream these ten Acts with unlimited checkpoint retries. The default graphics test keeps its seven snapshots and five themes.
 
 | Act | Main shot | Rings | Enemies | Tested 11,000-point route |
 | --- | --- | ---: | ---: | --- |
-| Corkscrew Quay | Enter the loop or recover on the west dash panel | 21 | 2 | Tap right, 73% launch |
+| Corkscrew Quay | Enter the loop or recover on the west dash panel | 21 | 2 | Tap right, full launch |
 | Parallax Pier | Spin the turnstile and cross the pier by portal | 21 | 3 | Tap left, full launch |
 | Latchkey Rise | Light both switches to open the summit gate | 22 | 2 | Tap left, 88% launch |
-| Ribbon Viaduct | Ride the elevated rail or spring up the outside | 20 | 3 | Tap right, full launch |
+| Ribbon Viaduct | Ride the elevated rail or spring up the outside | 20 | 3 | Tap left, 82% launch |
 | Moonpool Orbit | Skim the magnet and dash across the crescent | 20 | 3 | Tap right, full launch |
-| Bell Tower Drop | Drop through a score chute and catch the return portal | 21 | 3 | Tap right, full launch |
+| Bell Tower Drop | Drop through a score chute and catch the return portal | 21 | 3 | Tap right, 76% launch |
 | Picket Pass | Break through the drop targets or take the spring bypass | 20 | 3 | Tap left, full launch |
 | Windmill Weave | Thread the lanes between moving bumpers | 20 | 2 | Tap left, full launch |
 | Switchyard Spiral | Take the east portal into the tilted loop | 20 | 3 | Tap left, full launch |
