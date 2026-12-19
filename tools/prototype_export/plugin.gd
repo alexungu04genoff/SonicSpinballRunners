@@ -4,6 +4,23 @@ extends EditorPlugin
 var exporter: EditorExportPlugin
 
 class SourceAssets extends EditorExportPlugin:
+ const THEMES := preload("res://scripts/themes/theme_roster.gd").IDS
+ # Match these review folders exactly. Emerald Coast loads its nested swatches in game.
+ const REVIEW_FOLDERS := [
+  "aquarium_texture_refined/final_review",
+  "aquarium_texture_refined/phase3",
+  "aquarium_texture_refined/phase3/red-gold-border",
+  "aquarium_texture_refined/phase3/views",
+  "emerald_coast_texture_choices",
+  "emerald_coast_texture_refined",
+  "ice_texture_refined/review",
+  "rooftop_lighting/screenshots",
+  "rooftop_lighting/texture-ideas-fresh",
+  "rooftop_lighting/texture-phase1-clean",
+  "rooftop_lighting/texture-phase2-clean",
+  "rooftop_lighting/texture-vote-reset",
+ ]
+
  func _get_name() -> String:
   return "PrototypeSourceAssets"
 
@@ -36,7 +53,25 @@ class SourceAssets extends EditorExportPlugin:
   for child in children:
    preserve_texture_directories(directory.path_join(child))
 
+ func _unused_bake(path: String) -> bool:
+  var directory := path.get_base_dir()
+  if directory == "res://data/endless/themes.bake":
+   return path.get_file().get_basename() not in THEMES
+  # A renamed or removed board can leave an entire directory of cached themes.
+  if directory.ends_with(".bake") and directory.get_base_dir() == "res://data/acts/Authored":
+   var board := directory.trim_suffix(".bake") + ".tres"
+   return not FileAccess.file_exists(board) or path.get_file().get_basename() not in THEMES
+  return false
+
  func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
+  if path.ends_with(".res") and _unused_bake(path):
+   skip()
+   return
+  if path.begins_with("res://experiments/") and path.ends_with(".png"):
+   var folder := path.get_base_dir().trim_prefix("res://experiments/")
+   if folder in REVIEW_FOLDERS and ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/prototype_run.tscn":
+    skip()
+   return
   # Godot exports imported textures, but bake validation hashes original PNGs.
   # Keep both representations so the packaged pipeline verifies identically.
   if path.begins_with("res://assets/") and path.ends_with(".png"):
