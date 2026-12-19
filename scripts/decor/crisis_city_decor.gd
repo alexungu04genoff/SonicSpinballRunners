@@ -102,6 +102,11 @@ func _init() -> void:
  wheel.rings = 0
  wheel.height = 1.0
  meshes.drum = wheel
+ meshes.paint = QuadMesh.new()
+ var hub: CylinderMesh = wheel.duplicate()
+ hub.radial_segments = 6
+ hub.cap_bottom = false
+ meshes.hub = hub
  # Profiles are extruded with a real chipped outline on both faces.
  meshes.broken = _profile([Vector2(-.5,0),Vector2(.5,0),Vector2(.5,.53),Vector2(.25,.68),Vector2(.14,.46),Vector2(-.11,.84),Vector2(-.25,.78),Vector2(-.5,1)])
  meshes.barrier = _profile([Vector2(-.5,0),Vector2(.5,0),Vector2(.5,.24),Vector2(.25,.61),Vector2(.22,1),Vector2(-.22,1),Vector2(-.25,.61),Vector2(-.5,.24)])
@@ -201,10 +206,10 @@ func street_sign(root: Node3D, height: float) -> void:
  # The back keeps the municipal mounting rail and a rusted fold.
  box(sign,"steel",Vector3(0,height,-.022),Vector3(.27,.032,.016))
  piece(sign,"shard","rebar",Vector3(-.125,height-.072,.022),Vector3(.067,.043,.009))
- box(sign,"petrol",Vector3(0,height,.014),Vector3(.30,.13,.012))
+ piece(sign,"paint","petrol",Vector3(0,height,.016),Vector3(.30,.13,1))
  piece(sign,"arrow","ivory",Vector3(.064,height-.044,.024),Vector3(.12,.086,.009))
  for i in 2:
-  box(sign,"ivory",Vector3(-.075,height+.024-i*.048,.024),Vector3(.072-i*.019,.015,.008))
+  piece(sign,"paint","ivory",Vector3(-.075,height+.024-i*.048,.021),Vector3(.072-i*.019,.015,1))
 
 func car(root: Node3D, wreck := true) -> void:
  piece(root,"hood","taxi",Vector3(0,.10,0),Vector3(1.25,.26,.54))
@@ -220,8 +225,8 @@ func car(root: Node3D, wreck := true) -> void:
     continue
    var wheel := piece(root,"drum","char",Vector3(x,.126,side*.247),Vector3(.25,.092,.25))
    wheel.rotation.x = PI*.5
-   var hub := piece(root,"drum","steel",Vector3(x,.126,side*.298),Vector3(.11,.014,.11))
-   hub.rotation.x = PI*.5
+   var hub := piece(root,"hub","steel",Vector3(x,.126,side*.298),Vector3(.11,.014,.11))
+   hub.rotation.x = side*PI*.5
   box(root,"ivory",Vector3(.555,.24,side*.18),Vector3(.045,.054,.084))
  box(root,"char",Vector3(.60,.14,0),Vector3(.056,.067,.43)).rotation.z = -.11
  var meter := group(root,Vector3(-.142,.555,0))

@@ -71,8 +71,8 @@ func primitive(kind: String) -> Mesh:
   var sphere := SphereMesh.new()
   sphere.radius = 1.0
   sphere.height = 2.0
-  sphere.radial_segments = 8
-  sphere.rings = 4
+  sphere.radial_segments = 7
+  sphere.rings = 3
   result = sphere
  else:
   var cylinder := CylinderMesh.new()
@@ -80,7 +80,7 @@ func primitive(kind: String) -> Mesh:
   cylinder.bottom_radius = 1.0
   cylinder.height = 1.0
   cylinder.radial_segments = 8 if kind == "cylinder" else 6
-  cylinder.rings = 1
+  cylinder.rings = 0
   result = cylinder
  meshes[kind] = result
  return result

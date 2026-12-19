@@ -54,6 +54,7 @@ func primitive(kind: String) -> Mesh:
   "tiny_sphere":
    var density = preload("res://scripts/presentation_density.gd")
    result = density.sphere(1.0, density.Family.TINY)
+   result.radial_segments = 5
   "sphere":
    var sphere := SphereMesh.new()
    sphere.radius = 1.0
@@ -82,7 +83,7 @@ func primitive(kind: String) -> Mesh:
    cylinder.bottom_radius = 1.0 if kind != "pot" else 0.54
    cylinder.height = 1.0
    cylinder.radial_segments = 8
-   cylinder.rings = 1
+   cylinder.rings = 0
    result = cylinder
  meshes[kind] = result
  return result
@@ -170,7 +171,7 @@ func build_variant(variant: String, landmark_layout := true) -> Node3D:
 func flower_urn(root: Node3D) -> void:
  piece(root, "pot", "roof", Vector3(0, 0.11, 0), Vector3(0.17, 0.22, 0.17))
  piece(root, "cylinder", "cream", Vector3(0, 0.21, 0), Vector3(0.14, 0.04, 0.14))
- piece(root, "sphere", "leaf", Vector3(0, 0.29, 0), Vector3(0.18, 0.10, 0.15))
+ piece(root, "tiny_sphere", "leaf", Vector3(0, 0.29, 0), Vector3(0.18, 0.10, 0.15))
  # The trailing spray breaks the outline of the cream lip.
  piece(root,"tiny_sphere","leaf_light",Vector3(.096,.235,.12),Vector3(.07,.105,.07)).rotation.z = .34
  for pos: Vector3 in [Vector3(-.085,.355,-.03),Vector3(.04,.36,.04),

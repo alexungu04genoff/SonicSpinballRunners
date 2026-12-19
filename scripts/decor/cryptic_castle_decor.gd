@@ -123,10 +123,11 @@ func _candles(b: Builder) -> void:
 	disc(b,"iron",Vector3.ZERO,0,.043,.15,.17)
 	for candle: Vector3 in [Vector3(-.065,.19,.015),Vector3(.028,.29,-.042),Vector3(.085,.14,.037)]:
 		var foot := Vector3(candle.x,0,candle.z)
-		disc(b,"wax",foot,.043,candle.y,.036,.034,7)
-		var wax := foot+Vector3(.013,candle.y,.028)
-		b.rod("wax",wax,wax+Vector3(.006,-candle.y*.30,.005),.014,.009,5)
-		b.rod("amber",foot+Vector3.UP*candle.y,foot+Vector3(.011,candle.y+.055,0),.018,.001,5)
+		disc(b,"wax",foot,.043,candle.y,.036,.034,5)
+		if candle.y > .25:
+			var wax := foot+Vector3(.013,candle.y,.028)
+			b.rod("wax",wax,wax+Vector3(.006,-candle.y*.30,.005),.014,.009,4)
+		b.rod("amber",foot+Vector3.UP*candle.y,foot+Vector3(.011,candle.y+.055,0),.020,.001,4)
 
 func _marker(b: Builder) -> void:
 	b.box("trim",Vector3.UP*.028,Vector3(.37,.056,.19))

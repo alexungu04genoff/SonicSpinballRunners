@@ -25,7 +25,7 @@ func _init(dial: Texture2D, wood: Texture2D, planting: Texture2D) -> void:
   mat.resource_name = "Meridian Garden " + str(entry[0])
   mat.albedo_color = Color(entry[1])
   mat.roughness = 0.88
-  if entry[0] in ["jade", "leaf", "amber","crown_dark","crown_light"]: mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+  if entry[0] in ["jade", "leaf", "amber","crown_dark","crown_light","flower"]: mat.cull_mode = BaseMaterial3D.CULL_DISABLED
   _finishes[entry[0]] = mat
  for entry: Array in [["dial",dial], ["bark",wood], ["fern",planting]]:
   var mat := StandardMaterial3D.new()
@@ -141,6 +141,7 @@ func _drum(parts: Dictionary, finish: String, at: Vector3, bottom: float, top: f
  drum.height = height
  drum.radial_segments = sides
  drum.rings = 0
+ drum.cap_bottom = false
  _primitive(parts, finish, drum, at)
 
 func _dial(parts: Dictionary, base: Vector3, size: float) -> void:
@@ -188,20 +189,19 @@ func _root(parts: Dictionary, points: PackedVector3Array, radii: PackedFloat32Ar
   var across := tangent.cross(Vector3.BACK).normalized()
   var out := tangent.cross(across)
   var circle := PackedVector3Array()
-  for j in 9:
-   var a := TAU*j/8.0
+  for j in 7:
+   var a := TAU*j/6.0
    circle.append(points[i] + (across*cos(a) + out*sin(a))*radii[i])
   rings.append(circle)
   if i == 0: continue
   var next := station + points[i].distance_to(points[i-1])
-  for j in 8:
+  for j in 6:
    var normal := ((circle[j] + circle[j+1])*0.5 - points[i]).normalized()
    for corner: Vector2i in [Vector2i(0,0),Vector2i(1,1),Vector2i(1,0),Vector2i(0,0),Vector2i(0,1),Vector2i(1,1)]:
     surface.set_normal(normal)
-    surface.set_uv(Vector2((j+corner.x)/8.0, -(next if corner.y else station)/0.82))
+    surface.set_uv(Vector2((j+corner.x)/6.0, -(next if corner.y else station)/0.82))
     surface.add_vertex(rings[i-1+corner.y][j+corner.x])
   station = next
-
 func _bed(parts: Dictionary, base: Vector3, radius: float, small := false) -> void:
  _drum(parts, "limestone", base + Vector3.UP*0.10*radius, radius*0.91, radius, 0.2*radius)
  _drum(parts, "copper", base + Vector3.UP*0.219*radius, radius, radius, 0.045*radius)
@@ -228,14 +228,9 @@ func _bed(parts: Dictionary, base: Vector3, radius: float, small := false) -> vo
    _leaf(parts, center, TAU*i/5.0+clump, radius*(0.26+0.04*(i%3)), radius*(0.13+0.12*(i%2)),0.074*radius)
   for i in 2:
    var spike := center + Vector3(i*0.085,0.12+i*0.045,0)*radius
-   _drum(parts, "leaf", spike, radius*0.012, radius*0.012, radius*0.26, 5)
-   if small:
-    # One gold seed head reads against the existing painted fern disk.
-    _drum(parts, "amber", spike+Vector3.UP*0.147*radius, radius*0.055, radius*0.031, radius*0.118, 5)
-    continue
-   for tier in 3:
-    var bloom := spike + Vector3(0.022*(1 if tier%2 else -1),0.11+tier*0.037,0)*radius
-    _drum(parts,"amber",bloom,radius*(0.041-tier*0.005),radius*(0.031-tier*0.005),0.044*radius,5)
+   _rod(parts, "leaf", spike-Vector3.UP*0.13*radius, spike+Vector3.UP*0.13*radius, radius*0.013, radius*0.013, 4)
+   # One taper follows the combined profile of the stacked seed heads.
+   _drum(parts, "amber", spike+Vector3.UP*0.147*radius, radius*(0.055 if small else 0.051), radius*0.031, radius*0.118, 5)
 
 func _terrace(parts: Dictionary) -> void:
  _drum(parts,"limestone",Vector3(0,0.3,0),1.60,1.88,0.60)
@@ -259,19 +254,19 @@ func _terrace(parts: Dictionary) -> void:
  for rib in 6:
   var a := TAU*rib/6.0
   var radial := Vector3(cos(a),0,sin(a))
-  for j in 4:
-   var t := PI*0.5*j/4.0
-   var u := PI*0.5*(j+1)/4.0
+  for j in 3:
+   var t := PI*0.5*j/3.0
+   var u := PI*0.5*(j+1)/3.0
    var start := crown + radial*(0.895*cos(t)) + Vector3.UP*(0.602*sin(t))
    var end := crown + radial*(0.895*cos(u)) + Vector3.UP*(0.602*sin(u))
-   _rod(parts, "copper", start, end, 0.024, 0.024, 5)
+   _rod(parts, "copper", start, end, 0.026, 0.026, 4)
  _drum(parts,"copper",crown+Vector3.UP*0.65,0.055,0.006,0.11,8)
  for i in 2:
   var ring := TorusMesh.new()
   ring.inner_radius = 0.32
   ring.outer_radius = 0.36
-  ring.rings = 20
-  ring.ring_segments = 5
+  ring.rings = 14
+  ring.ring_segments = 3
   _primitive(parts,"copper",ring,center+Vector3.UP*0.72,Basis(Vector3.RIGHT,1.27) if i == 0 else Basis(Vector3.BACK,0.48))
  _drum(parts,"bronze",center+Vector3.UP*0.24,0.14,0.055,0.47,8)
 
@@ -289,7 +284,7 @@ func _garden_quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: V
 
 func _sector(parts: Dictionary, finish: String, at: Vector3, inner: float, outer: float, start: float, sweep: float, height: float) -> void:
  var surface := _surface(parts,finish," sectors")
- var count := maxi(2,ceili(absf(sweep)*outer/0.46))
+ var count := maxi(2,ceili(absf(sweep)*outer/0.70))
  var up := Vector3.UP*height
  for i in count:
   var a := start+sweep*i/count
@@ -308,15 +303,15 @@ func _sector(parts: Dictionary, finish: String, at: Vector3, inner: float, outer
 
 func _clock_parterre(parts: Dictionary) -> void:
  # Four clipped hedge quarters open onto the paths through the hour dial.
- _drum(parts,"park_stone",Vector3.UP*0.18,2.95,2.99,0.36,32)
- _drum(parts,"gravel",Vector3.UP*0.365,2.99,2.91,0.10,32)
+ _drum(parts,"park_stone",Vector3.UP*0.18,2.95,2.99,0.36,20)
+ _drum(parts,"gravel",Vector3.UP*0.365,2.99,2.91,0.10,20)
  var top := Vector3.UP*0.415
  for i in 4:
   var start := PI*0.5*i+0.12
   _sector(parts,"hedge",top,2.02,2.75,start,1.31,0.20)
   _sector(parts,"myrtle",top+Vector3.UP*0.20,2.09,2.66,start+0.025,1.26,0.09)
- _drum(parts,"patina",Vector3.UP*0.45,1.74,1.74,0.07,36)
- _drum(parts,"park_stone",Vector3.UP*0.493,1.66,1.66,0.035,36)
+ _drum(parts,"patina",Vector3.UP*0.45,1.74,1.74,0.07,18)
+ _drum(parts,"park_stone",Vector3.UP*0.493,1.66,1.66,0.035,18)
  for i in 12:
   var turn := Basis(Vector3.UP,TAU*i/12.0)
   var length := 0.41 if i%3 == 0 else 0.22
@@ -333,16 +328,16 @@ func _clock_parterre(parts: Dictionary) -> void:
  var sun := SphereMesh.new()
  sun.radius = 0.255
  sun.height = 0.51
- sun.radial_segments = 10
- sun.rings = 4
+ sun.radial_segments = 8
+ sun.rings = 2
  _primitive(parts,"amber",sun,globe)
 
 func _lily_court(parts: Dictionary) -> void:
  # One open water mirror with a staggered planting crescent and floating lilies.
- _drum(parts,"park_stone",Vector3.UP*0.13,2.53,2.65,0.26,28)
- _drum(parts,"gravel",Vector3.UP*0.30,2.65,2.57,0.08,28)
- _drum(parts,"patina",Vector3.UP*0.37,2.07,2.07,0.08,28)
- _drum(parts,"pond",Vector3.UP*0.422,1.98,1.98,0.036,28)
+ _drum(parts,"park_stone",Vector3.UP*0.13,2.53,2.65,0.26,18)
+ _drum(parts,"gravel",Vector3.UP*0.30,2.65,2.57,0.08,18)
+ _drum(parts,"patina",Vector3.UP*0.37,2.07,2.07,0.08,18)
+ _drum(parts,"pond",Vector3.UP*0.422,1.98,1.98,0.036,18)
  for i in 3:
   _sector(parts,"hedge",Vector3.UP*0.34,2.14,2.48,1.08+i*0.97,0.85,0.23+0.06*(i%2))
  for i in 5:
@@ -353,8 +348,7 @@ func _lily_court(parts: Dictionary) -> void:
   if i%2 == 0:
    for petal in 5:
     var theta := TAU*petal/5.0
-    _rod(parts,"flower",pad+Vector3.UP*0.055,pad+Vector3(0.135*cos(theta),0.15,0.135*sin(theta)),0.074,0.016,5)
-
+    _rod(parts,"flower",pad+Vector3.UP*0.055,pad+Vector3(0.135*cos(theta),0.15,0.135*sin(theta)),0.078,0.016,3)
 func _herb_border(parts: Dictionary) -> void:
  var bed := Vector3(-1.65,0,0)
  _sector(parts,"park_stone",bed,1.31,2.54,-1.23,2.46,0.15)
@@ -364,17 +358,21 @@ func _herb_border(parts: Dictionary) -> void:
   var base := bed+Vector3(cos(a),0,sin(a))*(1.85+0.17*(i%2))+Vector3.UP*0.23
   for j in 5: _leaf(parts,base,j*TAU/5.0+i,0.40,0.22+0.18*(j%2),0.115)
   var stalk := base+Vector3.UP*(0.66+0.12*(i%3))
-  _rod(parts,"myrtle",base,stalk,0.039,0.025,5)
+  _rod(parts,"myrtle",base,stalk,0.039,0.025,4)
+  # Three flared petals meet at the stem. Their offset tips keep the spray varied.
   for j in 3:
-   var head := stalk-Vector3.UP*j*0.106+Vector3(cos(j*2.7),0,sin(j*2.7))*0.065
-   _drum(parts,"flower" if i%3 == 1 else "amber",head,0.072,0.105,0.13,6)
+   var head := stalk-Vector3.UP*j*0.106
+   var ray := Vector3(cos(j*2.7),0,sin(j*2.7))
+   var wing := ray.cross(Vector3.UP)*0.104
+   _garden_quad(_surface(parts,"flower" if i%3 == 1 else "amber"," spray"),
+    head-Vector3.UP*0.106,head+ray*0.08+wing,head+ray*0.175+Vector3.UP*0.073,head+ray*0.08-wing)
 
 func _fern_grove(parts: Dictionary) -> void:
  for tree in 2:
   var base := Vector3(-0.49,0,-0.33) if tree == 0 else Vector3(0.76,0,0.55)
   var size := 1.0 if tree == 0 else 0.69
   var crown := base+Vector3(0.21,2.37,-0.16)*size
-  _drum(parts,"hedge",base+Vector3.UP*0.04,0.65*size,0.57*size,0.08,9)
+  _drum(parts,"hedge",base+Vector3.UP*0.04,0.65*size,0.57*size,0.08,6)
   _root(parts,PackedVector3Array([base,base+Vector3(-0.15,0.62,0.10)*size,base+Vector3(0.14,1.62,0)*size,crown]),
    PackedFloat32Array([0.27*size,0.19*size,0.145*size,0.105*size]))
   for i in 9:
@@ -382,30 +380,22 @@ func _fern_grove(parts: Dictionary) -> void:
    var radial := Vector3(cos(a),0,sin(a))
    var lateral := Vector3(-radial.z,0,radial.x)
    var reach := (1.13+0.31*(i%3))*size
-   var previous := PackedVector3Array()
-   # Keep all nine tips and their staggered reach. One pair of side
-   # blades per frond carries the sawtooth outline at the play camera.
-   for step in 5:
-    var t := step/4.0
-    var tip := crown+radial*(t*reach)+Vector3.UP*(sin(PI*t)*0.39-t*t*0.46)*size
-    var width := sin(PI*t)*(0.37 if step%2 == 0 else 0.29)*size
-    var row := PackedVector3Array([tip-lateral*width,tip+Vector3.UP*width*0.34,tip+lateral*width])
-    if step > 0:
-     for face in 2:
-      var finish := "crown_light" if (face+i)%3 == 0 else "crown_dark"
-      _garden_quad(_surface(parts,finish," canopy"),previous[face],row[face],row[face+1],previous[face+1])
-    if step == 2:
-     for side: int in [-1,1]:
-      var middle := tip+lateral*side*width*0.70
-      var blade := tip+radial*0.24*size+lateral*side*(width+0.19*size)-Vector3.UP*0.08*size
-      _garden_quad(_surface(parts,"crown_light" if side < 0 else "crown_dark"," canopy"),
-       tip-radial*0.12*size,middle+Vector3.UP*0.046,blade,tip+radial*0.07*size)
-    previous = row
+   # Each half of a folded frond shares the raised spine and drooping tip.
+   var mid := crown+radial*reach*0.48+Vector3.UP*0.29*size
+   var tip := crown+radial*reach-Vector3.UP*0.46*size
+   var ridge := mid+Vector3.UP*0.14*size
+   for side: int in [-1,1]:
+    var edge := mid+lateral*side*0.43*size
+    var finish := "crown_light" if (side+i)%3 == 0 else "crown_dark"
+    var blade := _surface(parts,finish," canopy")
+    if side < 0: _garden_quad(blade,crown,edge,tip,ridge)
+    else: _garden_quad(blade,crown,ridge,tip,edge)
 
 func _rod(parts: Dictionary, finish: String, a: Vector3, b: Vector3, bottom: float, top: float, sides := 8) -> void:
  var cylinder := CylinderMesh.new()
  cylinder.radial_segments = sides
  cylinder.rings = 0
+ cylinder.cap_bottom = false
  cylinder.bottom_radius = bottom
  cylinder.top_radius = top
  cylinder.height = a.distance_to(b)
@@ -413,8 +403,8 @@ func _rod(parts: Dictionary, finish: String, a: Vector3, b: Vector3, bottom: flo
 
 func _hoop(parts: Dictionary, finish: String, at: Vector3, radius: float, thickness: float, basis: Basis) -> void:
  var ring := TorusMesh.new()
- ring.rings = 20
- ring.ring_segments = 6
+ ring.rings = 16 if radius >= 0.5 else 12
+ ring.ring_segments = 4
  ring.inner_radius = radius - thickness
  ring.outer_radius = radius + thickness
  _primitive(parts, finish, ring, at, basis)
@@ -429,7 +419,7 @@ func _fern_coil(parts: Dictionary) -> void:
   var a := PI - i*0.47
   var radius := 0.30 - i*0.020
   var tip := center + Vector3(cos(a)*radius, sin(a)*radius, 0)
-  _rod(parts, "bronze", last, tip, 0.043, 0.041, 6)
+  _rod(parts, "bronze", last, tip, 0.043, 0.041, 4)
   last = tip
  for i in 6:
   _leaf(parts,Vector3(-.075,.062,.015),i*1.05,.31+.06*(i%3),.12+.09*(i%2),.098)

@@ -125,7 +125,11 @@ func model(id: String) -> MeshInstance3D:
    "organ":
     _cabinet(parts, Vector3.ZERO, Vector3(1.12, 0.46, 0.57), _pipes)
     for i in 4:
-     _flue(parts,Vector3((i-1.5)*0.22,0.485,-0.05),0.19+i*0.095,0.084)
+     # The small organ reads as four ascending bells above the painted pipes.
+     var foot := Vector3((i-1.5)*0.22,0.485,-0.05)
+     var height := 0.19+i*0.095
+     _round(parts,_gold,foot+Vector3.UP*height*.5,.073,.098,height)
+     _round(parts,_indigo,foot+Vector3.UP*height,.070,.070,.012)
    "plinth": _cabinet(parts, Vector3.ZERO, Vector3(1.34, 0.66, 0.92), _windows)
    "speaker_beacon": _speaker_beacon(parts)
    "valve_wheel": _valve_wheel(parts)
@@ -186,8 +190,8 @@ func _tube(parts: Dictionary, mat: Material, start: Vector3, end: Vector3, botto
 
 func _hoop(parts: Dictionary, mat: Material, at: Vector3, axis: Vector3, radius: float, thickness: float) -> void:
  var ring := TorusMesh.new()
- ring.rings = 16
- ring.ring_segments = 6
+ ring.rings = 16 if radius > .5 else 12
+ ring.ring_segments = 6 if radius > .5 else 4
  ring.inner_radius = radius-thickness
  ring.outer_radius = radius+thickness
  _part(parts,mat,ring,at,Basis(Quaternion(Vector3.UP,axis.normalized())))
@@ -344,7 +348,7 @@ func _return_manifold(parts: Dictionary) -> void:
   for j in range(1,path.size()):
    _tube(parts,_gold,center+path[j-1],center+path[j],0.107,0.107)
  # A short bell tees off the highest return, facing up across the manifold.
- var axis := Vector3(-.57,.70,.43).normalized()
+ var axis := Vector3(-.38,.74,.62).normalized()
  var neck := Vector3(.61,1.97,-.12)
  var mouth := neck+axis*.38
  _tube(parts,_brass,neck,mouth,.095,.224)

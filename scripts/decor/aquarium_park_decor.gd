@@ -80,21 +80,24 @@ func primitive(kind: String) -> Mesh:
    result = Density.sphere(1.0)
   "tiny_orb":
    result = Density.sphere(1.0, Density.Family.TINY)
+   result.rings = 1
+  "paper", "ribs": result = _lantern_mesh(kind == "ribs")
   "ring", "gate_arch":
    var torus := TorusMesh.new()
    torus.inner_radius = 0.72 if kind == "gate_arch" else 0.93
    torus.outer_radius = 1.0
    torus.rings = 16
-   torus.ring_segments = 6
+   torus.ring_segments = 4 if kind == "gate_arch" else 3
    result = torus
   _:
    var cylinder := CylinderMesh.new()
    cylinder.top_radius = 0.0 if kind == "cone" else (0.58 if kind == "coral_branch" else 1.0)
    cylinder.bottom_radius = 1.0
    cylinder.height = 1.0
-   cylinder.radial_segments = 6 if kind == "coral_branch" else 8
-   # A straight taper needs only the two end loops.
-   cylinder.rings = 0 if kind == "coral_branch" else 1
+   cylinder.radial_segments = 4 if kind == "coral_branch" else (6 if kind == "lid" else 8)
+   # Each tapered branch starts inside the previous fork or the planter.
+   cylinder.cap_bottom = kind not in ["coral_branch", "lid"]
+   cylinder.rings = 0
    result = cylinder
  meshes[kind] = result
  return result
@@ -116,6 +119,31 @@ func _roof_mesh() -> ArrayMesh:
    surface.set_color(Color("aa8352") if step == samples.size() - 2 else Color("163c4e"))
    for index: int in [0,1,2,0,2,3]: surface.add_vertex(turn*points[index])
  surface.generate_normals()
+ return surface.commit()
+
+func _lantern_mesh(ribs: bool) -> ArrayMesh:
+ # Four thin strips follow the same folded profile as the paper. Straight
+ # uprights would disappear through the bulge and float at the shoulders.
+ var surface := SurfaceTool.new()
+ surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var count := 4 if ribs else 8
+ var span := .042 if ribs else PI/count
+ var radius := 1.012 if ribs else 1.0
+ for i in count:
+  var a := TAU*i/count - (span if ribs else 0.0)
+  var b := a + 2.0*span
+  var u := Vector3(cos(a),0,sin(a))*radius
+  var v := Vector3(cos(b),0,sin(b))*radius
+  for sign_y: int in [-1,1]:
+   var pole := Vector3.UP*sign_y
+   var c := u*0.72+pole*0.70
+   var d := v*0.72+pole*0.70
+   var face := [u,v,d,u,d,c,c,d,pole*.89]
+   if sign_y < 0: face.reverse()
+   for point: Vector3 in face:
+    surface.set_normal(point.normalized())
+    surface.add_vertex(point)
+ surface.index()
  return surface.commit()
 
 func _shell_mesh() -> ArrayMesh:
@@ -152,20 +180,19 @@ func roof(root: Node3D, at: Vector3, width: float, depth: float) -> void:
  piece(root,"roof","roof_tiles",at,Vector3(width*0.51,width*0.48,depth*0.51))
 
 func lantern(root: Node3D, at: Vector3, radius: float, distant := false) -> void:
- piece(root,"orb","paper",at,Vector3(radius,radius*1.2,radius))
+ piece(root,"paper","paper",at,Vector3(radius,radius*1.2,radius))
  if distant:
   # Share the palace's paper and gold batches. At this distance the top
   # cap reads, while ribs and tassels merge with the glow.
-  piece(root,"pipe","gold",at+Vector3.UP*radius,Vector3(radius*0.65,radius*0.15,radius*0.65))
+  piece(root,"lid","gold",at+Vector3.UP*radius,Vector3(radius*0.65,radius*0.15,radius*0.65))
   return
  for side: int in [-1,1]:
-  piece(root,"pipe","gold",at+Vector3.UP*radius*side,Vector3(radius*0.65,radius*0.15,radius*0.65))
- for i in 4:
-  var angle := i*PI*0.5
-  bar(root,"wood",at+Vector3(cos(angle)*radius*0.91,-radius*0.7,sin(angle)*radius*0.91),at+Vector3(cos(angle)*radius*0.91,radius*0.7,sin(angle)*radius*0.91),radius*0.07)
+  var cap := piece(root,"lid","gold",at+Vector3.UP*radius*side,Vector3(radius*0.65,radius*0.15,radius*0.65))
+  if side < 0: cap.rotation.x = PI
+ piece(root,"ribs","wood",at,Vector3(radius,radius*1.2,radius))
  var knot := at+Vector3(.12,-1.47,0)*radius
  bar(root,"gold",at-Vector3.UP*radius,knot,radius*.14)
- piece(root,"orb","gold",knot,Vector3.ONE*radius*.21)
+ piece(root,"tiny_orb","gold",knot,Vector3.ONE*radius*.21)
  for side: float in [-1.0,1.0]:
   bar(root,"coral",knot,knot+Vector3(.12+side*.175,-.44,-.06)*radius,radius*.13)
 
@@ -184,7 +211,7 @@ func coral(root: Node3D, at: Vector3, height: float) -> void:
    _coral_branch(root,"reef_branch_"+palette,fork,fork+Vector3(-side*height*0.045,height*0.18,-height*0.10),height*0.045)
 
 func _coral_branch(root: Node3D, color: String, a: Vector3, b: Vector3, width: float) -> void:
- # Broad tapered six-sided branches keep the reef legible through tank glass.
+ # Keep the branching outline legible through tank glass.
  var branch := piece(root,"coral_branch",color,(a+b)*0.5,Vector3(width*0.5,a.distance_to(b),width*0.5))
  branch.quaternion = Quaternion(Vector3.UP,(b-a).normalized())
 
@@ -290,7 +317,8 @@ func bridge(root: Node3D, width: float, depth: float, distant := false) -> void:
   if not distant: box(root,"wood",Vector3(x,y,0),Vector3(width/spans,0.09,depth*0.72))
   for side: int in [-1,1]:
    var at := Vector3(x,y,side*depth*0.36)
-   bar(root,"wood",at,at+Vector3.UP*0.33,0.035)
+   if not distant or i%2 == 0:
+    bar(root,"wood",at,at+Vector3.UP*0.33,0.045 if distant else 0.035)
    if i < spans:
     var next_x := (float(i+1)/spans-0.5)*width*0.92
     var next_y := 0.18+0.43*(1.0-pow(next_x/(width*0.5),2.0))
@@ -372,8 +400,8 @@ func build_variant(variant: String, distant := false) -> Node3D:
    roof(root,Vector3(0,1.05,0),1.15,0.59)
    for side: int in [-1,1]: lantern(root,Vector3(side*0.44,0.83,0.13),0.085,distant)
   "lantern_palace":
-   pavilion(root,Vector3.ZERO,2.66,0.82,0.87)
-   pavilion(root,Vector3(0,1.05,0),1.75,0.67,0.76)
+   pavilion(root,Vector3.ZERO,2.66,0.82,0.87,distant)
+   pavilion(root,Vector3(0,1.05,0),1.75,0.67,0.76,distant)
    box(root,"deep",Vector3(0,0.53,-0.23),Vector3(2.05,0.64,0.12))
    # A giant fish relief carries aquatic identity on both sides of the palace.
    # It stays inside the existing roof/base footprint under authored rotations.

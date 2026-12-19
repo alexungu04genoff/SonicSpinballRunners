@@ -267,12 +267,13 @@ func _rope_bridge(root: Node3D) -> void:
   board.position.z = .022 * sin(i*1.45)
  for side: int in [-1, 1]:
   var z := side * 0.34
-  for i in 12:
-   var x0 := lerpf(-0.91, 0.91, float(i) / 12.0)
-   var x1 := lerpf(-0.91, 0.91, float(i + 1) / 12.0)
+  # A taut span runs between each pair of knots. The knot heights carry the sag.
+  for i in 4:
+   var x0 := lerpf(-0.91, 0.91, float(i) / 4.0)
+   var x1 := lerpf(-0.91, 0.91, float(i + 1) / 4.0)
    for lift: float in [-0.045, 0.39]:
-    _beam(root, Vector3(x0, _bridge_height(x0) + lift, z), Vector3(x1, _bridge_height(x1) + lift, z), 0.016, rope)
-   if i % 3 == 0 and i > 0:
+    _beam(root, Vector3(x0, _bridge_height(x0) + lift, z), Vector3(x1, _bridge_height(x1) + lift, z), 0.020, rope)
+   if i > 0:
     _beam(root, Vector3(x0, _bridge_height(x0), z), Vector3(x0, _bridge_height(x0) + 0.39, z), 0.012, rope)
     _beam(root, Vector3(x0-.026, _bridge_height(x0)+.39, z), Vector3(x0+.026, _bridge_height(x0)+.39, z), .029, post_material)
 
@@ -284,8 +285,8 @@ func _beam(root: Node3D, a: Vector3, b: Vector3, radius: float, material: Materi
  mesh.top_radius = radius
  mesh.bottom_radius = radius
  mesh.height = a.distance_to(b)
- mesh.radial_segments = 6
- mesh.rings = 1
+ mesh.radial_segments = 5 if radius <= 0.020 else 6
+ mesh.rings = 0
  var beam: MeshInstance3D = presentation.mesh_node(mesh, material, (a + b) * 0.5, root)
  beam.quaternion = Quaternion(Vector3.UP, (b - a).normalized())
 

@@ -158,7 +158,7 @@ func build_background(p: Node3D) -> void:
     # Leave the inside rank open alongside the carrier and its escort.
     if rank == 0 and pattern == 4: continue
     var carrier := rank == 1 and pattern in [2,6]
-    var ship: Node3D = _decor.build_variant("carrier_ship" if carrier else "escort_ship")
+    var ship: Node3D = _decor.build_variant("carrier_ship" if carrier else "escort_ship", true)
     ship.name = "Fleet_%s_%d_%d" % ["Port" if side < 0 else "Starboard", rank, row]
     root.add_child(ship)
     var spacing := 5.76
@@ -183,7 +183,7 @@ func _build_cloud_banks(p: Node3D, root: Node3D, center: Vector3, length: float)
 
  var lobes := MultiMesh.new()
  lobes.transform_format = MultiMesh.TRANSFORM_3D
- lobes.mesh = p.sphere(1.0)
+ lobes.mesh = p.sphere(1.0, p.Density.Family.TINY)
  lobes.instance_count = 60 * 3
  var rng := RandomNumberGenerator.new()
  rng.seed = 731924

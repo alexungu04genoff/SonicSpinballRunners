@@ -110,7 +110,7 @@ func build_background(p: Node3D) -> void:
   var far_at := center+Vector3(side*(width*0.5+10.5),-5.5,-length*0.30)
   _library.tank(buildings,far_at,3.5,9.0,true)
   _library.roof(buildings,far_at+Vector3.UP*9.2,8.0,8.0)
-  var palace: Node3D = _library.build_variant("lantern_palace")
+  var palace: Node3D = _library.build_variant("lantern_palace",true)
   buildings.add_child(palace)
   palace.position = center+Vector3(side*(width*0.5+4.8),-4.4,-park_span*0.5-7.5)
   palace.scale = Vector3.ONE*3.2

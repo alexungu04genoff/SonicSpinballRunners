@@ -79,12 +79,18 @@ func model(id: String) -> MeshInstance3D:
 	return node
 
 func spool(b: Builder, a: Vector3, z: Vector3, radius: float, dye: String) -> void:
+	# Small reels share a single cut end. Keep the two rims on exposed bobbins.
+	if radius < .085:
+		b.rod(dye,a,z,radius*.92,radius*.86,6)
+		b.rod("cut",z,z+(z-a)*.06,radius*.50,radius*.50,6)
+		return
 	var lower := a.lerp(z,.11)
 	var upper := a.lerp(z,.89)
-	b.rod("cut",a,lower,radius,radius,10)
-	b.rod(dye,lower,upper,radius*.80,radius*.80,10)
-	b.rod("cut",upper,z,radius,radius,10)
-	b.rod("end",z,z+(z-a)*.018,radius*.22,radius*.22)
+	var sides := 10 if radius >= .15 else 8
+	b.rod("cut",a,lower,radius,radius,sides)
+	b.rod(dye,lower,upper,radius*.80,radius*.80,sides)
+	b.rod("cut",upper,z,radius,radius,sides)
+	b.rod("end",z,z+(z-a)*.018,radius*.22,radius*.22,5)
 
 func _shuttle(b: Builder) -> void:
 	for side: int in [-1,1]:
@@ -102,8 +108,8 @@ func _basket(b: Builder) -> void:
 	b.rod("1A",Vector3.ZERO,Vector3.UP*.19,.14,.20,10)
 	b.rod("cedar",Vector3.UP*.185,Vector3.UP*.203,.20,.205,10)
 	for side: int in [-1,1]:
-		b.rod("rope",Vector3(side*.16,.18,0),Vector3(side*.09,.36,0),.019,.018)
-	b.rod("rope",Vector3(-.09,.36,0),Vector3(.09,.36,0),.018,.018)
+		b.rod("rope",Vector3(side*.16,.18,0),Vector3(side*.09,.36,0),.019,.018,5)
+	b.rod("rope",Vector3(-.09,.36,0),Vector3(.09,.36,0),.018,.018,5)
 	spool(b,Vector3(-.09,.19,-.052),Vector3(.016,.265,.022),.076,"11A")
 	spool(b,Vector3(.036,.19,.075),Vector3(.105,.26,.004),.063,"teal")
 	# A length of yarn hooks over the rim and pools beside the basket.

@@ -405,12 +405,13 @@ func _lens(parts: Dictionary) -> void:
  var center := Vector3.UP*.69
  var tilt := Basis(Vector3.RIGHT,-.57)
  var glass := _surface(parts,"11A")
- _rod(parts,"brass",center-tilt.z*.045,center+tilt.z*.045,.307,.307,16)
- _rod(parts,"copper",center-Vector3.RIGHT*.38,center+Vector3.RIGHT*.38,.046,.046)
+ const BEZEL_SIDES := 10
+ _rod(parts,"brass",center-tilt.z*.045,center+tilt.z*.045,.307,.307,BEZEL_SIDES)
+ _rod(parts,"copper",center-Vector3.RIGHT*.38,center+Vector3.RIGHT*.38,.046,.046,6)
  for side: float in [-1.0,1.0]:
-  for i in 16:
-   var a := Vector2.from_angle(side*TAU*i/16.0)
-   var b := Vector2.from_angle(side*TAU*(i+1)/16.0)
+  for i in BEZEL_SIDES:
+   var a := Vector2.from_angle(side*TAU*i/BEZEL_SIDES)
+   var b := Vector2.from_angle(side*TAU*(i+1)/BEZEL_SIDES)
    for v: Vector2 in [Vector2.ZERO,b,a]:
     glass.set_normal(tilt * Vector3(v.x*.47,v.y*.47,side).normalized())
     glass.set_uv(Vector2(.5,.5)+v*Vector2(.262,-.393))
@@ -528,7 +529,7 @@ func _glasshouse(parts: Dictionary) -> void:
   hoop.inner_radius = 1.02 * cos(phi) - 0.012
   hoop.outer_radius = 1.02 * cos(phi) + 0.020
   hoop.rings = 12
-  hoop.ring_segments = 5
+  hoop.ring_segments = 4
   _part(parts, "copper", hoop, Vector3.UP * (1.17 + 0.83 * sin(phi)))
  for i in 6:
   var out := Vector3(cos(TAU * i / 6.0), 0, sin(TAU * i / 6.0))
@@ -538,7 +539,7 @@ func _glasshouse(parts: Dictionary) -> void:
    var start := out * (1.025 * cos(a)) + Vector3.UP * (1.17 + 0.835 * sin(a))
    var end := out * (1.025 * cos(b)) + Vector3.UP * (1.17 + 0.835 * sin(b))
    var rib := CylinderMesh.new()
-   rib.radial_segments = 5
+   rib.radial_segments = 4
    rib.rings = 0
    rib.height = start.distance_to(end)
    rib.top_radius = 0.022

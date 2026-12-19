@@ -49,8 +49,9 @@ func primitive(kind: String) -> Mesh:
    cylinder.top_radius = 0.76 if kind == "taper" else 1.0
    cylinder.bottom_radius = 1.0
    cylinder.height = 1.0
-   cylinder.radial_segments = 8
-   cylinder.rings = 1
+   cylinder.radial_segments = 6 if kind == "exhaust" else 8
+   cylinder.rings = 0
+   cylinder.cap_bottom = kind != "exhaust"
    result = cylinder
  meshes[kind] = result
  return result
@@ -86,7 +87,7 @@ func slot_model(slot_type: String, variant: String) -> Node3D:
   return Setting.mount(prop, .66, materials.steel, true, Vector3(0,.1,-.068))
  return Setting.mount(prop, .97)
 
-func build_variant(variant: String) -> Node3D:
+func build_variant(variant: String, distant := false) -> Node3D:
  var root := Node3D.new()
  root.name = variant.to_pascal_case()
  match variant:
@@ -115,8 +116,8 @@ func build_variant(variant: String) -> Node3D:
    panel(root, "14E", Vector3(0, 1.21, 0.2), Vector2(0.52, 0.52))
   "turbine_ring":
    attach(root, "engine_pod", Vector3.ZERO, 1.7)
-  "escort_ship": ship(root, false)
-  "carrier_ship": ship(root, true)
+  "escort_ship": ship(root, false, distant)
+  "carrier_ship": ship(root, true, distant)
  return root
 
 func platform(root: Node3D) -> void:
@@ -210,13 +211,24 @@ func emblem(root: Node3D) -> void:
  box(root, "blue", Vector3(0, 0.28, 0), Vector3(0.55, 0.56, 0.12))
  panel(root, "14E", Vector3(0, 0.28, 0.065), Vector2(0.5, 0.5))
 
-func ship(root: Node3D, carrier: bool) -> void:
+func ship(root: Node3D, carrier: bool, distant := false) -> void:
  var hull_size := Vector3(1.3, 0.75, 3.2) if carrier else Vector3(0.85, 0.5, 1.9)
- piece(root, "hull", "blue" if carrier else "red", Vector3.ZERO, hull_size)
- piece(root, "hull", "steel", Vector3(0, -0.32 if carrier else -0.22, 0), hull_size * Vector3(0.82, 0.5, 0.94))
+ var belly := .06 if distant else 0.0
+ piece(root, "hull", "blue" if carrier else "red", Vector3.DOWN * belly, hull_size + Vector3.UP * belly)
+ if not distant:
+  piece(root, "hull", "steel", Vector3(0, -0.32 if carrier else -0.22, 0), hull_size * Vector3(0.82, 0.5, 0.94))
  box(root, "red", Vector3(0, hull_size.y * 0.76, 0.08), Vector3(hull_size.x * 1.5, 0.15, hull_size.z * 1.3))
  box(root, "steel", Vector3(0, hull_size.y * 0.88, 0.08), Vector3(hull_size.x * 1.2, 0.06, hull_size.z * 1.2))
- attach(root, "bridge_tower", Vector3(0, hull_size.y * 0.92, hull_size.z * 0.38), 0.62 if carrier else 0.34)
+ var bridge_at := Vector3(0, hull_size.y * 0.92, hull_size.z * 0.38)
+ var bridge_scale := 0.62 if carrier else 0.34
+ if distant:
+  # Carry the cabin, visor and mast through the back ranks as three masses.
+  box(root, "red", bridge_at + Vector3.UP * .52 * bridge_scale, Vector3(.94,1.04,.81) * bridge_scale)
+  box(root, "dark", bridge_at + Vector3.UP * 1.13 * bridge_scale, Vector3(1.34,.32,.94) * bridge_scale)
+  box(root, "red", bridge_at + Vector3.UP * 1.43 * bridge_scale, Vector3(1.36,.28,.96) * bridge_scale)
+  box(root, "steel", bridge_at + Vector3.UP * 1.80 * bridge_scale, Vector3(.14,.55,.14) * bridge_scale)
+ else:
+  attach(root, "bridge_tower", bridge_at, bridge_scale)
  for side: int in [-1, 1]:
   var fin := piece(root, "fin", "red", Vector3(side * hull_size.x * 0.75, 0, hull_size.z * 0.18), Vector3(1.0, 1.0, 0.18) * (1.2 if carrier else 0.75))
   fin.rotation.z = -side * PI * 0.38
@@ -227,10 +239,21 @@ func ship(root: Node3D, carrier: bool) -> void:
   pod.position = Vector3(side * hull_size.x * 0.48, -0.34, hull_size.z * 0.87)
   pod.scale = Vector3.ONE * (0.9 if carrier else 0.53)
   root.add_child(pod)
-  engine(pod, false)
+  if distant:
+   # A dark exhaust and a single sunlit stripe read across the cloud bank.
+   piece(pod,"exhaust","red",Vector3(0,.64,.055),Vector3(.54,1.05,.54)).rotation.x = PI*.5
+   piece(pod,"exhaust","dark",Vector3(0,.64,.58),Vector3(.40,.025,.40)).rotation.x = PI*.5
+   box(pod,"yellow",Vector3(0,1.17,.06),Vector3(.26,.06,.82))
+  else:
+   engine(pod, false)
  piece(root, "fin", "red", Vector3(0, hull_size.y * 0.45, hull_size.z * 0.85), Vector3(0.8, 1.2, 0.17) * (1.0 if carrier else 0.65)).rotation.y = PI * 0.5
  if carrier:
-  for z: float in [-1.1, -0.25]: attach(root, "cannon_mount", Vector3(0, hull_size.y * 0.92, z), 0.48, PI)
+  for z: float in [-1.1, -0.25]:
+   if distant:
+    box(root,"red",Vector3(0,.93,z),Vector3(.54,.48,.51))
+    box(root,"steel",Vector3(0,1.05,z-.30),Vector3(.20,.20,.42))
+   else:
+    attach(root, "cannon_mount", Vector3(0, hull_size.y * 0.92, z), 0.48, PI)
 
 func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, outward: Vector3) -> void:
  var normal := (b - a).cross(c - a).normalized()

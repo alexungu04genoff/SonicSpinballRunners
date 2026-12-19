@@ -188,15 +188,24 @@ func _marker(parts: Dictionary) -> void:
  for side: int in [-1,1]:
   var foot := Vector3(side*.193,.09,.13)
   _rod(parts,"ochre",foot,foot+Vector3(side*.038,.17,-.036),.048,.033,6)
- var prev := center+Vector3(0.025,0,0.102)
+ # A single ochre band follows the spiral on the limestone face. Raised
+ # spines still catch the light along the outer turn.
+ var band := _surface(parts,"ochre",true)
+ var inner := center+Vector3(.006,0,.106)
+ var outer := center+Vector3(.044,0,.106)
  for i in range(1,20):
   var a := i*0.48
   var r := 0.025+0.013*i
-  var point := center+Vector3(cos(a)*r,sin(a)*r,0.106)
-  _rod(parts,"ochre",prev,point,0.020,0.023,5)
+  var radial := Vector3(cos(a),sin(a),0)
+  var point := center+radial*r+Vector3.BACK*.106
+  var next_inner := point-radial*.019
+  var next_outer := point+radial*.019
+  _triangle(band,inner,next_inner,next_outer,Vector2.ZERO,Vector2.UP,Vector2.ONE)
+  _triangle(band,inner,next_outer,outer,Vector2.ZERO,Vector2.ONE,Vector2.RIGHT)
   if i>9 and i%2==0:
    _rod(parts,"ochre",point,point+Vector3(cos(a-0.18),sin(a-0.18),0)*0.050,0.013,0.009,5)
-  prev = point
+  inner = next_inner
+  outer = next_outer
 
 func _lantern(parts: Dictionary, at: Vector3, s: float) -> void:
  _rod(parts,"wood",at,at+Vector3.UP*0.56*s,0.074*s,0.066*s)

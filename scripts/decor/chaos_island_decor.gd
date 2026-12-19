@@ -103,7 +103,12 @@ func _vault_key(b: Stone) -> void:
  var socket := Vector3(-.085,.15,-.012)
  var plane := Basis(Vector3.RIGHT,-.41)*Basis(Vector3.BACK,-.33)
  b.band("silver",socket,.103,.057,.044,plane,8)
- b.band("circuit",socket+plane.z*.025,.078,.062,.010,plane,8)
+ # Inlay the circuit on the solid rim without filling the key's opening.
+ var inset := socket+plane.z*.024
+ for i in 8:
+  var a := plane*Vector3(cos(i*PI*.25),sin(i*PI*.25),0)
+  var c := plane*Vector3(cos((i+1)*PI*.25),sin((i+1)*PI*.25),0)
+  b.face("circuit",inset+a*.078,inset+c*.078,inset+c*.062,inset+a*.062,plane.z)
  var end := socket+plane*Vector3(.257,0,0)
  b.beam("metal",socket+plane.x*.083,end,.044,.055)
  for offset: float in [.175,.232]:
@@ -124,9 +129,14 @@ func _shard(b: Stone) -> void:
  var tilt := Basis(Vector3.BACK,-.28)
  b.block("ceramic",Vector3(0,.17,0),Vector3(.12,.29,.12),tilt)
  b.block("stone",Vector3(-.059,.15,0),Vector3(.055,.20,.14),tilt)
- b.block("circuit",Vector3(.026,.197,.061),Vector3(.025,.12,.012),tilt)
- b.block("circuit",Vector3(.065,.245,.061),Vector3(.067,.024,.012),tilt)
- b.block("circuit",Vector3(.087,.238,0),Vector3(.014,.024,.129),tilt)
+ var mark := Vector3(0,.17,.063)
+ for rect: Rect2 in [Rect2(.005,-.028,.025,.12), Rect2(.030,.068,.032,.024)]:
+  var a := mark+tilt.x*rect.position.x+tilt.y*rect.position.y
+  var u := tilt.x*rect.size.x
+  var v := tilt.y*rect.size.y
+  b.face("circuit",a,a+u,a+u+v,a+v,tilt.z)
+ var corner := mark+tilt.x*.062+tilt.y*.068
+ b.face("circuit",corner,corner+tilt.y*.024,corner+tilt.y*.024-tilt.z*.126,corner-tilt.z*.126,tilt.x)
  var splinter := Basis(Vector3.BACK,.47)
  b.block("ceramic",Vector3(-.122,.094,.035),Vector3(.052,.13,.062),splinter)
 

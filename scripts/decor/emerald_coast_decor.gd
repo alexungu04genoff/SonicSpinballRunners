@@ -247,9 +247,27 @@ func boards(root: Node3D) -> void:
   rack.position=Vector3((i-.5)*.30,.12,-.04*i)
   rack.rotation=Vector3(-.16,0,(i-.5)*.30)
   var finish := "coral" if i==0 else "teal"
-  orb(rack,Vector3(0,.54,0),Vector3(.29,1.13,.093),finish)
-  orb(rack,Vector3(0,.54,.034),Vector3(.049,.91,.035),"ivory")
-  orb(rack,Vector3(.048,.54,.034),Vector3(.018,.78,.032),"ivory")
+  # The rail catches the light along the board. Both stripes sit on the flat deck.
+  var board := artist_surface()
+  var center := Vector3(0,.54,0)
+  for j in 12:
+   var a := TAU*j/12.
+   var b := TAU*(j+1)/12.
+   var u := Vector3(.145*sin(a),.565*cos(a),0)
+   var v := Vector3(.145*sin(b),.565*cos(b),0)
+   for face: Vector3 in [Vector3.BACK,Vector3.FORWARD]:
+    var top := center+face*.045
+    triangle(board,top,top+u*.88,top+v*.88,face)
+    quad(board,center+u,center+v,top+v*.88,top+u*.88,face)
+  board.index()
+  piece(rack,board.commit(),finish)
+  var stripes := artist_surface()
+  for stripe: Vector3 in [Vector3(0,.024,.45),Vector3(.048,.009,.38)]:
+   var lo := center+Vector3(stripe.x-stripe.y,-stripe.z,.046)
+   var across := Vector3.RIGHT*stripe.y*2.
+   var up := Vector3.UP*stripe.z*2.
+   quad(stripes,lo,lo+across,lo+across+up,lo+up,Vector3.BACK)
+  piece(rack,stripes.commit(),"ivory")
   var fin := artist_surface()
   triangle(fin,Vector3(0,.12,-.031),Vector3(0,.309,-.041),Vector3(.024,.166,-.147),Vector3.RIGHT)
   piece(rack,fin.commit(),"ivory")

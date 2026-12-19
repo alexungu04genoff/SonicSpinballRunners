@@ -41,6 +41,7 @@ func primitive(kind: String) -> Mesh:
  if meshes.has(kind): return meshes[kind]
  var result: Mesh
  if kind == "box": result = BoxMesh.new()
+ elif kind == "chip_mark": result = QuadMesh.new()
  elif kind == "star":
   var surface := SurfaceTool.new()
   surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -68,7 +69,7 @@ func primitive(kind: String) -> Mesh:
   if kind == "lantern_upper": cylinder.top_radius = 0.18
   cylinder.height = 1.0
   cylinder.radial_segments = 10
-  cylinder.rings = 1
+  cylinder.rings = 0
   result = cylinder
  meshes[kind] = result
  return result
@@ -153,10 +154,11 @@ func chips(root: Node3D) -> void:
  for i in 4:
   var slip := Vector3(.023 if i == 2 else -.013*i,0,.021 if i == 1 else 0)
   piece(root, "cylinder", "red" if i % 2 == 0 else "blue", slip+Vector3(0, 0.035 + i * 0.065, 0), Vector3(0.18, 0.06, 0.18))
-  for j in 6:
-   var angle := TAU * j / 6.0 + i*.29
-   var mark := box(root, "ivory", slip+Vector3(cos(angle) * 0.17, 0.035 + i * 0.065, sin(angle) * 0.17), Vector3(0.045, 0.045, 0.028))
-   mark.rotation.y = PI * 0.5 - angle
+  # Alternate flat ivory inlays on the ten facets of each chip.
+  for j in 5:
+   var angle := TAU * (2*j + i%2 + .5) / 10.0
+   var at := slip + Vector3(sin(angle)*.173,.035+i*.065,cos(angle)*.173)
+   piece(root,"chip_mark","ivory",at,Vector3(.068,.045,1.)).rotation.y = angle
  # Solid embossed cap avoids resembling a collectible ring.
  piece(root, "cylinder", "gold", Vector3(-.039, .265, 0), Vector3(.10,.012,.10))
  box(root,"red",Vector3(-.039,.275,0),Vector3(.093,.012,.093)).rotation.y = PI*.25
@@ -171,6 +173,8 @@ func reels(root: Node3D) -> void:
   var reel := piece(root, "cylinder", "ivory", Vector3(x, 0.40, 0.27), Vector3(0.15, 0.17, 0.15))
   reel.rotation.z = PI * 0.5
   star(root, Vector3(x, 0.40, 0.423), 0.13, "pink" if i == 1 else "aqua")
+ # One payline connects all three stars without covering their faces.
+ box(root,"gold_light",Vector3(0,.40,.421),Vector3(.625,.023,.004))
  box(root, "blue", Vector3(0, 0.64, 0.015), Vector3(0.78, 0.09, 0.52))
  # The two amber returns meet the front bezel, then step down the cabinet side.
  for side: int in [-1,1]:
