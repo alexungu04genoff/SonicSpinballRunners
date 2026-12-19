@@ -265,6 +265,10 @@ func remove_buddy(id: String) -> bool:
  _apply_buddies()
  return true
 
+func reroll_buddies() -> bool:
+ if not drafting or pending_act == null or finished or closing: return false
+ return buddies.reroll()
+
 func choose_buddy(id: String, selection := "") -> bool:
  if not drafting or finished or closing or pending_act == null: return false
  if id.is_empty():
@@ -485,9 +489,10 @@ func scoring_target_eligible(body: Node2D) -> bool:
 
 func _on_ring_collected(where: Vector2, source: String = "", multiplier: int = 1) -> void:
  if _accept_scoring():
+  var source_id := ring_field.last_pickup_source_id
   _ring_award_position = where
   super._on_ring_collected(where, source, multiplier)
-  buddies.physical_ring_collected()
+  buddies.physical_ring_collected(source_id)
   _ring_award_position = Vector2.INF
 
 func _on_enemy_destroyed(enemy_type: StringName, object_id: String, points: int, source: StringName, owner_id: String = "") -> void:

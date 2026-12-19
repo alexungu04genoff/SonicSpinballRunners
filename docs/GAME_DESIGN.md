@@ -60,6 +60,10 @@ The current tuning uses a circular fade out to six Ball radii. Terrain squares s
 
 Initial Team rates remain provisional: Sonic +5% all score, Dark +15% enemy, Rose +15% gimmick, Chaotix +30% physical Ring, Eggman +20% Special charge, Sol/Future +20% combo duration, Ancients +25% bumper. Gimmicks explicitly cover switches/banks, spinner ticks/goals, lanes/sets, rack completion, score chutes and Loops. Virtual Rings remain counter-only. This supersedes historical character-specific profile/passive concepts below.
 
+## Ring Bank and Buddy rerolls
+
+Each distinct physical Ring collected in a visit banks once when the Act clears. Drains and retries keep those pickups. Virtual Rings never count as currency. The bank carries across Zones within the run. A new draft starts at 20 Rings per reroll and each extra roll that draft costs 10 more. Spending changes neither score nor stock. See [deposit rules and the pricing experiment](ADVENTURE_BUDDIES_AND_BUZZ.md#ring-bank-and-paid-rerolls).
+
 ## Buddy drafts on small screens — 2026-12-01
 
 After clearing an Act, the draft shows how many points came from play and from equipped Buddies, the occupied persistent slots, and the next Act's target. Scoring cards compare a 100-point play with the current build and with the offered Buddy. An upgrade replaces its previous level in the preview. One-shot cards show their effect and slot cost. The draft reflows to one, two or three columns as the window changes size.

@@ -6,6 +6,7 @@ const Archive = preload("res://scripts/prototype/telemetry_archive.gd")
 const Sounds = preload("res://scripts/prototype/score_sounds.gd")
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const BuddyCards = preload("res://scripts/prototype/buddy_cards.gd")
+const BankBar = preload("res://scripts/prototype/buddy_bank_bar.gd")
 const RunnerCard = preload("res://scenes/ui/runner_card.tscn")
 const RosterGuide = preload("res://scripts/prototype/roster_guide.gd")
 const Profile = Run.RunPlan.Configuration.Profile
@@ -596,11 +597,20 @@ func _add_buddy_roster(stack: VBoxContainer) -> void:
 func _remove_buddy(id: String) -> void:
  if transitioning or not is_instance_valid(game) or state != "draft": return
  if not game.remove_buddy(id): return
+ _refresh_draft(0)
+
+func _reroll_buddies(surface: Control) -> void:
+ if transitioning or not is_instance_valid(game) or state != "draft" or surface != overlay_root: return
+ var price: int = game.buddies.reroll_cost()
+ if game.reroll_buddies(): _refresh_draft(-price)
+
+func _refresh_draft(change: int) -> void:
  var expanded := (overlay_root.find_child("BuddySlots", true, false) as Button).button_pressed
  var choices := {}
- for option: OptionButton in overlay_root.find_children("BuddyChoice", "OptionButton", true, false):
-  choices[option.get_meta("buddy_id")] = _card_option(option)
- _on_draft_started(game.results.back(), game.buddies.draft_cards(), choices)
+ if change == 0:
+  for option: OptionButton in overlay_root.find_children("BuddyChoice", "OptionButton", true, false):
+   choices[option.get_meta("buddy_id")] = _card_option(option)
+ _show_draft(game.results.back(), game.buddies.draft_cards(), choices, change)
  var details := overlay_root.find_child("BuddySlots", true, false) as Button
  details.button_pressed = expanded and details.visible
 
@@ -609,7 +619,10 @@ static func buddy_portrait(offer: Dictionary) -> TextureRect:
  portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
  return portrait
 
-func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary], selections := {}) -> void:
+func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary]) -> void:
+ _show_draft(act_result, offers, {}, game.buddies.act_counters.get("rings_deposited", 0))
+
+func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: Dictionary, change: int) -> void:
  state = "draft"
  var next: Dictionary = game.pending_act.plan
  var next_theme: String = game.library.themes[next.theme].display_name
@@ -617,6 +630,9 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary], select
  var buddy_points: int = Run.Buddies.total(act_result.buddy_contributions)
  var earned := _label(stack, "Act cleared   %d points + %d from Team  %+d from Buddies = %d" % [act_result.normal_score, act_result.team_contributions.score, buddy_points, act_result.score], 17)
  earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ var bank := BankBar.new()
+ stack.add_child(bank)
+ bank.setup(game.buddies, change, _reroll_buddies.bind(overlay_root))
  _add_buddy_roster(stack)
  # In a stacked draft, focusing the last action scrolls past the whole roster.
  var focus_roster: bool = (overlay_root.size.x < 768 or overlay_root.size.y < 640) and not game.buddies.levels.is_empty()
@@ -627,6 +643,9 @@ func _on_draft_started(act_result: Dictionary, offers: Array[Dictionary], select
  cards.add_theme_constant_override("h_separation", 12)
  cards.add_theme_constant_override("v_separation", 12)
  stack.add_child(cards)
+ if change < 0:
+  cards.modulate.a = 0.35
+  cards.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(cards, "modulate:a", 1.0, 0.18)
  var portraits: Array[TextureRect] = []
  var has_choice := false
  for i in offers.size():

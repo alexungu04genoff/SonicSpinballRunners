@@ -6,10 +6,15 @@ const Catalog = preload("res://scripts/prototype/buddy_catalog.gd")
 const Course = preload("res://scripts/prototype/buddy_course.gd")
 const CATALOG = Catalog.ENTRIES
 const PERSISTENT_CAP := 5
+const FIRST_REROLL_COST := 20
+const REROLL_INCREMENT := 10
 var levels: Dictionary = {}
 var removed_levels: Dictionary = {}
 var run_seed := 0
 var draft_index := 0
+var ring_bank := 0
+var reroll_index := 0
+var _ring_sources := {}
 var _pending: Array[Dictionary] = []
 var _draft_open := false
 var _draft_targets := {}
@@ -115,6 +120,7 @@ func _close_draft() -> void:
  _pending.clear()
  _draft_targets.clear()
  _draft_open = false
+ reroll_index = 0
  draft_index += 1
 
 ## Automated play only sees choices that can be taken immediately.
@@ -125,28 +131,76 @@ func offers(targets := {}) -> Array[Dictionary]:
 func draft_cards(targets := {}) -> Array[Dictionary]:
  if _draft_open: return _pending.duplicate(true)
  _draft_targets = targets.duplicate(true)
+ for id: String in _draw_ids(0, []): _append_offer(id)
+ _draft_open = true
+ return _pending.duplicate(true)
+
+func reroll_cost() -> int:
+ return FIRST_REROLL_COST + REROLL_INCREMENT * reroll_index
+
+func has_reroll() -> bool:
+ return _draft_open and not _next_hand().is_empty()
+
+func reroll() -> bool:
+ var price := reroll_cost()
+ if not _draft_open or ring_bank < price: return false
+ var next := _next_hand()
+ if next.is_empty(): return false
+ ring_bank -= price
+ reroll_index += 1
+ _count("rings_spent", price)
+ _count("rerolls")
+ _pending.clear()
+ for id: String in next: _append_offer(id)
+ return true
+
+func _next_hand() -> Array[String]:
+ var previous := _pending.map(func(card): return card.id)
+ var next := _draw_ids(reroll_index + 1, previous)
+ # A shuffle of the same cards is never worth charging for.
+ if not next.any(func(id): return id not in previous): next.clear()
+ return next
+
+func _draw_ids(roll: int, previous: Array) -> Array[String]:
  var valid: Array[String] = []
  var replacements: Array[String] = []
+ var held: Array[String] = []
  for id: String in CATALOG:
-  if not _matches(id, targets): continue
+  if not _matches(id, _draft_targets) or not _eligible(id): continue
+  if id in previous:
+   held.append(id)
+   continue
   if can_acquire(id): valid.append(id)
-  elif _eligible(id): replacements.append(id)
+  else: replacements.append(id)
+ if valid.is_empty() and replacements.is_empty(): return []
  var rng := RandomNumberGenerator.new()
- rng.seed = (str(run_seed) + ":buddy-draft:" + str(draft_index)).hash()
+ var key := str(run_seed) + ":buddy-draft:" + str(draft_index)
+ if roll > 0: key += ":reroll:" + str(roll)
+ rng.seed = key.hash()
+ # Deal fresh cards first, even if the old hand held every remaining upgrade.
+ # Keep an old match in the pool only if all fresh picks miss the upcoming Act.
+ if not held.is_empty() and _draft_targets.has("next_act") and not valid.any(_useful_next) and not replacements.any(_useful_next):
+  var helpful := held.filter(_useful_next)
+  if not helpful.is_empty():
+   var keep: String = helpful[rng.randi_range(0, helpful.size() - 1)]
+   held.erase(keep)
+   if can_acquire(keep): valid.append(keep)
+   else: replacements.append(keep)
  var drawn: Array[String] = []
  while drawn.size() < 3 and (not valid.is_empty() or not replacements.is_empty()):
   var pool := replacements if valid.is_empty() or (drawn.size() == 2 and not replacements.is_empty()) else valid
   var id: String = pool.pop_at(rng.randi_range(0, pool.size() - 1))
   if Catalog.ALTERNATIVES.has(id): pool.erase(Catalog.ALTERNATIVES[id])
   drawn.append(id)
- if targets.has("next_act"):
+ if _draft_targets.has("next_act"):
   # Keep the original draw whenever possible. Trade at most one card within
   # its own pool so a full roster keeps both its upgrades and a replacement.
   if not _ensure_next_pick(drawn, valid, true, rng):
    _ensure_next_pick(drawn, replacements, false, rng)
- for id: String in drawn: _append_offer(id)
- _draft_open = true
- return _pending.duplicate(true)
+ for id: String in held:
+  if drawn.size() == 3: break
+  if Catalog.ALTERNATIVES.get(id, "") not in drawn: drawn.append(id)
+ return drawn
 
 func _useful_next(id: String) -> bool:
  var upcoming: Dictionary = _draft_targets.next_act
@@ -254,6 +308,7 @@ func physics_modifier() -> PhysicsModifier:
 
 func begin_act(base_balls: int, practice: bool, zone_index: int) -> int:
  act_counters.clear()
+ _ring_sources.clear()
  act_contributions.clear()
  _seen_switches.clear()
  _seen_bumpers.clear()
@@ -279,6 +334,10 @@ func _once(id: String) -> bool:
  return true
 
 func cleared_act(clean: bool, challenge: bool, has_next: bool) -> void:
+ # Settle once, including the final Act. Drains and retries never reset the set.
+ if not act_counters.has("rings_deposited"):
+  ring_bank += _ring_sources.size()
+  _count("rings_deposited", _ring_sources.size())
  if not has_next: return
  if levels.has("master_king_koco") and not act_counters.has("master_king_koco") and _rate_growth("master_king_koco") < float(CATALOG.master_king_koco.effects[0].cap):
   _count("master_king_koco")
@@ -393,7 +452,10 @@ func rescue() -> bool:
    return true
  return false
 
-func physical_ring_collected() -> void:
+func physical_ring_collected(source_id := "") -> void:
+ # Respawned pickups still score and advance Buddy cadence as usual.
+ if not source_id.is_empty() and not act_counters.has("rings_deposited"):
+  _ring_sources[source_id] = true
  _count("physical_rings")
  for id: String in levels:
   for effect: Dictionary in CATALOG[id].effects:
@@ -425,7 +487,8 @@ func _count(key: String, amount := 1) -> void:
  for counters: Dictionary in [run_counters, zone_counters, act_counters]: counters[key] = int(counters.get(key, 0)) + amount
 
 func state() -> Dictionary:
- return {"removed": removed_levels.duplicate(), "rescues_used": rescues_used.duplicate(), "next_act_balls": next_act_balls, "cadence": cadence.duplicate(), "run": run_counters.duplicate(), "zone": zone_counters.duplicate(), "act": act_counters.duplicate(), "summary": summary(), "copied_id": copied_id, "copied_level": copied_level, "chosen_category": chosen_category, "rail_armed": _rail_armed}
+ return {"ring_bank": ring_bank, "reroll_index": reroll_index,
+  "removed": removed_levels.duplicate(), "rescues_used": rescues_used.duplicate(), "next_act_balls": next_act_balls, "cadence": cadence.duplicate(), "run": run_counters.duplicate(), "zone": zone_counters.duplicate(), "act": act_counters.duplicate(), "summary": summary(), "copied_id": copied_id, "copied_level": copied_level, "chosen_category": chosen_category, "rail_armed": _rail_armed}
 
 func progress(id: String) -> String:
  match id:

@@ -39,6 +39,14 @@ Both full builds equipped RC Spaceship, Flicky, Pink Wisp, Hero Chao and Master 
 
 All 952 matching Challenge opening hands kept their original cards and order. The other 48 changed one card each. Of 1,000 new Challenge hands, 642 still contained at least one specialist waiting for its feature, compared with 647 previously. Practice hands containing Chip or RC Fighter Jet fell from 185 to zero. The [regression checks](../tests/buddy_expansion_regression.gd) also exercise a sparse table, seeded choices, copy restrictions and full rosters.
 
+### Ring Bank and paid rerolls
+
+Each cleared Act deposits one Ring for each distinct physical Ring location collected during that visit. The [pickup field](../scripts/ring_field.gd) supplies the same identity for contact, magnets, rails and Specials. A drain or manual retry preserves progress. Respawns can still score and advance Buddy counters. Virtual Rings never enter the bank. Challenge and Practice use the same rule. A failed or abandoned Act contributes nothing, and a new run starts at zero.
+
+The first reroll costs 20 banked Rings, then 30, 40 and another 10 for each subsequent purchase. There is no purchase limit. Only the price resets at the next draft. A reroll leaves score, pickups, the five slots and previously earned rewards alone. Each paid hand uses its own seed derived from the run, draft and purchase index. It keeps the course and upcoming Act checks. Old cards can fill a shortage or preserve the only available match. The game rejects an unchanged set without charging. Removing a Buddy preserves the current hand and price.
+
+For the initial pricing experiment, 100 seeds used five pickup patterns across the ten-table rotation. The patterns came from the distinct physical Ring IDs in 50 scripted attempts from the [effect review](BUDDY_BALANCE_REVIEW.md). The simulation assumed the player cleared each table with that income. Of 500 simulated paths, 51 could afford a reroll at the first draft and 432 by the second. Spending whenever possible bought 1,507 rerolls across the first five drafts and 3,608 across eleven drafts. No paid hand repeated a card from the immediately preceding hand in that sample. These figures estimate affordability conditional on clears. Survival and player preferences require playtesting.
+
 ### Artwork
 
 All 44 portraits come from the supplied **Sonic Rumble Party Buddy Portraits.zip**. The [manifest](../assets/ui/buddies/rumble_party/sources.json) records each original file page, asset URL and SHA-256 checksum. Godot fits the visible part of each local PNG on a light blue mat. The draft uses the shared menu theme over the paused level. The gameplay HUD returns after the player makes a choice. No artwork is fetched at runtime.

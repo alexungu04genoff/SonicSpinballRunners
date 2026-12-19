@@ -18,6 +18,8 @@ The Special bar repeats the runner’s Type icon and action name. The charge per
 
 ## Endless with Buddies — 2026-12-19
 
+The draft now has a [run-local Ring Bank](ADVENTURE_BUDDIES_AND_BUZZ.md#ring-bank-and-paid-rerolls). Clear the Act to deposit each physical Ring location once. Spend 20, 30, 40 and so on for new hands. The next Act resets the price. Respawns still score, and virtual Rings stay out of the bank.
+
 Alex wanted to play the real score climb with Buddy upgrades. **Play Endless Rotation.cmd** now opens the player menu with ten Acts and all 17 themes. Choose Endless for an ongoing run, or pick a numbered length. Hold X and release. The Goal Ring opens the next Buddy draft. For the camera tour, **Play Endless.cmd -ActRotation** still uses Enter.
 
 The preview log caught a 4.77-second frame while Casino Night was warming up in the previous Zone. Bro moved the player build and scored Endless to one whole Zone per loading screen. The third Goal parks the Ball while the next three Acts load, then the Buddy draft opens. The bottom-right plate names the current Act and its theme and atmosphere.

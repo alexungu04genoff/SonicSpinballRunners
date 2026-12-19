@@ -17,6 +17,7 @@ class TestRun extends Node:
  var results := [{"normal_score": 1500, "score": 1700, "team_contributions": {"score": 75}, "buddy_contributions": {"chao": 125}}]
  var started := false
  func remove_buddy(id: String) -> bool: return buddies.remove(id)
+ func reroll_buddies() -> bool: return buddies.reroll()
  func choose_buddy(id: String, selection: String) -> bool: return buddies.choose(id, selection)
 
 var ui := Draft.new()
@@ -96,6 +97,7 @@ func run() -> void:
  pick.pressed.emit()
  check(ui.state == "playing" and game.buddies.persistent_slots() == 5 and game.buddies.levels.has(hand[0].id), "New pick fills exactly one slot")
  await check_selectors()
+ await check_bank()
  print("RESULT | Buddy roster | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)
 
@@ -121,3 +123,25 @@ func check_selectors() -> void:
  await click(find_control("Remove_orbot"))
  check(not find_control("Buddy_lock_on_cartridge") and not game.buddies.choose("lock_on_cartridge", "orbot"), "Removing the last target invalidates a copy offer")
  check(find_control("BuddyOffers").get_child_count() == 2, "No extra roll replaces the invalid card")
+
+func check_bank() -> void:
+ game.buddies = Buddies.new()
+ var build := game.buddies
+ for id in ["chip", "caliburn", "cubot", "chao", "orca"]: build.choose(id)
+ build.begin_act(3, false, 0)
+ for i in 24: build.physical_ring_collected("trail:ring_%d" % i)
+ build.cleared_act(true, true, true)
+ var hand := build.draft_cards()
+ var ids := func(card): return card.id
+ ui._on_draft_started(game.results.back(), hand)
+ await settle()
+ var button: Button = find_control("RerollBuddies")
+ check(not button.disabled and button.text.contains("20") and find_control("BankBalance").text == "24", "A full roster can spend its deposit")
+ check(button.get_global_rect().end.x <= root.get_visible_rect().end.x, "Reroll stays inside the viewport")
+ await click(button)
+ var next := build.draft_cards().map(ids)
+ check(next.size() == 3 and next.all(func(id): return id not in hand.map(ids)), "Paid draw replaces all three cards at capacity")
+ check(ui.state == "draft" and build.ring_bank == 4 and find_control("RerollBuddies").disabled and find_control("RerollHint").text == "Need 26 more", "The next price explains the shortfall")
+ await click(find_control("Remove_cubot"))
+ check(build.draft_cards().map(ids) == next and build.reroll_cost() == 30 and build.ring_bank == 4, "A minus neither redeposits nor rerolls")
+ check(build.offers().size() == 3, "Freeing one slot unlocks the paid offers")
