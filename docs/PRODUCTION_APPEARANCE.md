@@ -16,7 +16,7 @@ Run from the repository on Windows. Set `-Screen` to the verified non-primary Go
 ./tools/capture_prototype_appearance.ps1 -Screen 0 -Retro production -CameraZoom 1.3 -SceneryTarget '590,480'
 ```
 
-This runs the supported `scenes/act_baker.tscn -- --act=...` workflow for **First Try Smooth Decor** across all 17 registered themes, then opens the actual `scenes/prototype_run.tscn` session for each theme. Each session contains one Act, uses the normal disk-only `template_library.gd`, and retains the real Goal, character, HUD, composited backgrounds, atmosphere and camera. `single_act_use_bakes` is a run-local verification option. Ordinary editor Play continues to rebuild source art in memory. Normal multi-Act runs are unchanged.
+This runs the supported `scenes/act_baker.tscn -- --act=...` workflow for **First Try Smooth Decor** across all 16 registered themes, then opens the actual `scenes/prototype_run.tscn` session for each theme. Each session contains one Act, uses the normal disk-only `template_library.gd`, and retains the real Goal, character, HUD, composited backgrounds, atmosphere and camera. `single_act_use_bakes` is a run-local verification option. Ordinary editor Play continues to rebuild source art in memory. Normal multi-Act runs are unchanged.
 
 The [December review](dreamcast-art-audit/scenery.md) uses the explicit Retro and camera options above. The optional `-SceneryTarget` records a second frame at zoom 0.6 in `scenery/` using the same paused session. Its `scenery_view` manifest entry records the target, image and matched state. Omitting that option keeps the single-view workflow.
 
