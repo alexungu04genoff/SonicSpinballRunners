@@ -39,31 +39,30 @@ void vertex() {
 }
 
 // The same seven stops drive cell density and opacity from their own minima.
-const float FADE[7] = float[7](1.0, 1.0, 1.0, 2.0, 3.0, 5.0, 10.0);
 float fade_progress(float distance_fraction) {
+ const float FADE[7] = float[7](1.0, 1.0, 1.0, 2.0, 3.0, 5.0, 10.0);
  float position = distance_fraction * 6.0;
  int i = min(int(position), 5);
  float weight = mix(FADE[i], FADE[i + 1], position - float(i));
  return (weight - 1.0) / 9.0;
 }
 
-// At 50% coverage the square cells form a checkerboard.
-const int BAYER[64] = int[64](
-  0,48,12,60, 3,51,15,63,
- 32,16,44,28,35,19,47,31,
-  8,56, 4,52,11,59, 7,55,
- 40,24,36,20,43,27,39,23,
-  2,50,14,62, 1,49,13,61,
- 34,18,46,30,33,17,45,29,
- 10,58, 6,54, 9,57, 5,53,
- 42,26,38,22,41,25,37,21
-);
-
 void fragment() {
  // Snap only the fade to square cells. Sample geometry at full precision.
  vec2 sample_uv = SCREEN_UV;
  float threshold = 0.0;
  if (dither_px > 0) {
+  // At 50% coverage the square cells form a checkerboard.
+  const int BAYER[64] = int[64](
+    0,48,12,60, 3,51,15,63,
+   32,16,44,28,35,19,47,31,
+    8,56, 4,52,11,59, 7,55,
+   40,24,36,20,43,27,39,23,
+    2,50,14,62, 1,49,13,61,
+   34,18,46,30,33,17,45,29,
+   10,58, 6,54, 9,57, 5,53,
+   42,26,38,22,41,25,37,21
+  );
   ivec2 cell = ivec2(FRAGCOORD.xy) / dither_px;
   sample_uv = (vec2(cell) + 0.5) * float(dither_px) / VIEWPORT_SIZE;
   threshold = (float(BAYER[(cell.y % 8) * 8 + cell.x % 8]) + 0.5) / 64.0;
