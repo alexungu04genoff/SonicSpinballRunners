@@ -40,6 +40,7 @@ var combo_glow: Node
 var fps_label: Label
 var fps_update := 0.0
 var launch_key_name := "X"
+var launch_pad_name := "X"
 var telemetry := preload("res://scripts/prototype/run_telemetry.gd").new()
 
 func effective_configuration() -> RefCounted:
@@ -552,7 +553,9 @@ func _update_hud(delta: float) -> void:
   player_hud.update_values(character_id, "∞" if practice_mode else str(balls_remaining), special_meter, target_fraction)
  var hint_text := ""
  if is_instance_valid(ball.launch_tube) and ball.launch_tube.contained:
-  hint_text = ball.launch_tube.feedback.replace("Hold Launch", "Hold " + launch_key_name)
+  var launch_hint := launch_key_name
+  if not launch_pad_name.is_empty(): launch_hint += " / Xbox " + launch_pad_name
+  hint_text = ball.launch_tube.feedback.replace("Hold Launch", "Hold " + launch_hint)
  if is_instance_valid(transfer): hint_text = "Returning to spawn…" if transfer.drain else "Next Act…"
  if respawn_time >= 0.0: hint_text = "BALL LOST · Retrying…"
  if loading_boundary: hint_text = "Preparing the next Act…"

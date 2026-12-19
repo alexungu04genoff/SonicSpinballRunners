@@ -2,11 +2,11 @@ extends VBoxContainer
 signal changed
 const Bindings = preload("res://scripts/prototype/pc_bindings.gd")
 const Art = preload("res://scripts/prototype/menu_style.gd")
-const GAMEPAD := {"left_flipper": "LB", "right_flipper": "RB", "steer_left": "Left stick ←",
- "steer_right": "Left stick →", "launch": "X", "special": "A", "reset_ball": "Back / View",
- "pause": "Menu / Start", "camera": "Pause menu"}
+const Xbox = Bindings.Xbox
 var bindings: Bindings
 var scheme := OptionButton.new()
+var xbox_scheme := OptionButton.new()
+var xbox_pickers := {}
 var buttons := {}
 var notice := Label.new()
 var listening := ""
@@ -26,8 +26,18 @@ func configure(value: Bindings) -> void:
  scheme.item_selected.connect(func(index: int):
   _stop_capture()
   _save(Bindings.PRESETS[scheme.get_item_text(index)]))
+ var xbox_row := _row()
+ _label(xbox_row, "Xbox scheme")
+ xbox_row.add_child(xbox_scheme)
+ xbox_scheme.size_flags_horizontal = SIZE_EXPAND_FILL
+ xbox_scheme.accessibility_name = "Xbox scheme"
+ for title in ["Classic", "Trigger flippers", "Custom"]: xbox_scheme.add_item(title)
+ xbox_scheme.set_item_disabled(2, true)
+ xbox_scheme.item_selected.connect(func(index: int):
+  _stop_capture()
+  _save_xbox(Xbox.DEFAULT if index == 0 else Xbox.trigger_layout()))
  var heading := _row()
- for title: String in ["ACTION", "KEYBOARD", "GAMEPAD"]:
+ for title: String in ["ACTION", "KEYBOARD", "XBOX"]:
   var caption := _label(heading, title)
   caption.theme_type_variation = &"RaceHeading"
   caption.add_theme_color_override("font_color", Art.GOLD)
@@ -42,7 +52,17 @@ func configure(value: Bindings) -> void:
   button.custom_minimum_size.y = 36
   button.size_flags_horizontal = SIZE_EXPAND_FILL
   button.pressed.connect(_listen.bind(action))
-  _label(row, GAMEPAD[action]).add_theme_color_override("font_color", Color("b8cce8"))
+  var picker := OptionButton.new()
+  picker.size_flags_horizontal = SIZE_EXPAND_FILL
+  picker.fit_to_longest_item = false
+  picker.accessibility_name = "%s Xbox binding" % Bindings.LABELS[action]
+  for control: String in [""] + Xbox.BUTTONS.keys() + Xbox.AXES.keys():
+   picker.add_item("Unassigned" if control.is_empty() else control)
+   picker.set_item_metadata(picker.item_count - 1, control)
+  row.add_child(picker)
+  xbox_pickers[action] = picker
+  picker.get_popup().about_to_popup.connect(_stop_capture)
+  picker.item_selected.connect(func(index: int): _choose_xbox(action, picker.get_item_metadata(index)))
  notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  notice.add_theme_color_override("font_color", Art.GOLD)
  add_child(notice)
@@ -73,10 +93,38 @@ func _sync() -> void:
  scheme.select(scheme.item_count - 1)
  for i in scheme.item_count - 1:
   if bindings.keys == Bindings.PRESETS[scheme.get_item_text(i)]: scheme.select(i)
+ xbox_scheme.select(0 if bindings.xbox == Xbox.DEFAULT else (1 if bindings.xbox == Xbox.trigger_layout() else 2))
  for action: String in buttons:
   var key := Bindings.key_name(bindings.keys[action])
   buttons[action].text = key
   buttons[action].accessibility_name = "%s: %s" % [Bindings.LABELS[action], key]
+  var picker: OptionButton = xbox_pickers[action]
+  for i in picker.item_count:
+   if picker.get_item_metadata(i) == bindings.xbox[action]:
+    picker.select(i)
+    break
+
+func _choose_xbox(action: String, control: String) -> void:
+ _stop_capture()
+ var row: Control = xbox_pickers[action].get_parent()
+ move_child(notice, row.get_index() + 1)
+ var warning := Xbox.conflict(action, control, bindings.xbox, Bindings.LABELS)
+ if not warning.is_empty():
+  notice.text = warning + " Choose another input or free it first."
+  notice.show()
+  return
+ var mapping := bindings.xbox.duplicate()
+ mapping[action] = control
+ _save_xbox(mapping)
+
+func _save_xbox(mapping: Dictionary) -> void:
+ var error := bindings.save_xbox(mapping)
+ _sync()
+ if error == OK:
+  changed.emit()
+ else:
+  notice.text = "Could not save Xbox settings (%s)." % error_string(error)
+  notice.show()
 
 func _listen(action: String) -> void:
  _stop_capture()

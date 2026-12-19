@@ -778,8 +778,10 @@ func _cycle_play_camera(event: InputEvent) -> bool:
  if not event is InputEventKey or not event.pressed or event.echo: return false
  if (event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode) != camera_cycle_key: return false
  if event.ctrl_pressed or event.alt_pressed or event.meta_pressed: return false
+ return step_play_camera(-1 if event.shift_pressed else 1)
+
+func step_play_camera(direction: int) -> bool:
  if not started or closing or get_tree().paused or not is_instance_valid(presentation.camera): return false
- var direction := -1 if event.shift_pressed else 1
  var index: int = PLAY_CAMERAS[posmod(PLAY_CAMERAS.find(presentation.camera_preset) + direction, PLAY_CAMERAS.size())]
  select_play_camera(index)
  if not is_instance_valid(camera_notice):

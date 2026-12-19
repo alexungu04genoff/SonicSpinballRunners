@@ -55,6 +55,8 @@ The project defaults to **Forward+ / Vulkan**. For a smaller PC, use **Play Prot
 
 Open **Controls** in Run Setup or Pause to choose Classic or Split keyboard. Select an action and press a key to customize it. A conflict names the action using that key. Press Esc to cancel. The table shows Classic defaults.
 
+Use the **Xbox** column to assign a button, trigger, or stick direction to each action. Choose **Unassigned** to free an input for another action. **Xbox scheme** restores Classic or switches the flippers to LT and RT. Gameplay bindings are separate from menu navigation.
+
 | Action | Keyboard | Controller |
 | --- | --- | --- |
 | Left / right flipper | Z / C | LB / RB |
@@ -66,7 +68,7 @@ Open **Controls** in Run Setup or Pause to choose Classic or Split keyboard. Sel
 | Camera preset | V / Shift+V to cycle, or choose by name in Pause | Pause → Camera |
 | Fullscreen | F11 | — |
 
-Prototype and its Act tests remember keyboard changes. Endless uses the default bindings. In the Endless graphics tour, **T** toggles the tour, **N** jumps to the next ready Act and **F3** shows streaming statistics. **F4 / Shift+F4** control post-processing.
+Prototype and its Act tests remember keyboard and Xbox changes. Endless uses the default bindings. In the Endless graphics tour, **T** toggles the tour, **N** jumps to the next ready Act and **F3** shows streaming statistics. **F4 / Shift+F4** control post-processing.
 
 ## Build and checks
 

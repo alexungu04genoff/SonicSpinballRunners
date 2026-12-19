@@ -6,6 +6,7 @@ signal reset_requested
 signal pause_requested
 signal debug_requested
 signal special_requested
+signal camera_requested
 const CLASSIC_KEYS := {
  "left_flipper": KEY_Z, "right_flipper": KEY_C, "steer_left": KEY_LEFT, "steer_right": KEY_RIGHT,
  "launch": KEY_X, "special": KEY_SPACE, "reset_ball": KEY_R, "pause": KEY_ENTER, "camera": KEY_V,
@@ -21,6 +22,8 @@ var virtual_steering: float = 0.0
 var virtual_left: bool = false
 var virtual_right: bool = false
 var virtual_launch: bool = false
+var _axis_directions := {}
+var _axis_pressed := false
 
 func launch_held() -> bool:
  return virtual_launch if virtual_enabled else Input.is_action_pressed("launch")
@@ -36,6 +39,7 @@ func _ready() -> void:
  _key_action("launch", [CLASSIC_KEYS.launch], JOY_BUTTON_X)
  _key_action("reset_ball", [CLASSIC_KEYS.reset_ball], JOY_BUTTON_BACK)
  _key_action("toggle_debug", [KEY_F1])
+ _key_action("cycle_camera", [])
  for direction: int in [-1, 1]:
   var event := InputEventJoypadMotion.new()
   event.axis = JOY_AXIS_LEFT_X
@@ -68,15 +72,30 @@ func _physics_process(_delta: float) -> void:
  left_held = virtual_left if virtual_enabled else Input.is_action_pressed("left_flipper")
  right_held = virtual_right if virtual_enabled else Input.is_action_pressed("right_flipper")
 
+func _input(event: InputEvent) -> void:
+ if not event is InputEventJoypadMotion: return
+ # A held trigger or stick sends multiple samples. Emit one command per deflection,
+ # while continuous steering and flipper state still come directly from Input.
+ var axis := Vector2i(event.device, event.axis)
+ var previous: int = _axis_directions.get(axis, 0)
+ var direction := int(signf(event.axis_value)) if absf(event.axis_value) >= 0.5 else 0
+ _axis_pressed = direction != 0 and direction != previous
+ if _axis_pressed: _axis_directions[axis] = direction
+ elif absf(event.axis_value) < 0.3: _axis_directions.erase(axis)
+
 func _unhandled_input(event: InputEvent) -> void:
- if event.is_action_pressed("pause"):
+ var motion := event is InputEventJoypadMotion
+ if motion and not _axis_pressed: return
+ if event.is_action_pressed("pause", false, motion):
   pause_requested.emit()
  elif event.is_action_pressed("toggle_debug"):
   debug_requested.emit()
  elif not input_blocked and not get_tree().paused:
-  if event.is_action_pressed("launch"):
+  if event.is_action_pressed("cycle_camera", false, motion):
+   camera_requested.emit()
+  elif event.is_action_pressed("launch", false, motion):
    launch_requested.emit()
-  elif event.is_action_pressed("reset_ball"):
+  elif event.is_action_pressed("reset_ball", false, motion):
    reset_requested.emit()
-  elif event.is_action_pressed("special"):
+  elif event.is_action_pressed("special", false, motion):
    special_requested.emit()

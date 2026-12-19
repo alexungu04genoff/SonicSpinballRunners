@@ -11,6 +11,30 @@ func tap(code: Key) -> void:
   event.pressed = pressed
   root.push_input(event, true)
 
+func select_xbox(editor: Control, action: String, control: String) -> void:
+ var picker: OptionButton = editor.xbox_pickers[action]
+ for i in picker.item_count:
+  if picker.get_item_metadata(i) == control:
+   picker.select(i)
+   picker.item_selected.emit(i)
+   return
+ check(false, "Xbox picker offers %s" % control)
+
+func pad_button(code: JoyButton) -> void:
+ for pressed in [true, false]:
+  var event := InputEventJoypadButton.new()
+  event.device = 2
+  event.button_index = code
+  event.pressed = pressed
+  root.push_input(event, true)
+
+func right_stick(value: float) -> void:
+ var event := InputEventJoypadMotion.new()
+ event.device = 2
+ event.axis = JOY_AXIS_RIGHT_X
+ event.axis_value = value
+ root.push_input(event, true)
+
 func run() -> void:
  var temp := "user://pc-settings-%d" % Time.get_ticks_usec()
  Options.settings_path = temp + "-graphics.cfg"
@@ -39,6 +63,14 @@ func run() -> void:
  var loaded := Session.Bindings.new()
  loaded.load_from(session.settings_path)
  check(loaded.keys.launch == KEY_H and loaded.keys.steer_left == KEY_A, "Fresh load restores the custom scheme")
+ editor.xbox_scheme.item_selected.emit(1)
+ check(editor.bindings.xbox.left_flipper == "LT" and editor.bindings.xbox.right_flipper == "RT", "Trigger layout replaces both bumpers")
+ select_xbox(editor, "launch", "LT")
+ check("Left flipper" in editor.notice.text and editor.xbox_pickers.launch.text == "X", "Xbox conflict names the action and restores the picker")
+ select_xbox(editor, "camera", "Right stick →")
+ select_xbox(editor, "pause", "Y")
+ loaded.load_from(session.settings_path)
+ check(editor.xbox_scheme.selected == 2 and loaded.xbox.camera == "Right stick →" and loaded.xbox.pause == "Y" and loaded.keys.launch == KEY_H, "Both custom layouts survive reload independently")
  for button: Button in panel.tabs.get_children():
   if button.text == "Options": button.pressed.emit()
  var graphics: Control = panel.options.get_child(-1)
@@ -64,13 +96,36 @@ func run() -> void:
   event.physical_keycode = KEY_K
   check(not event.is_action("launch"), "Old preset key no longer launches")
   check(InputMap.action_get_events("launch").any(func(e): return e is InputEventJoypadButton and e.button_index == JOY_BUTTON_X), "Rebinding preserves gamepad launch")
-  session.game.toggle_pause()
+  var trigger := InputEventJoypadMotion.new()
+  trigger.device = 2
+  trigger.axis = JOY_AXIS_TRIGGER_LEFT
+  trigger.axis_value = 0.9
+  check(trigger.is_action_pressed("left_flipper", false, true), "Trigger flippers accept another Xbox controller")
+  var camera_before: int = session.game.presentation.camera_preset
+  right_stick(0.7)
+  var camera_after: int = session.game.presentation.camera_preset
+  right_stick(0.92)
+  check(camera_before != camera_after and camera_after == session.game.presentation.camera_preset, "One stick deflection cycles the camera once")
+  right_stick(0.0)
+  right_stick(-0.9)
+  check(camera_after == session.game.presentation.camera_preset, "Opposite stick direction leaves camera alone")
+  right_stick(0.0)
+  pad_button(JOY_BUTTON_Y)
   await process_frame
   await process_frame
   var pause_editor: Control
   for node in session.overlay_root.find_children("*", "", true, false):
    if node is Session.KeyboardControls: pause_editor = node
    if node is Button and node.text == "Controls": node.pressed.emit()
+  select_xbox(pause_editor, "launch", "B")
+  var pad_launch := InputEventJoypadButton.new()
+  pad_launch.device = 2
+  pad_launch.button_index = JOY_BUTTON_B
+  check(paused and pad_launch.is_action("launch") and session.game.launch_pad_name == "B", "Pause applies the selected Xbox button to gameplay and its prompt")
+  select_xbox(pause_editor, "launch", "")
+  check(not pad_launch.is_action("launch") and pause_editor.bindings.keys.launch == KEY_H, "Unassigning frees the Xbox input and preserves the keyboard binding")
+  pause_editor.xbox_scheme.item_selected.emit(0)
+  check(pause_editor.bindings.xbox == Session.Bindings.Xbox.DEFAULT and not trigger.is_action("left_flipper"), "Classic restores the default controller mapping")
   pause_editor.buttons.pause.pressed.emit()
   tap(KEY_P)
   pause_editor.buttons.camera.pressed.emit()

@@ -405,14 +405,16 @@ func _reveal_below(section: Control, opener: Control) -> void:
 func _keyboard_controls() -> VBoxContainer:
  var editor := KeyboardControls.new()
  editor.configure(pc_bindings)
- editor.changed.connect(_apply_keyboard)
+ editor.changed.connect(_apply_controls)
  return editor
 
-func _apply_keyboard() -> void:
+func _apply_controls() -> void:
  if is_instance_valid(game) and is_instance_valid(game.controls):
   Bindings.apply(pc_bindings.keys)
+  Bindings.Xbox.apply(pc_bindings.xbox)
   game.camera_cycle_key = pc_bindings.keys.camera
   game.launch_key_name = Bindings.key_name(pc_bindings.keys.launch)
+  game.launch_pad_name = pc_bindings.xbox.launch
 
 func _add_controls(button_row: Container, panel: Container) -> void:
  var help := _keyboard_controls()
@@ -469,8 +471,12 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
  game.completed.connect(_on_completed)
  game.draft_started.connect(_on_draft_started)
  add_child(game)
- _apply_keyboard()
+ _apply_controls()
+ if is_instance_valid(game.controls):
+  game.controls.camera_requested.connect(func():
+   if state == "playing" and not game.finished and not game.drafting: game.step_play_camera(1))
  game.tree_exiting.connect(Bindings.apply.bind(Bindings.CLASSIC))
+ game.tree_exiting.connect(Bindings.Xbox.apply.bind(Bindings.Xbox.DEFAULT))
  var sounds := Sounds.new()
  sounds.enabled = sound_enabled
  sounds.game = game
