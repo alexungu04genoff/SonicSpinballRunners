@@ -885,3 +885,9 @@ func prepare_to_close() -> void:
  await get_tree().process_frame
  while is_instance_valid(library) and library.busy:
   await get_tree().process_frame
+ # A primed theme reads independently of the active Act build. Keep the
+ # renderer processing frames until the read finishes, so the library can
+ # join the worker in _exit_tree without blocking its own render work.
+ if is_instance_valid(library):
+  for read: Thread in library._bake_jobs.values():
+   while read.is_alive(): await get_tree().process_frame

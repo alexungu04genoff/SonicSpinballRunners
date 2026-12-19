@@ -4,6 +4,12 @@ const Act = preload("res://scripts/endless/streamed_act.gd")
 var checks := 0
 var failures := 0
 
+class ClosingRun extends Run:
+ func _ready() -> void:
+  add_child(terrain_shadows)
+  library = Library.new()
+  add_child(library)
+
 class ProbeLibrary extends Node:
  var busy := false
  var available := false
@@ -25,6 +31,29 @@ func check(value: bool, label: String) -> void:
  if not value:
   failures += 1
   push_error("FAIL | " + label)
+
+func _check_close_during_preload() -> void:
+ var game := ClosingRun.new()
+ root.add_child(game)
+ # A theme read can outlive the last Act build and need another render frame.
+ var gate := Semaphore.new()
+ var read := Thread.new()
+ var started := read.start(gate.wait) == OK
+ check(started, "Start a controlled background read")
+ if not started:
+  game.free()
+  return
+ game.library._bake_jobs["pending_theme"] = read
+ _release_after_frames(gate)
+ await game.prepare_to_close()
+ check(not read.is_alive(), "Restart yields to the pending theme read even when the library is idle")
+ if read.is_alive(): gate.post() # A failing check must still allow teardown.
+ game.free()
+ check(not read.is_started(), "Disposal joins the completed read")
+
+func _release_after_frames(gate: Semaphore) -> void:
+ for frame in 3: await process_frame
+ gate.post()
 
 func run() -> void:
  var game := Run.new()
@@ -104,5 +133,6 @@ func run() -> void:
  resident.visual.free()
  library.free()
  game.free()
+ await _check_close_during_preload()
  print("MATERIAL_PREFETCH_REGRESSION | checks=%d failures=%d" % [checks,failures])
  quit(1 if failures else 0)
