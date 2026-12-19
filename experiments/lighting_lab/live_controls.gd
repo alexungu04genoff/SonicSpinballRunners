@@ -114,7 +114,7 @@ func _build_ui() -> void:
  var heading := HBoxContainer.new()
  column.add_child(heading)
  var art := preload("res://scripts/prototype/menu_style.gd")
- heading.add_child(art.icon(art.SETTINGS, Vector2(25, 25)))
+ heading.add_child(art.icon(preload("res://assets/ui/runners/settings.png"), Vector2(25, 25)))
  caption = Label.new()
  caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  heading.add_child(caption)
