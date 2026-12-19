@@ -318,7 +318,7 @@ func _append_offer(id: String) -> void:
   item["options"] = options
  if id == "master_king_koco" and run_counters.has(id):
   var effect: Dictionary = item.effects[0]
-  item.description = "Resume at +%d%% Bumper score. Gain %d percentage points per equipped clear, up to +%d%%." % [roundi(_rate_growth(id) * 100), roundi(_amount(id) * 100), roundi(effect.cap * 100)]
+  item.description = "Bumpers pick up where you left off at +%d%%. Each Act you clear with this Buddy adds %d percentage points, up to %d%%." % [roundi(_rate_growth(id) * 100), roundi(_amount(id) * 100), roundi(effect.cap * 100)]
  _pending.append(item)
 
 func _value(id: String, effect: Dictionary) -> Variant:
