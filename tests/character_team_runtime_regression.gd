@@ -160,9 +160,11 @@ func _check_froggy(game: Node) -> void:
  check(game.score == before + 135 and game.buddy_contributions.froggy == 20, "Big adds no score to the independent Rose and Froggy bonuses")
  game._on_mechanic_score(&"lane", "second", 100, game.active_scoring_id)
  check(spot.visitor == cameo and game.buddy_contributions.froggy == 40 and not game.player_hud.has_node("BigAndFroggy"), "Lanes pay without retriggering the cameo or obscuring the HUD")
- game.character_id = "big"
+ var seated_scale := cameo.scale.x
+ game.specials.select_character("big")
  game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, theme)
  check(spot.visitor.name == "Froggy" and not is_instance_valid(cameo) and spot.position == position, "A playable Big sees Froggy instead of a second Big")
+ check(spot.visitor.scale.x < seated_scale and spot.visitor._frog.get_aabb().size.y * spot.visitor.scale.y < 0.30, "Crouched Froggy is under a third of a cell tall and stays smaller than Big")
  check(game.buddies.remove("froggy"), "Remove Froggy")
  game._activate_scoring_context(act.document, act.runtime, game.active_scoring_id, theme)
  check(is_instance_valid(spot.medium) and not spot.visitor.visible and not spot.visitor.is_processing(), "Removing Froggy restores the prop and stops the visitor animation")

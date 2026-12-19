@@ -41,7 +41,7 @@ func enter(document: Resource, runtime: Dictionary, offset: Vector2, theme: RefC
    visitor.name = "Froggy" if big_player else "BigTheCat"
    add_child(visitor)
    visitor.setup(big_player)
-   visitor.scale = Vector3.ONE * (0.50 if big_player else 0.40)
+   visitor.scale = Vector3.ONE * (0.25 if big_player else 0.40)
   visitor.rotation.y = -0.46 if local.x > document.terrain_bounds().get_center().x else 0.08
   visitor.show()
   visitor.set_process(true)
