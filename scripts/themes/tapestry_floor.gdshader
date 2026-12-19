@@ -21,7 +21,10 @@ void fragment() {
 	bool patterned = inside && seat.b > 0.5 && all(greaterThanEqual(motif, vec2(0.0))) && all(lessThan(motif, vec2(1.0)));
 	// Let the flax show through the coloured inlay at the existing weave scale.
 	vec3 dye = textureGrad(artwork, panel, dx, dy).rgb;
-	if (patterned) dye = mix(dye, textureGrad(flower, motif, dx, dy).rgb, .66);
+	// Leave the centre rosettes at their authored seats and separate the flax
+	// from the more saturated silk on the raised balconies.
+	dye *= vec3(.94, .88, .81);
+	if (patterned) dye = mix(dye, textureGrad(flower, motif, dx, dy).rgb, .52);
 	ALBEDO = atmosphere_shift(dye);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.18;

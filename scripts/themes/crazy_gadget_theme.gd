@@ -14,8 +14,10 @@ func _init() -> void:
  theme_id = "crazy_gadget"
  display_name = "Crazy Gadget"
  edge_trim_color = Color("93b6a0")
- floor_material = art.tile("deck",0,Vector2(1.20,1.20))
- top_material = art.tile("upper",0,Vector2(1.02,1.02))
+ floor_material = art.tile("deck",0,Vector2(1.52,1.52))
+ floor_material.set_shader_parameter("enamel", Color("c8f2fd"))
+ top_material = art.tile("upper",0,Vector2(1.14,1.14))
+ top_material.set_shader_parameter("enamel", Color("efffd0"))
  floor_border_width = 6.0
  top_border_width = 4.0
  floor_border_material = art.tile("sill",2)

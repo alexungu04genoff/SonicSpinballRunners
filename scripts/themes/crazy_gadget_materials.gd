@@ -56,7 +56,7 @@ func tile(id: String, chart: int, period := Vector2.ONE) -> ShaderMaterial:
  m.set_shader_parameter("albedo_texture",load(DIR + id + ".png"))
  m.set_shader_parameter("relief_normal",load(DIR + id + "_normal.png"))
  m.set_shader_parameter("response_texture",load(DIR + id + "_response.png"))
- m.set_shader_parameter("relief_strength",.58)
+ m.set_shader_parameter("relief_strength",.32 if chart == 0 else .58)
  m.set_shader_parameter("period",period)
  m.set_shader_parameter("chart",chart)
  m.set_shader_parameter("enamel",Color.WHITE)

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 uniform sampler2D surface_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 repeat_size = vec2(4.0);
+uniform vec4 turf_dye : source_color = vec4(0.86, 0.96, 1.0, 1.0);
 uniform float grass_bump = 0.0025;
 uniform float grass_density = 65.0;
 varying vec3 world_position;
@@ -24,5 +25,7 @@ void fragment() {
   NORMAL=normalize(NORMAL-gradient);
  }
  ALBEDO=texture(surface_texture,world_position.xz/repeat_size).rgb;
+ // Separate the two painted greens without sharpening the noise normal.
+ ALBEDO=max((ALBEDO-vec3(.11,.42,.025))*1.12+vec3(.11,.42,.025),vec3(0.0))*turf_dye.rgb;
  ROUGHNESS=1.0;
 }

@@ -203,13 +203,14 @@ func _root(parts: Dictionary, points: PackedVector3Array, radii: PackedFloat32Ar
     surface.add_vertex(rings[i-1+corner.y][j+corner.x])
   station = next
 func _bed(parts: Dictionary, base: Vector3, radius: float, small := false) -> void:
- _drum(parts, "limestone", base + Vector3.UP*0.10*radius, radius*0.91, radius, 0.2*radius)
- _drum(parts, "copper", base + Vector3.UP*0.219*radius, radius, radius, 0.045*radius)
+ var sides := 8 if small else 12
+ _drum(parts, "limestone", base + Vector3.UP*0.10*radius, radius*0.91, radius, 0.2*radius, sides)
+ _drum(parts, "copper", base + Vector3.UP*0.219*radius, radius, radius, 0.045*radius, sides)
  # A full planar UV disk keeps the planting scale independent of the pot's side UVs.
  var bed := _surface(parts, "fern")
  var top := base + Vector3.UP*radius*0.244
- for i in 12:
-  for angle: float in [-1.0, TAU*i/12.0, TAU*(i+1)/12.0]:
+ for i in sides:
+  for angle: float in [-1.0, TAU*i/sides, TAU*(i+1)/sides]:
    var xy := Vector2.ZERO if angle < 0.0 else Vector2(cos(angle),sin(angle))
    bed.set_normal(Vector3.UP)
    bed.set_uv(xy*0.5+Vector2.ONE*0.5)
@@ -224,9 +225,10 @@ func _bed(parts: Dictionary, base: Vector3, radius: float, small := false) -> vo
  var centers := PackedVector3Array([Vector3(0.37,0,-0.18),Vector3(-0.42,0,-0.32),Vector3(0.21,0,0.40)])
  for clump in centers.size():
   var center := top + centers[clump]*radius
-  for i in 5:
-   _leaf(parts, center, TAU*i/5.0+clump, radius*(0.26+0.04*(i%3)), radius*(0.13+0.12*(i%2)),0.074*radius)
-  for i in 2:
+  var leaves := 4 if small else 5
+  for i in leaves:
+   _leaf(parts, center, TAU*i/leaves+clump, radius*(0.26+0.04*(i%3)), radius*(0.13+0.12*(i%2)),0.074*radius)
+  for i in (1 if small else 2):
    var spike := center + Vector3(i*0.085,0.12+i*0.045,0)*radius
    _rod(parts, "leaf", spike-Vector3.UP*0.13*radius, spike+Vector3.UP*0.13*radius, radius*0.013, radius*0.013, 4)
    # One taper follows the combined profile of the stacked seed heads.

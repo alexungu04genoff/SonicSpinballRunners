@@ -7,6 +7,10 @@ uniform sampler2D wall_panel : source_color, filter_linear_mipmap_anisotropic, r
 uniform sampler2D coping : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform int chart : hint_enum("Floor", "Border", "Wall", "Facade", "Tread", "Guard", "Loop side", "Bank") = 0;
 uniform float period = 1.0;
+// Low and high inks multiply the existing tile, retaining the painted motif.
+uniform vec4 shadow_ink : source_color = vec4(1.0);
+uniform vec4 light_ink : source_color = vec4(1.0);
+uniform float finish = 0.76;
 uniform float top_height = 0.325;
 const float CAP_HEIGHT = 0.064;
 const float WALL_PERIOD = 0.80;
@@ -44,7 +48,11 @@ void fragment() {
    color = strip(wall_panel, vec2(UV.x / WALL_PERIOD, (down - CAP_HEIGHT) / (top_height - CAP_HEIGHT)));
   }
  }
+ if (chart == 0) {
+  float value = dot(color, vec3(.24, .65, .11));
+  color *= mix(shadow_ink.rgb, light_ink.rgb, smoothstep(.055, .60, value));
+ }
  ALBEDO = atmosphere_shift(color);
- ROUGHNESS = 0.76;
- SPECULAR = 0.27;
+ ROUGHNESS = finish;
+ SPECULAR = mix(.36, .18, finish);
 }

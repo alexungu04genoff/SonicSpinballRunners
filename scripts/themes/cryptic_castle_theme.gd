@@ -23,8 +23,13 @@ func _init() -> void:
 	for id: String in IDS:
 		_textures[id] = Textures.texture(ART + id + ".png")
 	_castle = Castle.new(_textures)
-	floor_material = _surface("1A",Chart.FLOOR,1.44)
-	top_material = _surface("5A",Chart.FLOOR,1.15)
+	floor_material = _surface("1A",Chart.FLOOR,1.86)
+	floor_material.set_shader_parameter("shadow_ink",Color("a988c4"))
+	floor_material.set_shader_parameter("light_ink",Color("eae1ff"))
+	floor_material.set_shader_parameter("finish",0.92)
+	top_material = _surface("5A",Chart.FLOOR,1.24)
+	top_material.set_shader_parameter("shadow_ink",Color("ad91b4"))
+	top_material.set_shader_parameter("light_ink",Color("ffdda5"))
 	floor_border_material = _surface("2A",Chart.BORDER,.79)
 	top_border_material = _surface("6B",Chart.BORDER,.72)
 	floor_border_width = 7.0

@@ -16,8 +16,13 @@ func _init() -> void:
  theme_id = "prism_foundry"
  display_name = "Prism Foundry"
  edge_trim_color = Color("c57d49")
- floor_material = _surface("1B", Chart.FLOOR, 1.65)
- top_material = _surface("5A", Chart.FLOOR, 1.12)
+ floor_material = _surface("1B", Chart.FLOOR, 2.04)
+ floor_material.set_shader_parameter("shadow_ink", Color("adb1fa"))
+ floor_material.set_shader_parameter("light_ink", Color("bafffc"))
+ floor_material.set_shader_parameter("finish", 0.59)
+ top_material = _surface("5A", Chart.FLOOR, 1.36)
+ top_material.set_shader_parameter("shadow_ink", Color("98e6fa"))
+ top_material.set_shader_parameter("finish", 0.44)
  floor_border_width = 7.0
  top_border_width = 4.5
  floor_border_material = _surface("2A", Chart.BORDER, 0.52)

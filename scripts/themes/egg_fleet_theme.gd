@@ -16,8 +16,8 @@ func _init() -> void:
  theme_id = "egg_fleet"
  display_name = "Egg Fleet"
  edge_trim_color = Color("c93630")
- floor_material = Selected.surface("1B", 0, Vector2(3.2, 3.2), "terrain_ground")
- top_material = Selected.surface("5D", 0, Vector2(1.6, 1.6), "terrain_upper", true)
+ floor_material = Selected.surface("1B", 0, Vector2(4.0, 4.0), "terrain_ground")
+ top_material = Selected.surface("5D", 0, Vector2(2.0, 2.0), "terrain_upper", true)
  side_material = Selected.surface("3D", 5, Vector2(Selected.WALL_REPEAT, 0.26), "terrain_walls", true)
  cliff_material = Selected.surface("3D", 5, Vector2(Selected.HULL_REPEAT, 1.71))
  floor_border_material = Selected.surface("2E", 2, Vector2(0.48, 1.0), "terrain_borders")

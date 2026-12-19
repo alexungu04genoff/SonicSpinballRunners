@@ -41,7 +41,18 @@ func primitive(kind: String) -> Mesh:
  if meshes.has(kind): return meshes[kind]
  var result: Mesh
  if kind == "box": result = BoxMesh.new()
- elif kind == "chip_mark": result = QuadMesh.new()
+ elif kind == "chip_marks":
+  # Twenty ivory marks share the same finish and never move independently.
+  var surface := SurfaceTool.new()
+  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+  var mark := QuadMesh.new()
+  mark.size = Vector2(.068,.045)
+  for i in 4:
+   for j in 5:
+    var angle := TAU * (2*j + i%2 + .5) / 10.0
+    var at := _chip_center(i) + Vector3(sin(angle),0,cos(angle)) * .173
+    surface.append_from(mark, 0, Transform3D(Basis(Vector3.UP, angle), at))
+  result = surface.commit()
  elif kind == "star":
   var surface := SurfaceTool.new()
   surface.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -150,15 +161,13 @@ func build_variant(variant: String, landmark_layout := true) -> Node3D:
   "roulette_pavilion": roulette(root)
  return root
 
+func _chip_center(i: int) -> Vector3:
+ return Vector3(.023 if i == 2 else -.013*i, .035 + i*.065, .021 if i == 1 else 0)
+
 func chips(root: Node3D) -> void:
  for i in 4:
-  var slip := Vector3(.023 if i == 2 else -.013*i,0,.021 if i == 1 else 0)
-  piece(root, "cylinder", "red" if i % 2 == 0 else "blue", slip+Vector3(0, 0.035 + i * 0.065, 0), Vector3(0.18, 0.06, 0.18))
-  # Alternate flat ivory inlays on the ten facets of each chip.
-  for j in 5:
-   var angle := TAU * (2*j + i%2 + .5) / 10.0
-   var at := slip + Vector3(sin(angle)*.173,.035+i*.065,cos(angle)*.173)
-   piece(root,"chip_mark","ivory",at,Vector3(.068,.045,1.)).rotation.y = angle
+  piece(root, "cylinder", "red" if i % 2 == 0 else "blue", _chip_center(i), Vector3(0.18, 0.06, 0.18))
+ piece(root, "chip_marks", "ivory", Vector3.ZERO, Vector3.ONE)
  # Solid embossed cap avoids resembling a collectible ring.
  piece(root, "cylinder", "gold", Vector3(-.039, .265, 0), Vector3(.10,.012,.10))
  box(root,"red",Vector3(-.039,.275,0),Vector3(.093,.012,.093)).rotation.y = PI*.25

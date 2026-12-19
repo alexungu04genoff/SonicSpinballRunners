@@ -28,8 +28,13 @@ func _init() -> void:
  theme_id = "stardust_speedway"
  display_name = "Stardust Speedway"
  edge_trim_color = Color("c99350")
- floor_material = _surface("1A", Chart.FLOOR, 2.8)
- top_material = _surface("5B", Chart.FLOOR, 0.92)
+ floor_material = _surface("1A", Chart.FLOOR, 3.2)
+ floor_material.set_shader_parameter("shadow_ink", Color("bdcaff"))
+ floor_material.set_shader_parameter("light_ink", Color("ffedb9"))
+ floor_material.set_shader_parameter("finish", 0.56)
+ top_material = _surface("5B", Chart.FLOOR, 1.28)
+ top_material.set_shader_parameter("shadow_ink", Color("ec9de8"))
+ top_material.set_shader_parameter("finish", 0.47)
  floor_border_material = _surface("2A", Chart.BORDER, 0.48)
  top_border_material = _surface("6A", Chart.BORDER, 0.48)
  floor_border_width = 6.0

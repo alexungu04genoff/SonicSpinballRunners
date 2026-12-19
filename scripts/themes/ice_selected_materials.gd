@@ -3,7 +3,7 @@ extends RefCounted
 const DIRECTORY := "res://assets/textures/ice_cap/selected/"
 const SHADER = preload("res://scripts/themes/ice_selected.gdshader")
 const WALL_REPEAT := Vector2(1.8, 0.9)
-const NORMAL_STRENGTH := {"1A": .45, "2B": .4, "3A": .65, "5A": .35, "6A": .4, "7B": .65, "9A": .65, "11A": .3, "12B": .35}
+const NORMAL_STRENGTH := {"1A": .28, "2B": .4, "3A": .65, "5A": .30, "6A": .4, "7B": .65, "9A": .65, "11A": .3, "12B": .35}
 static var textures: Dictionary = {}
 
 static func texture(id: String) -> Texture2D:

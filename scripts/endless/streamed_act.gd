@@ -59,7 +59,8 @@ func initialize(owner_game: Node, entry: Dictionary, library: Node) -> void:
  background_visual = Node3D.new()
  background_visual.name = root.name + "LocalScenery"
  var backdrop: Node3D = game.backgrounds[plan.zone].root
- background_visual.position = visual.position - backdrop.position
+ # Local props stay in Act coordinates even if the shared street is wider.
+ background_visual.transform = backdrop.transform.affine_inverse() * visual.transform
  background_visual.visible = false
  background_visual.process_mode = Node.PROCESS_MODE_DISABLED
  backdrop.add_child(background_visual)

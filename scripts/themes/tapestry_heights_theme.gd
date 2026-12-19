@@ -27,7 +27,10 @@ func _init() -> void:
 	flax.set_shader_parameter("flower",Workshop.texture("1A-inlay"))
 	flax.set_shader_parameter("panel_width",PANEL_WIDTH)
 	floor_material = flax
-	top_material = _surface("5A",Chart.FLOOR,1.14)
+	top_material = _surface("5A",Chart.FLOOR,1.50)
+	top_material.set_shader_parameter("shadow_ink",Color("c7a6eb"))
+	top_material.set_shader_parameter("light_ink",Color("ffecca"))
+	top_material.set_shader_parameter("finish",.88)
 	floor_border_width = 7.
 	top_border_width = 4.5
 	floor_border_material = _surface("2A",Chart.BORDER,.61)

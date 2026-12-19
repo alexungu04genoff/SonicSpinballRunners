@@ -128,8 +128,8 @@ func model(id: String) -> MeshInstance3D:
      # The small organ reads as four ascending bells above the painted pipes.
      var foot := Vector3((i-1.5)*0.22,0.485,-0.05)
      var height := 0.19+i*0.095
-     _round(parts,_gold,foot+Vector3.UP*height*.5,.073,.098,height)
-     _round(parts,_indigo,foot+Vector3.UP*height,.070,.070,.012)
+     _round(parts,_gold,foot+Vector3.UP*height*.5,.073,.098,height,Basis.IDENTITY,true)
+     _round(parts,_indigo,foot+Vector3.UP*height,.070,.070,.006,Basis.IDENTITY,true)
    "plinth": _cabinet(parts, Vector3.ZERO, Vector3(1.34, 0.66, 0.92), _windows)
    "speaker_beacon": _speaker_beacon(parts)
    "valve_wheel": _valve_wheel(parts)
@@ -175,9 +175,10 @@ func _block(parts: Dictionary, mat: Material, center: Vector3, size: Vector3, ba
  box.size = size
  _part(parts, mat, box, center, basis)
 
-func _round(parts: Dictionary, mat: Material, center: Vector3, bottom: float, top: float, height: float, basis := Basis.IDENTITY) -> void:
+func _round(parts: Dictionary, mat: Material, center: Vector3, bottom: float, top: float, height: float, basis := Basis.IDENTITY, inset := false) -> void:
  var cylinder := CylinderMesh.new()
- cylinder.radial_segments = 8
+ cylinder.radial_segments = 6 if inset else 8
+ cylinder.cap_bottom = not inset
  cylinder.rings = 0
  cylinder.bottom_radius = bottom
  cylinder.top_radius = top

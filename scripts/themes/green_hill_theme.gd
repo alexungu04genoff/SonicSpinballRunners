@@ -12,8 +12,10 @@ func _init() -> void:
  theme_id = "green_hill"
  display_name = "Green Hill"
  edge_trim_color = Color("549c24")
- floor_material = _texture_material("1A", Vector2(4, 4))
- top_material = _texture_material("5B", Vector2(2, 2))
+ # Two mown stripes per checker crown. Keep the much smaller grass tufts.
+ floor_material = _texture_material("1A", Vector2(4.8, 4.8))
+ top_material = _texture_material("5B", Vector2(2.4, 2.4))
+ top_material.set_shader_parameter("turf_dye", Color("fff3bc"))
  side_material = ShaderMaterial.new()
  side_material.shader = preload("res://scripts/themes/green_hill_wall.gdshader")
  side_material.set_shader_parameter("soil_texture", _selected_texture("3A"))

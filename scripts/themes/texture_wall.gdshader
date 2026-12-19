@@ -1,7 +1,8 @@
 shader_type spatial;
 #include "res://scripts/atmosphere/hue.gdshaderinc"
 render_mode cull_disabled, specular_disabled;
-uniform sampler2D wall_texture : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D wall_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec2 wall_pitch = vec2(3.4, 1.45);
 uniform float top_height = 0.325;
 varying vec3 world_position;
 varying vec3 world_normal;
@@ -10,8 +11,7 @@ void vertex() {
  world_normal = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 vec3 wall(vec2 coordinates) {
- vec2 uv = coordinates / vec2(3.4, 1.45);
- return textureGrad(wall_texture, vec2(fract(uv.x), clamp(uv.y, 0.0, 1.0)), dFdx(uv), dFdy(uv)).rgb;
+ return texture(wall_texture, coordinates / wall_pitch).rgb;
 }
 void fragment() {
  vec2 weights = pow(abs(world_normal.xz), vec2(8.0));

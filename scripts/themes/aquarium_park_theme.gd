@@ -15,8 +15,11 @@ func _init() -> void:
  floor_border_width=4.0
  top_border_width=2.0
  # Equal floor axes preserve square blue inset modules.
- floor_material=Selected.surface("1-mixed-floor",0,Vector2(3.6,3.6))
- top_material=Selected.surface("5A-red",0,Vector2(1.8,1.8))
+ floor_material=Selected.surface("1-mixed-floor",0,Vector2(4.2,4.2))
+ floor_material.set_shader_parameter("surface_tint", Color("c9f8f6"))
+ floor_material.set_shader_parameter("metallic_scale", .10)
+ top_material=Selected.surface("5A-red",0,Vector2(2.1,2.1))
+ top_material.set_shader_parameter("surface_tint", Color("ffddc6"))
  side_material=Selected.surface("3B",5,Vector2(Selected.WALL_REPEAT,.325))
  cliff_material=Selected.surface("9A",1,Vector2(2.4,1.925))
  # Border U repeats every .48 world units; preserve the 4:1 artwork aspect.

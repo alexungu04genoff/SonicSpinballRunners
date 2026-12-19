@@ -16,8 +16,10 @@ func _init() -> void:
  display_name = "Casino Night"
  edge_trim_color = Color("c48b35")
  _apply_texture_set()
- # Phase 3: retained floor and neon lenses keep their current materials.
- top_material = Selected.surface("5A", 0, Vector2(1.6, 1.6))
+ # The felt stays dark under the ivory chip marks and the single neon rim.
+ floor_material.set_shader_parameter("repeat_size", Vector2(4.0, 4.0))
+ floor_material.set_shader_parameter("emission_scale", 2.4)
+ top_material = Selected.surface("5A", 0, Vector2(2.0, 2.0))
  side_material = Selected.surface("3A", 1, Vector2(0.96, 1.0))
  cliff_material = Selected.surface("9A", 4, Vector2(0.96, 1.6))
  floor_border_material = Selected.surface("2A", 2, Vector2.ONE)

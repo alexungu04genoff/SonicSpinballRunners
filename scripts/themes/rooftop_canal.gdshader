@@ -9,6 +9,7 @@ varying vec3 world_position;
 void vertex() { world_position = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
  float ripple = sin(world_position.z * 3.0 + sin(world_position.x * 1.7) + theme_time() * 0.45);
- ALBEDO = mix(deep_color, reflection_color, ripple * 0.5 + 0.5);
- ROUGHNESS = 0.34;
+ // A coloured canal stays legible below the sunlit limestone coping.
+ ALBEDO = mix(deep_color, reflection_color, ripple * 0.27 + 0.33) * vec3(.50, .72, .82);
+ ROUGHNESS = 0.57;
 }

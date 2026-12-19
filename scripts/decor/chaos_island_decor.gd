@@ -196,18 +196,18 @@ func _screw(b: Stone) -> void:
    var t := float(j)/18.
    var a := TAU*1.55*t
    ends.append(Vector3(cos(a)*(.085+.33*t),.23+.82*t,sin(a)*(.085+.33*t)))
-  b.beam("metal",ends[0],ends[1],.076,.096)
+  b.cylinder("metal",ends[0],ends[1],.061,.061,4,.83,PI*.25)
   var lip := PackedVector3Array()
   for p: Vector3 in ends:
    lip.append(p+Vector3(p.x,0,p.z).normalized()*.029+Vector3.UP*.031)
-  b.beam("light_stone",lip[0],lip[1],.033,.036)
+  b.cylinder("light_stone",lip[0],lip[1],.024,.024,4,1.,PI*.25)
  # The last turn levels off into a broken landing with a gap at the front.
  var last := Vector3(-.395,1.05,-.128)
  for i in range(1,11):
   var a := TAU*(1.55+i/16.0)
   var end := Vector3(.394*cos(a),1.05+i*.009,.394*sin(a))
-  b.beam("ceramic",last,end,.117,.127)
-  b.beam("silver",last+Vector3.UP*.059,end+Vector3.UP*.059,.044,.040)
+  b.cylinder("ceramic",last,end,.086,.086,4,1.,PI*.25)
+  b.cylinder("silver",last+Vector3.UP*.059,end+Vector3.UP*.059,.030,.030,4,1.,PI*.25)
   last = end
  b.block("light_stone",last,Vector3(.155,.14,.12),Basis(Vector3.UP,-.48),.61)
 

@@ -19,8 +19,8 @@ func _init() -> void:
  theme_id = "chaos_island"
  display_name = "Chaos Island"
  edge_trim_color = Color("9d9c99")
- floor_material = _surface("rope_basalt", Chart.GROUND, Vector2(2.65,2.65))
- top_material = _surface("vault_paving", Chart.GROUND, Vector2(1.71,1.71))
+ floor_material = _surface("rope_basalt", Chart.GROUND, Vector2(3.24,3.24))
+ top_material = _surface("vault_paving", Chart.GROUND, Vector2(1.62,1.62))
  side_material = _surface("cut_masonry", Chart.WALL, Vector2(WALL_PERIOD,.62))
  cliff_material = _surface("column_face", Chart.FACADE, Vector2(2.7,1.8))
  floor_border_material = _surface("ash_binding", Chart.STRIP, Vector2(1.4,1.))
@@ -45,7 +45,7 @@ func _surface(id: String, chart: Chart, period: Vector2, has_inlays := false) ->
  mat.set_shader_parameter("period",period)
  mat.set_shader_parameter("albedo_texture",load(ART+id+".png"))
  mat.set_shader_parameter("relief_normal",load(ART+id+"_normal.png"))
- mat.set_shader_parameter("relief_strength",.62)
+ mat.set_shader_parameter("relief_strength",.34 if chart == Chart.GROUND else .62)
  mat.set_shader_parameter("has_inlays",has_inlays)
  if SURFACE_SWATCHES.has(id):
   var swatch: Array = SURFACE_SWATCHES[id]

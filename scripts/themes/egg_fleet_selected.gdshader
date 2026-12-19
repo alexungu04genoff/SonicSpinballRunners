@@ -37,9 +37,13 @@ void fragment() {
   vec2 cap_uv = vec2(UV.x / cap_repeat, (top_height - world_position.y) / cap_height);
   color = color_at(cap_texture, cap_uv, true);
  }
+ // Gunmetal deck and red enamel share a pitch. Leave the hull trim clean.
+ if (mapping == 0) {
+  float enamel = smoothstep(.08, .28, color.r - color.b);
+  color *= mix(vec3(.74, .82, .91), vec3(.96, .83, .68), enamel);
+ }
  ALBEDO = atmosphere_shift(color);
- // Phase 3 deliberately has no relief, response maps or emission.
- ROUGHNESS = 0.75;
+ ROUGHNESS = mapping == 0 ? 0.61 : 0.75;
  METALLIC = 0.0;
  SPECULAR = 0.25;
 }

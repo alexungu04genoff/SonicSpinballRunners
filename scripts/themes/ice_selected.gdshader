@@ -55,6 +55,8 @@ void fragment() {
   response = has_response_map ? sample_surface(response_texture, uv, clamped) : vec3(.93, .18, 0.0);
   NORMAL = relief(VERTEX, geometric, uv, sample_coordinates(uv, clamped));
  }
+ // Let the authored snow mask hold white over a deeper turquoise ice bed.
+ if (mapping == 0) color *= mix(vec3(.60, .98, .92), vec3(1.0), smoothstep(.25, .75, response.r));
  ALBEDO = atmosphere_shift(color);
  // User-requested ice reflections use the existing sky. Snow stays matte.
  // The structural response uses exactly the same chart as the albedo.

@@ -4,9 +4,9 @@ extends RefCounted
 const Fallback = preload("res://scripts/themes/terrain_border.gd")
 const EPSILON := 0.0001
 
-static func build(outline: PackedVector2Array, holes: Array[PackedVector2Array], width: float, height: float, material: Material) -> ArrayMesh:
+static func build(outline: PackedVector2Array, holes: Array[PackedVector2Array], width: float, height: float, material: Material, exclusions: Array[PackedVector2Array] = []) -> ArrayMesh:
  if outline.size() < 3 or width <= 0.0 or material == null: return null
- if not holes.is_empty(): return Fallback.build(outline, holes, width, height, material)
+ if not holes.is_empty() or not exclusions.is_empty(): return Fallback.build(outline, holes, width, height, material, exclusions)
  var outer := Fallback._clean_contour(outline)
  # Reversing a mirrored contour would also reverse its texture travel. Preserve
  # that established mapping with the existing builder until separately audited.

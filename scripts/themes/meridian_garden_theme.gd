@@ -21,8 +21,13 @@ func _init() -> void:
  theme_id = "meridian_garden"
  display_name = "Meridian Garden"
  edge_trim_color = Color("ba895e")
- floor_material = _surface("1B", Chart.FLOOR, 1.72)
- top_material = _surface("5A", Chart.FLOOR, 1.34)
+ floor_material = _surface("1B", Chart.FLOOR, 2.40)
+ floor_material.set_shader_parameter("shadow_ink", Color("b8e4df"))
+ floor_material.set_shader_parameter("light_ink", Color("eefddc"))
+ floor_material.set_shader_parameter("finish", 0.89)
+ top_material = _surface("5A", Chart.FLOOR, 1.60)
+ top_material.set_shader_parameter("shadow_ink", Color("79beb5"))
+ top_material.set_shader_parameter("finish", 0.58)
  floor_border_width = 7.0
  top_border_width = 4.0
  floor_border_material = _surface("2B", Chart.BORDER, 0.44)

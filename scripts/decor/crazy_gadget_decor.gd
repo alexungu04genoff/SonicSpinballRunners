@@ -22,14 +22,19 @@ func _init(palette: Dictionary) -> void:
  drum.top_radius = .5
  drum.bottom_radius = .5
  drum.height = 1.0
- drum.radial_segments = 8
+ # Use one capped drum for pivots and switches so matching finishes instance together.
+ drum.radial_segments = 7
  drum.rings = 0
  meshes.drum = drum
- # The inset switch face and emitter caps meet an opaque socket underneath.
- var button: CylinderMesh = drum.duplicate()
- button.cap_bottom = false
- button.radial_segments = 6
- meshes.button = button
+ var stripes := SurfaceTool.new()
+ stripes.begin(Mesh.PRIMITIVE_TRIANGLES)
+ var stripe := QuadMesh.new()
+ stripe.size = Vector2(.245,.035)
+ for side: int in [-1,1]:
+  for angle: float in [-.70,.70]:
+   var face := Basis(Vector3.UP, PI if side < 0 else 0.0) * Basis(Vector3.BACK,angle)
+   stripes.append_from(stripe,0,Transform3D(face,Vector3(0,.14,side*.15)))
+ meshes.stripes = stripes.commit()
  var hoop := TorusMesh.new()
  hoop.inner_radius = .35
  hoop.outer_radius = .50
@@ -85,8 +90,8 @@ func emitter(root: Node3D, at: Vector3, scale_factor: float) -> void:
  var base := group(root,at)
  base.scale = Vector3.ONE*scale_factor
  disc(base,"graphite",Vector3(0,.07,0),Vector3(.39,.14,.39))
- part(base,"button","alloy",Vector3(0,.17,0),Vector3(.33,.10,.33))
- part(base,"button","cell",Vector3(0,.25,0),Vector3(.19,.12,.19))
+ disc(base,"alloy",Vector3(0,.17,0),Vector3(.33,.10,.33))
+ disc(base,"cell",Vector3(0,.25,0),Vector3(.19,.12,.19))
  collar(base,"ceramic",Vector3(0,.23,0),.34)
  # Insulated clamps split the circular housing into three sectors.
  for i in 3:
@@ -122,10 +127,10 @@ func build_variant(id: String) -> Node3D:
    var pivot := group(root,Vector3(0,.174,-.015))
    pivot.rotation.x = .55
    disc(pivot,"gravity",Vector3.ZERO,Vector3(.278,.153,.278))
-   part(pivot,"button","graphite",Vector3.UP*.077,Vector3(.232,.02,.232))
-   part(pivot,"button","alloy",Vector3.UP*.091,Vector3(.181,.018,.181))
+   disc(pivot,"graphite",Vector3.UP*.077,Vector3(.232,.02,.232))
+   disc(pivot,"alloy",Vector3.UP*.091,Vector3(.181,.018,.181))
    slab(pivot,"graphite",Vector3.UP*.101,Vector3(.041,.012,.188),Vector3(0,.43,0))
-   part(pivot,"button","cell",Vector3.UP*.113,Vector3(.061,.019,.061))
+   disc(pivot,"cell",Vector3.UP*.113,Vector3(.061,.019,.061))
    disc(root,"graphite",Vector3(0,.129,-.018),Vector3(.106,.334,.106),Vector3(0,0,PI*.5))
   "cross_crate":
    slab(root,"shell",Vector3(0,.135,0),Vector3(.30,.27,.29))
@@ -133,8 +138,7 @@ func build_variant(id: String) -> Node3D:
    slab(root,"green",Vector3(0,.286,0),Vector3(.128,.018,.042))
    for side: int in [-1,1]:
     slab(root,"alloy",Vector3(side*.127,.145,0),Vector3(.035,.268,.303))
-    slab(root,"green",Vector3(0,.14,side*.15),Vector3(.245,.035,.02),Vector3(0,0,.70))
-    slab(root,"green",Vector3(0,.14,side*.15),Vector3(.245,.035,.02),Vector3(0,0,-.70))
+   part(root,"stripes","green",Vector3.ZERO,Vector3.ONE)
   "field_emitter": emitter(root,Vector3.ZERO,1.0)
   "control_desk":
    slab(root,"graphite",Vector3(0,.09,0),Vector3(.56,.18,.40))

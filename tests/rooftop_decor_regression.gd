@@ -18,7 +18,27 @@ func only_visual(node: Node) -> bool:
   if not only_visual(child): return false
  return true
 
+func check_banks() -> void:
+ const Backdrop = preload("res://scripts/endless/zone_backdrop.gd")
+ const Doc = preload("res://scripts/act_editor/act_geometry.gd")
+ var documents := []
+ for name in ["First Try Smooth Decor", "GateDash"]:
+  documents.append(Doc.load_document("res://data/acts/Authored/%s.tres" % name).document)
+ var first := {"offset": Vector2.ZERO, "zone": 0, "id": 0}
+ var next := {"offset": Vector2(100, -800), "zone": 0, "id": 1}
+ var separate := {"offset": Vector2(5000, -1600), "zone": 1, "id": 0}
+ var base := Transform3D(Basis.IDENTITY, Vector3(0, 0, -12))
+ check(Backdrop.rooftop_transform(base, first, [separate], documents).is_equal_approx(base), "The reference street ignores other Zones")
+ var street := Backdrop.rooftop_transform(base, first, [next, separate], documents)
+ var left := street * Vector3(-3.1, 0, 0)
+ var right := street * Vector3(9.1, 0, 0)
+ check(left.x <= -3.09 and right.x >= 12.09, "Joined courts retain three units of dry land beyond both sides")
+ var local := Transform3D(Basis.IDENTITY, TablePresentation.map_point(next.offset))
+ var placed := street * (street.affine_inverse() * local)
+ check(placed.is_equal_approx(local), "Local house scale and placement stay in Act coordinates")
+
 func _initialize() -> void:
+ check_banks()
  var theme := RooftopTheme.new()
  var skin: RefCounted = theme.create_decor(null)
  var built: Dictionary = {}

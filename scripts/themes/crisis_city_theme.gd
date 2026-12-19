@@ -16,8 +16,8 @@ func _init() -> void:
  edge_trim_color = Color("a8a398")
  floor_border_width = 4.5
  top_border_width = 2.8
- floor_material = _surface("avenue",0,Vector2(3.6,3.6))
- top_material = _surface("roof",0,Vector2(1.6,1.6))
+ floor_material = _surface("avenue",0,Vector2(3.0,3.0))
+ top_material = _surface("roof",0,Vector2(2.0,2.0))
  side_material = _surface("abutment",5,Vector2(WALL_REPEAT,.325))
  cliff_material = _surface("abutment",1,Vector2(2.6,1.72))
  floor_border_material = _surface("curb",2,Vector2(.59,1.0))
@@ -32,14 +32,15 @@ func _surface(id: String, mapping: int, repeat_size: Vector2) -> ShaderMaterial:
   mat.set_shader_parameter(entry[0],load(DIRECTORY+id+entry[1]+".png"))
  for entry in [["cap_texture",""],["cap_normal","_normal"],["cap_response","_response"]]:
   mat.set_shader_parameter(entry[0],load(DIRECTORY+"curb"+entry[1]+".png"))
- mat.set_shader_parameter("relief_strength",.58)
+ mat.set_shader_parameter("relief_strength",.36 if id == "avenue" else .58)
  mat.set_shader_parameter("cap_strength",.58)
  mat.set_shader_parameter("damage_glow",Color(1.0,.37,.11,1.0))
  Atmosphere.tag(mat,"damage_glow","fire_tint","direct",{"shader":true})
  mat.set_shader_parameter("damage_energy",1.0)
  Atmosphere.tag(mat,"damage_energy","fire_energy","emission_scale",{"shader":true,"authored":1.0})
  var roles := {"avenue":"asphalt_tint","viaduct":"roof_tint","roof":"roof_tint","abutment":"architecture_tint","curb":"architecture_tint","guard":"metal_tint"}
- mat.set_shader_parameter("surface_tint", Color.WHITE)
+ var dye := Color("cbddff") if id == "avenue" else (Color("ffcca9") if id == "roof" else Color.WHITE)
+ mat.set_shader_parameter("surface_tint", dye)
  Atmosphere.tag(mat,"surface_tint",roles[id],"tint",{"shader":true})
  if id in ["avenue","viaduct"]:
   mat.set_shader_parameter("unpainted_roughness",(227.0 if id == "avenue" else 215.0)/255.0)

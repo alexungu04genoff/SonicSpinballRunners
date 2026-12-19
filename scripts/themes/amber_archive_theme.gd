@@ -15,8 +15,13 @@ func _init() -> void:
  theme_id = "amber_archive"
  display_name = "Amber Archive"
  edge_trim_color = Color("ac7552")
- floor_material = _surface("1A", Chart.FLOOR, 1.58)
- top_material = _surface("5B", Chart.FLOOR, 1.24)
+ floor_material = _surface("1A", Chart.FLOOR, 1.95)
+ floor_material.set_shader_parameter("shadow_ink", Color("e6ad99"))
+ floor_material.set_shader_parameter("light_ink", Color("fff3db"))
+ floor_material.set_shader_parameter("finish", 0.90)
+ top_material = _surface("5B", Chart.FLOOR, 1.30)
+ top_material.set_shader_parameter("shadow_ink", Color("e79178"))
+ top_material.set_shader_parameter("finish", 0.56)
  floor_border_width = 7.0
  top_border_width = 4.5
  floor_border_material = _surface("2B", Chart.BORDER, 0.57)

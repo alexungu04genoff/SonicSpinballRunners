@@ -23,7 +23,37 @@ func enclosed(act: RefCounted, meshes: Array[MeshInstance3D]) -> bool:
     if not act.contribution.bounds.grow(0.0001).has_point(point): return false
  return true
 
+func check_lane_cut() -> void:
+ # A curved launcher runs along the rim, then turns away from it. Its rear
+ # bay also cuts the grass. No grass should be planted around the new cut.
+ var stage := preload("res://scripts/themes/themed_presentation.gd").new()
+ stage.set_theme_definition(preload("res://scripts/themes/rooftop_run_theme.gd").new())
+ stage.authored_floor_outline = PackedVector2Array([Vector2.ZERO, Vector2(220,0), Vector2(220,260), Vector2(0,260)])
+ var lane := {"type":"launch_tube", "position":Vector2(12,190), "rotation_degrees":0.0,
+  "properties":{"width":32.0, "points":PackedVector2Array([Vector2.ZERO, Vector2(0,-80), Vector2(52,-124), Vector2(108,-136)])}}
+ var original := lane.duplicate(true)
+ var holder := Node3D.new()
+ stage._add_floor_border(holder, [], {"objects":[lane]})
+ check(lane == original, "Grass exclusions leave the launcher intact")
+ check(holder.get_child_count() == Maps.GRASS_LAYERS + 1, "The remaining rim keeps its base and all layers")
+ if holder.get_child_count() > 0:
+  var border: Mesh = holder.get_child(0).mesh
+  for node: MeshInstance3D in holder.get_children():
+   check(node.mesh == border, "The base and shells share the same equipment cut")
+  var vertices := border.get_faces()
+  var probes := [Vector2(6,215), Vector2(6,162), Vector2(90,60), Vector2(215,160)]
+  var covered := [false, false, false, false]
+  for i in range(0, vertices.size(), 3):
+   var triangle := PackedVector2Array()
+   for v in range(i, i + 3): triangle.append(Vector2(vertices[v].x, vertices[v].z) / stage.SCALE)
+   for k in probes.size():
+    if Geometry2D.is_point_in_polygon(probes[k], triangle): covered[k] = true
+  check(covered == [false, false, false, true], "Deck, plunger and interior stay clear while the opposite bank keeps grass")
+ holder.free()
+ stage.free()
+
 func run() -> void:
+ check_lane_cut()
  var maps := Maps.new()
  var materials := maps.grass_shells()
  check(materials.size() == 3, "The solid curb needs only three cutout shells")

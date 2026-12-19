@@ -97,7 +97,7 @@ func prepare_act(runtime: Dictionary, bounds: Rect2, cell_size: float) -> void:
    floor_obstacles.append(ribbon)
    # Thin open rails keep a center strip: cap width is at most a quarter of rail width.
    _add_border(ribbon, [], minf(theme_definition.top_border_width, cell_size * 0.01), RAIL_HEIGHT + RAIL_CAP_HEIGHT, theme_definition.top_border_material, rail, "TopSurfaceBorder")
- _add_border(authored_floor_outline, floor_obstacles, theme_definition.floor_border_width, 0.0, theme_definition.floor_border_material, floor_root, "FloorPathBorder")
+ _add_floor_border(floor_root, floor_obstacles, runtime)
  join_profiles = JoinTrim.profiles(authored_floor_outline, floor_obstacles, floor_bounds.end.y, _terrain_clearance_cuts)
  _finish_terrain_skin()
  stage = "decor"
@@ -145,9 +145,9 @@ func _moving_objects(runtime: Dictionary) -> void:
    _build_authored_objects(single)
   await stream_checkpoint()
 
-func _add_border(outline: PackedVector2Array, holes: Array[PackedVector2Array], width: float, height: float, mat: Material, parent: Node3D, label: String) -> void:
+func _add_border(outline: PackedVector2Array, holes: Array[PackedVector2Array], width: float, height: float, mat: Material, parent: Node3D, label: String, exclusions: Array[PackedVector2Array] = []) -> void:
  if width <= 0 or mat == null: return
- _border_jobs.append({"outline": outline, "holes": holes.duplicate(), "width": width,
+ _border_jobs.append({"outline": outline, "holes": holes.duplicate(), "width": width, "exclusions": exclusions,
   "height": height, "material": mat, "parent": parent, "label": label})
 
 func _finish_borders(act_height := -1.0) -> void:
@@ -172,7 +172,7 @@ func _finish_borders(act_height := -1.0) -> void:
  _border_jobs.clear()
 
 func _border_sections(job: Dictionary, act_height: float) -> Dictionary:
- var mesh := BakedBorder.build(job.outline, job.holes, job.width, job.height + 0.001, job.material)
+ var mesh := BakedBorder.build(job.outline, job.holes, job.width, job.height + 0.001, job.material, job.exclusions)
  if mesh == null: return {}
  if act_height < 0.0: return {-1: mesh}
  return JoinTrim.partition(mesh, job.outline, act_height, job.width)

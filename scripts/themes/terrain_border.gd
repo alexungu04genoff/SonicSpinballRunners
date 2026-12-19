@@ -25,7 +25,7 @@ static func _clean_contour(source: PackedVector2Array) -> PackedVector2Array:
   else: break
  return result
 
-static func build(outline: PackedVector2Array, holes: Array[PackedVector2Array], width: float, height: float, material: Material) -> ArrayMesh:
+static func build(outline: PackedVector2Array, holes: Array[PackedVector2Array], width: float, height: float, material: Material, exclusions: Array[PackedVector2Array] = []) -> ArrayMesh:
  if outline.size() < 3 or width <= 0.0 or material == null: return null
  outline = _clean_contour(outline)
  var clean_holes: Array[PackedVector2Array] = []
@@ -36,6 +36,11 @@ static func build(outline: PackedVector2Array, holes: Array[PackedVector2Array],
  var expanded: Array[PackedVector2Array] = []
  for hole: PackedVector2Array in holes:
   expanded.append_array(Geometry2D.offset_polygon(hole, width, Geometry2D.JOIN_MITER))
+ # Equipment cuts subtract from existing bands without contributing a band
+ # or changing the segment distances that anchor the texture coordinates.
+ var boundaries: Array[PackedVector2Array] = outer.duplicate()
+ boundaries.append_array(holes)
+ for cut: PackedVector2Array in exclusions: holes.append(_clean_contour(cut))
  var contours: Array[PackedVector2Array] = outer.duplicate()
  contours.append_array(inset)
  contours.append_array(holes)
@@ -77,8 +82,6 @@ static func build(outline: PackedVector2Array, holes: Array[PackedVector2Array],
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
  surface.set_material(material)
  var vertices := 0
- var boundaries: Array[PackedVector2Array] = outer.duplicate()
- boundaries.append_array(holes)
  var uv_cache: Dictionary = {}
  var uv_segments: Array[Dictionary] = []
  var uv_grid: Dictionary = {}

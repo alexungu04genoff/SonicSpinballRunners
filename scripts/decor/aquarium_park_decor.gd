@@ -81,7 +81,8 @@ func primitive(kind: String) -> Mesh:
   "tiny_orb":
    result = Density.sphere(1.0, Density.Family.TINY)
    result.rings = 1
-  "paper", "ribs": result = _lantern_mesh(kind == "ribs")
+   result.radial_segments = 5
+  "paper", "ribs", "far_paper": result = _lantern_mesh(kind == "ribs", kind == "far_paper")
   "ring", "gate_arch":
    var torus := TorusMesh.new()
    torus.inner_radius = 0.72 if kind == "gate_arch" else 0.93
@@ -109,7 +110,7 @@ func _roof_mesh() -> ArrayMesh:
  for side in 4:
   var turn := Basis(Vector3.UP,side*PI*0.5)
   # Preserve the original narrow gold lip; broad curved faces need fewer bands.
-  var samples := [0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 23.0/24.0, 1.0]
+  var samples := [0.0, 0.22, 0.45, 0.65, 0.82, 23.0/24.0, 1.0]
   for step in samples.size() - 1:
    var a: float = samples[step]
    var b: float = samples[step+1]
@@ -117,16 +118,16 @@ func _roof_mesh() -> ArrayMesh:
    var yb := 0.65*pow(1.0-b,1.8)+0.15*pow(b,8.0)
    var points := [Vector3(-a,ya,a),Vector3(a,ya,a),Vector3(b,yb,b),Vector3(-b,yb,b)]
    surface.set_color(Color("aa8352") if step == samples.size() - 2 else Color("163c4e"))
-   for index: int in [0,1,2,0,2,3]: surface.add_vertex(turn*points[index])
+   for index: int in ([0,2,3] if step == 0 else [0,1,2,0,2,3]): surface.add_vertex(turn*points[index])
  surface.generate_normals()
  return surface.commit()
 
-func _lantern_mesh(ribs: bool) -> ArrayMesh:
+func _lantern_mesh(ribs: bool, distant: bool) -> ArrayMesh:
  # Four thin strips follow the same folded profile as the paper. Straight
  # uprights would disappear through the bulge and float at the shoulders.
  var surface := SurfaceTool.new()
  surface.begin(Mesh.PRIMITIVE_TRIANGLES)
- var count := 4 if ribs else 8
+ var count := 4 if ribs else (6 if distant else 8)
  var span := .042 if ribs else PI/count
  var radius := 1.012 if ribs else 1.0
  for i in count:
@@ -138,7 +139,9 @@ func _lantern_mesh(ribs: bool) -> ArrayMesh:
    var pole := Vector3.UP*sign_y
    var c := u*0.72+pole*0.70
    var d := v*0.72+pole*0.70
-   var face := [u,v,d,u,d,c,c,d,pole*.89]
+   # Stop the narrow rib strips at the shoulders. Keep both paper ends closed.
+   var face := [u,v,d,u,d,c]
+   if not ribs: face.append_array([c,d,pole*.89])
    if sign_y < 0: face.reverse()
    for point: Vector3 in face:
     surface.set_normal(point.normalized())
@@ -180,7 +183,7 @@ func roof(root: Node3D, at: Vector3, width: float, depth: float) -> void:
  piece(root,"roof","roof_tiles",at,Vector3(width*0.51,width*0.48,depth*0.51))
 
 func lantern(root: Node3D, at: Vector3, radius: float, distant := false) -> void:
- piece(root,"paper","paper",at,Vector3(radius,radius*1.2,radius))
+ piece(root,"far_paper" if distant else "paper","paper",at,Vector3(radius,radius*1.2,radius))
  if distant:
   # Share the palace's paper and gold batches. At this distance the top
   # cap reads, while ribs and tassels merge with the glow.
@@ -192,7 +195,7 @@ func lantern(root: Node3D, at: Vector3, radius: float, distant := false) -> void
  piece(root,"ribs","wood",at,Vector3(radius,radius*1.2,radius))
  var knot := at+Vector3(.12,-1.47,0)*radius
  bar(root,"gold",at-Vector3.UP*radius,knot,radius*.14)
- piece(root,"tiny_orb","gold",knot,Vector3.ONE*radius*.21)
+ box(root,"gold",knot,Vector3.ONE*radius*.34).rotation.y = PI*.25
  for side: float in [-1.0,1.0]:
   bar(root,"coral",knot,knot+Vector3(.12+side*.175,-.44,-.06)*radius,radius*.13)
 

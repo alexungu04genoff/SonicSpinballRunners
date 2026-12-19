@@ -40,6 +40,7 @@ func primitive(kind: String) -> Mesh:
  var result: Mesh
  match kind:
   "box": result = BoxMesh.new()
+  "shutter_panel": result = QuadMesh.new()
   "clock_housing": result = _clock_housing()
   "dial":
    var dial := CylinderMesh.new()
@@ -55,6 +56,7 @@ func primitive(kind: String) -> Mesh:
    var density = preload("res://scripts/presentation_density.gd")
    result = density.sphere(1.0, density.Family.TINY)
    result.radial_segments = 5
+   result.rings = 1
   "sphere":
    var sphere := SphereMesh.new()
    sphere.radius = 1.0
@@ -73,7 +75,12 @@ func primitive(kind: String) -> Mesh:
    var d := Vector3(0.5, 0, 0.5)
    var e := Vector3(0, 1, -0.5)
    var f := Vector3(0, 1, 0.5)
-   for vertex: Vector3 in [a, b, e, c, f, d, a, e, c, c, e, f, b, d, e, e, d, f, a, c, b, b, c, d]:
+   var corners := [a, b, e, c, f, d, a, e, c, c, e, f, b, d, e, e, d, f, a, c, b, b, c, d]
+   for i in corners.size():
+    var vertex: Vector3 = corners[i]
+    var u := vertex.x if i < 6 else vertex.z
+    var v := vertex.x if i >= 18 else 0.50 - vertex.y * 0.50
+    surface.set_uv(Vector2(u + 0.5, v))
     surface.add_vertex(vertex)
    surface.generate_normals()
    result = surface.commit()
@@ -82,7 +89,8 @@ func primitive(kind: String) -> Mesh:
    cylinder.top_radius = 0.0 if kind == "cone" else (0.74 if kind == "pot" else 1.0)
    cylinder.bottom_radius = 1.0 if kind != "pot" else 0.54
    cylinder.height = 1.0
-   cylinder.radial_segments = 8
+   cylinder.radial_segments = 6 if kind == "pot" else 8
+   cylinder.cap_bottom = kind != "pot"
    cylinder.rings = 0
    result = cylinder
  meshes[kind] = result

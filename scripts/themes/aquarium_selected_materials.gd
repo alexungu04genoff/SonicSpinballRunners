@@ -3,7 +3,7 @@ extends RefCounted
 const DIRECTORY := "res://assets/textures/aquarium_park/selected/"
 const SHADER = preload("res://scripts/themes/aquarium_selected.gdshader")
 const WALL_REPEAT := 0.64
-const NORMAL_STRENGTH := {"1-mixed-floor":.65,"2A-red-gold-studs":.60,"3B":.55,"4B":.60,"5A-red":.75,"6A-red":.65,"7B":.65,"8A":.55,"9A":.60}
+const NORMAL_STRENGTH := {"1-mixed-floor":.32,"2A-red-gold-studs":.60,"3B":.55,"4B":.60,"5A-red":.50,"6A-red":.65,"7B":.65,"8A":.55,"9A":.60}
 static var textures: Dictionary = {}
 
 static func texture(id: String) -> Texture2D:

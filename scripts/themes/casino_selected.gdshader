@@ -23,12 +23,13 @@ void fragment() {
   vec2 cap_uv = vec2(UV.x / repeat_size.x, clamp((wall_height - world_position.y) / cap_height, 0.001, 0.999));
   color = texture(cap_texture, cap_uv).rgb;
  }
+ if (mapping == 0) color *= vec3(.87, .74, .94);
  ALBEDO = atmosphere_shift(color);
  // Atmosphere emission controls.
  // Raised edge lights follow the finished variant color without a second
  // neon hue shift. The existing Emission control scales their output.
  float lit_detail = smoothstep(0.12, 0.45, max(color.r, max(color.g, color.b)));
  EMISSION = ALBEDO * emission_scale * lit_detail;
- ROUGHNESS = 0.65;
+ ROUGHNESS = mapping == 0 ? 0.55 : 0.65;
  SPECULAR = 0.3;
 }

@@ -49,7 +49,26 @@ func configure(game: Node, entry: Dictionary, library: Node) -> void:
  scenery = Node3D.new()
  scenery.process_mode = Node.PROCESS_MODE_DISABLED
  scenery.position = TablePresentation.map_point(Vector2(entry.offset) - Vector2(0, 1200))
+ if entry.theme == "rooftop_run":
+  # The shared city is baked around a 600-pixel court. Joined Acts can
+  # drift sideways. Fit the banks once, before any local terraces attach.
+  scenery.transform = rooftop_transform(scenery.transform, entry, game.pending, library.documents)
  view.add_child(scenery)
+
+static func rooftop_transform(base: Transform3D, first: Dictionary, pending: Array, documents: Array) -> Transform3D:
+ var span: Rect2 = documents[first.id].terrain_bounds()
+ span.position += Vector2(first.offset)
+ for next: Dictionary in pending:
+  if next.zone != first.zone: continue
+  var bounds: Rect2 = documents[next.id].terrain_bounds()
+  bounds.position += Vector2(next.offset)
+  span = span.merge(bounds)
+ # Each paved bank extends 3.10 units beyond the reference court. Preserve
+ # this clearance for the rotated house aprons, including on wider boards.
+ var scale_x := maxf(1.0, (span.size.x * TablePresentation.SCALE + 6.2) / 12.2)
+ base.basis.x *= scale_x
+ base.origin.x = span.get_center().x * TablePresentation.SCALE - 3.0 * scale_x
+ return base
 
 func follow(source: Camera3D, viewport_size: Vector2i, weight: float, warming := false) -> void:
  if view.size != viewport_size: view.size = viewport_size

@@ -35,6 +35,8 @@ void fragment() {
   NORMAL=relief(VERTEX,n,uv,uv);
  }
  color*=surface_swatch.rgb/max(source_swatch.rgb,vec3(.001));
+ // Cool the basalt fissures against the sunlit edges and orange machinery.
+ if (chart == 0) color *= mix(vec3(.73,.85,1.06),vec3(1.,.96,.89),smoothstep(.055,.20,color.g));
  ALBEDO=atmosphere_shift(color);
  vec3 response=has_inlays ? texture(inlays,uv).rgb : vec3(.87,.015,0.);
  ROUGHNESS=response.r;

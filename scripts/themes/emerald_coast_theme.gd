@@ -16,8 +16,9 @@ func _init() -> void:
  theme_id = "emerald_coast"
  display_name = "Emerald Coast"
  edge_trim_color = Color("518e91")
- floor_material = surface("1A",Vector2(1.8,1.8))
- top_material = surface("5A",Vector2(1.05,1.05))
+ floor_material = surface("1A",Vector2(2.55,2.1))
+ top_material = surface("5A",Vector2(1.40,1.40))
+ top_material.set_shader_parameter("texture_tint", Color("cbffec"))
  floor_border_width = 6
  top_border_width = 3.5
  floor_border_material = border("2B")
@@ -40,9 +41,9 @@ func _init() -> void:
  _sand = prop_finish("1A",true)
  _decor = Decor.new({"rock":_rock,"grass":prop_finish("5A",true),"deck":prop_finish("7A"),
   "hut":prop_finish("9B"),"frond":prop_finish("11A")})
- _water = surface("10A",Vector2(3.8,2.4))
+ _water = surface("10A",Vector2(4.8,2.8))
  for binding: Array in [[_water, "coast_water"], [floor_material, "coast_sand"]]:
-  binding[0].set_shader_parameter("texture_tint", Color.WHITE)
+  binding[0].set_shader_parameter("texture_tint", Color("bef4ff") if binding[0] == _water else Color("fff0d4"))
   Atmosphere.tag(binding[0], "texture_tint", binding[1], "tint", {"shader":true})
  Atmosphere.color(_sand, "coast_sand", "tint")
  for finish: String in ["rock", "hut", "ivory", "wood", "white"]:

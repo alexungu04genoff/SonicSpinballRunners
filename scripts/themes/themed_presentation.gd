@@ -116,7 +116,7 @@ func build_authored(runtime: Dictionary, bounds: Rect2, cell_size: float) -> voi
    floor_obstacles.append(ribbon)
    # Thin open rails keep a center strip: cap width is at most a quarter of rail width.
    _add_border(ribbon, [], minf(theme_definition.top_border_width, cell_size * 0.01), RAIL_HEIGHT + RAIL_CAP_HEIGHT, theme_definition.top_border_material, rail, "TopSurfaceBorder")
- _add_border(authored_floor_outline, floor_obstacles, theme_definition.floor_border_width, 0.0, theme_definition.floor_border_material, floor_root, "FloorPathBorder")
+ _add_floor_border(floor_root, floor_obstacles, runtime)
  preload("res://scripts/authored_act/terrain_clearance.gd").apply(terrain_root, runtime.mechanics.items, preload("res://scripts/act_dimensions.gd").BALL_RADIUS_CELLS * cell_size, SCALE)
  _consolidate_facade(floor_root, wall_side)
  preload("res://scripts/rendering/terrain_faces.gd").prepare(self, scenery_root)
@@ -381,8 +381,17 @@ func ramp_materials() -> Dictionary:
   result["border"] = theme_definition.top_border_material
  return result
 
-func _add_border(outline: PackedVector2Array, holes: Array[PackedVector2Array], width: float, height: float, mat: Material, parent: Node3D, label: String) -> void:
- var mesh := TerrainBorder.build(outline, holes, width, height + 0.001, mat)
+func _add_floor_border(parent: Node3D, obstacles: Array[PackedVector2Array], runtime: Dictionary) -> void:
+ # Never grow a foliage rim around the opening itself. Use the same curved
+ # path and rear plunger bay as the tube, with clearance for the visual contour.
+ var exclusions: Array[PackedVector2Array] = []
+ if theme_definition.theme_id == "rooftop_run":
+  for cut: Dictionary in preload("res://scripts/authored_act/launch_tube_cut.gd").footprints(runtime.objects):
+   exclusions.append_array(Geometry2D.offset_polygon(cut.points, 1.0, Geometry2D.JOIN_MITER))
+ _add_border(authored_floor_outline, obstacles, theme_definition.floor_border_width, 0.0, theme_definition.floor_border_material, parent, "FloorPathBorder", exclusions)
+
+func _add_border(outline: PackedVector2Array, holes: Array[PackedVector2Array], width: float, height: float, mat: Material, parent: Node3D, label: String, exclusions: Array[PackedVector2Array] = []) -> void:
+ var mesh := TerrainBorder.build(outline, holes, width, height + 0.001, mat, exclusions)
  if mesh == null: return
  var visual := mesh_node(mesh, null, Vector3.ZERO, parent)
  visual.name = label

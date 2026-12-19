@@ -134,7 +134,7 @@ func _block(parts: Dictionary, finish: String, at: Vector3, size: Vector3) -> vo
 
 func _drum(parts: Dictionary, finish: String, at: Vector3, bottom: float, top: float, height: float) -> void:
  var drum := CylinderMesh.new()
- drum.radial_segments = 12
+ drum.radial_segments = 8 if maxf(bottom, top) < .30 else 12
  drum.rings = 0
  drum.bottom_radius = bottom
  drum.top_radius = top
@@ -332,12 +332,12 @@ func _blowing_bench(parts: Dictionary) -> void:
   var z := side * 0.21
   _block(parts, "brass", Vector3(0.24, 0.72, z), Vector3(0.08, 0.20, 0.10))
   var tip := Vector3(0.48 + 0.07 * side, 0.87, z)
-  _rod(parts, "iron", Vector3(-0.23, 0.78, z), tip, 0.025, 0.032)
+  _rod(parts, "iron", Vector3(-0.23, 0.78, z), tip, 0.025, 0.032, 5)
   if side > 0:
    _ribbon(parts,tip,.30,.21)
   else:
-   _rod(parts,"teal",tip,tip+Vector3(.15,.02,0),.045,.145)
-   _rod(parts,"opal",tip+Vector3(.15,.02,0),tip+Vector3(.28,.04,0),.145,.045)
+   _rod(parts,"teal",tip,tip+Vector3(.15,.02,0),.045,.145,6)
+   _rod(parts,"opal",tip+Vector3(.15,.02,0),tip+Vector3(.28,.04,0),.145,.045,6)
 
 func _crucible_hoist(parts: Dictionary) -> void:
  _block(parts, "stone", Vector3.UP * 0.11, Vector3(2.06, 0.22, 1.00))
@@ -425,7 +425,7 @@ func _crucible(parts: Dictionary, foot: Vector3, scale_factor: float, standing :
  if standing:
   for side: int in [-1, 1]:
    var axle := foot + Vector3(side*.47,.49,0)*scale_factor
-   _rod(parts,"iron",axle,axle+Vector3.RIGHT*side*.23*scale_factor,.103*scale_factor,.103*scale_factor,8)
+   _rod(parts,"iron",axle,axle+Vector3.RIGHT*side*.23*scale_factor,.103*scale_factor,.103*scale_factor,5 if scale_factor < .5 else 8)
  # A separate horizontal disk gives the molten surface a planar UV chart.
  var disk := _surface(parts, "13A")
  for i in 16:

@@ -9,10 +9,10 @@ func _init() -> void:
  theme_id = "ice_cap"
  display_name = "Ice Cap"
  edge_trim_color = Color("c6dce7")
- floor_material = Selected.surface("1A", 0, Vector2(7.2, 7.2))
+ floor_material = Selected.surface("1A", 0, Vector2(6.4, 6.4))
  floor_border_material = Selected.surface("2B", 2, Vector2.ONE)
  side_material = Selected.surface("3A", 5, Selected.WALL_REPEAT)
- top_material = Selected.surface("5A", 0, Vector2(8, 8))
+ top_material = Selected.surface("5A", 0, Vector2(6.4, 6.4))
  top_border_material = Selected.surface("6A", 2, Vector2.ONE)
  cliff_material = Selected.surface("9A", 1, Vector2(1.8, 1.6))
  cliff_material.set_shader_parameter("top_height", 0.0)

@@ -187,16 +187,13 @@ vec3 material_properties(vec2 uv, vec2 sample_uv) {
  code = code.replace("void fragment() {", helpers + "\nvoid fragment() {")
  var assignment := ""
  if mapping == "wall_texture":
-  var size := "vec2(1.7,0.85)" if role=="facade" else "vec2(3.4,1.45)"
   assignment = """
- vec2 a=vec2(world_position.z,depth)/%s;
- vec2 b=vec2(world_position.x,depth)/%s;
- vec2 sa=vec2(fract(a.x),clamp(a.y,0.001,0.999));
- vec2 sb=vec2(fract(b.x),clamp(b.y,0.001,0.999));
- vec3 na=relief(VERTEX,NORMAL,a,sa), nb=relief(VERTEX,NORMAL,b,sb);
+ vec2 a=vec2(world_position.z,depth)/wall_pitch;
+ vec2 b=vec2(world_position.x,depth)/wall_pitch;
+ vec3 na=relief(VERTEX,NORMAL,a,a), nb=relief(VERTEX,NORMAL,b,b);
  NORMAL=normalize(na*weights.x+nb*weights.y);
- vec3 properties=material_properties(a,sa)*weights.x+material_properties(b,sb)*weights.y;
-""" % [size,size]
+ vec3 properties=material_properties(a,a)*weights.x+material_properties(b,b)*weights.y;
+"""
  else:
   var coordinates := "coordinates / repeat_size"
   if mapping=="border_texture": coordinates="vec2(UV.x * 1.5, UV.y * 0.375)" if role=="floor-border" else "UV"
