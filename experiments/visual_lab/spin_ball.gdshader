@@ -7,6 +7,7 @@ uniform int character_style = 0; // CharacterSpecials.CHARACTER_IDS order.
 uniform float blur_amount : hint_range(0.0, 3.0) = 2.7;
 uniform bool runners_model = false;
 uniform bool use_shell_markings = false;
+uniform bool psychokinesis = false;
 uniform sampler2D runners_skin : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D runners_shell : source_color, repeat_enable, filter_linear_mipmap;
 uniform float smear_mix : hint_range(0.0, 1.0) = 0.76;
@@ -137,4 +138,8 @@ void fragment() {
  }
  ROUGHNESS = 0.58;
  SPECULAR = 0.32;
+ if (psychokinesis && !runners_model) {
+  float rim = pow(1.0 - max(0.0, dot(NORMAL, VIEW)), 1.8);
+  EMISSION = vec3(0.04, 1.0, 0.32) * rim * (0.55 + 1.1 * roll_exposure);
+ }
 }

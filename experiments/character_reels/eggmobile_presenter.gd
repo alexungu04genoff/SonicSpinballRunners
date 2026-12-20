@@ -102,6 +102,10 @@ func sample_clip(clip: String, time: float) -> void:
 func travel_velocity() -> Vector3:
  var ball: PlaygroundBall = game.ball
  if ball.has_track_frame: return -ball.track_frame.z * ball.track_speed
+ # The launcher reports a virtual speed for charging a curled runner. Keep
+ # the cockpit upright and idling until the vehicle actually leaves the dock.
+ if ball.serve_pending and (not is_instance_valid(ball.launch_tube) or ball.launch_tube.phase in [ball.launch_tube.Phase.DOCKED, ball.launch_tube.Phase.CHARGING]):
+  return Vector3.ZERO
  var velocity: Vector2 = game.character.roll_velocity()
  return Vector3(velocity.x, 0, velocity.y)
 
@@ -125,6 +129,11 @@ func _process(delta: float) -> void:
  elapsed += delta
  var ball: PlaygroundBall = game.ball
  var velocity := travel_velocity()
+ if ball.serve_pending and velocity.is_zero_approx():
+  headed = false
+  yaw = 0.0
+  pitch = 0.0
+  bank = 0.0
  var at: Vector3 = game.character.spin_root.global_position
  var lift := radius * (0.34 + 0.10 * sin(elapsed * TAU / 1.6))
  var scale_factor := 1.0
@@ -161,16 +170,23 @@ func _process(delta: float) -> void:
   clip = TRICKS[trick_index]
   time = TRICK_FRAMES[trick_index] / 60.0
  if not ball.in_loop: loop_side = Vector3.ZERO
- if remaining <= 0 and not is_instance_valid(transfer): steer(velocity, delta)
+ if not ball.in_loop and remaining <= 0 and not is_instance_valid(transfer): steer(velocity, delta)
  clip_elapsed = clip_elapsed + delta if player.current_animation == clip else 0.0
  sample_clip(clip, clip_elapsed if time < 0 else time)
  # Convert the authored nose into local space before composing the world steering.
  var local_nose := art.global_basis.inverse() * nose()
- var facing := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, bank) * Basis(Vector3.UP, -atan2(local_nose.x, local_nose.z))
+ var attitude := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch) * Basis(Vector3.BACK, bank)
+ if ball.in_loop:
+  var forward := -ball.track_frame.z if ball.track_speed >= 0.0 else ball.track_frame.z
+  attitude = Basis.looking_at(forward, ball.track_frame.y, true)
+  headed = false
+  pitch = 0.0
+  bank = 0.0
+ var facing := attitude * Basis(Vector3.UP, -atan2(local_nose.x, local_nose.z))
  if trick:
   var progress: float = 1.0 - trick_remaining / trick_duration
   facing = VictoryTurn.basis(game.presentation.camera.global_basis, progress) * Basis(Vector3.UP, deg_to_rad(TRICK_YAWS[trick_index]))
- global_position = at + Vector3.UP * lift
+ global_position = at + attitude.y * lift if ball.in_loop else at + Vector3.UP * lift
  art.basis = facing.scaled(Vector3.ONE * radius * 1.23 * maxf(0.001, scale_factor))
  if remaining > 0.0 and remaining <= 1.0:
   bomb.show()

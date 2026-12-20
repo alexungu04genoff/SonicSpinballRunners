@@ -1,9 +1,10 @@
 extends "res://experiments/visual_lab/emerl/source/motion.gd"
 ## Offline action studies. The driver uses one normalized cycle per preview.
 const Actor = preload("res://experiments/visual_lab/emerl/actor.gd")
+const RunnerMotion = preload("res://experiments/visual_lab/runner_motion.gd")
 const SPEED := {
  "Spin Ball":.8, "Boost Run":.8, "Stumble":1.1, "Fall":1.2, "Spring Jump":1.1,
- "Dash Ring":Actor.Assets.DASH_RING_SECONDS, "Defeat":2.2, "Asteroid Start":1.5, "Laser Start":1.5,
+ "Dash Ring":RunnerMotion.DASH_RING_SECONDS, "Defeat":2.2, "Asteroid Start":1.5, "Laser Start":1.5,
  "Drill Start":1.5, "Target Boost":1.6,
 }
 

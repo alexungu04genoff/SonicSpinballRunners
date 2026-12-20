@@ -2,6 +2,10 @@
 
 ## Gameplay animation review — 2026-12-20
 
+The runner's curl sets the playfield Ball size. For the uncurled cast, [runner motion](../experiments/visual_lab/runner_motion.gd) restores the relative heights in gameplay, F8 and the viewer. Keep the same camera scale across the lineup. Sonic and Shadow stand together, Cream and Tails are shorter, and Big, Omega and Vector should read as the heavyweights.
+
+Playfield idle and charging keep Marine, Emerl, Sage and Chaos in Ball form. Marine and Emerl use Sonic's axle and translucent shell. Sage and Chaos follow the heading while their animated surfaces speed up with travel. Eggman keeps his cockpit idle until release. Espio and the four custom runners complete Sonic's 20-frame spring turn.
+
 Alex wants to see size differences across the whole roster, including reused poses and missing actions. [Animation Viewer.cmd](../experiments/animation_viewer/README.md) samples the playfield presenters at their gameplay scale. Each tile crops the same Prototype camera. **Game size** returns to 1:1 even in Single view. Keep the models at their original sizes when comparing them. The viewer also includes the patrols, bank visitors and fishing spot. F8 remains the separate on-table tuning tool.
 
 ## All-content Windows playtest — 2026-12-20
@@ -387,7 +391,7 @@ Nine experiment Acts isolate the plunger, rolls and flippers, spring, dash panel
 
 ## Sage Flight experiment
 
-Sage is the tenth character. She and Cream share the Fly profile and Flight action, with separate Teams, animations and run identities. Sage uses a smoky black cyber ball with red circuitry and a 3,278-triangle rig. The seven study clips and grounded launch stance work in the standalone Sage Lab and the playfield inspector. The extra motion lives in `experiments/visual_lab/sage/pose_motion.gd`. Flight banks, Boost trails both arms and Ring Dash reaches diagonally. She folds into the ball from whichever pose she was holding. [Sage Lab](combo-celebration/README.md)
+Sage is the tenth character. She and Cream share the Fly profile and Flight action, with separate Teams, animations and run identities. Sage uses a smoky black cyber ball with red circuitry and a 3,278-triangle rig. The seven study clips and grounded launch stance work in the standalone Sage Lab and the playfield inspector. The extra motion lives in `experiments/visual_lab/sage/pose_motion.gd`. Flight banks, Boost trails both arms and Ring Dash turns with both arms lowered. She folds into the ball from whichever pose she was holding. [Sage Lab](combo-celebration/README.md)
 
 ## Nine playable characters
 

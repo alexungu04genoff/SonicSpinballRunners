@@ -156,7 +156,7 @@ func steer(side: float) -> void:
 func clip_rate() -> float:
  return preload("res://experiments/visual_lab/runners_sonic_assets.gd").BOOST_SPEED if action == "Boost Hover" else 1.0
 
-func sample(time: float, pose_time := -1.0) -> void:
+func sample(time: float, pose_time := -1.0, effect_time := -1.0) -> void:
  elapsed = time
  if time >= morph_duration: morph = false
  var target := 1.0 if action == BALL else 0.0
@@ -168,16 +168,17 @@ func sample(time: float, pose_time := -1.0) -> void:
   var desired: Material = digital_skin[i] if morph else null
   if body.get_surface_override_material(i) != desired: body.set_surface_override_material(i,desired)
  if ball_root.visible:
+  var clock := time if effect_time < 0.0 else effect_time
   ball_root.scale = Vector3.ONE * ball_radius * lerpf(.75,1.0,assembly)
   shell.set_shader_parameter("assembly", assembly)
-  shell.set_shader_parameter("clock", time)
+  shell.set_shader_parameter("clock", clock)
   circuitry.set_shader_parameter("assembly", assembly)
-  circuitry.set_shader_parameter("clock", time)
-  sphere.rotation.z = 0.14 * sin(time * 2.0)
+  circuitry.set_shader_parameter("clock", clock)
+  sphere.rotation.z = 0.14 * sin(clock * 2.0)
   for i in fragments.size():
    var square := fragments[i]
-   var phase := time * (1.1 + 0.14 * i) + TAU * i / fragments.size()
-   var height := sin(i * 2.41 + time * 2.3) * 0.65
+   var phase := clock * (1.1 + 0.14 * i) + TAU * i / fragments.size()
+   var height := sin(i * 2.41 + clock * 2.3) * 0.65
    var orbit := sqrt(1.0 - height*height) + 0.12 + 0.047*sin(phase*3.0)
    square.position = Vector3(cos(phase) * orbit, height, sin(phase) * orbit)
    square.scale = Vector3(0.15 + 0.08 * sin(phase), 0.042, 0.038) * smoothstep(0.0, 0.5, assembly)

@@ -433,22 +433,21 @@ func check_sage_dock(game: Node) -> void:
  controller.presenter._update_pose_transform(0.0)
  tube.advance(0.0, false)
  controller._process(sage.MORPH_SECONDS + 0.01)
- var sole: Vector3 = sage.rig.to_global(Vector3.UP * sage.sole_height)
  var tangent: Vector2 = tube.global_transform.basis_xform(tube.Path.tangent(tube.path, 0.0)).normalized()
- check(sage.action == sage.READY and is_zero_approx(sage.assembly) and is_equal_approx(sole.y, TablePresentation.ROUTE_DECK_HEIGHT), "Sage plants her feet at the tube deck height")
- check(sage.rig.basis.z.dot(Vector3(tangent.x, 0, tangent.y)) > 0.999, "Sage faces along the starting lane")
- var spine: int = sage.skeleton.find_bone("Spine1")
- var relaxed: Quaternion = sage.skeleton.get_bone_pose_rotation(spine)
+ check(sage.action == sage.BALL and is_equal_approx(sage.assembly, 1.0) and sage.ball_root.global_position.is_equal_approx(controller.presenter.spin_root.global_position), "Sage docks centered in cyber ball form")
+ var before: float = controller.presenter.energy_time
  tube.advance(tube.properties.charge_seconds, true)
+ controller.presenter._update_upright_roll(.1)
  controller._process(0)
- var braced: Quaternion = sage.skeleton.get_bone_pose_rotation(spine)
- check(relaxed.angle_to(braced) > deg_to_rad(20.0), "Full charge produces a visible brace")
+ check(sage.ball_root.basis.z.normalized().dot(Vector3(tangent.x, 0, tangent.y)) > .999, "Sage faces along the starting lane")
+ var charged: float = sage.circuitry.get_shader_parameter("clock")
+ check(charged - before > .1 and not sage.rig.visible, "Full charge accelerates the circuitry")
  controller._process(0)
- check(braced.is_equal_approx(sage.skeleton.get_bone_pose_rotation(spine)), "Holding charge with time paused keeps exactly the same brace")
- var departure: Transform3D = sage.rig.transform
+ check(is_equal_approx(charged, sage.circuitry.get_shader_parameter("clock")), "Pausing freezes the charge")
+ var departure: Transform3D = sage.ball_root.transform
  tube.advance(0, false)
  controller._process(1.0 / 30.0)
- check(sage.action == sage.BALL and sage.rig.transform.is_equal_approx(departure), "Release curls Sage from the planted pose without snapping her facing")
+ check(sage.action == sage.BALL and sage.ball_root.transform.is_equal_approx(departure), "Release retains Sage's cyber ball and heading")
  tube.detach()
 
 func check_sage_flight(game: Node) -> void:

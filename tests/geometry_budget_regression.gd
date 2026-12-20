@@ -97,6 +97,7 @@ func runner_peak(id: String) -> int:
  root.add_child(rig)
  var peak := model_triangles(rig)
  if peak == 0: fail("Empty motion rig for " + id)
+ if id == "silver": peak += 2 * triangles(QuadMesh.new())
  rig.free()
  var meshes := Assets.static_meshes(Assets.poses_path(id))
  var curl := triangles(meshes.get(Assets.CURLS[id]))
@@ -158,7 +159,7 @@ func character_peak(id: String) -> int:
      for bubble in actor.chaos.bubbles: bubble.show()
      peak = maxi(peak, model_triangles(actor))
    else:
-    peak = model_triangles(actor)
+    peak = model_triangles(actor) + triangles(Presenter.spin_shell(1.0))
     if id == "marine": check_marine_face(actor.rig)
   actor.free()
  return peak

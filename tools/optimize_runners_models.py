@@ -14,7 +14,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FRACTION = 0.35
-PLAYABLE_FRACTIONS = {"marine": 0.25, "emerl": 0.47, "sage": 0.64}
+# Marine and Emerl reserve room for the same rolling shell as the rest of the cast.
+PLAYABLE_FRACTIONS = {"marine": 0.232, "emerl": 0.433, "sage": 0.64}
 MARINE_FACE = {"Eye_R", "Iris_R", "Wink_R", "Eye_L", "Iris_L", "Wink_L", "Smirk", "Laugh", "Gasp"}
 # Simplified shutters can cut through the lens even while both bones survive.
 PROTECTED_JOINTS = {"marine": MARINE_FACE, "emerl": {"ShutterTop", "ShutterBase"}}
@@ -65,7 +66,7 @@ def accessor_array(document, binary, index):
                       strides=(view.get("byteStride", width * dtype.itemsize), dtype.itemsize))
 
 
-def reduce_surface(simplify, indices, attributes, targets, fraction, locked_joints=()):
+def reduce_surface(simplify, indices, attributes, targets, fraction, locked_joints=(), eggman_face=False):
     triangles = len(indices) // 3
     # Keep small eye, mouth and accessory surfaces legible in close-up.
     target = max(80, round(triangles * fraction))
@@ -83,6 +84,11 @@ def reduce_surface(simplify, indices, attributes, targets, fraction, locked_join
         np.add.at(influences, (np.arange(len(positions))[:, None], joints), weights)
         if locked_joints:
             locks = np.any(np.isin(joints, locked_joints) & (weights > 0), axis=1).astype(np.uint8)
+            if eggman_face:
+                # The lenses and their sockets share Head with the entire skull.
+                # Keep both mating surfaces and the top rims of the goggles.
+                y, z = positions[:, 1], positions[:, 2]
+                locks &= ((y > 0.69) & (z > -0.35)) | (y > 0.87)
         important = np.argsort(influences[indices].sum(axis=0))[-16:]
         features.append(influences[:, important] * 0.7)
     if targets:
@@ -156,6 +162,9 @@ def bake(path, simplify, fraction, dest=None, protect=()):
     before = after = 0
     # The area test cannot detect loss of a small, detached expression.
     locked = []
+    eggmobile = path.name == "eggmobile.glb"
+    if eggmobile:
+        protect = {"Head", "Brow"}
     if protect:
         locked = [i for i, node in enumerate(doc["skins"][0]["joints"])
                   if doc["nodes"][node].get("name") in protect]
@@ -169,7 +178,9 @@ def bake(path, simplify, fraction, dest=None, protect=()):
             bindings = [primitive["attributes"], *primitive.get("targets", [])]
             arrays = [{key: accessor_array(doc, binary, idx) for key, idx in binding.items()}
                       for binding in bindings]
-            reduced = reduce_surface(simplify, indices, arrays[0], arrays[1:], fraction, locked)
+            face = eggmobile and mesh.get("name") == "Mesh_EggBody"
+            reduced = reduce_surface(simplify, indices, arrays[0], arrays[1:], fraction,
+                                     locked if face or not eggmobile else (), face)
             retained, compact = np.unique(reduced, return_inverse=True)
             before += len(indices) // 3
             after += len(reduced) // 3

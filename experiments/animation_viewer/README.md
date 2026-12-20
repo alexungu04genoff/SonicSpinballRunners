@@ -38,6 +38,8 @@ All tiles share one elapsed time. The slider repeats to give you a short interva
 
 **Menu idle** uses the full-detail 3D portraits and motion from Run Setup and results, including blinks, gestures and hovering. The viewer uses each runner’s gameplay scale for comparison. The menu itself frames each portrait to fill its card.
 
+**Playfield idle** and **Launcher** show the docked Ball. Marine and Emerl roll inside the same translucent shell as Sonic. Sage and Chaos steer with the Ball and animate the circuitry and water faster as speed rises. Eggman stays in his cockpit. Use **Spring** and step through frames 0, 5, 10, 15 and 20 to compare the four sides of a complete turn.
+
 Boost run and Loop share a source motion for most runners. Special selects Target Boost, Flight or Table Smash by Type. During Target Boost, the runner takes double-speed strides for the 0.5-second wind-up, then returns to the normal Boost cadence as the dash begins. Eggman has a fourth victory pose. The empty tiles on Pose 4 identify the rest of the roster.
 
 For a shot on a real table with its lighting and post-processing, use [Prototype](../../docs/PRODUCTION_APPEARANCE.md). The separate F8 spin preview retains its source-clip and tuning controls.

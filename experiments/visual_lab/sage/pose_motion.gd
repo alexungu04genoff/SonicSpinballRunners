@@ -1,7 +1,7 @@
 extends RefCounted
 ## Additional limb phrasing for the local study rig, sampled once when it loads.
 const READY := "Launch Ready"
-const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
+const RunnerMotion = preload("res://experiments/visual_lab/runner_motion.gd")
 const LIMBS := [
  "UpperArm_L", "UpperArm_R", "ForeArm_L", "ForeArm_R", "Hand_L", "Hand_R",
  "Thigh_L", "Thigh_R", "Calf_L", "Calf_R", "Foot_L", "Foot_R", "Spine1", "Head",
@@ -91,7 +91,7 @@ static func local_rotation(axes: Basis, degrees: Vector3) -> Quaternion:
 static func _ring_launch(anim: Animation, skeleton: Skeleton3D) -> void:
  # Hold the silhouette through one spin. Sage's rest arms point sideways,
  # so lower them in model space before applying the turn at the hips.
- anim.length = Assets.DASH_RING_SECONDS
+ anim.length = RunnerMotion.DASH_RING_SECONDS
  var pose := {"Spine1": Vector3(-5,0,0), "Head": Vector3(-29,0,0)}
  for side: String in ["L", "R"]:
   var s := 1 if side == "L" else -1

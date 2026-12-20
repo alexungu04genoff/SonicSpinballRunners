@@ -4,14 +4,15 @@ const Pose = preload("res://experiments/visual_lab/chaos/pose.gd")
 const Surface = preload("res://experiments/visual_lab/chaos/surface.gd")
 const WATER = preload("res://experiments/visual_lab/chaos/water.gdshader")
 const CORE = preload("res://experiments/visual_lab/chaos/core.gdshader")
-const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
+const RunnerMotion = preload("res://experiments/visual_lab/runner_motion.gd")
 enum Clip { IDLE, GLIDE, STRIKE, GATHER, SPHERE, BOUNCE, MELT, SPRING }
 const CLIPS := ["Idle", "Tidal glide", "Stretch strike", "Gather into ball", "Water sphere", "Impact test", "Melt & reform", "Dash Ring"]
-const LENGTHS := [4.8, .48, 2.4, 4.2, 3.6, 2.8, 4.8, Assets.DASH_RING_SECONDS]
+const LENGTHS := [4.8, .48, 2.4, 4.2, 3.6, 2.8, 4.8, RunnerMotion.DASH_RING_SECONDS]
 const RADIUS := .476
 # One table Ball radius in pose units. The standing crest is about 2.04
 # units high. Keep the studio's smaller floating sphere for the lab studies.
 const PLAY_RADIUS := .80
+const VICTORIES := ["Rising tide", "Breaker", "Undertow"]
 
 var body := Node3D.new()
 var water := ShaderMaterial.new()
@@ -91,7 +92,7 @@ func configure(finish: int, density: float, waves: float) -> void:
         mat.set_shader_parameter("waves",waves)
 
 
-func sample(clip: int, seconds: float) -> void:
+func sample(clip: int, seconds: float, victory := -1) -> void:
     var t: float = seconds / LENGTHS[clip]
     var phase := t * TAU
     var gather := 0.0
@@ -136,7 +137,7 @@ func sample(clip: int, seconds: float) -> void:
     vortex.set_shader_parameter("impact",impact + absf(recoil)*.5)
     body.visible = gather < .82 and melt < .985
     if body.visible:
-        _figure(clip,phase,gather,melt,orb_y)
+        _figure(clip,phase,gather,melt,orb_y,victory)
     ball.visible = gather > .08
     if ball.visible:
         var radius := (PLAY_RADIUS if gameplay else RADIUS) * smoothstep(.08,.86,gather)
@@ -166,7 +167,7 @@ func sample(clip: int, seconds: float) -> void:
         _spray(splash,clip == Clip.MELT)
 
 
-func _figure(clip: int, phase: float, gather: float, melt: float, orb_y: float) -> void:
+func _figure(clip: int, phase: float, gather: float, melt: float, orb_y: float, victory: int) -> void:
     var pose := Pose.new()
     var t := phase/TAU
     var strike := 0.0
@@ -176,6 +177,7 @@ func _figure(clip: int, phase: float, gather: float, melt: float, orb_y: float) 
         strike = smoothstep(.235,.347,t) - smoothstep(.47,.676,t)
     pose.skin.gameplay = gameplay
     pose.spring = clip == Clip.SPRING
+    pose.victory = victory
     body.rotation.y = phase if pose.spring else 0.0
     pose.build(0.0 if pose.spring else phase,1.0 if clip == Clip.GLIDE else 0.0,strike,pull,gather,melt)
     if clip == Clip.STRIKE:

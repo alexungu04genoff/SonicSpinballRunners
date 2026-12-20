@@ -17,6 +17,7 @@ var homing_direction := Vector2.UP
 const MIN_EVENT_DURATION := 0.24
 const EVENT_COOLDOWN := 0.18
 const RUNNERS_ROLL_SPEED := 2.0
+const ESP_COLOR := Color("38ff99")
 const Runners = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
 var state: int = State.SPIN
 var _event_cooldown := 0.0
@@ -27,6 +28,7 @@ var rolling_mesh: MeshInstance3D
 var roll_speed_scale := RUNNERS_ROLL_SPEED
 var roll_heading := Vector2.DOWN
 var roll_angle := 0.0
+var energy_time := 0.0
 var riding_track := false
 var marker: Node3D
 var close_camera: Camera3D
@@ -85,7 +87,7 @@ func _build_visuals() -> void:
  process_mode = Node.PROCESS_MODE_ALWAYS
  if is_instance_valid(specials):
   character_id = specials.character_id
- roll_speed_scale = RUNNERS_ROLL_SPEED if Runners.CURLS.has(character_id) else 1.0
+ roll_speed_scale = RUNNERS_ROLL_SPEED if uses_upright_roll(character_id) else 1.0
  spin_root = Node3D.new()
  spin_root.name = "RollingVisualOnly"
  add_child(spin_root)
@@ -167,6 +169,9 @@ func _apply_character_color() -> void:
  var character_color: Color = CharacterSpecials.CHARACTERS[character_id].color
  boost_material.set_shader_parameter("tint", character_color)
  boost_material.set_shader_parameter("accent", CharacterSpecials.CHARACTERS[character_id].boost_color)
+ var esp := character_id == "silver"
+ spin_surface.set_shader_parameter("psychokinesis", esp)
+ if esp: character_color = ESP_COLOR
  flight_material.set_shader_parameter("tint", character_color)
  trail.tint = Color.from_hsv(character_color.h, 0.92, 0.95)
  if character_id == "sonic":
@@ -177,7 +182,7 @@ func _on_character_changed(id: String) -> void:
  if character_id == id:
   return
  character_id = id
- roll_speed_scale = RUNNERS_ROLL_SPEED if Runners.CURLS.has(id) else 1.0
+ roll_speed_scale = RUNNERS_ROLL_SPEED if uses_upright_roll(id) else 1.0
  riding_track = false
  rolling_mesh.rotation = Vector3.ZERO
  spin_root.rotation = Vector3.ZERO
@@ -434,8 +439,11 @@ func _process(delta: float) -> void:
  close_camera.position = focus + Vector3(0.65, 0.65, 2.4)
  close_camera.look_at(focus)
 
+static func uses_upright_roll(id: String) -> bool:
+ return Runners.CURLS.has(id) or id in ["marine", "emerl", "sage", "chaos"]
+
 func _update_roll(delta: float) -> void:
- if Runners.CURLS.has(character_id):
+ if uses_upright_roll(character_id):
   _update_upright_roll(delta)
   return
  if riding_track and (not ball.has_track_frame or close_view):
@@ -463,6 +471,10 @@ func roll_velocity() -> Vector2:
  if ball.serve_pending: return Vector2.ZERO
  return ball.linear_velocity
 
+static func energy_rate(radii_per_second: float) -> float:
+ # Retain gentle motion when docked. Twelve radii per second is normal speed.
+ return .5 + clampf(radii_per_second, 0.0, 36.0) / 24.0
+
 func _update_upright_roll(delta: float) -> void:
  var frame: Basis
  var spin_rate := 0.0
@@ -484,7 +496,13 @@ func _update_upright_roll(delta: float) -> void:
    if velocity.length_squared() > 1.0: roll_heading = velocity.normalized()
    spin_rate = clampf(velocity.length() / ball.radius, 0.0 if ball.serve_pending else 22.0, 36.0)
   frame = flat_roll_frame(roll_heading)
- roll_angle = fposmod(roll_angle + spin_rate * delta * roll_speed_scale, TAU)
+ if character_id in ["chaos", "sage"]:
+  # Water and circuitry travel over a stationary sphere. Integrate time
+  # instead of multiplying the whole timeline when the player's speed changes.
+  var speed := absf(ball.track_speed) if riding_track else roll_velocity().length()
+  energy_time += delta * energy_rate(speed / ball.radius)
+ else:
+  roll_angle = fposmod(roll_angle + spin_rate * delta * roll_speed_scale, TAU)
  spin_root.basis = frame.scaled(Vector3.ONE * spin_root.scale.x)
  rolling_mesh.basis = Basis(Vector3.RIGHT, roll_angle)
 

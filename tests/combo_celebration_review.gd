@@ -174,7 +174,8 @@ func check_guest_tricks(id: String, pose: Node) -> void:
  var actor: Node3D = pose.guest
  check(is_instance_valid(actor) and actor.animated and actor.visible and not pose.runners_roll, id + " loads its own actor")
  if not is_instance_valid(actor): return
- check(not card.visible and card.milestone == 0 and not game.character.rolling_mesh.visible, id + " clears the previous character")
+ var wears_shell := id in ["marine", "emerl"]
+ check(not card.visible and card.milestone == 0 and game.character.rolling_mesh.visible == wears_shell, id + " clears the previous character and restores the correct shell")
  hit()
  check(not card.visible and actor.victory_hold == 0.0, id + " keeps rolling after the first builder")
  for tier: int in [2, 3, 4, 5]:
@@ -189,7 +190,7 @@ func check_guest_tricks(id: String, pose: Node) -> void:
    check(actor.player.current_animation == actor.TRICKS[tier - 2], "Eggman cycles his four Eggmobile tricks")
   else:
    check(actor.victory_index == (tier - 2) % 3 and actor.global_basis.orthonormalized().is_equal_approx(pose.trick_basis(game.presentation.camera, 0.5)), id + " cycles three tricks and faces the player halfway through")
-   if actor.rig: check(actor.current_clip == actor.victories[actor.victory_index], id + " samples the selected victory clip")
+   check(actor.current_clip == actor.victories[actor.victory_index], id + " samples the selected victory clip")
   pose._process(duration * 0.5 - 0.001)
   card._process(duration - 0.001)
   check(actor.victory_hold > 0.0 and actor.visible and not game.character.rolling_mesh.visible, id + " holds the entire trick on its own actor")
@@ -201,7 +202,8 @@ func check_guest_tricks(id: String, pose: Node) -> void:
   if id == "eggman": rolling = actor.player.current_animation in ["egm_idle_loop", "egm_move_loop", "egm_move_fast_loop"]
   elif id == "chaos": rolling = actor.chaos.ball.visible
   else: rolling = actor.current_clip == "Spin Ball"
-  check(rolling and actor.victory_hold == 0.0 and actor.visible and not game.character.rolling_mesh.visible, id + " returns to its own rolling form")
+  check(rolling and actor.victory_hold == 0.0 and actor.visible and game.character.rolling_mesh.visible == wears_shell, id + " returns to its own rolling form")
+  if wears_shell: check(is_equal_approx(game.character.rolling_mesh.transparency, .55), id + " restores the roster shell opacity")
  check(not card.is_processing(), id + " puts the expired receipt to sleep")
 
 func run() -> void:

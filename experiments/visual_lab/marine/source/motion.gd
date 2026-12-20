@@ -1,11 +1,11 @@
 extends "res://experiments/visual_lab/marine/source/model.gd"
-const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
+const RunnerMotion = preload("res://experiments/visual_lab/runner_motion.gd")
 const CLIPS := {
  "Captain's Orders":3.8, "Land Ho!":3.4, "Hard to Port":3.2, "Ghost Ship":3.7,
  "Ahoy!":2.4, "Run":.6, "Landing":1.6, "Idle":3.0,
  "Victory Heading":1.2, "Victory Wink":1.2, "Victory Star":1.2,
  "Spin Ball":.8, "Boost Run":.4, "Stumble":1.2, "Fall":1.2, "Spring Jump":1.1,
- "Dash Ring":Assets.DASH_RING_SECONDS, "Defeat":2.4, "Asteroid Start":1.6, "Laser Start":1.5, "Drill Start":1.6,
+ "Dash Ring":RunnerMotion.DASH_RING_SECONDS, "Defeat":2.4, "Asteroid Start":1.6, "Laser Start":1.5, "Drill Start":1.6,
 }
 enum Smile { SMIRK, LAUGH, GASP }
 
@@ -228,7 +228,8 @@ func _run(t: float, boost: bool) -> void:
   var stride := .877+.18*smoothstep(1.3,2.27,step.y)
   _foot(i,stride*s,step.x*(1+.09*speed)+hips.position.z,maxf(lift,step.y),step.z,3)
   if boost:
-   _arm(i,-45+7*s*cos(t),47,-7,9,.21,61)
+   # Keep the trailing hands close to the body with a relaxed elbow bend.
+   _arm(i,-56+6*s*cos(t),32,-6,38,.44,55,-6)
   else:
    var swing := s*cos(t+.46)
    # The opposite fist leads the high knee. Keep the glove above the shoe
@@ -257,6 +258,11 @@ func _ground(clip: String, t: float) -> void:
 
 func _combo(clip: String,t: float) -> void:
  var bob := .5-.5*cos(t)
+ # A combo plays in a fraction of a second. Let the tail settle once
+ # behind the pose instead of compressing two idle sways into each hit.
+ for j in tail.size():
+  var settle := bob * (1.0 - j * .08)
+  tail[j].rotation_degrees = Vector3(-16+3*settle,-49-4*settle,0) if j==0 else Vector3(12+settle,-1.2*settle,0)
  var wink := clip=="Victory Wink"
  var star := clip=="Victory Star"
  hips.position = Vector3(0,4.228+.281*bob,0)

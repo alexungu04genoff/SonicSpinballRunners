@@ -121,6 +121,7 @@ func _load_models() -> void:
   art.add_child(rig)
   player = rig.find_child("AnimationPlayer", true, false)
   if player:
+   if pose.character == "espio": Pose.Motion.complete_espio_turn(player, pose.motion_fit)
    player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
    for clip in player.get_animation_list():
     player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
@@ -275,7 +276,7 @@ func _update_preview() -> void:
   _aim_camera()
   return
  var rolling := active_clip == roll_clip
- art.scale = Vector3.ONE * sliders.model.value
+ art.scale = Vector3.ONE * sliders.model.value * (1.0 if rolling else Pose.Motion.body_scale(pose.character))
  if trailing_tails: trailing_tails.scale = art.scale
  shell.scale = Vector3.ONE * sliders.ball.value
  var painted_ball := rolling and curl == null
@@ -457,6 +458,7 @@ func _orient_model() -> void:
   var side := 0.0
   if active_clip == Assets.FLIGHT_CLIPS.get(pose.character, ""): side = flight_heading.x
   frame = Pose.player_facing_basis(orbit, side)
+  if pose.character == "silver" and active_clip == Assets.FLIGHT_CLIPS.silver: frame *= Basis(Vector3.RIGHT, Pose.Motion.SILVER_FLIGHT_PITCH)
  pivot.global_basis = frame.scaled(Vector3.ONE * pose.radius)
  # Lift in table space even when the camera is looking straight down.
  var lift := 0.0
@@ -465,7 +467,7 @@ func _orient_model() -> void:
   rig.position = -Assets.pose_center(pose.motion_fit, player, fit_yaw) / source_radius
   var half_height := -rig.position.y * art.global_basis.get_scale().y
   if active_clip == Assets.POWER_DIVE.get(pose.character):
-   lift = pose.smash_lift(sliders.model.value)
+   lift = pose.smash_lift(sliders.model.value * Pose.Motion.body_scale(pose.character))
    art.global_position = pivot.global_position + Vector3.UP * lift
    return
   if active_clip == Assets.BOOST.get(pose.character):

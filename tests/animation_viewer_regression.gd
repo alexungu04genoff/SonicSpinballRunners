@@ -55,15 +55,19 @@ func run() -> void:
    check(viewer.roster.eggman.actor.pose.guest.bomb.visible, "Eggmobile drops the bomb")
    check(viewer.roster.chaos.actor.source == "Water sphere", "Chaos keeps the actual Power visual")
    check(viewer.roster.silver.actor.source == "sv_dash_loop", "Silver uses his airborne dash")
+   var esp: Dictionary = viewer.roster.silver.actor.pose.sets.silver.esp
+   check(esp.skin.material_overlay == esp.rim and esp.hands.size() == 2 and esp.hands.values().all(func(h): return h.visible), "Silver's rim and hand effects follow Flight")
    viewer._seek(0.25)
    check(viewer.roster.knuckles.actor.pose.motion == &"", "Reverse scrub returns to the Power rise")
    check(viewer.roster.sonic.actor.pose.boost_stride_scale() == 2, "Boost wind-up")
+ check_body_scale()
+ check_roll_states()
  check_spring_launch()
  check_continuous_playback()
  choose("idle")
  check(viewer.roster.sonic.actor.source == "sn_ball_loop", "Waiting uses the curl")
- check(viewer.roster.sage.actor.source == Runner.Pose.Sage.READY, "Sage braces on the launcher")
- check(viewer.roster.marine.actor.source == "Idle", "Marine uses the dock idle")
+ check(viewer.roster.sage.actor.source == Runner.Pose.Sage.BALL, "Sage waits in the cyber ball")
+ check(viewer.roster.marine.actor.source == "Spin Ball", "Marine waits in her curl")
  choose("run")
  await check_camera()
  viewer._group(Viewer.Group.BADNIKS)
@@ -81,10 +85,90 @@ func run() -> void:
  print("ANIMATION_VIEWER | ", valid, " runner states | ", checks, " checks | ", failures, " failures")
  quit(1 if failures else 0)
 
+func check_body_scale() -> void:
+ choose("menu_idle")
+ var fits := {}
+ for id: String in Runner.Pose.Motion.BODY_SCALE:
+  var runner: Runner = viewer.roster[id].actor
+  var unscaled := runner.pose.radius / float(runner.pose.motion_fit.runners_source_radius)
+  fits[id] = unscaled * Runner.Pose.Motion.body_scale(id)
+  check(is_equal_approx(runner.portrait_scale, fits[id]), id + " uses its standing scale in the viewer")
+ choose("run")
+ for id: String in fits:
+  var runner: Runner = viewer.roster[id].actor
+  check(is_equal_approx(runner.pose.motion_rig.global_basis.x.length(), fits[id]), id + " uses the same scale on the table")
+ choose("ball")
+ for id: String in fits:
+  var runner: Runner = viewer.roster[id].actor
+  check(is_equal_approx(runner.pose.runners_roll.scale.x, runner.pose.radius), id + " keeps its original Ball radius")
+
+func check_roll_states() -> void:
+ var sonic: Runner = viewer.roster.sonic.actor
+ var eggman: Runner = viewer.roster.eggman.actor
+ for action: String in ["idle", "launch", "ball", "next", "respawn"]:
+  choose(action)
+  for time: float in [.0, .13, .52, .93]:
+   viewer._seek(time)
+   if action == "launch" and eggman.tube.phase == Runner.Tube.Phase.CHARGING:
+    check(eggman.source == "egm_idle_loop", "Charging does not trigger a fast cruise")
+   for id: String in ["marine", "emerl"]:
+    var runner: Runner = viewer.roster[id].actor
+    if runner.transfer:
+     check(runner.transfer.guest_axle.basis.is_equal_approx(sonic.transfer.upright_roll.basis), id + " follows Sonic through " + action)
+    else:
+     var shell := runner.character.rolling_mesh
+     check(runner.source == "Spin Ball" and shell.visible and is_equal_approx(shell.transparency, .55), id + " has a curl and translucent shell during " + action)
+     check(runner.pose.guest.global_basis.orthonormalized().is_equal_approx(sonic.character.rolling_mesh.global_basis.orthonormalized()), id + " rolls on Sonic's axle during " + action)
+   for id: String in ["sage", "chaos"]:
+    var runner: Runner = viewer.roster[id].actor
+    if runner.transfer:
+     var orb: Node3D = runner.transfer.cyber_ball.ball_root if id == "sage" else runner.transfer.water.ball
+     check(orb.visible and orb.global_basis.y.normalized().is_equal_approx(Vector3.UP), id + " transfers without tumbling")
+    else:
+     var orb: Node3D = runner.pose.sage.ball_root if id == "sage" else runner.pose.guest.chaos.ball
+     check(orb.visible and orb.global_basis.orthonormalized().is_equal_approx(sonic.character.spin_root.global_basis.orthonormalized()), id + " steers without tumbling during " + action)
+ choose("ball")
+ for id: String in ["sage", "chaos"]:
+  var runner: Runner = viewer.roster[id].actor
+  var previous := 0.0
+  for speed: float in [0.0, 12.0, 36.0]:
+   var start := runner.character.energy_time
+   runner.ball.linear_velocity = Vector2.LEFT * runner.ball.radius * speed
+   runner.character._update_upright_roll(.1)
+   runner.pose._process(.1)
+   var advanced := runner.character.energy_time - start
+   check(advanced > previous, id + " accelerates its animated surface at higher speeds")
+   if id == "sage":
+    check(is_equal_approx(runner.pose.sage.circuitry.get_shader_parameter("clock"), runner.character.energy_time), "Sage samples the speed-adjusted circuitry clock")
+   else:
+    var phase := fposmod(runner.character.energy_time / Runner.Chaos.LENGTHS[Runner.Chaos.Clip.SPHERE], 1.0)
+    check(is_equal_approx(runner.pose.guest.chaos.vortex.get_shader_parameter("phase"), phase * TAU), "Chaos samples the speed-adjusted vortex clock")
+   previous = advanced
+  var orb: Node3D = runner.pose.sage.ball_root if id == "sage" else runner.pose.guest.chaos.ball
+  check(orb.global_basis.z.normalized().is_equal_approx(Vector3.LEFT), id + " steers into the direction of play")
+ choose("loop")
+ for i in 12:
+  eggman.sample(eggman.duration * i / 12.0)
+  check(eggman.pose.guest.art.global_basis.y.normalized().dot(eggman.ball.track_frame.y) > .999, "Eggmobile stays upright relative to the Loop surface")
+ for i in 3:
+  choose("pose%d" % (i + 1))
+  var runner: Runner = viewer.roster.chaos.actor
+  runner.sample(.2)
+  check(runner.source == Runner.Chaos.VICTORIES[i] and runner.pose.guest.chaos.body.visible, "Chaos celebrates with " + runner.source)
+
 func check_spring_launch() -> void:
  choose("spring")
  var sonic: Runner = viewer.roster.sonic.actor
  var period := sonic.pose.motion_player.current_animation_length
+ var espio: Runner = viewer.roster.espio.actor
+ check(is_equal_approx(espio.pose.motion_player.current_animation_length, period), "Espio completes the full 20-frame spring turn")
+ var reference: Node3D = espio.pose.motion_rig.find_child("Reference", true, false)
+ espio.sample(0.0)
+ var initial := reference.basis
+ for i in range(1, 21):
+  espio.sample(period * float(i) / 20.0)
+  var actual := reference.basis
+  check((actual * initial.inverse()).is_equal_approx(Basis(Vector3.UP, TAU * float(i) / 20.0)), "Espio keeps turning through frame %d" % i)
  for id: String in ["chaos", "sage", "emerl", "marine"]:
   var runner: Runner = viewer.roster[id].actor
   var pose := runner.pose
@@ -124,7 +208,7 @@ func check_continuous_playback() -> void:
  var bubble := water.bubbles[0].global_position
  var angles := {}
  for card in viewer.cards:
-  if card.actor.pose.runners_roll: angles[card.id] = card.actor.character.roll_angle
+  if card.actor.pose.runners_roll or card.id in ["marine", "emerl"]: angles[card.id] = card.actor.character.roll_angle
  viewer._step(1)
  for id: String in angles:
   var presenter = viewer.roster[id].actor.character

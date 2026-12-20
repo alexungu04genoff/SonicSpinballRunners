@@ -1,6 +1,7 @@
 extends MeshInstance3D
 ## Collisionless character animations at the live Ball.
 const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
+const Motion = preload("res://experiments/visual_lab/runner_motion.gd")
 const LEGACY_POSE := "res://experiments/visual_lab/local/runtime/sonic_sa1_combo.glb"
 const Presenter = preload("res://experiments/visual_lab/sonic_presenter.gd")
 const ShellFade = preload("res://experiments/visual_lab/round_shell_fade.gd")
@@ -158,18 +159,51 @@ func _load_character(id: String, sonic_path: String) -> Dictionary:
  player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
  poses.motion_rig = pivot
  poses.motion_player = player
+ if id == "espio": Motion.complete_espio_turn(player, poses.motion_fit)
+ if id == "silver": poses.esp = _create_esp(rig, pivot)
  return poses
+
+func _create_esp(rig: Node3D, pivot: Node3D) -> Dictionary:
+ var rim := ShaderMaterial.new()
+ rim.shader = preload("res://experiments/visual_lab/psychokinesis.gdshader")
+ rim.set_shader_parameter("tint", Presenter.ESP_COLOR)
+ var glow := rim.duplicate() as ShaderMaterial
+ glow.set_shader_parameter("palm", true)
+ var sk := rig.find_child("Skeleton3D", true, false) as Skeleton3D
+ var hands := {}
+ for side: String in ["L", "R"]:
+  var light := MeshInstance3D.new()
+  light.mesh = QuadMesh.new()
+  light.material_override = glow
+  light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  pivot.add_child(light)
+  hands[sk.find_bone("Middle1_" + side)] = light
+ return {"rim": rim, "glow": glow, "skin": rig.find_children("*", "MeshInstance3D", true, false)[0],
+  "skeleton": sk, "hands": hands}
+
+func _place_esp(camera: Camera3D) -> void:
+ var esp: Dictionary = sets.silver.esp
+ esp.skin.material_overlay = esp.rim if flying else null
+ for light: MeshInstance3D in esp.hands.values(): light.visible = flying
+ if not flying: return
+ esp.rim.set_shader_parameter("phase", presenter._pose_time)
+ esp.glow.set_shader_parameter("phase", presenter._pose_time)
+ var sk: Skeleton3D = esp.skeleton
+ var view := camera.global_basis.orthonormalized()
+ for index: int in esp.hands:
+  var at := sk.to_global(sk.get_bone_global_pose(index).origin)
+  esp.hands[index].global_transform = Transform3D(view.scaled(Vector3.ONE * radius * .53), at + view.z * radius * .19)
 
 func _apply_roll_settings() -> void:
  var sphere: SphereMesh = presenter.rolling_mesh.mesh
  sphere.radius = radius * float(settings.ball)
  sphere.height = sphere.radius * 2.0
  presenter.trail.silhouette_scale = float(settings.ball)
- presenter.roll_speed_scale = float(settings.speed) if Assets.CURLS.has(character) else 1.0
- if runners_roll:
+ presenter.roll_speed_scale = float(settings.speed) if Presenter.uses_upright_roll(character) else 1.0
+ if runners_roll or character in ["marine", "emerl"]:
   var shell_scale := float(settings.ball) if float(settings.opacity) > 0.0 else 0.0
   presenter.trail.silhouette_scale = maxf(float(settings.model), shell_scale)
-  runners_roll.scale = Vector3.ONE * radius * float(settings.model)
+  if runners_roll: runners_roll.scale = Vector3.ONE * radius * float(settings.model)
   if trailing_tails: trailing_tails.scale = runners_roll.scale
   presenter.rolling_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
   presenter.rolling_mesh.transparency = 1.0 - float(settings.opacity)
@@ -183,18 +217,18 @@ func boost_stride_scale() -> float:
 
 func _process(delta: float) -> void:
  var elapsed := delta if is_inside_tree() and not get_tree().paused else 0.0
+ if runners_roll or character in ["marine", "emerl"]:
+  var ball: PlaygroundBall = presenter.ball
+  var speed: float = absf(ball.track_speed) if ball.has_track_frame and not ball.serve_pending else presenter.roll_velocity().length()
+  var exposure := smoothstep(5.0, 32.0, speed / ball.radius) * float(settings.blur)
+  if runners_roll: runners_roll.set_instance_shader_parameter("roll_exposure", exposure)
+  presenter.rolling_mesh.set_instance_shader_parameter("roll_exposure", exposure)
  if guest:
   if not inspecting: guest.advance_on_ball(self, elapsed * boost_stride_scale())
   return
  if sage:
   if not inspecting: sage.advance_on_ball(self, elapsed)
   return
- if runners_roll:
-  var ball: PlaygroundBall = presenter.ball
-  var speed: float = absf(ball.track_speed) if ball.has_track_frame and not ball.serve_pending else presenter.roll_velocity().length()
-  var exposure := smoothstep(5.0, 32.0, speed / ball.radius) * float(settings.blur)
-  runners_roll.set_instance_shader_parameter("roll_exposure", exposure)
-  presenter.rolling_mesh.set_instance_shader_parameter("roll_exposure", exposure)
  if shell_fade.elapsed < ShellFade.DURATION:
   shell_fade.advance(elapsed)
   _draw_shell()
@@ -318,12 +352,13 @@ func _place_motion() -> void:
  var camera: Camera3D = presenter.table.camera
  var anchor: Vector3 = presenter.spin_root.global_position
  var frame: Basis
- var fit := radius * float(settings.model) / source_radius
+ var body_scale := float(settings.model) * Motion.body_scale(character)
+ var fit := radius * body_scale / source_radius
  var lift := Vector3.UP * flight_lift(motion_center.y * fit, radius)
  match motion:
   &"smash":
    frame = smash_basis(presenter.roll_heading)
-   lift = Vector3.UP * smash_lift(float(settings.model))
+   lift = Vector3.UP * smash_lift(body_scale)
   &"spring": frame = spring_basis(camera, anchor, motion_direction)
   &"target_boost", &"dash_panel":
    if motion == &"target_boost" and not presenter.specials.homing_direction.is_zero_approx():
@@ -340,9 +375,13 @@ func _place_motion() -> void:
    var steer: float = presenter.ball.controls.steering
    if not is_zero_approx(steer): flight_heading = Vector2(signf(steer), 0)
    frame = player_facing_basis(camera, flight_heading.x)
+   # Silver's dash is authored almost horizontal. Lift his chest into the
+   # same camera-relative flight plane as the other Fly characters.
+   if character == "silver": frame *= Basis(Vector3.RIGHT, Motion.SILVER_FLIGHT_PITCH)
  var yaw := flight_heading.x * FLIGHT_TURN if flying else atan2(frame.z.x, frame.z.z)
  motion_rig.get_child(0).position = -Assets.pose_center(motion_fit, motion_player, yaw)
  motion_rig.global_transform = Transform3D(frame.scaled(Vector3.ONE * fit), anchor + lift)
+ if character == "silver": _place_esp(camera)
 
 func _end_flight(_reason: String) -> void:
  if flying: _stop_motion()
@@ -367,7 +406,7 @@ func _sync_visibility(animate := true) -> void:
  elif runners_roll and presenter.rolling_mesh.visible != rolling:
   var base := float(settings.opacity)
   shell_fade.start(shell_fade.opacity(base if presenter.rolling_mesh.visible else 0.0, base))
- presenter.rolling_mesh.visible = rolling and not sage and not guest
+ presenter.rolling_mesh.visible = rolling and not sage and (not guest or (character in ["marine", "emerl"] and guest.victory_hold <= 0.0))
  if sage: sage.visible = not inspecting
  if guest: guest.visible = not inspecting
  if trailing_tails: trailing_tails.visible = presenter.rolling_mesh.visible
@@ -430,6 +469,7 @@ static func trick_basis(camera: Camera3D, progress: float) -> Basis:
 func place_trick(progress: float) -> void:
  if not visible: return
  var model_scale := radius * float(settings.model) if not tricks.is_empty() else radius * 4.4
+ model_scale *= Motion.body_scale(character)
  var facing := trick_basis(presenter.table.camera, progress)
  global_transform = Transform3D(facing.scaled(Vector3.ONE * model_scale), presenter.spin_root.global_position)
 

@@ -103,7 +103,7 @@ func _prepare_portrait() -> void:
   # Preserve the gameplay conversion from source units to table units.
   # Portrait framing in the menu itself varies with silhouette size.
   if pose.runners_roll:
-   portrait_scale = pose.radius / float(pose.motion_fit.runners_source_radius)
+   portrait_scale = pose.radius * Pose.Motion.body_scale(id) / float(pose.motion_fit.runners_source_radius)
   elif pose.sage:
    portrait_scale = pose.radius / pose.sage.ball_radius
   else:
@@ -139,6 +139,7 @@ func select(next: String) -> void:
  character.state = character.State.SPIN
  character.roll_heading = Vector2.DOWN
  character.roll_angle = 0.0
+ character.energy_time = 0.0
  pose.tail_time = 0.0
  pose.flight_heading = Vector2.RIGHT
  pose.restore_ball()
@@ -173,7 +174,6 @@ func select(next: String) -> void:
      "rotation_degrees": 0.0, "properties": tube.properties, "tube": tube}
     hardware = preload("res://scripts/authored_act/gimmick_models.gd").build(presentation, presentation, item)
    if action == "idle": duration = 4.8
-   if pose.sage: pose.sage.play(Pose.Sage.READY)
   "ball":
    if id == "chaos": duration = Chaos.LENGTHS[Chaos.Clip.SPHERE]
    ball.linear_velocity = Vector2.DOWN * ball.radius * 12.0
@@ -239,16 +239,11 @@ func _launch(time: float) -> void:
  # The rolling presenter clamps the charge speed before applying its roll multiplier.
  var acceleration := float(tube.properties.max_speed) / charge_time / ball.radius
  var ramp := minf(held, 36.0 / acceleration)
- character.roll_angle = (0.5 * ramp * ramp * acceleration + 36.0 * (held - ramp + fired)) * character.roll_speed_scale
- if pose.sage:
-  pose.sage.play(Pose.Sage.READY)
-  if fired > 0:
-   tube.phase = Tube.Phase.CHARGING
-   pose.sage.elapsed = charge_time + 0.25
-   pose.sage.advance_on_ball(pose, 0.0)
-   tube.phase = Tube.Phase.OUTBOUND
-   pose.sage.play(Pose.Sage.BALL, true)
-   pose.sage.elapsed = fired
+ var travel := 0.5 * ramp * ramp * acceleration + 36.0 * (held - ramp + fired)
+ if id in ["sage", "chaos"]:
+  character.energy_time = time * character.energy_rate(0.0) + travel / 24.0
+ else:
+  character.roll_angle = travel * character.roll_speed_scale
 
 func _special(time: float) -> float:
  var type := specials.action
@@ -297,6 +292,7 @@ func sample(seconds: float) -> void:
   source = "Spawn transfer" if not transfer.drain else "Drain recovery"
   return
  var phase := time
+ character.energy_time = time * character.energy_rate(0.0)
  if action == "launch": _launch(time)
  elif action == "special": phase = _special(time)
  elif action == "loop":
@@ -305,7 +301,8 @@ func sample(seconds: float) -> void:
   active.runtime.mechanics.progress = distance
  elif action == "ball":
   character.roll_angle = 0
-  if pose.runners_roll: character._update_upright_roll(time)
+  character.energy_time = 0
+  if character.uses_upright_roll(id): character._update_upright_roll(time)
  character._pose_time = time
  character._process(0.0)
  character.target_marker.hide()
@@ -334,9 +331,8 @@ func sample(seconds: float) -> void:
     guest.advance_on_ball(pose, 0)
  elif pose.sage:
   var sage := pose.sage
-  if action != "launch" or tube.phase != Tube.Phase.OUTBOUND:
-   sage.elapsed = time
-  sage.morph = sage.morph_duration > sage.elapsed and action not in ["ball", "idle", "spring"]
+  sage.elapsed = time
+  sage.morph = sage.morph_duration > sage.elapsed and action not in ["ball", "idle", "launch", "spring"]
   sage.advance_on_ball(pose, 0.0)
  else:
   pose.tail_time = time

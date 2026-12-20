@@ -15,6 +15,7 @@ var fingertip: Vector3
 var fold: float
 var sinking: float
 var spring := false
+var victory := -1
 
 
 func build(angle: float, skating: float, strike: float, pull: float, gather: float, melt: float) -> void:
@@ -42,6 +43,15 @@ func build(angle: float, skating: float, strike: float, pull: float, gather: flo
         skull = chest + Vector3(0,.248,-.015)
         tilt = -.53
         yaw = 0.0
+    elif victory >= 0:
+        # A lifted claw, a diving sweep and a two-handed guard. Hold each
+        # silhouette through the camera turn, with a small upward follow-through.
+        sway = [-.52, .69, .0][victory]
+        hips = Vector3(-sway*.08, .83 + .05*sin(phase*.5), -.04)
+        chest = hips + Vector3(.14*sway, .28, .10)
+        skull = chest + Vector3(.08*sway, .24, .12)
+        tilt = [-.15, .16, .08][victory]
+        yaw = [-.24, .32, .0][victory]
     head = Transform3D(Basis.from_euler(Vector3(tilt, yaw, -.073 * sway)), skull)
     skin.sweep([hips - Vector3.UP * .096, hips - Vector3.UP * .065, hips,
         hips.lerp(chest,.34), hips.lerp(chest,.57), hips.lerp(chest,.89), chest,
@@ -103,6 +113,26 @@ func _arm(s: float, chest: Vector3) -> void:
         elbow = shoulder + Vector3(.173*s,-.239,.024)
         wrist = elbow + Vector3(.164*s,-.212,.027)
         down = Vector3(.74*s,-.66,.08).normalized()
+    elif victory >= 0:
+        if victory == 0 and s < 0:
+            elbow = shoulder + Vector3(-.25,.18,.04)
+            wrist = elbow + Vector3(-.12,.28,.05)
+            down = Vector3(-.21,.97,.12).normalized()
+        elif victory == 1 and s > 0:
+            elbow = shoulder + Vector3(.34,.035,.15)
+            wrist = elbow + Vector3(.31,.14,.08)
+            down = Vector3(.86,.43,.28).normalized()
+            fan = Vector3(-.42,.90,.04)
+        elif victory == 2:
+            elbow = shoulder + Vector3(.32*s,-.08,-.04)
+            wrist = elbow + Vector3(.08*s,.14,.26)
+            down = Vector3(.24*s,.84,.48).normalized()
+            close_fingers = .18
+        else:
+            elbow = shoulder + Vector3(.27*s,-.12,-.12)
+            wrist = elbow + Vector3(.13*s,-.21,.12)
+            down = Vector3(.59*s,-.73,.27).normalized()
+            close_fingers = .22
     if windup > 0.0:
         elbow = elbow.lerp(shoulder + Vector3(.157*s,-.08,-.26*s),windup)
         wrist = wrist.lerp(shoulder + Vector3(.19*s,.055,-.33*s),windup)
@@ -163,7 +193,12 @@ func _leg(s: float, hips: Vector3) -> void:
         ankle = Vector3(.162*s,.438,-.059)
         knee = joint.lerp(ankle,.5) + Vector3(0,0,.02)
         pitch = Basis(Vector3.RIGHT,.87)
-    var aligned := glide > 0.0 or spring
+    elif victory >= 0:
+        var tuck := (victory == 0 and s > 0) or (victory == 1 and s < 0)
+        ankle = hips + (Vector3(.32*s,-.32,-.22) if tuck else Vector3(.30*s,-.61,.045))
+        knee = hips + (Vector3(.31*s,-.09,.20) if tuck else Vector3(.18*s,-.33,.15))
+        pitch = Basis(Vector3.RIGHT,.87 if tuck else .29)
+    var aligned := glide > 0.0 or spring or victory >= 0
     var toes := Vector3(.20*s,-.43,1).normalized() if aligned else Vector3(.52*s,-.43,.88).normalized()
     ankle = ankle.lerp(hips + Vector3(s*.224,-.262,.168),fold)
     knee = knee.lerp(hips + Vector3(s*.242,-.031,.235),fold)
