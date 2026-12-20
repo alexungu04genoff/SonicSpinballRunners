@@ -1,5 +1,15 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Buddy design rule
+
+> Every Buddy should either create, reward, or meaningfully improve a gameplay decision.
+
+Ask **“What does the player do differently after drafting this Buddy?”** Name the shot, timing, risk or draft choice. A few Foundations such as Chao can simply strengthen a chosen build. Specialists can reward aim, partners can reward a sequence, and rule changes can open new ways to play. Keep distinct reasons to draft each one.
+
+Prefer actions players control. For scarce mechanics, give the Buddy a related use or show a real opportunity in already scheduled Acts. Only gameplay events advance chains. A flipper shot requires Ball contact. Bonuses cannot create events, and every growing reward needs a defined limit. Show readiness quietly and identify payouts briefly.
+
+The [decision audit](BUDDY_DECISIONS.md) applies this rule to all 52 live Buddies on Boards 1–30. The alternate triggers, HUD examples and balance targets there are proposals for playtesting.
+
 ## Buddy Compendium — 2026-12-20
 
 The [Buddy Compendium](ADVENTURE_BUDDIES_AND_BUZZ.md#buddy-compendium) keeps a portrait and best level for each distinct Buddy the player picks. Challenge, Practice and scored Endless all count. Players keep their discoveries after a loss, restart or removal. Each run still starts with empty slots. The collection has no effect on draft odds, scoring or starting powers.

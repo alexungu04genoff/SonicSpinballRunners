@@ -43,6 +43,8 @@ These are comparisons against the [original proposals](BUDDY_BALANCE_REVIEW.md).
 
 ## Proposed Buddy rework for Boards 1–30
 
+Use the [52-Buddy decision audit](BUDDY_DECISIONS.md) to review the choice each change should create, the five-Buddy scoring example and the checks for long runs.
+
 These are ideas for playtesting. The live effects and draft rules above still apply. The counts below use only authored Acts with “Board” in the filename. All 30 have both flipper sides, 4–8 bumpers, 16–24 physical Rings including rail Rings, and 2–3 enemies. All support Ring Links and reaching ×4 according to the draft scanner. The counts measure available mechanics. They do not measure how often a player can trigger a reward.
 
 Keep the existing Buddy IDs, portraits, rarity, level limits and Compendium discoveries. A pair of values gives level one and level two. Flat points pay once without creating extra pickups, hits or charge. Only a successful flipper shot counts. A button press alone cannot arm a reward.

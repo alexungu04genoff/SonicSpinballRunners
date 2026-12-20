@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Buddy decisions — 2026-12-20
+
+Alex’s rule is **“Every Buddy should either create, reward, or meaningfully improve a gameplay decision.”** Ask which shot, risk or draft choice changes. A few Foundations like Chao are welcome. Keep the Big fishing cameo and the Froggy swap when playing as Big. The [52-Buddy audit](BUDDY_DECISIONS.md) separates live rules from unshipped ideas. It uses only Boards 1–30. Recheck Dreamcast and Lock-On Cartridge before replacing fixed bonuses, and only preview Acts the run has actually scheduled.
+
 ## Buddy Compendium — 2026-12-20
 
 The [Compendium](ADVENTURE_BUDDIES_AND_BUZZ.md#buddy-compendium) remembers every Buddy we actually picked, including one-shots. Best levels live in `user://buddy_compendium.json`. Open **Buddies** from Run Setup or browse from Pause and Results. The roster still resets every run. The 30-board course can offer 49 of 52. The full board pool includes GateDash for the three specialists. Skins based on completion are a future idea.
