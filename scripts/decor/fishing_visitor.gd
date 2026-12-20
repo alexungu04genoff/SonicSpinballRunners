@@ -3,6 +3,7 @@ extends Node3D
 ## rest pose and aim limbs in model space so the boots and gloves stay attached.
 const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
 var _rig: Skeleton3D
+var _to_rig := Transform3D.IDENTITY
 var _head: int
 var _chest: int
 var _neck_rest: Basis
@@ -26,6 +27,11 @@ func setup(as_frog: bool) -> void:
  # In the sitting pose the lowest boot is 0.11 model units above the origin.
  model.position.y -= 0.11
  _rig = model.find_child("Skeleton3D", true, false)
+ # A streamed visitor can be posed before it enters the scene tree.
+ var part: Node3D = _rig
+ while part != self:
+  _to_rig = _to_rig * part.transform.affine_inverse()
+  part = part.get_parent()
  _rig.reset_bone_poses()
  for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
   for i in mesh.mesh.get_surface_count():
@@ -42,11 +48,6 @@ func setup(as_frog: bool) -> void:
   _aim("Thigh_" + side, "Calf_" + side, Vector3(0.28 * sign_x, 0.12, 1))
   _aim("Calf_" + side, "Foot_" + side, Vector3(0.22 * sign_x, -0.65, 1))
   _aim("Foot_" + side, "Toe_" + side, Vector3(0.24 * sign_x, 0.5, 1))
-  _aim("UpperArm_" + side, "ForeArm_" + side, Vector3(0.72 * sign_x, -0.7, 0.38))
-  _aim("ForeArm_" + side, "Hand_" + side, Vector3(-0.54 * sign_x, 0.22 * sign_x, 1))
-  for digit in ["Index", "Middle", "Ring", "Pinky"]:
-   _turn(digit + "1_" + side, Vector3.RIGHT, 0.6)
-   _turn(digit + "2_" + side, Vector3.RIGHT, 0.85)
  _turn("Head", Vector3.UP, 0.32)
  _turn("Head", Vector3.RIGHT, -0.34)
  _turn("Tail", Vector3.UP, 0.82)
@@ -68,6 +69,41 @@ func _aim(bone: String, child: String, direction: Vector3) -> void:
  var original := _rig.get_bone_global_pose(_rig.find_bone(child)).origin - pose.origin
  pose.basis = Basis(Quaternion(original.normalized(), direction.normalized())) * pose.basis
  _rig.set_bone_global_pose(index, pose)
+
+func _grip(side: String, sign_x: float, handle: Transform3D) -> void:
+ # Solve in skeleton space. The fingers and reel share the rod's frame
+ # even as the chest breathes and the tip rocks independently.
+ var upper := "UpperArm_" + side
+ var fore := "ForeArm_" + side
+ var hand := "Hand_" + side
+ for bone: String in [upper, fore, hand]:
+  _rig.reset_bone_pose(_rig.find_bone(bone))
+ var shoulder := _rig.get_bone_global_pose(_rig.find_bone(upper)).origin
+ var elbow := _rig.get_bone_global_pose(_rig.find_bone(fore)).origin
+ var wrist := _rig.get_bone_global_pose(_rig.find_bone(hand)).origin
+ var a := shoulder.distance_to(elbow)
+ var b := elbow.distance_to(wrist)
+ var target := handle * Vector3(sign_x * .302, .054, -.114)
+ var axis := shoulder.direction_to(target)
+ var d := shoulder.distance_to(target)
+ var reach := (a*a - b*b + d*d) / (2.0*d)
+ var pole := Vector3(sign_x, -.75, -.25).slide(axis).normalized()
+ var bend := shoulder + axis * reach + pole * sqrt(maxf(0.0, a*a - reach*reach))
+ _aim(upper, fore, bend - shoulder)
+ _aim(fore, hand, target - bend)
+ var index := _rig.find_bone(hand)
+ var palm := _rig.get_bone_global_pose(index)
+ palm.basis = handle.basis * Basis(Vector3.UP, -sign_x * PI * .5) * _rig.get_bone_global_rest(index).basis
+ _rig.set_bone_global_pose(index, palm)
+ for digit: String in ["Index", "Middle", "Ring", "Pinky", "Thumb"]:
+  var first := digit + "1_" + side
+  var second := digit + "2_" + side
+  _rig.reset_bone_pose(_rig.find_bone(first))
+  _rig.reset_bone_pose(_rig.find_bone(second))
+  var thumb := digit == "Thumb"
+  var direction := Vector3(-.25 * sign_x, -.94, .36) if thumb else Vector3(0, -1, .34)
+  _aim(first, second, handle.basis * direction)
+  _turn(second, handle.basis.x, -.92 if thumb else 1.24)
 
 func _build_rod() -> void:
  _rod = Node3D.new()
@@ -122,6 +158,9 @@ func _pose() -> void:
   _rig.set_bone_global_pose(_head, head)
   _rod.position.y = 0.58 - breath * 0.011
   _rod.rotation.z = 0.41 + 0.024 * sin(_time * 1.58 - 0.5)
+  var handle := _to_rig * _rod.transform
+  _grip("L", 1.0, handle)
+  _grip("R", -1.0, handle)
   _line.rotation.z = -PI * 0.5 - _rod.rotation.z + sin(_time * 2.1) * 0.045
 
 func _oval(parent: Node3D, at: Vector3, radii: Vector3, tint: String) -> MeshInstance3D:

@@ -149,6 +149,8 @@ func check_fishing_spots() -> void:
  var suggested := Spot.Scatter.suggest_big_spot(legacy)
  check(suggested == Spot.Scatter.suggest_big_spot(legacy) and Slots.supported_in_document(suggested, legacy), "Legacy Acts get a repeatable bank without changing the source")
  var spot := Spot.new()
+ # A live tree is required for Skeleton3D to propagate the posed joints.
+ root.add_child(spot)
  var offset := Vector2(50, -640)
  var terrain := [{"points": PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]), "closed": true}]
  for i in 4: terrain[0].points[i] += fixture.big_spot + offset
@@ -163,6 +165,18 @@ func check_fishing_spots() -> void:
  var rod := spot.visitor._rod.rotation.z
  spot.visitor._process(0.7)
  check(spot.visitor._rod.rotation.z != rod and spot.find_children("*", "CollisionObject3D", true, false).is_empty(), "Fishing animates without adding collisions")
+ for side: String in ["L", "R"]:
+  var sk: Skeleton3D = spot.visitor._rig
+  var grip := sk.find_bone("Middle2_" + side)
+  var thumb := sk.find_bone("Thumb2_" + side)
+  var held := true
+  for i in 48:
+   spot.visitor._process(.1)
+   var handle: Transform3D = spot.visitor._to_rig * spot.visitor._rod.transform
+   var finger := handle.affine_inverse() * sk.get_bone_global_pose(grip).origin
+   var opposite := handle.affine_inverse() * sk.get_bone_global_pose(thumb).origin
+   held = held and finger.z > .05 and finger.z < .103 and absf(finger.y) < .03 and opposite.z < 0 and absf(finger.x) < .4
+  check(held, "Big keeps the rod between thumb and fingers throughout the cast " + side)
  spot.free()
 
 func finish() -> void:
