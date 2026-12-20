@@ -1,6 +1,7 @@
 extends Node
-## Optional world-only adapter. No gameplay references, timers, input actions or physics writes.
+## World effects and a final display pass. No gameplay references, timers, input actions or physics writes.
 const Settings := preload("res://scripts/retro/retro_settings.gd")
+const DEFAULTS := preload("res://data/retro_settings.tres")
 const DITHER := preload("res://third_party/retro/psx/dither.gdshader")
 const DITHER_TEXTURE := preload("res://third_party/retro/psx/psxdither.png")
 const CRT := preload("res://scripts/retro/crt_display.gdshader")
@@ -11,7 +12,41 @@ const ORDER := [Preset.PIXEL, Preset.N64, Preset.VHS, Preset.CRT]
 const VGA_LINES := 480
 signal preset_changed(index: int)
 
-var settings: Settings = preload("res://data/retro_settings.tres").duplicate()
+## The player session owns one display across menus and runs. Standalone scenes
+## create their own display when attaching the world.
+class CRTLayer extends CanvasLayer:
+ var material := ShaderMaterial.new()
+
+ func _init() -> void:
+  name = "RetroCRT"
+  layer = 1025 # Godot draws embedded windows (dropdowns and tooltips) at 1024.
+  var copy := BackBufferCopy.new()
+  copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+  add_child(copy)
+  var screen := ColorRect.new()
+  screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  material.shader = CRT
+  screen.material = material
+  add_child(screen)
+  screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+  reset()
+
+ func reset() -> void:
+  configure(DEFAULTS, Preset.CRT in DEFAULTS.default_effects)
+
+ func configure(config: Settings, enabled: bool) -> void:
+  visible = enabled
+  material.set_shader_parameter("raster_lines", VGA_LINES if config.crt_480p and enabled else config.crt_raster_lines)
+  material.set_shader_parameter("scanline_strength", config.crt_scanlines)
+  material.set_shader_parameter("broad_lines", config.crt_broad_lines)
+  material.set_shader_parameter("grille_pitch", config.crt_cell_size)
+  material.set_shader_parameter("grille_strength", config.crt_mask)
+  material.set_shader_parameter("glow_strength", config.crt_glow)
+  material.set_shader_parameter("glow_radius", config.crt_glow_radius)
+  material.set_shader_parameter("vignette", config.crt_vignette)
+  material.set_shader_parameter("brightness", config.crt_brightness)
+
+var settings: Settings = DEFAULTS.duplicate()
 ## -1 denotes a custom stack; F4 returns a custom stack to OFF.
 var preset := Preset.OFF
 var selected_effects: Array[int] = []
@@ -19,7 +54,9 @@ var container: SubViewportContainer
 var world_view: SubViewport
 var effect_layer: CanvasLayer
 var passes: Dictionary = {}
-var crt_display := ShaderMaterial.new()
+var crt_layer: CRTLayer
+var crt_display: ShaderMaterial:
+ get: return crt_layer.material
 var _original_material: Material
 var _original_filter: int
 var _original_shrink: int
@@ -36,9 +73,13 @@ func _process(delta: float) -> void:
  _tape_time += delta * settings.vhs_speed
  passes[Preset.VHS].material.set_shader_parameter("tape_time",_tape_time)
 
-func attach(target: SubViewportContainer, viewport: SubViewport) -> void:
+func attach(target: SubViewportContainer, viewport: SubViewport, display: CRTLayer = null) -> void:
  container = target
  world_view = viewport
+ crt_layer = display
+ if crt_layer == null:
+  crt_layer = CRTLayer.new()
+  add_child(crt_layer)
  _original_material = container.material
  _original_filter = container.texture_filter
  _original_shrink = container.stretch_shrink
@@ -63,9 +104,8 @@ func attach(target: SubViewportContainer, viewport: SubViewport) -> void:
  effect_layer.name = "RetroWorldEffects"
  effect_layer.layer = 100
  world_view.add_child(effect_layer)
- crt_display.shader = CRT
  for effect: int in ORDER:
-  if effect == Preset.CRT: continue # The output draw owns the physical display pattern.
+  if effect == Preset.CRT: continue # The final display pass runs after the UI.
   # Each selected pass reads the result of the previous one in this same frame.
   # Explicit copies prevent Godot's first screen snapshot being reused by every pass.
   var copy := BackBufferCopy.new()
@@ -141,7 +181,8 @@ func apply_settings() -> void:
  container.texture_filter = sampling
  _resolution_divisor = shrink
  _output.stretch_mode = TextureRect.STRETCH_SCALE if uses_480p() else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
- _output.material = crt_display if is_enabled(Preset.CRT) else _original_material
+ _output.material = _original_material
+ crt_layer.configure(settings, is_enabled(Preset.CRT))
  effect_layer.visible = not selected_effects.is_empty()
  for effect: int in passes:
   passes[effect].copy.visible = is_enabled(effect)
@@ -152,13 +193,6 @@ func apply_settings() -> void:
    "col_depth": clampf(settings.pixel_color_levels if pixel else settings.n64_color_levels, 1, 256),
    "dith_range": clampf(settings.pixel_dither_strength if pixel else settings.n64_dither_strength, 0, 1),
   })
- _parameters(crt_display, {
-  "raster_lines": VGA_LINES if uses_480p() else settings.crt_raster_lines, "scanline_strength": settings.crt_scanlines,
-  "broad_lines": settings.crt_broad_lines,
-  "grille_pitch": settings.crt_cell_size, "grille_strength": settings.crt_mask,
-  "glow_strength": settings.crt_glow, "glow_radius": settings.crt_glow_radius,
-  "vignette": settings.crt_vignette, "brightness": settings.crt_brightness,
- })
  _parameters(passes[Preset.VHS].material, {
   "tape_time": _tape_time,
   "scanline_intensity": 0.0 if is_enabled(Preset.CRT) else 0.025,
@@ -193,6 +227,8 @@ func _parameters(material: ShaderMaterial, values: Dictionary) -> void:
   material.set_shader_parameter(parameter, values[parameter])
 
 func _exit_tree() -> void:
+ if is_instance_valid(crt_layer) and crt_layer.get_parent() != self:
+  crt_layer.reset()
  if is_instance_valid(container):
   container.material = _original_material
   container.texture_filter = _original_filter

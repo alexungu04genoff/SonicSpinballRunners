@@ -64,6 +64,8 @@ func run() -> void:
  session.archive_directory = "user://telemetry/runs/_validation/prototype_run_regression"
  root.add_child(session)
  check(session.state == "menu" and session.overlay_root.visible, "Player starts at the menu")
+ var display: CanvasLayer = session.crt_layer
+ check(display.visible and display.get_viewport() == root and display.layer > session.overlay.layer, "CRT covers Run Setup before a game exists")
  check(not session.overlay_root.find_children("*", "CheckButton", true, false).any(func(button): return button.text.contains("Retro TV")), "Options cannot disable Retro TV")
  var saved := ConfigFile.new()
  check(saved.load(session.settings_path) == OK and not saved.has_section_key("player", "retro_tv"), "The obsolete display preference is retired")
@@ -85,6 +87,7 @@ func run() -> void:
   return
  var game: Node = session.game
  var retro = game.retro_filter
+ check(retro.crt_layer == display and display.visible and display.layer > game.hud.layer, "Gameplay shares the menu CRT above the HUD")
  var effects := [retro.Preset.N64, retro.Preset.VHS, retro.Preset.CRT]
  check(retro.selected_effects == effects, "A previous off preference cannot disable Retro TV")
  check(game.character_id == "tails" and game.act_score_target == 1000 and not game.exit_unlocked, "Character choice and first Act gate apply at startup")
@@ -92,6 +95,7 @@ func run() -> void:
  game.toggle_pause()
  await frames()
  check(session.state == "paused" and paused, "Pause opens player session controls")
+ check(display.visible and display.layer > session.overlay.layer, "CRT stays above pause controls")
  check(not session.overlay_root.find_children("*", "CheckButton", true, false).any(func(button): return button.text.contains("Retro TV")), "Pause cannot disable Retro TV")
  var shortcut := InputEventKey.new()
  shortcut.keycode = KEY_F4
@@ -309,15 +313,18 @@ func run() -> void:
  check(await await_run(), "Restart from pause finishes cleanup and starts a fresh run")
  check(not paused and session.game.score == 0, "Restart releases pause and clears score")
  check(session.game.retro_filter.selected_effects == effects, "Restart keeps Retro TV on")
+ check(session.game.retro_filter.crt_layer == display and display.visible, "Restart reuses the same CRT display")
  check(not session.game.combo_celebration.visible and session.game.combo_celebration.milestone == 0, "Restart owns an empty celebration")
  session.game.toggle_pause()
  await frames()
  press("Return to menu")
  await await_transition()
  check(session.state == "results" and session.game == null and not paused, "Abandoning closes the run and opens partial Results")
+ check(display.is_inside_tree() and display.visible, "CRT covers results after the game is freed")
  press("Return to menu")
  await await_transition()
  check(session.state == "menu", "Leaving abandoned Results restores the menu")
+ check(session.crt_layer == display and display.visible, "Returning to Run Setup keeps the original CRT display")
  while session.setup_menu.checking: await process_frame
  press("Play")
  await session.return_to_menu()

@@ -8,7 +8,7 @@ All eight themes start with **N64-ish + VHS + CRT**. Open **Retro…** or press 
 
 The captures below use the same camera, 768×480 world, full Retro stack, four clean cast-shadow tones and native SSAO at 8×. Each view contains the complete 1920×1200 frame. The soft grid is a Dreamcast VGA-inspired picture with an intentionally broader raster for the remembered late-Sega look. [Three-way full-screen comparison](terrain-face-shading/green-hill-soft-grid-comparison.jpg) · [Soft grid at original size](terrain-face-shading/green-hill-soft-grid.png)
 
-**Dreamcast 480p · fit screen** is the default. Sega specified 640×480 progressive VGA output at 60 Hz. The game uses that 480-line picture height and extends the horizontal field for widescreen displays. It renders 640×480 at 4:3, 854×480 at 16:9 and 768×480 at 16:10. The CRT shader draws 480 corresponding beam rows on the final world image. Bright colors fill more of each row. RGB grille strength starts at 0.02 with a 3 px pitch. HUD and editor controls retain their native display resolution. [Sega hardware outline](https://segaretro.org/images/8/8b/Dreamcast_Hardware_Specification_Outline.pdf) · [KallistiOS display modes](https://kos-docs.dreamcast.wiki/group__video__modes__display.html)
+**Dreamcast 480p · fit screen** is the default. Sega specified 640×480 progressive VGA output at 60 Hz. The game uses that 480-line picture height and extends the horizontal field for widescreen displays. It renders 640×480 at 4:3, 854×480 at 16:9 and 768×480 at 16:10. The CRT shader draws 480 beam rows across the final frame, including the native-resolution HUD and controls. Bright colors fill more of each row. RGB grille strength starts at 0.02 with a 3 px pitch. [Sega hardware outline](https://segaretro.org/images/8/8b/Dreamcast_Hardware_Specification_Outline.pdf) · [KallistiOS display modes](https://kos-docs.dreamcast.wiki/group__video__modes__display.html)
 
 The full-screen Green Hill comparisons use a locked camera, native SSAO at 8× and blur 10. Each PNG contains the complete 1920×1200 display. Returning to the four-tone treatment reproduced the original tuned frame pixel-for-pixel. [All four frames](terrain-face-shading/green-hill-480p-comparison.jpg) · [Earlier grid](terrain-face-shading/green-hill-480p-grid.png) · [Soft CRT](terrain-face-shading/green-hill-480p-soft.png) · [Tuned CRT with smooth shadows](terrain-face-shading/green-hill-480p-smooth.png) · [Tuned CRT with four-tone shadows](terrain-face-shading/green-hill-480p-tuned.png)
 
@@ -46,7 +46,7 @@ Persistent developer defaults remain in `data/retro_settings.tres` and `scripts/
 | CRT | 480-line source at the playfield aspect, display shader at output resolution | 0.62 scanline strength, 0.56 broad blend, 0.02 RGB mask, 0.54 glow, 3 px spread, neutral brightness, 0.14 vignette |
 | VHS | Original size | 0.25 px chroma offset, 0.45 px bleed, 0.00015 wobble, 0.010 grain, 0.001 tracking |
 
-## Stacking and world-only rendering
+## World effects and the final CRT pass
 
 The fixed order is **Pixel → N64-ish → VHS → CRT**. Pixel and N64 can both be selected: their quantization passes run in order, the larger resolution divisor wins, and N64 selects linear upscale. CRT stays last so its display pattern covers the combined image.
 
@@ -54,11 +54,11 @@ RGB grille pitch, glow radius and VHS offsets use output-pixel units. The grille
 
 The normal 1280×900 application reserves 210 pixels for its footer, so its **world is 1280×690**. Half resolution is **640×345**. Divisor 1.1 renders **1163×627**, rounding down to whole texture pixels. Fractional divisors follow F1/window resizing. MSAA and camera composition remain unchanged.
 
-[Godot's SubViewportContainer shrink property](https://docs.godotengine.org/en/stable/classes/class_subviewportcontainer.html#class-subviewportcontainer-property-stretch-shrink) only accepts integers. The adapter therefore places the existing world viewport under a plain child node and displays its texture through a full-size TextureRect. It controls the viewport size directly; no extra viewport or render pass is added. Removing the adapter restores the original viewport parent/index and container presentation.
+[Godot's SubViewportContainer shrink property](https://docs.godotengine.org/en/stable/classes/class_subviewportcontainer.html#class-subviewportcontainer-property-stretch-shrink) only accepts integers. The adapter therefore places the existing world viewport under a plain child node and displays its texture through a full-size TextureRect. It controls the viewport size directly. Removing the adapter restores the original viewport parent/index and container presentation.
 
-Pixel, N64 and VHS each take an explicit backbuffer copy in the world SubViewport. CRT runs on the existing world-output TextureRect, where it samples the composed image at display resolution. OFF restores the original sampler, resolution and material.
+Pixel, N64 and VHS each take an explicit backbuffer copy in the world SubViewport. The root viewport draws the scaled playfield, native-resolution UI and embedded popups. A final CanvasLayer copies that frame and applies CRT once at display resolution. Its full-screen rectangle ignores mouse input. OFF hides the CRT layer and restores the original world sampler, resolution and material.
 
-HUD, menus, character selector, Scorecraft, debug controls, live panel and toast stay in the root viewport. Existing 3D text painted on the table receives the filter. The display shader keeps the picture geometry flat.
+The Prototype session keeps the same CRT layer from Run Setup through loading, play, pause, Buddy drafts, Results and restarts. Standalone Endless and the visual lab create their own display when they attach the world. The display shader keeps the picture geometry flat.
 
 ## Same-scene comparison
 
@@ -83,7 +83,7 @@ godot --headless --path . --fixed-fps 120 --script tests/retro_physics_regressio
 godot --path . --rendering-method gl_compatibility --rendering-driver opengl3_angle --script tests/retro_filter_smoke.gd -- --benchmark
 ```
 
-The graphical smoke saves images under `test-results/retro-stack`. It checks all 16 combinations, synchronized multiselect/checkbox state, unchanged HUD footer bytes, live uniforms, reset, F4/Shift+F4, paused-state preservation and F1 resizing. OFF must match the initial full frame exactly. Removing the adapter must restore identical world pixels; removing its toolbar button intentionally changes the footer layout.
+The graphical smoke saves images under `test-results/retro-stack`. It checks all 16 combinations, synchronized multiselect/checkbox state, live uniforms, reset, F4/Shift+F4, paused-state preservation and F1 resizing. The HUD footer must match the CRT-only image whenever CRT is on and the original image otherwise. OFF must match the initial full frame exactly. Removing the adapter must restore identical world pixels. Removing its toolbar button intentionally changes the footer layout.
 
 The physics regression compares all 600 ticks of identical launch, steering and flipper input across eight fresh application processes: five single presets, live cycling, all effects stacked, and live stacking with resolution/CRT tuning. Position, velocity, score, rings, drain count and flipper angles must match exactly. Reusing one process for successive games produced collision differences even in an OFF-versus-OFF control; fresh processes avoid that fixture issue without relaxing equality.
 

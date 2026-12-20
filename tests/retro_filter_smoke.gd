@@ -2,12 +2,14 @@ extends SceneTree
 ## Graphical A/B captures and viewport timings in the normal Green Hill application.
 ## Headless mode checks wiring/restoration; it cannot validate pixels or GPU cost.
 const Filter := preload("res://scripts/retro/retro_filter.gd")
+const FOOTER := Rect2i(0, 710, 1280, 190)
 var output := "res://test-results/retro-stack"
 var game: Node
 var checks := 0
 var failures := 0
 var graphical := false
 var baseline: Image
+var crt_footer: PackedByteArray
 
 func _initialize() -> void:
  call_deferred("run")
@@ -97,6 +99,9 @@ func run() -> void:
  var defaults = game.retro_filter.settings
  var width_480p := 2 * roundi(game.view_container.size.aspect() * Filter.VGA_LINES * 0.5)
  check(game.view.size == Vector2i(width_480p, 480) and game.retro_filter.crt_display.get_shader_parameter("raster_lines") == 480 and game.retro_controls.fixed_raster.button_pressed, "Full Retro starts with a 480-line source and matching display raster at the playfield aspect")
+ var display := game.retro_filter.crt_layer as Filter.CRTLayer
+ check(display.get_viewport() == root and display.layer > 1024 and display.visible, "CRT covers the root viewport above embedded popups")
+ check(game.retro_filter._output.material != display.material, "The world is not filtered by CRT twice")
  if graphical:
   var startup := await image_now()
   startup.save_png(output + "/startup-defaults.png")
@@ -137,8 +142,9 @@ func run() -> void:
    var rendered := await image_now()
    rendered.save_png(output + "/" + ["off-restored", "pixel", "n64", "crt", "vhs"][selected] + ".png")
    # The opaque footer contains actual UI and is independent of the world behind it.
-   var footer := Rect2i(0, 710, 1280, 190)
-   check(baseline.get_region(footer).get_data() == rendered.get_region(footer).get_data(), "Native HUD pixels remain identical: " + Filter.NAMES[selected])
+   var footer := rendered.get_region(FOOTER).get_data()
+   if selected == Filter.Preset.CRT: crt_footer = footer
+   check((baseline.get_region(FOOTER).get_data() != footer) == (selected == Filter.Preset.CRT), "Only CRT affects the HUD in preset " + Filter.NAMES[selected])
    if selected == 0:
     check(baseline.get_data() == rendered.get_data(), "OFF round-trip restores identical full-frame pixels")
    else:
@@ -215,7 +221,7 @@ func check_stacking(original: Array) -> void:
   var enabled_passes := 0
   var correct := true
   for effect: int in Filter.ORDER:
-   var enabled: bool = adapter._output.material == adapter.crt_display
+   var enabled: bool = adapter.crt_layer.visible
    if effect != Filter.Preset.CRT:
     enabled = adapter.passes[effect].rect.visible
     correct = correct and adapter.passes[effect].copy.visible == enabled
@@ -224,13 +230,21 @@ func check_stacking(original: Array) -> void:
   check(correct and enabled_passes == selected.size(), "Stack %d renders exactly its selected passes and synchronizes checkboxes" % mask)
   if graphical:
    var frame := await image_now()
-   check(frame.get_region(Rect2i(0, 710, 1280, 190)).get_data() == baseline.get_region(Rect2i(0, 710, 1280, 190)).get_data(), "Stack %d keeps HUD pixels unchanged" % mask)
+   var expected := crt_footer if selected.has(Filter.Preset.CRT) else baseline.get_region(FOOTER).get_data()
+   check(frame.get_region(FOOTER).get_data() == expected, "Stack %d applies only the selected CRT pass to the HUD" % mask)
    if mask in [5, 12, 15]:
     frame.save_png(output + "/stack-%d.png" % mask)
    if mask == 5:
     check(frame.get_data() != Image.load_from_file(ProjectSettings.globalize_path(output + "/pixel.png")).get_data() and frame.get_data() != Image.load_from_file(ProjectSettings.globalize_path(output + "/crt.png")).get_data(), "Pixel plus CRT differs visibly from either individual effect")
  adapter.set_effects([Filter.Preset.PIXEL, Filter.Preset.CRT])
  controls.fixed_raster.button_pressed = false
+ # Hold the display pattern fixed while changing only the world's resolution.
+ controls.fields.crt_raster_lines.value = Filter.VGA_LINES
+ await frames(3)
+ check(game.view.size == Vector2i(game.view_container.size / adapter.settings.pixel_resolution_divisor) and game.lab_ui.get_viewport() == root, "The resolution divisor scales only the playfield")
+ if graphical:
+  var resized := await image_now()
+  check(resized.get_region(FOOTER).get_data() == crt_footer, "World rescaling keeps the CRT-filtered HUD pixel-identical")
  var original_cell: float = adapter.settings.crt_cell_size
  var original_glow: float = adapter.settings.crt_glow
  controls.fields.crt_cell_size.value = 12
@@ -292,7 +306,7 @@ func check_ranges(original: Array) -> void:
   check(matched and snapshot() == original, "All sliders accept their %s endpoints without changing gameplay" % ("maximum" if maximum else "minimum"))
   if graphical:
    var frame := await image_now()
-   check(frame.get_region(Rect2i(0, 710, 1280, 190)).get_data() == baseline.get_region(Rect2i(0, 710, 1280, 190)).get_data(), "Extreme slider values leave HUD pixels unchanged")
+   check(frame.get_region(FOOTER).get_data() != crt_footer, "Extreme CRT slider values change the HUD from the default CRT image")
  controls.reset_tuning()
  adapter.set_preset(Filter.Preset.OFF)
  await frames(4)

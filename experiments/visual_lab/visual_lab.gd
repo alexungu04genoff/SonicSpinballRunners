@@ -164,7 +164,7 @@ func _toggle_photo_ui() -> void:
   _photo_hidden_layers.clear()
   return
  for layer: Node in find_children("*","CanvasLayer",true,false):
-  if layer!=retro_filter.effect_layer and layer.visible:
+  if layer not in [retro_filter.effect_layer, retro_filter.crt_layer] and layer.visible:
    _photo_hidden_layers.append(layer)
    layer.hide()
 
@@ -187,7 +187,7 @@ func _save_rooftop_retro_shots() -> void:
  retro_filter.set_effects(retro_filter.settings.default_effects)
  var hidden_layers: Array[CanvasLayer]=[]
  for layer: Node in find_children("*","CanvasLayer",true,false):
-  if layer!=retro_filter.effect_layer and layer.visible:
+  if layer not in [retro_filter.effect_layer, retro_filter.crt_layer] and layer.visible:
    hidden_layers.append(layer)
    layer.hide()
  var folder := "res://experiments/rooftop_lighting/screenshots/"

@@ -22,6 +22,7 @@ const PLAY_CAMERAS: Array[int] = [
 var initial_play_camera := TablePresentation.CameraPreset.DRAMATIC_PINBALL
 var terrain_shadows := preload("res://scripts/rendering/terrain_shadows.gd").new()
 var retro_filter: RetroFilter
+var session_crt: RetroFilter.CRTLayer
 var retro_controls: CanvasLayer
 var _composite_view: SubViewport
 var sound_effects_enabled := false
@@ -202,8 +203,8 @@ func can_reload_act() -> bool:
  return false
 
 func _build_view() -> void:
- # Compose both scenery layers and the transparent foreground before applying
- # the same world-only shader stack as normal gameplay. HUD stays outside.
+ # Compose both scenery layers and the transparent foreground for the world
+ # effects. The final CRT pass also covers the native-resolution HUD.
  var output := SubViewportContainer.new()
  output.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  output.stretch = true
@@ -230,7 +231,7 @@ func _build_view() -> void:
  _build_presentation()
  retro_filter = RetroFilter.new()
  add_child(retro_filter)
- retro_filter.attach(output, _composite_view)
+ retro_filter.attach(output, _composite_view, session_crt)
 
 func _build_presentation() -> void:
  presentation = StreamPresentation.new()

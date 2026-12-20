@@ -20,6 +20,7 @@ const EXPORT_DEFAULTS_PATH := "res://data/prototype_export_defaults.cfg"
 const CHALLENGE_RECORDS := "two_zone_challenge_records"
 const PRACTICE_RECORDS := "two_zone_practice_records"
 var game: Node
+var crt_layer: Run.RetroFilter.CRTLayer
 var overlay: CanvasLayer
 var overlay_root: Control
 var panel_scroll: ScrollContainer
@@ -102,6 +103,8 @@ func _ready() -> void:
  overlay = CanvasLayer.new()
  overlay.layer = 40
  add_child(overlay)
+ crt_layer = Run.RetroFilter.CRTLayer.new()
+ add_child(crt_layer)
  var arguments := OS.get_cmdline_user_args()
  start_spin_lab = "--spin-lab" in arguments
  if start_spin_lab:
@@ -556,6 +559,7 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
  last_json = ""
  archived_json = ""
  game = Run.new()
+ game.session_crt = crt_layer
  game.sound_effects_enabled = sound_enabled
  game.initial_play_camera = _read_play_camera()
  game.play_camera_changed.connect(_save_play_camera)
