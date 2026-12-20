@@ -299,16 +299,15 @@ func film() -> bool:
  var sample := int(request.get("sample",1))
  var draft_frame := -1
  var pick := ""
- var cameo := false
+ var saw_visitor := false
  while tick < last:
   await process_frame
-  # Stage only the existing scenery visitor, independently of the chosen
-  # Buddy. No equipment, bonus, colliders or scoring events are injected.
-  if request.get("cameo",false) and not cameo and game.active_sequence == 1 and not game.drafting:
-   var a = game.active
-   game.fishing_spot.enter(a.document,a.runtime,a.plan.offset,null,true,false)
-   cameo = true
-   cue("cameo",a.document.title)
+  # Observe the real Froggy interaction. The game places the visitor.
+  if request.has("draft") and not saw_visitor and game.active_sequence == 1 and not game.drafting:
+   var visitor = game.fishing_spot.visitor
+   if is_instance_valid(visitor) and visitor.is_visible_in_tree():
+    saw_visitor = true
+    cue("visitor",[str(visitor.name),game.active.document.title])
   var sample_now := tick >= first and (tick-first) % sample == 0
   if not scouting:
    if "--sparse" in OS.get_cmdline_user_args():
@@ -326,13 +325,13 @@ func film() -> bool:
     pick = request.draft
     if not hand.any(func(item): return item.id == pick): return false
     cue("draft",hand.map(func(item):return item.id))
-    if pick == "chocola":
-     var card = session.overlay_root.find_child("Buddy_chocola",true,false)
-     var effect: RichTextLabel = card.find_child("BuddyEffect",true,false)
-     cue("offer",effect.get_parsed_text())
-     var other = session.overlay_root.find_child("Buddy_omochao",true,false)
-     cue("alternate",other.find_child("BuddyEffect",true,false).get_parsed_text())
-     other.grab_focus()
+    var card = session.overlay_root.find_child("Buddy_"+pick,true,false)
+    var effect: RichTextLabel = card.find_child("BuddyEffect",true,false)
+    cue("offer",effect.get_parsed_text())
+    var other = session.overlay_root.find_child("Buddy_omochao",true,false)
+    if other == null: return false
+    cue("alternate",other.find_child("BuddyEffect",true,false).get_parsed_text())
+    other.grab_focus()
    if tick == draft_frame + 12:
     session.overlay_root.find_child("Buddy_"+pick,true,false).grab_focus()
    if tick == draft_frame + 55:

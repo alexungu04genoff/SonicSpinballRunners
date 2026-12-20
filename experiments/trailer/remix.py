@@ -19,8 +19,8 @@ def beat(n):
     return round(93 + n * 11.25)
 
 
-LOGO = beat(172)
-END = beat(196)
+LOGO = beat(188)
+END = beat(212)
 
 
 def master(root):
@@ -51,20 +51,24 @@ def make_audio(root, recording):
     start = round(IN_POINT * RATE)
     track = song[start:start + length].copy()
 
-    def splice(at, skip, fade, gain):
-        # Both jump points share the same 160 BPM pulse. Crossfade ahead
-        # of the attack, keeping the count-in and all eight calls intact.
-        n = round(at * RATE) - start
-        m = n + round(fade * RATE)
-        offset = start + round(skip * RATE)
+    def splice(cue, source_cue, fade, advance=0.):
+        # Anchor in samples so even an eighth note retains its exact length.
+        # Fade into the attack without mixing a second copy of the downbeat.
+        m = round((beat(0) / cut.FPS + cue * 60 / 160 - advance) * RATE)
+        n = m - round(fade * RATE)
+        offset = start + round((source_cue - cue) * 60 / 160 * RATE)
         overlaps = np.linspace(0, np.pi / 2, m - n, dtype=np.float32)[:, None]
         track[n:m] *= np.cos(overlaps)
-        track[n:m] += song[offset+n:offset+m] * gain * np.sin(overlaps)
-        track[m:] = song[offset+m:offset+length] * gain
+        track[n:m] += song[offset+n:offset+m] * np.sin(overlaps)
+        track[m:] = song[offset+m:offset+length]
 
-    # Skip five whole bars before the final guitar hit. Leave the first
-    # half of its nine-second sustain alone, then ease out the delay repeats.
-    splice(IN_POINT + LOGO / cut.FPS - .21, 20 * 60 / 160, .18, 1.)
+    # Borrow the four-bar guitar break from earlier in the same recording
+    # for Big. Bring back the band on Chocola's first bumper. The eight
+    # vocal calls keep their original relationship to the roster.
+    splice(92, -32, .048)
+    splice(108, 92, .12)
+    # Skip five bars before the last guitar hit and let the delay ring out.
+    splice(188, 192, .18, .03)
     track[:960] *= np.linspace(0, 1, 960)[:, None]
     tail = int(4.5 * RATE)
     track[-tail:] *= np.cos(np.linspace(0, np.pi / 2, tail))[:, None] ** 2

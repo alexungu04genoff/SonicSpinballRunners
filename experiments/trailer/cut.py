@@ -123,7 +123,8 @@ def backdrop_grid(t, count, last, gag=-1):
     elif last>=28:
         # Keep the actual eight portraits in place for the whole final hold.
         slab(im,446,699,702,88,INK)
-        label(im,(799,737),"WHO'S NEXT?",51,GOLD,'mm')
+        reply="YOU HAD YOUR TURN." if gag>=43 else "WHO'S NEXT?"
+        label(im,(799,737),reply,51,GOLD,'mm')
         if 0<=gag<45:
             alt=im.copy()
             slab(alt,443,689,709,111,INK)
@@ -205,29 +206,62 @@ def warning():
     return im
 
 
-def draft(im,t,selected):
+def draft(im,t,choice,events):
     # Reframe the live hand. Read the focused description from the same
     # recording, keeping the other cards' hidden hints out of the picture.
     screen=speedfield(t)
     cards=resize(im.crop((326,384,1276,569)),1382)
     x=(W-cards.width)//2
     put(screen,cards,x,226)
-    label(screen,(800,106),'A SONIC PINBALL ROGUELITE.',72,WHITE,'mm',5)
-    slot=0 if selected>=0 else 1
+    title='WHAT IF WE PICK CHOCOLA?' if choice=='chocola' else 'A SONIC PINBALL ROGUELITE.'
+    label(screen,(800,106),title,72,WHITE,'mm',5)
+    hand=next(d for _,kind,d in events if kind=='draft')
+    slot=hand.index(choice)
     center=round(x+cards.width*(.175+.325*slot))
     left=center-209
     slab(screen,left,495,423,10,GOLD)
     ImageDraw.Draw(screen).polygon([(center-21,501),(center,520),(center+21,501)],GOLD)
     slab(screen,120,536,1325,210,INK,.12)
     slab(screen,120,536,13,210,ICE,.12)
-    label(screen,(800,582),'CHOCOLA' if slot==0 else 'OMOCHAO',43,GOLD,'mm')
-    event='offer' if slot==0 else 'alternate'
-    text=next(d for _,kind,d in meta('lucky9')['events'] if kind==event)
-    lines=[text] if slot else text.replace(' on your next bumper.', '\non your next bumper.').splitlines()
-    for i,line in enumerate(lines):
-        label(screen,(800,676+(i-(len(lines)-1)/2)*51),line,38,WHITE,'mm',kind='wide')
-    label(screen,(800,807),'DRAFT A BUDDY   /   5 OPEN SLOTS',38,WHITE,'mm',4)
+    if choice=='froggy':
+        # Keep the second half of the joke and Big's playable slot a surprise.
+        label(screen,(800,632),'PICK A FROG.',95,GOLD,'mm')
+    else:
+        label(screen,(800,582),choice.upper(),43,GOLD,'mm')
+        event='alternate' if choice=='omochao' else 'offer'
+        text=next(d for _,kind,d in events if kind==event)
+        lines=text.replace(' on your next bumper.', '\non your next bumper.').splitlines()
+        for i,line in enumerate(lines):
+            label(screen,(800,676+(i-(len(lines)-1)/2)*51),line,38,WHITE,'mm',kind='wide')
+    footer='RUN 2   /   SAME HAND' if choice=='chocola' else 'DRAFT A BUDDY   /   5 OPEN SLOTS'
+    label(screen,(800,807),footer,38,WHITE,'mm',4)
     return screen
+
+
+@lru_cache(1)
+def chocola_icon(folder):
+    with Image.open(folder/'00165.jpg') as frame:
+        return frame.crop((435,392,541,498)).resize((112,112),HD)
+
+
+def bumper_score(im,take,ready,awards,chain):
+    """Editorial tally of Chocola's contributions, separate from the HUD."""
+    if chain>=4: strap(im,87,490,f'×{chain}  COMBO',GOLD,48)
+    accent=ICE if ready else GOLD
+    slab(im,64,589,472,159,INK,.12)
+    slab(im,64,589,11,159,accent,.12)
+    put(im,chocola_icon(BASE/take),103,612)
+    label(im,(234,625),'CHOCOLA',32,WHITE)
+    if not awards or ready:
+        label(im,(234,688),'HIT A BUMPER!' if ready else 'GET A RING!',38,accent)
+    else:
+        label(im,(234,686),f'+{sum(awards)} TOTAL',43,GOLD)
+    # Keep earlier rewards visible when the next Ring arms the next hit.
+    for i,points in enumerate(awards):
+        x=551+i*103
+        slab(im,x,662,94,68,INK)
+        slab(im,x,658,94,64,GOLD)
+        label(im,(x+52,685),f'+{points}',36,INK,'mm')
 
 
 def speedfield(f):
