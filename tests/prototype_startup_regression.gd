@@ -52,11 +52,8 @@ func run() -> void:
   if ready:
    check(session.game.library.fallback_builds == 0, "Runtime uses validated disk bakes without rebuilding")
    check(not session.game.library._fingerprints.is_empty(), "Runtime still checks pipeline fingerprints")
-   var defaults := ConfigFile.new()
-   if FileAccess.file_exists(Session.EXPORT_DEFAULTS_PATH): defaults.load(Session.EXPORT_DEFAULTS_PATH)
-   var retro: bool = defaults.get_value("player", "retro_tv", true)
-   var effects: Array = session.game.retro_filter.settings.default_effects if retro else []
-   check(session.retro_tv == retro and session.game.retro_filter.selected_effects == effects, "The first Act uses the configured display preference")
+   var retro = session.game.retro_filter
+   check(retro.selected_effects == [retro.Preset.N64, retro.Preset.VHS, retro.Preset.CRT], "The first Act starts with the full Retro TV stack")
    await session.game.prepare_to_close()
    session.game.free()
    session.game = null

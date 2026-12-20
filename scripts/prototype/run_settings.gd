@@ -93,7 +93,7 @@ func configure(config: RefCounted, paths: Array) -> void:
  _build_themes()
  _build_acts(paths)
  options.add_theme_constant_override("separation", 12)
- _label(options, "PREFERENCES", 17, Art.GOLD, true)
+ _label(options, "AUDIO", 17, Art.GOLD, true)
  var footer := HBoxContainer.new()
  content.add_child(footer)
  reset = _button(footer, "Reset run setup", reset_requested.emit)

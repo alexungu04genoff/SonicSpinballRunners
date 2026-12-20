@@ -59,10 +59,14 @@ func run() -> void:
  session.settings_path = "res://test-results/prototype-run-%d.cfg" % OS.get_process_id()
  var fixture_settings := ConfigFile.new()
  fixture_settings.set_value("run_setup", "selected_themes", ["green_hill", "casino_night"])
+ fixture_settings.set_value("player", "retro_tv", false)
  check(fixture_settings.save(session.settings_path) == OK, "Isolated two-theme run settings are ready")
  session.archive_directory = "user://telemetry/runs/_validation/prototype_run_regression"
  root.add_child(session)
  check(session.state == "menu" and session.overlay_root.visible, "Player starts at the menu")
+ check(not session.overlay_root.find_children("*", "CheckButton", true, false).any(func(button): return button.text.contains("Retro TV")), "Options cannot disable Retro TV")
+ var saved := ConfigFile.new()
+ check(saved.load(session.settings_path) == OK and not saved.has_section_key("player", "retro_tv"), "The obsolete display preference is retired")
  await capture("menu")
  session.selected_character = "tails"
  session.sound_enabled = false
@@ -80,27 +84,25 @@ func run() -> void:
   quit(1)
   return
  var game: Node = session.game
+ var retro = game.retro_filter
+ var effects := [retro.Preset.N64, retro.Preset.VHS, retro.Preset.CRT]
+ check(retro.selected_effects == effects, "A previous off preference cannot disable Retro TV")
  check(game.character_id == "tails" and game.act_score_target == 1000 and not game.exit_unlocked, "Character choice and first Act gate apply at startup")
  await capture("playing")
  game.toggle_pause()
  await frames()
  check(session.state == "paused" and paused, "Pause opens player session controls")
- var retro: CheckButton
- for toggle: CheckButton in session.overlay_root.find_children("*", "CheckButton", true, false):
-  if toggle.text == "Retro TV": retro = toggle
- check(is_instance_valid(retro), "Pause offers a Retro TV switch")
- if retro:
-  var initial := retro.button_pressed
-  for enabled: bool in [false, true, initial]:
-   retro.button_pressed = enabled
-   var expected: Array = game.retro_filter.settings.default_effects if enabled else []
-   check(paused and game.retro_filter.selected_effects == expected, "Display filter updates without resuming play")
-   var saved := ConfigFile.new()
-   check(saved.load(session.settings_path) == OK and saved.get_value("player", "retro_tv") == enabled, "Run preferences remember the display choice")
+ check(not session.overlay_root.find_children("*", "CheckButton", true, false).any(func(button): return button.text.contains("Retro TV")), "Pause cannot disable Retro TV")
+ var shortcut := InputEventKey.new()
+ shortcut.keycode = KEY_F4
+ shortcut.pressed = true
+ root.push_input(shortcut, true)
+ check(paused and retro.selected_effects == effects, "The filter shortcut leaves paused gameplay unchanged")
  await capture("pause")
  press("Resume")
  await frames()
  check(session.state == "playing" and not paused, "Resume restores the same run")
+ check(retro.selected_effects == effects, "Resume retains the full Retro TV stack")
  game.ball.freeze = true
  game.ball.serve_pending = false
  game.ball._teleport_pending = false
@@ -110,6 +112,7 @@ func run() -> void:
  game.ring_field.set_physics_process(false)
  var total := 0
  for index in Session.Run.RunPlan.ACT_COUNT:
+  check(retro.selected_effects == effects, "Retro TV remains active in Act %d" % (index + 1))
   var until := Time.get_ticks_msec() + 180000
   while resident_at(index) == null and Time.get_ticks_msec() < until: await process_frame
   check(game.active_sequence == index and game.act_score == 0 and not game.exit_unlocked, "Act %d starts a fresh local target" % (index + 1))
@@ -305,6 +308,7 @@ func run() -> void:
  press("Restart run")
  check(await await_run(), "Restart from pause finishes cleanup and starts a fresh run")
  check(not paused and session.game.score == 0, "Restart releases pause and clears score")
+ check(session.game.retro_filter.selected_effects == effects, "Restart keeps Retro TV on")
  check(not session.game.combo_celebration.visible and session.game.combo_celebration.milestone == 0, "Restart owns an empty celebration")
  session.game.toggle_pause()
  await frames()

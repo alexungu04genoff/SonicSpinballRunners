@@ -86,7 +86,7 @@ func attach(target: SubViewportContainer, viewport: SubViewport) -> void:
  var initial_effects: Array = settings.default_effects
  # Explicit grounding diagnostics must compare startup with the requested
  # stack too. These process-local switches never alter player preferences.
- if "--grounding-lab" in OS.get_cmdline_user_args():
+ if OS.has_feature("editor") and "--grounding-lab" in OS.get_cmdline_user_args():
   if "--grounding-retro=off" in OS.get_cmdline_user_args(): initial_effects = []
   elif "--grounding-retro=n64" in OS.get_cmdline_user_args(): initial_effects = [Preset.N64]
  set_effects(initial_effects)

@@ -29,7 +29,6 @@ var state := "menu"
 var transitioning := false
 var selected_character := "sonic"
 var sound_enabled := false
-var retro_tv := true
 var practice_mode := false
 var pc_bindings := Bindings.new()
 var best_score := 0
@@ -91,7 +90,6 @@ func _ready() -> void:
   var saved := str(settings.get_value("player", "character", "sonic"))
   if saved in Run.RunPlan.Configuration.Profile.character_ids(): selected_character = saved
   sound_enabled = bool(settings.get_value("player", "sound", false))
-  retro_tv = bool(settings.get_value("player", "retro_tv", true))
   practice_mode = bool(settings.get_value("player", "practice", false))
   # Retain existing completion records across run setups and course versions.
   practice_best_score = maxi(0, int(settings.get_value(PRACTICE_RECORDS, "score", 0)))
@@ -147,7 +145,7 @@ func _save_settings() -> void:
  run_configuration.write_preferences(settings, available_act_paths)
  settings.set_value("player", "character", selected_character)
  settings.set_value("player", "sound", sound_enabled)
- settings.set_value("player", "retro_tv", retro_tv)
+ if settings.has_section_key("player", "retro_tv"): settings.erase_section_key("player", "retro_tv")
  settings.set_value("player", "practice", practice_mode)
  settings.set_value(PRACTICE_RECORDS, "score", practice_best_score)
  settings.set_value(PRACTICE_RECORDS, "seconds", practice_best_seconds)
@@ -319,22 +317,6 @@ func _add_modes(stack: VBoxContainer) -> void:
     _save_settings())
   mode.button_pressed = practice_mode == practice
 
-func _switch(parent: Container, caption: String, enabled: bool, action: Callable) -> void:
- var toggle := CheckButton.new()
- toggle.text = caption
- toggle.add_theme_icon_override("checked", preload("res://assets/ui/runners/selection/on.svg"))
- toggle.add_theme_icon_override("unchecked", preload("res://assets/ui/runners/selection/off.svg"))
- toggle.custom_minimum_size.y = 42
- toggle.button_pressed = enabled
- toggle.toggled.connect(action)
- parent.add_child(toggle)
-
-func _set_retro_tv(enabled: bool) -> void:
- retro_tv = enabled
- if is_instance_valid(game) and game.retro_filter:
-  game.retro_filter.set_effects(game.retro_filter.settings.default_effects if enabled else [])
- _save_settings()
-
 func _show_menu() -> void:
  state = "menu"
  var testing: bool = run_configuration.single_act_test
@@ -398,11 +380,17 @@ func _show_menu() -> void:
  else:
   options = VBoxContainer.new()
   options.add_theme_constant_override("separation", 12)
-  _label(options, "PREFERENCES", 17, Art.GOLD).theme_type_variation = &"RaceHeading"
+  _label(options, "AUDIO", 17, Art.GOLD).theme_type_variation = &"RaceHeading"
   footer = HBoxContainer.new()
   stack.add_child(footer)
- _switch(options, "Sound effects", sound_enabled, func(value: bool): sound_enabled = value; _save_settings())
- _switch(options, "Retro TV filter", retro_tv, _set_retro_tv)
+ var sound := CheckButton.new()
+ sound.text = "Sound effects"
+ sound.add_theme_icon_override("checked", preload("res://assets/ui/runners/selection/on.svg"))
+ sound.add_theme_icon_override("unchecked", preload("res://assets/ui/runners/selection/off.svg"))
+ sound.custom_minimum_size.y = 42
+ sound.button_pressed = sound_enabled
+ sound.toggled.connect(func(value: bool): sound_enabled = value; _save_settings())
+ options.add_child(sound)
  options.add_child(preload("res://scripts/prototype/graphics_controls.gd").new())
  footer.add_theme_constant_override("separation", 8)
  if testing:
@@ -585,7 +573,6 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
  game.completed.connect(_on_completed)
  game.draft_started.connect(_on_draft_started)
  add_child(game)
- if not retro_tv and game.retro_filter: game.retro_filter.set_effects([])
  _apply_controls()
  if is_instance_valid(game.controls):
   game.controls.camera_requested.connect(func():
@@ -647,7 +634,6 @@ func _show_pause() -> void:
  pause_camera_picker.item_selected.connect(func(index: int):
   game.select_play_camera(pause_camera_picker.get_item_id(index)))
  tools.add_child(pause_camera_picker)
- if not run_configuration.single_act_test: _switch(tools, "Retro TV", retro_tv, _set_retro_tv)
  _add_page(tools, "Controls", "CONTROLS", _keyboard_controls())
  if run_configuration.single_act_test: _add_keywords(tools)
  if _can_inspect_character(): _action(stack, "%s spin preview   [F8]" % game.character_id.capitalize(), _open_spin_lab)
