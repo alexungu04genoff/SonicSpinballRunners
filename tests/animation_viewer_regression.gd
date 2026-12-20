@@ -1,0 +1,148 @@
+extends SceneTree
+## Exercise the same interactive scene without a live Act, profile or save.
+const Viewer = preload("res://experiments/animation_viewer/viewer.gd")
+const Card = Viewer.Card
+const Runner = Viewer.Runner
+var viewer: Viewer
+var failures := 0
+var checks := 0
+
+func _initialize() -> void: run.call_deferred()
+
+func check(ok: bool, message: String) -> void:
+ checks += 1
+ if not ok:
+  failures += 1
+  push_error(message)
+
+func ready_grid() -> void:
+ while not viewer.pending.is_empty(): await process_frame
+ await process_frame
+
+func choose(key: String) -> void:
+ viewer._action(viewer.actions.keys().find(key))
+
+func run() -> void:
+ if DisplayServer.get_name() == "headless": root.size = Vector2i(1920, 1200)
+ viewer = preload("res://experiments/animation_viewer/viewer.tscn").instantiate()
+ root.add_child(viewer)
+ viewer._toggle_play()
+ await ready_grid()
+ check(viewer.cards.size() == CharacterSpecials.CHARACTERS.size(), "Roster matches the run picker")
+ check(viewer.actions.size() == 13, "Twelve shared states and Eggman's extra pose")
+ var valid := 0
+ for key: String in viewer.actions.keys():
+  choose(key)
+  if key in ["next", "respawn"]:
+   viewer._seek(Runner.Transfer.DURATION - 0.00001)
+   for frame in 3: await process_frame
+   check(viewer.cards.all(func(c: Card): return is_instance_valid(c.actor.transfer) and not c.actor.transfer.is_processing()), "Paused transfers survive their last frame")
+  for t: float in [0.2, 0.96, 1.53, 0.1]: viewer._seek(t)
+  for card in viewer.cards:
+   var runner: Runner = card.actor
+   var absent := key == "pose4" and card.id != "eggman"
+   check(card.unavailable == absent, "%s / %s availability" % [card.id, key])
+   if absent: continue
+   valid += 1
+   check(not runner.source.is_empty() and runner.focus.is_finite(), "%s / %s sampled" % [card.id, key])
+   check(not runner.ball.is_inside_tree() and runner.pose.settings.model == 1.0, "Physics and scale remain independent")
+   if key == "launch": check(runner.tube.charge == 0 and not runner.hardware.pulse.visible, "Reverse scrub restores dock")
+   if key == "run" and runner.pose.motion_player: check(runner.source == Runner.Pose.Assets.BOOST[card.id], "Live boost clip")
+   if key == "respawn": check(runner.transfer.drain and runner.transfer.proxy.visible, "Drain recovery")
+  if key == "special":
+   viewer._seek(1.14)
+   check(viewer.roster.knuckles.actor.pose.motion == &"smash", "Power dive")
+   check(viewer.roster.eggman.actor.pose.guest.bomb.visible, "Eggmobile drops the bomb")
+   check(viewer.roster.chaos.actor.source == "Water sphere", "Chaos keeps the actual Power visual")
+   check(viewer.roster.silver.actor.source == "sv_dash_loop", "Silver uses his airborne dash")
+   viewer._seek(0.25)
+   check(viewer.roster.knuckles.actor.pose.motion == &"", "Reverse scrub returns to the Power rise")
+   check(viewer.roster.sonic.actor.pose.boost_stride_scale() == 2, "Boost wind-up")
+ choose("idle")
+ check(viewer.roster.sonic.actor.source == "sn_ball_loop", "Waiting uses the curl")
+ check(viewer.roster.sage.actor.source == Runner.Pose.Sage.READY, "Sage braces on the launcher")
+ check(viewer.roster.marine.actor.source == "Idle", "Marine uses the dock idle")
+ choose("run")
+ await check_camera()
+ viewer._group(Viewer.Group.BADNIKS)
+ await ready_grid()
+ for key: String in viewer.actions.keys():
+  choose(key)
+  viewer._seek(0.84)
+  for card in viewer.cards: check(not card.unavailable and not card.actor.source.is_empty(), "Badnik " + key)
+ viewer._group(Viewer.Group.VISITORS)
+ await ready_grid()
+ viewer._seek(0.53)
+ for card in viewer.cards: check(not card.unavailable, "Visitor " + card.id)
+ viewer.free()
+ await process_frame
+ print("ANIMATION_VIEWER | ", valid, " runner states | ", checks, " checks | ", failures, " failures")
+ quit(1 if failures else 0)
+
+func projected_width(camera: Camera3D, at: Vector3, diameter: float) -> float:
+ var edge := camera.global_basis.x * diameter * 0.5
+ return camera.unproject_position(at + edge).distance_to(camera.unproject_position(at - edge))
+
+func check_scale(card: Card) -> void:
+ var ref := viewer.reference
+ var expected := projected_width(ref.camera, ref.anchor, ref.diameter)
+ var actual := projected_width(card.stage.camera, ref.anchor, ref.diameter)
+ actual *= card.image_area.size.x / card.stage.size.x
+ check(absf(actual - expected) < 0.5, "Gameplay projection in view %d at %s: %.2f vs %.2f" % [viewer.view, viewer.cameras.text, actual, expected])
+ check(absf(expected - card.pixels_per_ball) < 0.5, "Grid spacing equals one Ball diameter")
+
+func check_camera() -> void:
+ for i in viewer.cameras.item_count:
+  viewer._camera(i)
+  check_scale(viewer.roster.sonic)
+ viewer._camera(0)
+ var first: Card = viewer.roster.sonic
+ var at := first.get_global_rect().get_center()
+ var wheel := InputEventMouseButton.new()
+ wheel.position = at
+ wheel.pressed = true
+ wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+ root.push_input(wheel, true)
+ check(viewer.cards.all(func(c: Card): return c.zoom > 1.0 and c.zoom == first.zoom), "Shared zoom")
+ wheel.shift_pressed = true
+ root.push_input(wheel, true)
+ check(first.zoom > viewer.roster.shadow.zoom, "Independent zoom")
+ var press := InputEventMouseButton.new()
+ press.position = at
+ press.pressed = true
+ press.button_index = MOUSE_BUTTON_LEFT
+ root.push_input(press, true)
+ var motion := InputEventMouseMotion.new()
+ motion.relative = Vector2(30, 20)
+ motion.position = at + motion.relative
+ motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+ root.push_input(motion, true)
+ check(viewer.cards.all(func(c: Card): return c.angles == first.angles) and first.angles.x != 0, "Shared orbit")
+ press.pressed = false
+ root.push_input(press, true)
+ press.shift_pressed = true
+ press.pressed = true
+ root.push_input(press, true)
+ root.push_input(motion, true)
+ check(first.angles != viewer.roster.shadow.angles, "Independent orbit")
+ press.pressed = false
+ root.push_input(press, true)
+ viewer._reset_view()
+ press.pressed = true
+ press.double_click = true
+ press.shift_pressed = false
+ root.push_input(press, true)
+ press.pressed = false
+ root.push_input(press, true)
+ await ready_grid()
+ check(viewer.view == Viewer.View.SOLO and viewer.cards.size() == 1, "Double click isolates a model")
+ check_scale(first)
+ viewer.modes[Viewer.View.ACTIONS].pressed.emit()
+ await ready_grid()
+ check(viewer.cards.size() == 12, "All gameplay actions together")
+ check_scale(viewer.sheet.run)
+ var paused := viewer.seconds
+ await process_frame
+ check(viewer.seconds == paused, "Paused playback")
+ viewer._step(1)
+ check(is_equal_approx(viewer.seconds, paused + 1.0 / 60.0), "Frame advance")

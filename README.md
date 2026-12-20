@@ -41,6 +41,8 @@ Run setup discovers the **nine production Acts** in [data/acts/Authored](data/ac
 
 ### Graphics and diagnostics
 
+**[Animation Viewer.cmd](Animation%20Viewer.cmd)** opens the [gameplay animation viewer](experiments/animation_viewer/README.md) in fullscreen. Compare all 21 runners on the same action, inspect every action for one character, or double-click a model to isolate it. Drag to orbit and scroll to zoom all cameras together. Hold Shift to change just one. **Game size** restores the selected Prototype camera at 1:1.
+
 **Bake Endless.cmd** prepares the separate seven-Act stress pool in `data/endless` across the five default Zones (35 Act/Zone recipes). **Play Endless.cmd** streams three shuffled Acts per Zone with unlimited checkpoint retries and no score gates. The pool retains Second Simple and Third Complex for streaming diagnostics. [Endless](docs/ENDLESS_MODE.md)
 
 **Atmosphere Lab.cmd** and **Lighting Lab.cmd** open the same current lighting/atmosphere editor. Its **Play Prototype** button tests the loaded Act with the current theme and lighting, including unsaved drafts, without publishing variants. See [Atmosphere Lab](docs/LIGHTING_LAB.md).

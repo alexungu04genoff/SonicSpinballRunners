@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Gameplay animation review — 2026-12-20
+
+Alex wants to see size differences across the whole roster, including reused poses and missing actions. [Animation Viewer.cmd](../experiments/animation_viewer/README.md) samples the playfield presenters at their gameplay scale. Each tile crops the same Prototype camera. **Game size** returns to 1:1 even in Single view. Keep the models at their original sizes when comparing them. The viewer also includes the patrols, bank visitors and fishing spot. F8 remains the separate on-table tuning tool.
+
 ## All-content Windows playtest — 2026-12-20
 
 The [all-content defaults](../tools/prototype_export/all_content_defaults.cfg) start a two-Zone Challenge with all 39 authored boards, all 16 themes and every authored atmosphere enabled. Sound effects start off. N64, VHS and CRT stay on for the playfield. The curved CRT also covers menus, the HUD and popups by default. Turn off **Apply CRT to menus and HUD** under **Settings → Options → Video** to draw the native-resolution UI above the tube. Pause shows the first Buddy’s effect next to its portrait and supports keyboard and controller focus on equipped cards.

@@ -1,0 +1,39 @@
+# Animation Viewer
+
+Open **Animation Viewer.cmd** in the project root. It opens fullscreen on the secondary display. Use `& ".\Animation Viewer.cmd" -Windowed` for a window. The viewer reads the local game assets and runs independently of a saved run or baked Act.
+
+## Compare models
+
+- **All models** shows one action across the selected group. The runner rows follow the Speed, Flight and Power order from Run Setup. Each column represents one team.
+- **All actions** shows the selected character in every gameplay state at once. Badniks also have an action sheet. Each animal visitor has one idle.
+- **Single** isolates the selection. Double-click a tile to enter or leave this view. Click a tile to see the current source clip in the status line.
+- **Game size** restores 100% zoom and the selected Prototype camera. The viewer starts in Dramatic Pinball. Wide Pinball, Real Pinball and Top-down are also available.
+
+At 100% each tile is a crop of the full-window play camera. A grid square spans one Ball diameter at the standard follow depth. The default 50-pixel Act cell gives a 14-pixel Ball diameter in simulation coordinates. Perspective changes the apparent size of a lifted model. The same projection and model transforms apply across layouts. A large silhouette or trail can extend outside a tile. Open Single or zoom out to see the edges.
+
+## Controls
+
+| Input | Effect |
+| --- | --- |
+| Left drag, right drag, wheel | Orbit, pan or zoom all visible cameras |
+| Hold Shift during a drag or scroll | Change only the tile under the pointer |
+| R | Restore the selected game camera and 1:1 framing |
+| Up / Down | Previous or next model |
+| Left / Right | Previous or next action |
+| Space | Pause or resume all tiles |
+| Drag the timeline | Pause and seek all tiles together |
+| Comma / Period | Step backward or forward by 1/60 second |
+| Home | Restart the preview |
+| F | Reverse Flight steering |
+| F11 | Switch between fullscreen and windowed mode |
+| Esc | Leave Single view or close the viewer |
+
+## What the viewer samples
+
+The viewer supplies repeatable inputs to the real runner presentation, launcher, checkpoint transfer, Badnik and visitor code. The inspection camera can orbit independently of the gameplay camera used for camera-facing poses. Only the presentation runs. There is no live collision simulation, terrain, follow-camera travel or CRT pass. The timeline loops individual actions at their gameplay rates within a shared review interval.
+
+Idle shows the waiting Ball or the character's dock stance. Most runners wait curled up. The animated portraits belong to Run Setup and are excluded. Boost run and Loop share a source motion for most runners. Special selects Target Boost, Flight or Table Smash by Type. Eggman has a fourth victory pose. The empty tiles on Pose 4 identify the rest of the roster.
+
+For a shot on a real table with its lighting and post-processing, use [Prototype](../../docs/PRODUCTION_APPEARANCE.md). The separate F8 spin preview retains its source-clip and tuning controls.
+
+Run the regression after importing the project with `godot --headless --path . --script res://tests/animation_viewer_regression.gd`.

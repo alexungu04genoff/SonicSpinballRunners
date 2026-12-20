@@ -108,10 +108,13 @@ func _sync_resident() -> void:
   for label: Node in presentation.find_children("*", "Label3D", true, false):
    if not character.is_ancestor_of(label): score_overlay.track_label(label)
 
+static func configure_play_camera(table: TablePresentation) -> void:
+ table.camera_settings.screen_target_y = 0.55
+ table.set_camera_value("zoom", 1.3)
+
 func _build_presentation() -> void:
  super._build_presentation()
- presentation.camera_settings.screen_target_y = 0.55
- presentation.set_camera_value("zoom", 1.3)
+ configure_play_camera(presentation)
  var meter := preload("res://scripts/prototype/combo_meter.gd").new()
  meter.game = self
  character.marker.add_child(meter)
