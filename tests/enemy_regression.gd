@@ -7,6 +7,39 @@ const POINTER_TOLERANCE_PX := 0.001
 var viewport_input := "--viewport-input" in OS.get_cmdline_user_args()
 var game: Node
 
+func _check_burst_clearance() -> void:
+ var model = preload("res://scripts/enemies/buzz_bomber_model.gd")
+ var table := TablePresentation.new()
+ # A walker pivots at ground level. Check the lowest point of every frame at
+ # both play-camera elevations and in overview, including the late fragments.
+ var camera := Camera3D.new()
+ root.add_child(camera)
+ table.camera = camera
+ var saved_mode: String = model.death_effect
+ model.death_effect = "opaque"
+ var item := {"object_id": "impact", "alive": false, "position": Vector2.ZERO, "anchor": Vector2.ZERO, "direction": 1.0, "properties": {"scale": 1.0}}
+ var hit: Dictionary = model.build(table, table, item)
+ check(hit.flash.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "The impact casts no flat shadow")
+ var shared := {}
+ for skin: String in ["eggpawn", "ganigani", "beeton"]:
+  item.skin = skin
+  for elevation: float in [50.0, 60.0, 90.0]:
+   camera.rotation_degrees.x = -elevation
+   var visible_frames := {}
+   var clear_of_floor := true
+   for frame in model.Burst.COUNT:
+    item.death_remaining = 0.28 - frame / 60.0
+    model.update(hit, frame / 60.0, table)
+    var bounds: AABB = (hit.pose.transform * hit.flash.transform) * hit.flash.mesh.get_aabb()
+    clear_of_floor = clear_of_floor and hit.flash.visible and not hit.body.visible and bounds.position.y > 0
+    visible_frames[hit.flash.mesh] = true
+    shared[hit.flash.mesh] = true
+   check(clear_of_floor and visible_frames.size() == 17, "%s burst clears the floor at %d degrees" % [skin, elevation])
+ check(shared.size() == 17, "All skins and camera views share one set of impact meshes")
+ model.death_effect = saved_mode
+ camera.free()
+ table.free()
+
 func pointer(point: Vector2, pressed: bool, button := MOUSE_BUTTON_LEFT, shift := false) -> void:
  var event := InputEventMouseButton.new()
  event.position = editor.canvas.local_pixels_to_screen(point)
@@ -322,16 +355,22 @@ func run() -> void:
  check(death_flash.visible and is_equal_approx(death_flash.transparency, 0.5), "Legacy diagnostic preserves the original transparent death fade")
  turn_model.update_death_flash(death_entry, "opaque")
  var halfway_scale := death_flash.scale
+ var halfway_mesh := death_flash.mesh
+ check(halfway_mesh is ArrayMesh and halfway_mesh.get_surface_count() == 1 and halfway_mesh.surface_get_material(0).vertex_color_use_as_albedo, "The impact uses one vertex-colored surface")
+ turn_model.update_death_flash(death_entry, "opaque")
+ check(death_flash.mesh == halfway_mesh, "A paused defeat reuses the same impact frame")
  check(death_flash.visible and death_flash.transparency == 0.0, "Default death flash never enters runtime transparency, including after legacy state")
  death_item.death_remaining = 0.02
  turn_model.update_death_flash(death_entry, "opaque")
  check(death_flash.scale.length() < halfway_scale.length() and death_flash.transparency == 0.0, "Opaque death flash shrinks away without an alpha fade")
+ check(death_flash.mesh != halfway_mesh and death_flash.mesh.surface_get_material(0) == halfway_mesh.surface_get_material(0), "Late debris advances to a distinct frame with the same material")
  turn_model.update_death_flash(death_entry, "off")
  check(not death_flash.visible and death_item.death_remaining == 0.02 and not death_item.alive, "Disabled effect leaves the enemy lifecycle unchanged")
  death_item.death_remaining = 0.0
  turn_model.update_death_flash(death_entry, "opaque")
  check(not death_flash.visible, "Expired death effect hides completely")
  death_flash.free()
+ _check_burst_clearance()
  turn_portrait.free()
  turn_presenter.free()
  game.free()

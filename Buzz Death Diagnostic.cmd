@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 echo Buzz first-kill diagnostic
-echo 1. Opaque fallback (current default)
+echo 1. Arcade explosion (current default)
 echo 2. Legacy transparent flash
 echo 3. Death flash disabled
 choice /c 123 /n /m "Choose effect: "

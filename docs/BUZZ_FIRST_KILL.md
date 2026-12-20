@@ -2,7 +2,9 @@
 
 2026-11-04: the reported approximately two-second first-kill freeze **was not reproduced locally**. Inspection and a small Forward+/Vulkan comparison support runtime transparency as a plausible contributor, not a proven laptop root cause.
 
-The default death effect now uses the same prebuilt sphere and opaque material, with a short pop/shrink instead of alpha fading. It allocates no shader, material, mesh or particle system on death. Enemy collision, score, Buddy rewards, death duration and respawn rules are unchanged. `--buzz-death-effect=legacy` restores the original expanding transparent flash, and `--buzz-death-effect=off` hides only that flash. The switches also work in ordinary gameplay when supplied after Godot's `--` separator.
+The default `opaque` effect plays a 17-frame arcade explosion over the existing 0.28-second defeat timer. All Badniks share one set of prebuilt meshes and a vertex-colored, opaque material. The impact, sparks, fragments and smoke use one surface per frame. The game selects the frame from the remaining defeat time without creating meshes, materials or particles on a hit. Pausing freezes the effect with the enemy clock. Collision, scoring, Buddy rewards and respawn rules are unchanged.
+
+`--buzz-death-effect=legacy` restores the original expanding transparent flash. `--buzz-death-effect=off` hides only the effect. The switches also work in ordinary gameplay when supplied after Godot's `--` separator.
 
 ## Path inspected
 
@@ -12,7 +14,9 @@ The default death effect now uses the same prebuilt sphere and opaque material, 
 - `score_sounds.gd`: audio players and synthesized streams are built at startup. An enemy uses the ordinary bumper cue, not a newly loaded enemy sound.
 - `buzz_bomber_model.gd`: the flash is constructed before play, then becomes visible on death. Previously it set `GeometryInstance3D.transparency` above zero during its first fade. Godot documents that this forces the transparent pipeline in Forward+. The existing bake warm manifest fingerprints the initial opaque state, not that later transparent state. [Godot GeometryInstance3D documentation](https://docs.godotengine.org/en/stable/classes/class_geometryinstance3d.html#class-geometryinstance3d-property-transparency)
 
-## Local comparison
+## Historical comparison with the opaque sphere
+
+These timings predate the arcade explosion.
 
 Godot 4.7.2, Forward+/Vulkan, NVIDIA RTX 4060. Each mode ran in a fresh process with the same authored Buzz fixture, Prototype score/HUD/telemetry, audio and Dark Chao callbacks. Two real downward Ball contacts produced exactly 250 then 500 points, including the Buddy bonus. Startup settled for two seconds without showing the death effect.
 
@@ -29,7 +33,7 @@ Headless enemy integration passed 50 checks (including opaque/legacy/off visual-
 ## Work-laptop comparison
 
 1. Double-click **Buzz Death Diagnostic.cmd**. Choose **2** for the original transparent effect. A small Prototype Act runs two automatic physical kills and exits; no manual aim or charge collection is needed.
-2. Launch it again with **1** (current opaque fallback), then **3** (effect off). Use the same laptop power/GPU settings. Repeat in a different order if the result changes after the first launch; retained driver caches matter. Do not clear global driver caches for this test.
+2. Launch it again with **1** (arcade explosion), then **3** (effect off). Use the same laptop power/GPU settings. Repeat in a different order if the result changes after the first launch. Retained driver caches matter. Do not clear global driver caches for this test.
 3. Compare the two kills within each run and the three effect modes. If only legacy stalls, the flash is implicated. If all modes stall, preserve the reports for investigating the common first-use work.
 4. The console prints each sample and the JSON path. Reports go to `%APPDATA%\Godot\app_userdata\Sonic Spinball Runners\diagnostics\buzz-death-<mode>-<timestamp>.json`; launcher stdout/stderr also remain under `test-results/buzz-diagnostic-<mode>*.log`.
 

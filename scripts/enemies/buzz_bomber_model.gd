@@ -1,6 +1,7 @@
 extends RefCounted
 ## Collisionless Badnik presentation for authored and streamed Acts.
 const Runners = preload("res://scripts/enemies/runners_badnik.gd")
+const Burst = preload("res://scripts/enemies/badnik_burst.gd")
 const VISUAL_SCALE := 0.39
 const HOVER_HEIGHT := 10.5
 static var death_effect := _death_effect_option()
@@ -24,12 +25,24 @@ static func build(table: TablePresentation, parent: Node3D, item: Dictionary) ->
  var body := Node3D.new()
  pose.add_child(body)
  var wings: Array[Node3D] = []
- var flash := _sphere(table, pose, Vector3.ZERO, Vector3(38, 38, 30), table.material(Color("fff1a0"), 0.0))
+ # Include the opaque burst material and vertex format in the Act warm-up.
+ Burst.prepare()
+ var flash := table.mesh_node(Burst.frame(0.0), null, Vector3.ZERO, pose)
+ flash.scale = Vector3.ONE * table.SCALE
+ flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  flash.visible = false
  var entry := {"item": item, "root": root, "pose": pose, "body": body, "wings": wings, "flash": flash, "base": root.position}
  return entry
 
 static func bind(entry: Dictionary, table: TablePresentation) -> void:
+ if death_effect == "legacy":
+  var sphere := SphereMesh.new()
+  sphere.radial_segments = 10
+  sphere.rings = 4
+  entry.flash.mesh = sphere
+  entry.flash.material_override = table.material(Color("fff1a0"))
+ elif death_effect == "opaque":
+  Burst.prepare()
  # Older baked recipes can contain the original procedural wasp under this pivot.
  for child: Node3D in entry.body.get_children(): child.hide()
  entry.wings = []
@@ -175,7 +188,7 @@ static func update(entry: Dictionary, elapsed: float, table: TablePresentation) 
    if not moving and entry.has("player"):
     # The two source idles already turn the chest in opposite directions.
     facing = deg_to_rad(42.0 if item.direction > 0.0 else -35.0)
- entry.pose.basis = view * Basis(Vector3.RIGHT, deg_to_rad(pitch))
+ entry.pose.basis = view * Basis(Vector3.RIGHT, deg_to_rad(pitch)) if item.alive or appearing else view
  if entry.has("last_turn_time"):
   entry.body.rotation.y = lerp_angle(entry.body.rotation.y, facing, 1.0 - exp(-delta * 12.0))
  else: entry.body.rotation.y = facing
@@ -183,6 +196,13 @@ static func update(entry: Dictionary, elapsed: float, table: TablePresentation) 
  entry.body.visible = item.alive or appearing
  entry.body.scale = Vector3.ONE * (float(item.respawn_fade) / 0.35 if appearing else 1.0)
  update_death_flash(entry, death_effect)
+ if entry.flash.visible and death_effect == "opaque":
+  # Ground rigs pivot at their feet. Center the hit on the body, then bring
+  # the whole billboard forward so the floor cannot cut through its low edge.
+  # Use one extent for the sequence to avoid a depth change as the smoke rises.
+  var center := 0.0 if bee else (18.0 if skin == "eggpawn" else 10.0)
+  var forward := (Burst.below_center - center) * absf(view.y.y) / maxf(.25, view.z.y)
+  entry.flash.position = Vector3(0, center, forward + 1.0) * table.SCALE
  if entry.has("player"):
   if item.alive or appearing: Runners.advance(entry, moving, delta)
  elif item.alive:
@@ -193,15 +213,14 @@ static func update(entry: Dictionary, elapsed: float, table: TablePresentation) 
 static func update_death_flash(entry: Dictionary, mode: String) -> void:
  var showing: bool = not entry.item.alive and entry.item.death_remaining > 0.0
  entry.flash.visible = showing and mode != "off"
- if not showing: return
+ if not entry.flash.visible: return
  var progress := clampf(1.0 - float(entry.item.death_remaining) / 0.28, 0.0, 1.0)
  if mode == "legacy":
   # Explicit diagnostic comparison with the original runtime transparent path.
   entry.flash.scale = Vector3(38, 38, 30) * TablePresentation.SCALE * (1.0 + progress * 1.5)
   entry.flash.transparency = progress
  else:
-  # Keep the existing opaque material/pipeline. A quick pop and shrink replace
-  # alpha fading; no runtime material, shader, particle or mesh is constructed.
+  # Seek from the authoritative clock so pauses and retriggers cannot drift.
   entry.flash.transparency = 0.0
-  var size := lerpf(0.6, 1.3, progress / 0.2) if progress < 0.2 else 1.3 * (1.0 - smoothstep(0.2, 1.0, progress))
-  entry.flash.scale = Vector3(38, 38, 30) * TablePresentation.SCALE * maxf(0.001, size)
+  entry.flash.mesh = Burst.frame(progress)
+  entry.flash.scale = Vector3.ONE * TablePresentation.SCALE * (1.0 - .12 * smoothstep(.6, 1, progress))
