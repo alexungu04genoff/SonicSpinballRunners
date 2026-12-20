@@ -16,7 +16,9 @@ const BLUE := Color("1764b8")
 const SKY := Color("39dafa")
 const LIP := Color("691d37")
 const PINK := Color("ff8293")
-const SIZE := Vector3(1.916,1.788,1.742)
+const SIZE := Vector3(1.82,1.745,1.66)
+const IRIS := Vector2(.281,-.214)
+const NOSE := Vector2(0,-.483)
 const RIGHT := Vector3.RIGHT
 const UP := Vector3.UP
 const FRONT := Vector3.BACK
@@ -55,8 +57,8 @@ func _face(p: Vector2, height: float, muzzle: bool) -> Vector3:
  var point := v*(SIZE+Vector3.ONE*height)
  point.x *= 1.0-.101*smoothstep(.03,.81,-v.y)
  if muzzle:
-  var bump := exp(-p.x*p.x*2.35-pow((p.y+.565)*2.12,2.0))
-  point.z += .436*bump
+  var bump := exp(-p.x*p.x*2.35-pow((p.y+.65)*2.12,2.0))
+  point.z += .185*bump
  return point
 
 func _oval_points(center: Vector2, radius: Vector2, slant := 0.0, count := 20) -> Array:
@@ -88,7 +90,7 @@ func _patch(center: Vector2, outline: Array, height: float, color: Color, side :
   var inner := PackedVector3Array()
   for point: Vector2 in outline:
    var p := center.lerp(point,1.055)
-   var v := _face(p,.043,true)
+   var v := _face(p,.067 if field else .043,true)
    lip.append(v.lerp(_face(p,0,false),.225))
    inner.append(_face(p,-.04,false))
   skin([rows.back(),lip,inner],[MILK])
@@ -108,14 +110,15 @@ func make_head(parent: Node3D, at: Vector3) -> void:
  for j in 21:
   var ring := PackedVector3Array()
   for i in 36:
-   var uv := Vector2(i*TAU/36.0,lerpf(-1.557,1.557,j/20.0))
+   var uv := Vector2(i*TAU/36.0,lerpf(-1.5707,1.5707,j/20.0))
    # Recess the hidden skull below the mask so a long cheek triangle
    # cannot expose orange fur during a wink.
    var x := absf(wrapf(uv.x,-PI,PI))
    # Follow the same steep brow as the mask. A straight diagonal left the
    # crown intersecting the cheek once the gameplay mesh was simplified.
-   var under_mask := x > .10 and x < 1.22 and uv.y > -.8 and uv.y < _brow(x / 1.24) + .04
-   ring.append(_face(uv,-.16 if field and under_mask else 0.0,false))
+   var under_mask := x > .10 and x < 1.26 and uv.y > -.87 and uv.y < _brow(x / 1.29) + .04
+   var under_cheek := x<.95 and uv.y<-.63 and uv.y> -1.14
+   ring.append(_face(uv,-.16 if field and (under_mask or under_cheek) else 0.0,false))
   skull.append(ring)
  skin(skull,[FUR])
  for s in [-1,1]:
@@ -126,12 +129,14 @@ func make_head(parent: Node3D, at: Vector3) -> void:
    var row := PackedVector3Array()
    for i in 23:
     var u := i/22.0
-    var x := 1.24*u
+    var x := 1.29*u
     var brow := _brow(u)
-    var cut := minf(brow-.001,-.07+.148*smoothstep(.09,.59,u)+.05*sin(u*PI))
-    var lower := -.827+.486*pow(u,4)
+    var cut := minf(brow-.001,-.288+.139*smoothstep(.12,.62,u)+.044*sin(u*PI))
+    var lower := -.93+.51*pow(u,4)
     var y := lerpf(lower,cut,j*.2) if j<=5 else lerpf(cut,brow,(j-5)*.25)
-    row.append(_face(Vector2(x*s,y),.060 if field else .033,false))
+    # Tuck the simplified mask under the muzzle along the cheek seam.
+    var depth := .06-.13*smoothstep(.56,.74,-y) if field else .033
+    row.append(_face(Vector2(x*s,y),depth,false))
    if s<0: row.reverse()
    mask.append(row)
   skin(mask,[COCOA,COCOA,COCOA,COCOA,COCOA,CREAM],false)
@@ -139,40 +144,39 @@ func make_head(parent: Node3D, at: Vector3) -> void:
  var outline := []
  for i in 48:
   var a := i*TAU/48
-  var x := 1.222*cos(a)
-  var y := -.822-.668*sin(a)
-  if sin(a)<0: y -= .113*exp(-pow((absf(x)-.505)/.247,2))+.08
+  var x := 1.238*cos(a)
+  var y := -.904-.556*sin(a)+.153*pow(cos(a),2)
+  y -= smoothstep(0,.56,-sin(a))*(.086+.094*exp(-pow((absf(x)-.53)/.34,2)))
   outline.append(Vector2(x,y))
- _patch(Vector2(0,-.8),outline,.062,MILK,1,true,.012,12)
- var nose := _face(Vector2(0,-.288),.127,true)
+ _patch(Vector2(0,-.89),outline,.062,MILK,1,true,.012,12)
+ var nose := _face(NOSE,.104,true)
  if field:
   # A single broad ink patch cannot lose a detached highlight or leave
   # a triangular gap where a tiny sphere intersects the muzzle.
-  var center := Vector2(0,-.294)
-  _bands(center, _oval_points(center, Vector2(.088,.064), 0.0, 10), [.001,.68,1.0], [INK], .154, 1, true)
+  _bands(NOSE, _oval_points(NOSE, Vector2(.085,.062), 0.0, 10), [.001,.68,1.0], [INK], .153, 1, true)
  else:
-  oval(nose,Vector3(.143,.094,.12),INK,14)
-  oval(nose+Vector3(-.033,.042,.089),Vector3(.046,.021,.022),WHITE,8,4)
+  oval(nose,Vector3(.138,.097,.106),INK,14)
+  oval(nose+Vector3(-.04,.04,.083),Vector3(.031,.016,.018),WHITE,8,4)
  head = finish(parent,"Head",at)
  _eye(-1,"R")
  _eye(1,"L")
  _smiles()
 
 func _brow(u: float) -> float:
- return -.118 + .863*smoothstep(.0,.54,u) - .579*pow(u,7)
+ return -.345 + .96*smoothstep(.0,.45,u) - .576*pow(u,6)
 
 func _ear(s: int) -> void:
  var shape := [Vector2(.86,1.32),Vector2(1.15,1.68),Vector2(1.74,2.087),
      Vector2(2.14,2.25),Vector2(2.262,2.217),Vector2(2.308,2.09),
      Vector2(2.275,1.65),Vector2(2.185,1.098),Vector2(1.94,.533),Vector2(1.40,.87)]
  var rows := []
- for band in [Vector2(.01,-.56),Vector2(.73,-.348),Vector2(1,-.027),
-     Vector2(.98,.127),Vector2(.89,.224),Vector2(.67,.268),Vector2(.598,.219),
-     Vector2(.50,.152),Vector2(.01,.079)]:
+ for band in [Vector2(.001,-.56),Vector2(.73,-.348),Vector2(1,-.027),
+     Vector2(.98,.127),Vector2(.89,.224),Vector2(.765,.268),Vector2(.703,.219),
+     Vector2(.58,.152),Vector2(.001,.079)]:
   var row := PackedVector3Array()
   for p: Vector2 in shape:
    var v := Vector2(1.738,1.518).lerp(p,band.x)
-   row.append(Vector3(s*v.x*.897,v.y*1.044,band.y+.17*(2-v.x)))
+   row.append(Vector3(s*v.x*.907,v.y*1.037,band.y+.17*(2-v.x)))
   if s>0: row.reverse()
   rows.append(row)
  skin(rows,[COCOA,COCOA,COCOA,COCOA,COCOA,INK,CREAM,CREAM])
@@ -188,6 +192,15 @@ func _bands(center: Vector2, outline: Array, widths: Array, colors: Array, heigh
    row.append(_face(uv,height+.024*(1.0-width*width),muzzle))
   if side < 0: row.reverse()
   rows.append(row)
+ # Return the ink rim to the underlying surface. The profile of a running
+ # character would otherwise show daylight under the eye, iris or nose.
+ if colors.back()==INK:
+  var inner := PackedVector3Array()
+  for point: Vector2 in outline:
+   var uv := center.lerp(point,widths.back())*Vector2(side,1)
+   inner.append(_face(uv,height-.105,muzzle))
+  if side < 0: inner.reverse()
+  rows.append(inner)
  skin(rows,colors)
 
 func _field_eye(s: int, suffix: String, center: Vector2, rim: Array) -> void:
@@ -195,59 +208,59 @@ func _field_eye(s: int, suffix: String, center: Vector2, rim: Array) -> void:
  for i in [0,2,4,5,6,7,9,11,13,15,17,18]:
   edge.append(rim[i])
  _bands(center,edge,[.001,.49,.93,1.05],[WHITE,WHITE,INK],.116,s)
- var lash := _face(Vector2(.73*s,.28),.112,false)
- sweep([lash,lash+Vector3(.34*s,.046,-.25),lash+Vector3(.73*s,.32,-.57)],[.052,.037,.002],[INK],4)
+ var lash := _face(Vector2(.69*s,.033),.112,false)
+ sweep([lash,lash+Vector3(.45*s,.023,-.25),lash+Vector3(.976*s,.247,-.57)],[.059,.04,.003],[INK],4)
  eyes.append(finish(head,"Eye_"+suffix))
- var dot := Vector2(.337,-.086)
- _bands(dot,_oval_points(dot,Vector2(.115,.292),-.115,10),[.001,.57,.80,1.0],[INK,SKY,INK],.163,s)
- var light := dot+Vector2(-.031*s,.107)
- _bands(light,_oval_points(light,Vector2(.037,.082),0,6),[.001,1.0],[WHITE],.195,s)
+ _bands(IRIS,_oval_points(IRIS,Vector2(.09,.239),-.06,10),[.001,.57,.83,1.0],[INK,SKY,INK],.163,s)
+ var light := IRIS+Vector2(-.025*s,.107)
+ _bands(light,_oval_points(light,Vector2(.024,.046),0,6),[.001,1.0],[WHITE],.195,s)
  pupils.append(finish(head,"Iris_"+suffix))
  var lid := []
  for i in 5:
   var t := i*.25
-  lid.append(_face(Vector2((.147+.63*t)*s,-.128+.168*sin(PI*t)+.06*t),.103,false))
+  lid.append(_face(Vector2((.131+.583*t)*s,-.259+.168*sin(PI*t)+.06*t),.103,false))
  lid.append(lid.back()+Vector3(.32*s,.14,-.095))
  sweep(lid,[.015,.057,.073,.057,.026,.002],[INK],4)
  lids.append(finish(head,"Wink_"+suffix))
 
 func _eye(s: int, suffix: String) -> void:
- var center := Vector2(.458,.008)
+ var center := Vector2(.4,-.127)
  # Draw the lashes as tapered sweeps, including the long, lifted outer tip.
- var rim := [Vector2(.115,-.072),Vector2(.159,.066),Vector2(.211,.23),Vector2(.276,.382),
-     Vector2(.343,.479),Vector2(.433,.54),Vector2(.524,.551),Vector2(.613,.528),
-     Vector2(.69,.46),Vector2(.756,.346),Vector2(.788,.225),Vector2(.805,.073),
-     Vector2(.801,-.113),Vector2(.77,-.27),Vector2(.718,-.375),Vector2(.59,-.41),
-     Vector2(.415,-.38),Vector2(.254,-.33),Vector2(.137,-.254),Vector2(.11,-.155)]
+ var rim := [Vector2(.087,-.083),Vector2(.107,.034),Vector2(.141,.159),Vector2(.192,.273),
+     Vector2(.26,.359),Vector2(.344,.417),Vector2(.44,.436),Vector2(.528,.424),
+     Vector2(.607,.374),Vector2(.674,.283),Vector2(.704,.183),Vector2(.714,.06),
+     Vector2(.705,-.103),Vector2(.67,-.229),Vector2(.63,-.326),Vector2(.535,-.393),
+     Vector2(.338,-.383),Vector2(.198,-.34),Vector2(.103,-.271),Vector2(.082,-.172)]
+ for i in rim.size():
+  rim[i] = center+(rim[i]-Vector2(.379,-.015))*Vector2(.969,1.054)
  if field:
   _field_eye(s,suffix,center,rim)
   return
  for layer in 3:
   var contour := []
   for v: Vector2 in rim:
-   var p := center.lerp(v,[1.047,.968,.935][layer])
-   p.y -= [0.0,.022,.051][layer]
+   var p := center.lerp(v,[1.063,.962,.94][layer])
+   p.y -= [0.0,.025,.048][layer]
    contour.append(p)
   _patch(center,contour,.052+layer*.014,[INK,Color("c4c5dc"),WHITE][layer],s,false,.026,7)
  var path := []
- for v in [Vector2(.716,.283),Vector2(.828,.279),Vector2(.99,.31),Vector2(1.16,.386)]:
+ for v in [Vector2(.69,.045),Vector2(.815,.044),Vector2(1.02,.051),Vector2(1.239,.085)]:
   path.append(_face(Vector2(v.x*s,v.y),.081,false))
- path.append(path[-1]+Vector3(s*.348,.228,-.053))
- sweep(path,[.051,.043,.033,.019,.002],[INK],7)
+ path.append(path[-1]+Vector3(s*.353,.186,-.053))
+ sweep(path,[.057,.05,.043,.031,.003],[INK],7)
  eyes.append(finish(head,"Eye_"+suffix))
- var dot := Vector2(.337,-.086)
- _mark(dot,Vector2(.12,.295),.121,INK,s,-.115)
- _mark(dot,Vector2(.099,.274),.134,BLUE,s,-.115)
- _mark(dot-Vector2(0,.044),Vector2(.091,.221),.146,SKY,s,-.115)
- _mark(dot+Vector2(-.009,.008),Vector2(.062,.211),.158,INK,s,-.115)
- _mark(dot+Vector2(-.035*s,.105),Vector2(.034,.079),.171,WHITE,s,0,2)
- _mark(dot+Vector2(.041*s,-.144),Vector2(.017,.027),.17,WHITE,s,0,2)
+ _mark(IRIS,Vector2(.09,.239),.121,INK,s,-.06)
+ _mark(IRIS,Vector2(.077,.219),.134,BLUE,s,-.06)
+ _mark(IRIS-Vector2(0,.048),Vector2(.069,.165),.146,SKY,s,-.06)
+ _mark(IRIS+Vector2(-.006,.019),Vector2(.053,.169),.158,INK,s,-.06)
+ _mark(IRIS+Vector2(-.026*s,.114),Vector2(.021,.039),.171,WHITE,s,0,2)
+ _mark(IRIS+Vector2(.032*s,-.125),Vector2(.009,.015),.17,WHITE,s,0,2)
  pupils.append(finish(head,"Iris_"+suffix))
  var curve := []
  var widths := []
  for j in 15:
   var t := j/14.0
-  curve.append(_face(Vector2((.147+.63*t)*s,-.128+.168*sin(PI*t)+.06*t),.081,false))
+  curve.append(_face(Vector2((.131+.583*t)*s,-.259+.168*sin(PI*t)+.06*t),.081,false))
   widths.append(.015+.056*sin(PI*t))
  curve.append(curve[-1]+Vector3(.32*s,.14,-.095))
  widths.append(.002)
@@ -256,25 +269,26 @@ func _eye(s: int, suffix: String) -> void:
 
 func _smiles() -> void:
  var line := []
- for i in 12:
-  var t := i/11.0
-  line.append(_face(Vector2(-.12+.54*t,-.595+.116*t*t-.046*sin(PI*t)),.104,true))
+ for i in 13:
+  var t := (i-6)/6.0
+  line.append(_face(Vector2(.245*t,-.825+.069*t*t),.091,true))
  if field:
-  sweep([line[0],line[3],line[6],line[9],line[11]],[.004,.018,.024,.028,.009],[INK],4)
+  sweep([line[0],line[3],line[6],line[9],line[12]],[.004,.019,.023,.019,.004],[INK],4)
  else:
-  sweep(line,[.002,.01,.014,.017,.02,.021,.022,.023,.024,.027,.028,.009],[INK],7)
+  sweep(line,[.001,.008,.013,.017,.019,.02,.021,.02,.019,.017,.013,.008,.001],[INK],7)
  mouths.append(finish(head,"Smirk"))
- var center := Vector2(.116,-.689)
- var grin := [Vector2(-.234,-.545),Vector2(-.079,-.57),Vector2(.092,-.567),
-     Vector2(.282,-.525),Vector2(.437,-.466),Vector2(.469,-.489),Vector2(.452,-.557),
-     Vector2(.385,-.694),Vector2(.286,-.846),Vector2(.192,-.911),
-     Vector2(.103,-.918),Vector2(-.009,-.854),Vector2(-.109,-.694)]
+ var center := Vector2(0,-.856)
+ var grin := [Vector2(-.312,-.676),Vector2(-.167,-.716),Vector2(0,-.733),
+     Vector2(.167,-.716),Vector2(.312,-.676),Vector2(.313,-.704),Vector2(.285,-.801),
+     Vector2(.235,-.918),Vector2(.146,-.998),Vector2(0,-1.035),
+     Vector2(-.146,-.998),Vector2(-.235,-.918),Vector2(-.285,-.801),Vector2(-.313,-.704)]
+ var tongue := [Vector2(-.221,-.877),Vector2(-.13,-.833),Vector2(0,-.813),
+     Vector2(.13,-.833),Vector2(.221,-.877),Vector2(.138,-.963),Vector2(0,-.991),Vector2(-.138,-.963)]
  if field:
   _bands(center,grin,[.001,.55,.84,1.0],[LIP,LIP,INK],.134,1,true)
-  _bands(Vector2(.162,-.764),[Vector2(0,-.74),Vector2(.154,-.642),Vector2(.322,-.68),
-      Vector2(.185,-.854),Vector2(.063,-.818)],[.001,1.0],[PINK],.194,1,true)
+  _bands(Vector2(0,-.898),tongue,[.001,1.0],[PINK],.194,1,true)
   mouths.append(finish(head,"Laugh"))
-  var gasp := Vector2(.067,-.672)
+  var gasp := Vector2(0,-.834)
   _bands(gasp,_oval_points(gasp,Vector2(.124,.163),0,9),[.001,.79,1.0],[LIP,INK],.147,1,true)
   mouths.append(finish(head,"Gasp"))
   return
@@ -282,12 +296,9 @@ func _smiles() -> void:
  var inner := []
  for p: Vector2 in grin: inner.append(center.lerp(p,.865))
  _patch(center,inner,.117,LIP,1,true,0,6)
- _patch(Vector2(.162,-.764),[Vector2(-.014,-.74),Vector2(.057,-.681),
-     Vector2(.154,-.642),Vector2(.265,-.634),Vector2(.358,-.656),
-     Vector2(.265,-.806),Vector2(.185,-.868),Vector2(.103,-.874),
-     Vector2(.018,-.817)],.141,PINK,1,true)
+ _patch(Vector2(0,-.898),tongue,.141,PINK,1,true)
  mouths.append(finish(head,"Laugh"))
- var oh := Vector2(.067,-.672)
+ var oh := Vector2(0,-.834)
  _patch(oh,_oval_points(oh,Vector2(.124,.163)),.105,INK,1,true)
  _patch(oh,_oval_points(oh,Vector2(.108,.142)),.129,LIP,1,true)
  _patch(oh-Vector2(0,.082),_oval_points(oh-Vector2(0,.082),Vector2(.079,.045)),.147,PINK,1,true)

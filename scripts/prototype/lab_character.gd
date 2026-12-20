@@ -34,10 +34,10 @@ func prepare(id: String) -> bool:
   if not rig.prepare("res://assets/models/%s/motion.low.glb" % id): return false
   clips = Marine.CLIPS if marine else rig.clips
   victories = Marine.VICTORIES if marine else Emerl.VICTORIES
-  idle = "Ahoy!" if marine else "Battle Idle"
+  idle = "Idle" if marine else "Battle Idle"
   # Authored spin pivot and maximum curl radius, in baked GLB units.
   curl_height = 0.473 if marine else 0.431
-  source_radius = 0.620673 if marine else 0.375232
+  source_radius = 0.403126 if marine else 0.375232
   _sample_rig("Spin Ball", 0.0, Assets.BOOST_SPEED)
  else:
   return false

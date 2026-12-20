@@ -14,6 +14,8 @@ var actor := Actor.new()
 var pages := HBoxContainer.new()
 var combo_heading: Label
 var choices: Array[Button] = []
+var idle_button: Button
+var idle_index := Actor.CLIPS.find("Idle")
 var play_button: Button
 var speed: Button
 var combos: Button
@@ -54,9 +56,9 @@ func _ready() -> void:
  %Overlay.show()
  %Status.hide()
  ready_to_play = true
- _select_clip(0)
+ _select_clip(idle_index)
  _reset_view()
- print("MARINE_LAB_READY | clips=",choices.size()," | screen=",get_window().current_screen,
+ print("MARINE_LAB_READY | clips=",Actor.CLIPS.size()," | screen=",get_window().current_screen,
      " | origin=",DisplayServer.screen_get_position(get_window().current_screen))
 
 func _button(container: Container, title: String, action: Callable, toggle := false) -> Button:
@@ -93,7 +95,7 @@ func _controls() -> void:
  var group := ButtonGroup.new()
  %Clips.add_child(pages)
  _row(pages,["Captain","Actions"],_page)
- for i in Actor.CLIPS.size():
+ for i in Actor.LAB_CLIPS.size():
   if i == COMBO_START: combo_heading = _heading("BONUS COMBOS")
   var title: String = Actor.CLIPS[i]
   if title in Actor.VICTORIES:
@@ -105,9 +107,11 @@ func _controls() -> void:
   choices.append(button)
  var options := HBoxContainer.new()
  %Clips.add_child(options)
+ idle_button = _button(options,"Idle",_select_clip.bind(idle_index),true)
+ idle_button.button_group = group
  combos = _button(options,"Combos",_combos,true)
  cycle = _button(options,"Cycle page",_cycle,true)
- for control in [combos,cycle]:
+ for control in [idle_button,combos,cycle]:
   control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
   control.add_theme_font_size_override("font_size",15)
  _heading("EXPRESSION")
@@ -141,14 +145,19 @@ func _page(index: int) -> void:
  _reset_view()
 
 func _select_clip(index: int) -> void:
- var shared := index >= SHARED_START
+ var idle := index == idle_index
+ var shared := index >= SHARED_START and not idle
  pages.get_child(1 if shared else 0).button_pressed = true
  combo_heading.visible = not shared
  combos.visible = not shared
  for i in choices.size(): choices[i].visible = (i >= SHARED_START) == shared
- if shared or index < COMBO_START: combos.button_pressed = false
+ if shared or idle or index < COMBO_START: combos.button_pressed = false
  selected = index
- choices[index].button_pressed = true
+ if idle:
+  cycle.button_pressed = false
+  idle_button.button_pressed = true
+ else:
+  choices[index].button_pressed = true
  timeline.set_value_no_signal(0)
  timeline.max_value = actor.play(index)
  playhead = 0.0
@@ -157,12 +166,13 @@ func _select_clip(index: int) -> void:
 func _combos() -> void:
  if not combos.button_pressed: return
  cycle.button_pressed = false
- if selected < COMBO_START: _select_clip(COMBO_START)
+ if selected < COMBO_START or selected == idle_index: _select_clip(COMBO_START)
  _set_playing(true)
 
 func _cycle() -> void:
  if not cycle.button_pressed: return
  combos.button_pressed = false
+ if selected == idle_index: _select_clip(0)
  _set_playing(true)
 
 func _set_playing(value: bool) -> void:
@@ -219,6 +229,9 @@ func _view(index: int) -> void:
  yaw = deg_to_rad([0,90,180,22][index]) if index >= 0 else .39
  if index < 0 and selected>=SHARED_START: yaw = .987
  pitch = -.102 if index < 0 else -.035
+ if index < 0 and selected==idle_index:
+  yaw = 0.0
+  pitch = -.035
  _aim_camera()
 
 func _turntable() -> void:
@@ -233,7 +246,7 @@ func _aim_camera() -> void:
  var aspect := (viewport_size.x-gutter)/viewport_size.y
  var height := 1.263
  var focus := .509
- if selected >= COMBO_START:
+ if selected >= COMBO_START and selected != idle_index:
   height = 1.412
   focus = .567
  if actor.clip in ["Ghost Ship","Drill Start","Spring Jump","Fall","Dash Ring"]:
@@ -280,7 +293,7 @@ func _input(event: InputEvent) -> void:
   get_viewport().gui_release_focus()
   _aim_camera()
  elif event.keycode >= KEY_0 and event.keycode <= KEY_9:
-  _select_clip((SHARED_START if selected >= SHARED_START else 0)+(event.keycode-KEY_0+9)%10)
+  _select_clip((SHARED_START if pages.get_child(1).button_pressed else 0)+(event.keycode-KEY_0+9)%10)
  elif event.keycode == KEY_SPACE: _toggle_playback()
  elif event.keycode == KEY_R: _reset_view()
  elif event.keycode in [KEY_LEFT,KEY_RIGHT]:

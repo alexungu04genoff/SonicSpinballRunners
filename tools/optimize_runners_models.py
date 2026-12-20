@@ -14,8 +14,10 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FRACTION = 0.35
-PLAYABLE_FRACTIONS = {"marine": 0.24, "emerl": 0.47, "sage": 0.64}
+PLAYABLE_FRACTIONS = {"marine": 0.25, "emerl": 0.47, "sage": 0.64}
 MARINE_FACE = {"Eye_R", "Iris_R", "Wink_R", "Eye_L", "Iris_L", "Wink_L", "Smirk", "Laugh", "Gasp"}
+# Simplified shutters can cut through the lens even while both bones survive.
+PROTECTED_JOINTS = {"marine": MARINE_FACE, "emerl": {"ShutterTop", "ShutterBase"}}
 ORIGINAL_FIELD_MODELS = {"beeton", "ganigani", "eggpawn", "flicky"}
 DTYPES = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
 WIDTHS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
@@ -255,7 +257,7 @@ if __name__ == "__main__":
             path = ROOT / "assets/models" / actor / "motion.glb"
             source = args.playable if actor == "marine" else path
             before, after = bake(source, simplify, fraction, path.with_suffix(".low.glb"),
-                                 MARINE_FACE if actor == "marine" else ())
+                                 PROTECTED_JOINTS.get(actor, ()))
             print(f"{actor}: {before:,} -> {after:,} triangles")
         parser.exit()
     if not 0 < args.fraction <= 1:

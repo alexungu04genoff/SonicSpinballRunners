@@ -201,7 +201,7 @@ func _leg(side: int, suffix: String) -> void:
   skin(shin,[BEVEL,PALE,HONEY],false)
  loft([[-1.65,.39,.39],[-1.34,.57,.57],[-.19,.44,.44],[-.10,.37,.37]], [LINK,DARK,GOLD],8)
  loft([[-.18,.365,.36],[.05,.398,.39],[.168,.348,.336],[.22,.276,.26]],
-     [DARK,BEVEL,PALE],8,Vector3(0,-.173,.392),FORWARD_DISC)
+     [DARK,BEVEL,BONE],8,Vector3(0,-.173,.392),FORWARD_DISC)
  var knee := finish(thigh,"Calf_"+suffix,Vector3.DOWN*THIGH)
  knees.append(knee)
  bearing(Vector3.ZERO,.435,LINK)

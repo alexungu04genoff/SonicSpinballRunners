@@ -15,7 +15,7 @@ Open the archived HTML with its media directory alongside it. That study covers 
 
 These are authoring limits. Leave the unused allowance empty. The Act count excludes shadow-only proxies, separately spawned Rings, dynamic actors, effects and extra passes. The character count excludes independent trails, targeting indicators and extra shader passes. Frame statistics depend on visibility, lighting and motion.
 
-The first low-poly pass brought all 736 combinations under budget. The surface pass below preserves those limits. Peak totals include repeated objects across each entire Act. The busiest playable model is now Sage at 2,448 triangles. Marine uses 2,418, down from 2,478. The seven animals span 116–198 triangles and the three Badniks span 850–896.
+The first low-poly pass brought all 736 combinations under budget. The surface pass below preserves those limits. Peak totals include repeated objects across each entire Act. The busiest playable model is now Sage at 2,448 triangles. Marine uses 2,407 with articulated gloves and Emerl uses 2,431 with both shutters intact. The seven animals span 116–198 triangles and the three Badniks span 850–896.
 
 | Zone | Peak triangles before → after | Material and modelling direction |
 |---|---:|---|
@@ -44,7 +44,7 @@ After rebuilding the affected Prototype and Endless caches, run the inventory at
 godot --headless --path . --script res://tests/geometry_budget_regression.gd
 ```
 
-To regenerate the three reduced gameplay GLBs, use the project's Godot version and the existing Python meshoptimizer toolchain. The intermediate Marine rig omits studio-only props and uses the field face. The second command protects all nine expression joints and reads Emerl and Sage from their tracked masters.
+To regenerate the three reduced gameplay GLBs, use the project's Godot version and the existing Python meshoptimizer toolchain. The intermediate Marine rig omits studio-only props and uses the field face. The second command reads Emerl and Sage from their tracked masters and protects Marine's nine expression joints and Emerl's two lens shutters.
 
 ```sh
 godot --headless --path . --script res://experiments/visual_lab/marine/source/bake.gd -- --field-source=res://.godot/marine-field.glb

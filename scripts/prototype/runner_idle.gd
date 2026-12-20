@@ -131,8 +131,9 @@ func sample(time: float) -> void:
    head = Vector3(4, -10, -5) * gesture
    lift = 0
   "marine":
-   head.z += 6 * gesture
-   arm_r -= 15 * gesture
+   # Keep the eye line level and both gloves low through the weight shift.
+   tilt = Vector3(tilt.x, 0, 0)
+   head = Vector3(head.x, 0, 0)
    _move("Pigtail_L", Vector3(0, 0, 6 * settle))
    _move("Pigtail_R", Vector3(0, 0, -6 * settle))
    _move("Tail1", Vector3(0, 12 * breath, 0))

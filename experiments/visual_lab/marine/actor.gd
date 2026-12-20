@@ -3,9 +3,10 @@ extends Node3D
 const MODEL := "res://assets/models/marine/motion.glb"
 const VictoryTurn = preload("res://scripts/prototype/victory_turn.gd")
 const VICTORIES := ["Victory Heading","Victory Wink","Victory Star"]
-const CLIPS := ["Captain's Orders","Land Ho!","Hard to Port","Ghost Ship","Ahoy!","Run","Landing"] + VICTORIES + [
+const LAB_CLIPS := ["Captain's Orders","Land Ho!","Hard to Port","Ghost Ship","Ahoy!","Run","Landing"] + VICTORIES + [
  "Spin Ball","Boost Run","Stumble","Fall","Spring Jump","Dash Ring","Defeat",
  "Asteroid Start","Laser Start","Drill Start"]
+const CLIPS := LAB_CLIPS + ["Idle"]
 const FACE := ["Eye_R","Iris_R","Wink_R","Eye_L","Iris_L","Wink_L","Smirk","Laugh","Gasp"]
 const EXPRESSIONS := ["Live","Grin","Wink","Gasp"]
 const POSES := ["","110110010","001110010","110110001"]

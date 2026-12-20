@@ -9,8 +9,7 @@ var model := Study.new()
 var joints: Array[Node] = []
 var rig := Node3D.new()
 var skeleton := Skeleton3D.new()
-var atlas := Image.create_empty(128,128,false,Image.FORMAT_RGB8)
-var palette: Array[Color] = []
+var atlas := preload("res://experiments/visual_lab/emerl/source/paint.gd").new(5)
 
 func _initialize() -> void:
  _bake.call_deferred()
@@ -37,30 +36,17 @@ func _bake() -> void:
   skeleton.set_bone_rest(id,bind)
   var arrays := part.mesh.surface_get_arrays(0)
   for k in arrays[Mesh.ARRAY_INDEX]:
-   var n: Vector3 = part.global_basis*arrays[Mesh.ARRAY_NORMAL][k]
-   var c: Color = arrays[Mesh.ARRAY_COLOR][k]
-   if not palette.has(c):
-    var cell := palette.size()
-    palette.append(c)
-    var corner := Vector2i(cell%4,cell/4)*32
-    atlas.fill_rect(Rect2i(corner,Vector2i(32,32)),c)
-    if c == Study.GLASS:
-     _paint_lens(corner)
-   var tile := palette.find(c)
-   var uv := Vector2(.5,.5)
-   if c == Study.GLASS:
-    var v: Vector3 = arrays[Mesh.ARRAY_VERTEX][k]
-    var center := Vector2(0,.35) if absf(v.x) < .33 else Vector2(.91*signf(v.x),-.46)
-    uv += (Vector2(v.x,v.y)-center)*Vector2(.635,-.685)
-   surface.set_uv((Vector2(tile%4,tile/4)+uv)*.25)
-   surface.set_normal(n.normalized())
+   var local: Vector3 = arrays[Mesh.ARRAY_VERTEX][k]
+   var n: Vector3 = arrays[Mesh.ARRAY_NORMAL][k]
+   surface.set_uv(atlas.map(part.name,arrays[Mesh.ARRAY_COLOR][k],local,n))
+   surface.set_normal((part.global_basis*n).normalized())
    surface.set_bones(PackedInt32Array([id,0,0,0]))
    surface.set_weights(PackedFloat32Array([1,0,0,0]))
-   surface.add_vertex((part.global_transform*arrays[Mesh.ARRAY_VERTEX][k])*UNIT)
+   surface.add_vertex((part.global_transform*local)*UNIT)
  surface.index()
  var mat := StandardMaterial3D.new()
  mat.resource_name = "Emerl enamel"
- mat.albedo_texture = ImageTexture.create_from_image(atlas)
+ mat.albedo_texture = ImageTexture.create_from_image(atlas.image)
  mat.roughness = .86
  surface.set_material(mat)
  body.mesh = surface.commit()
@@ -82,15 +68,6 @@ func _bake() -> void:
  print("EMERL_BAKE | bones=",joints.size()," | triangles=",body.mesh.get_faces().size()/3,
      " | clips=",library.get_animation_list()," | ",error_string(err))
  quit(err)
-
-func _paint_lens(corner: Vector2i) -> void:
- for y in 32:
-  for x in 32:
-   var p := Vector2(x,y)/32.0
-   var c := Color("8bebff").lerp(Color("2084ed"),smoothstep(.19,.89,p.y))
-   var spot := (p-Vector2(.412,.36)).rotated(.35)*Vector2(1,1.3)
-   var shine := 1.0-smoothstep(.116,.16,spot.length())
-   atlas.set_pixelv(corner+Vector2i(x,y),c.lerp(Color("dcf7ff"),shine))
 
 func _animation(clip: String) -> Animation:
  var anim := Animation.new()

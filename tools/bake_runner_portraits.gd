@@ -26,7 +26,7 @@ const ICON_EDGES := {
  "vector": 81, "metal_sonic": 74, "silver": 83, "emerl": 82, "chaos": 82,
  "sage": 66, "rouge": 82,
 }
-const YAW := {"shadow": 6, "knuckles": 5, "tails": 4, "silver": 4, "marine": -6, "amy": 4, "cream": 9}
+const YAW := {"shadow": 6, "knuckles": 5, "tails": 4, "silver": 4, "amy": 4, "cream": 9}
 var stage := preload("res://scripts/prototype/portrait_stage.gd").new(1024)
 var camera := stage.camera
 
@@ -73,7 +73,7 @@ func pose_actor(id: String) -> Node3D:
  stage.add_child(actor)
  var player := actor.find_child("AnimationPlayer", true, false) as AnimationPlayer
  player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
- var clip: String = {"eggman": "egm_idle_loop", "sage": "Hover", "marine": "Ahoy!", "emerl": "Battle Idle"}.get(id, "")
+ var clip: String = {"eggman": "egm_idle_loop", "sage": "Hover", "marine": "Idle", "emerl": "Battle Idle"}.get(id, "")
  if Assets.PREFIX.has(id):
   clip = Assets.PREFIX[id] + "_landing"
  Assets.start_clip(actor, player, clip)

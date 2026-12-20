@@ -91,6 +91,16 @@ func run() -> void:
     check(eye.get_shader_parameter("blink") > 0.99, "Blink for " + id)
    if id == "marine":
     check(rig.get_bone_pose_scale(rig.find_bone("Wink_L")).x > 0.9, "Marine closes her eyes")
+    for t in [0.0, 0.75, 2.4, 3.75, 5.25]:
+     motion.sample(t)
+     var face := rig.global_transform * rig.get_bone_global_pose(head)
+     var chest := rig.global_transform * rig.get_bone_global_pose(rig.find_bone("Spine1"))
+     check(absf(face.origin.x - chest.origin.x) < 0.001 and face.basis.x.is_equal_approx(Vector3.RIGHT),
+      "Marine faces forward over her collar throughout the idle")
+     for side in ["R", "L"]:
+      var wrist := rig.get_bone_global_pose(rig.find_bone("Hand_" + side)).origin
+      var shoulder := rig.get_bone_global_pose(rig.find_bone("UpperArm_" + side)).origin
+      check(wrist.y < shoulder.y - 0.025, "No raised hand in Marine's portrait")
    motion.sample(0.0)
    check(start.is_equal_approx(rig.get_bone_global_pose(head)), "Returning to the first pose for " + id)
   actor.free()

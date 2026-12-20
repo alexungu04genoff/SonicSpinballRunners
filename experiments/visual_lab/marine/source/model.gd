@@ -1,8 +1,8 @@
 extends "res://experiments/visual_lab/marine/source/face.gd"
 ## Joint units are tenths of a studio unit. Hands and shoes keep their volume.
 const HIP := .433
-const THIGH := 1.295
-const SHIN := 1.46
+const THIGH := 1.07
+const SHIN := 1.24
 const ANKLE := 1.086
 const SLEEVE := 1.336
 const WRIST := 1.287
@@ -20,26 +20,26 @@ var shoes: Array[Node3D] = []
 var arms: Array[Node3D] = []
 var elbows: Array[Node3D] = []
 var hands: Array[Node3D] = []
-var fingers := [[],[]]
+var gloves := preload("res://experiments/visual_lab/marine/source/gloves.gd").new()
 
 func build(root: Node3D) -> void:
  loft([[-.322,.14,.208],[-.265,.497,.412],[-.15,.693,.537],
      [.14,.717,.54],[.441,.531,.404]],[SHORTS],14)
  hips = finish(root,"Hips")
  # Flaring hem and folded collar.
- loft([[-.175,.954,.702],[-.129,.993,.735],[-.042,.931,.716],[.45,.683,.531],
-     [.83,.593,.46],[1.24,.551,.421],[1.426,.511,.404],
-     [1.476,.399,.348],[1.695,.32,.324]], [LEAF,LIME,LIME,LIME,LIME,LIME,FUR,FUR],15)
- loft([[1.17,.57,.491],[1.259,.595,.508],[1.413,.575,.498],[1.488,.496,.432]],
-     [MILK,WHITE,MILK],14)
+ loft([[-.175,.974,.744],[-.105,.999,.767],[-.042,.966,.743],[.45,.771,.595],
+     [.83,.661,.505],[1.115,.632,.519],[1.186,.689,.583],[1.363,.673,.563],
+     [1.462,.574,.51],[1.476,.399,.348],[1.695,.32,.324]],
+     [LEAF,LIME,LIME,LIME,LIME,MILK,WHITE,MILK,MILK,FUR],15)
  chest = finish(hips,"Spine1",Vector3(0,.307,0))
- make_head(chest,Vector3(0,3.363,.034))
+ # Seat the skull inside the collar, even with the forward lean on a boost.
+ make_head(chest,Vector3(0,3.25,-.064))
  for i in 2:
   var s := i*2-1
   var suffix := "R" if i==0 else "L"
   _tuft(s,suffix)
   _sneaker(s,suffix)
-  _glove(i,s,suffix)
+  _arm_mesh(s,suffix)
  _tail()
  make_props()
 
@@ -51,12 +51,12 @@ func _tuft(s: int, suffix: String) -> void:
  sweep([Vector3.ZERO,Vector3(.171*s,-.336,0),Vector3(.303*s,-.653,.015),
      Vector3(.481*s,-1.03,.026),Vector3(.695*s,-1.318,.038)],
      [.186,.211,.241,.273,.247],[FUR],10)
- var tie := finish(head,"Pigtail_"+suffix,Vector3(1.102*s,-1.209,-.557))
+ var tie := finish(head,"Pigtail_"+suffix,Vector3(1.006*s,-1.24,-.704))
  ties.append(tie)
  sweep([Vector3(-.26*s,.28,0),Vector3(-.199*s,.089,0),Vector3(.015*s,0,0),
-     Vector3(.334*s,.114,0),Vector3(.654*s,.308,0),Vector3(1.16*s,.667,0),
-     Vector3(1.418*s,.918,0),Vector3(1.491*s,1.005,0)],
-     [.243,.281,.365,.36,.298,.188,.072,.008],[FUR,FUR,FUR,FUR,COCOA,COCOA,COCOA],11)
+     Vector3(.365*s,.118,-.09),Vector3(.722*s,.324,-.19),Vector3(1.226*s,.672,-.302),
+     Vector3(1.532*s,.924,-.386),Vector3(1.62*s,.99,-.42)],
+     [.243,.303,.402,.41,.335,.207,.086,.008],[FUR,FUR,FUR,FUR,COCOA,COCOA,COCOA],11)
  tips.append(finish(tie,"Tip_"+suffix,Vector3(.668*s,-1.226,0)))
 
 func _tail() -> void:
@@ -80,77 +80,58 @@ func _tail() -> void:
   tail.append(joint)
 
 func _sneaker(s: int, suffix: String) -> void:
- loft([[-1.385,.219,.205],[-1.309,.244,.24],[-1.242,.266,.262],
-     [-1.128,.237,.235],[-.34,.286,.292],[.052,.318,.316],[.19,.281,.266]],
+ loft([[-THIGH-.096,.261,.254],[-THIGH-.045,.296,.294],[-THIGH+.058,.301,.299],
+     [-THIGH+.12,.284,.28],[-.34,.318,.319],[.052,.342,.329],[.19,.288,.277]],
      [SOLE,SHORTS,SHORTS,SHORTS,SHORTS,SHORTS],10)
  thighs.append(finish(hips,"Thigh_"+suffix,Vector3(s*HIP,0,0)))
- if field:
-  # Continue the shorts across the knee when the shin folds up into a curl.
-  loft([[-SHIN,.223,.213],[-1.16,.22,.209],[-.12,.18,.17],[.159,.166,.16]],[FUR,FUR,SHORTS],10)
- else:
-  loft([[-SHIN,.223,.213],[-1.16,.22,.209],[-.071,.177,.172],[.159,.174,.17]],[FUR],10)
+ # Carry the shorts around the knee when the shin folds into a curl.
+ loft([[-SHIN,.277,.267],[-.94,.274,.264],[-.11,.233,.231],[.173,.215,.208]],[FUR,FUR,SHORTS],10)
  knees.append(finish(thighs.back(),"Calf_"+suffix,Vector3.DOWN*THIGH))
- loft([[-ANKLE,.631,1.145,.431],[-1.03,.714,1.22,.433],
-     [-.901,.733,1.24,.442],[-.838,.745,1.241,.445],[-.788,.754,1.254,.451],
-     [-.452,.771,1.24,.442],[-.277,.676,1.119,.346],[-.225,.624,1.014,.229],
-     [-.132,.607,.91,.154],[.109,.563,.689,.051],[.22,.427,.515]],
-     [SHORTS,SOLE,MILK,LEAF,LIME,LIME,LIME,LEAF,FUR,FUR],16,Vector3.ZERO,Basis.IDENTITY,.712)
- loft([[-.307,.388,.884,.315],[-.218,.391,.873,.31],[.128,.344,.695,.157]],
+ loft([[-ANKLE,.729,1.332,.482],[-1.03,.804,1.38,.483],
+     [-.93,.829,1.416,.49],[-.817,.839,1.415,.486],[-.771,.829,1.402,.485],
+     [-.485,.82,1.38,.485],[-.273,.766,1.276,.436],[-.108,.681,1.115,.328],
+     [-.022,.647,.942,.192],[.202,.56,.675,.036],[.263,.467,.537]],
+     [SHORTS,SOLE,MILK,LEAF,LIME,LIME,LIME,LIME,FUR,FUR],16,Vector3.ZERO,Basis.IDENTITY,.87)
+ loft([[-.211,.419,1.025,.395],[-.067,.421,.988,.35],[.19,.347,.78,.173]],
      [LIME,LIME],12,Vector3.ZERO,Basis.IDENTITY,.565)
- loft([[.005,.452,.511],[.095,.529,.548],[.226,.551,.572],[.403,.486,.497],
-     [.456,.387,.417],[.435,.284,.297]],[MILK,WHITE,WHITE,MILK,MILK],13)
- # Shallow, angular piping runs over the center of the toe.
- sweep([Vector3(0,-.839,1.692),Vector3(0,-.766,1.716),Vector3(-.052,-.648,1.707),
-     Vector3(.052,-.58,1.699),Vector3(0,-.511,1.695),Vector3(0,-.452,1.691),
-     Vector3(0,-.277,1.474),Vector3(0,-.226,1.247)],
-     [.004,.013,.012,.014,.013,.014,.011,.002],[LEAF],6,RIGHT)
+ loft([[.104,.498,.533],[.165,.609,.617],[.338,.652,.659],[.537,.587,.594],
+     [.631,.451,.481],[.594,.303,.325]],[MILK,WHITE,WHITE,MILK,MILK],13)
  shoes.append(finish(knees.back(),"Foot_"+suffix,Vector3.DOWN*SHIN))
 
-func _glove(i: int, s: int, suffix: String) -> void:
- oval(Vector3.ZERO,Vector3(.159,.168,.161),FUR,9,5)
- var sleeve := .17 if field else .139
- loft([[-SLEEVE-.05,sleeve,sleeve],[-.542,sleeve-.001,sleeve-.006],[.014,.151,.15]],[FUR],9)
- arms.append(finish(chest,"UpperArm_"+suffix,Vector3(.501*s,1.207,0)))
- oval(Vector3.ZERO,Vector3(.142,.153,.143),FUR,9,5)
- loft([[-.896,.161,.166],[0,sleeve-.007,sleeve-.003]],[FUR],9)
- loft([[-1.395,.211,.232],[-1.148,.327,.36],[-1.065,.282,.294],
-     [-1.0,.326,.334],[-.711,.407,.409],[-.658,.411,.412],[-.635,.251,.254]],
-     [CREAM,CREAM,CREAM,CREAM,CREAM,Color("d3934a")],11)
+func _arm_mesh(s: int, suffix: String) -> void:
+ oval(Vector3.ZERO,Vector3(.181,.187,.18),FUR,9,5)
+ loft([[-SLEEVE-.05,.187,.181],[-.542,.182,.176],[.014,.18,.179]],[FUR],9)
+ arms.append(finish(chest,"UpperArm_"+suffix,Vector3(.556*s,1.17,0)))
+ oval(Vector3.ZERO,Vector3(.19,.198,.186),FUR,9,5)
+ loft([[-WRIST+.12,.195,.194],[0,.186,.182]],[FUR],9)
  elbows.append(finish(arms.back(),"ForeArm_"+suffix,Vector3.DOWN*SLEEVE))
- oval(Vector3(0,-.309,0),Vector3(.232,.458,.444),CREAM,11,7)
- hands.append(finish(elbows.back(),"Hand_"+suffix,Vector3.DOWN*WRIST))
- for j in 5:
-  var thumb := j==4
-  var offset := Vector3(0,-.607,(1.5-j)*.208)
-  if thumb: offset = Vector3(-s*.141,-.176,.252)
-  var length: float = [.663,.691,.636,.493,.541][j]
-  var w := .148 if thumb else .115
-  loft([[-length,.014,.014],[-length+.044,.771*w,.805*w],[-length+.138,w,w],
-      [-.127,1.13*w,1.089*w],[.046,.878*w,.92*w]],[CREAM],8)
-  fingers[i].append(finish(hands.back(),["Index","Middle","Ring","Pinky","Thumb"][j]+"_"+suffix,offset))
+ hands.append(gloves.attach(elbows.back(),WRIST,s,suffix))
 
 # The wheel and collapsible spyglass share the body atlas. Each is a single
 # bone so the fingers can follow the same rigid transform as its grip.
 var wheel: Node3D
 var scope: Node3D
-const RIM := 1.205
+const RIM := .985
 
 func make_props() -> void:
  var face := Basis(RIGHT,PI/2)
- var brass := Color("eba040")
+ var brass := GOLD
  var timber := Color("9c4621")
  var path := []
  var widths := []
  for j in 41:
   var a := TAU*j/40.0
   path.append(Vector3(cos(a),sin(a),0)*RIM)
-  widths.append(.136)
+  widths.append(.106)
  sweep(path,widths,[timber],9)
  for j in 8:
   var axes := Basis(FRONT,TAU*j/8)
-  loft([[.19,.114,.114],[.421,.089,.089],[.856,.066,.066],[1.08,.121,.121],
-      [1.124,.16,.16],[1.296,.16,.16],[1.359,.082,.082],[1.598,.106,.106],
-      [1.667,.079,.079],[1.7,.016,.016]], [brass,timber,timber,brass,brass,brass,timber,timber,timber],9,Vector3.ZERO,axes)
+  # Only the two side handles need a full hand's width of straight timber.
+  var end := 2.49 if j==2 or j==6 else 1.348
+  loft([[.19,.107,.107],[.421,.081,.081],[.745,.061,.061],[.864,.116,.116],
+      [.92,.137,.137],[1.041,.137,.137],[1.097,.114,.114],[end,.114,.114],
+      [end+.034,.148,.148],[end+.13,.14,.14],[end+.18,.038,.038]],
+      [brass,timber,timber,brass,brass,brass,timber,brass,timber,timber],9,Vector3.ZERO,axes)
  loft([[-.234,.29,.29],[-.17,.339,.339],[.162,.339,.339],[.218,.298,.298],
      [.228,.203,.203],[.256,.196,.196]],[SUN,timber,brass,SUN,BLUE],14,Vector3.ZERO,face)
  for i in [0,1]:

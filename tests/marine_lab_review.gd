@@ -36,6 +36,7 @@ func _review() -> void:
   return
  var actor := lab.actor
  sk = actor.skeleton
+ _check(actor.clip=="Idle" and lab.idle_button.button_pressed,"Open on Marine's neutral stance")
  _check(lab.choices.size()==20,"Missing Captain or Actions clips")
  _check(lab.find_children("*","CollisionObject3D",true,false).is_empty(),"Keep the lab collisionless")
  _check(lab.play_button.get_global_rect().end.y<=root.get_visible_rect().end.y,"Transport is offscreen")
@@ -49,6 +50,13 @@ func _review() -> void:
   for frame in 61:
    lab._scrub(frame/60.0*lab.timeline.max_value)
    var pose := _pose("Head")
+   if actor.clip=="Ahoy!":
+    _check(absf(pose.origin.x)<.001 and pose.basis.x.is_equal_approx(Vector3.RIGHT),
+        "Keep Marine centered and level through the wave")
+   if actor.clip in ["Run","Boost Run"]:
+    var torso := pose.origin-_pose("Hips").origin
+    var lean := rad_to_deg(atan2(torso.z,torso.y))
+    _check(lean>0 and lean<(34 if actor.clip=="Boost Run" else 16),"Excessive lean in "+actor.clip)
    moved = moved or not start.is_equal_approx(pose)
    _check(pose.is_finite() and _pose("Tail6").is_finite(),"Invalid transform in "+actor.clip)
    _check(_visible("Helm")==(i==2) and _visible("Spyglass")==(i==1),"Wrong prop in "+actor.clip)
@@ -61,8 +69,12 @@ func _review() -> void:
      max_error = maxf(max_error,palm.distance_to(barrel))
     if i==2:
      var sign_x := -1 if side=="R" else 1
-     var grip := _pose("Helm")*Vector3(.1412*sign_x,-.0136*sign_x,-.0062)
-     max_error = maxf(max_error,palm.distance_to(grip))
+     var wheel := _pose("Helm")
+     var socket := _pose("Hand_"+side)*Vector3(-.0334*sign_x,-.0676,0)
+     var grip := wheel*Vector3(.179*sign_x,0,0)
+     max_error = maxf(max_error,socket.distance_to(grip))
+     _check(socket.distance_to(grip)<.001,"Hand slipped off the helm")
+     _check(pose.origin.y-wheel.origin.y>.34,"Wheel obscures the muzzle")
     if i in [0,1,2,4]:
      var sole := _pose("Foot_"+side)*Vector3(0,-.1086,0)
      _check(absf(sole.y)<.002,"Foot lost deck contact in "+actor.clip)
@@ -87,6 +99,20 @@ func _review() -> void:
  _check(not lab.playing and is_equal_approx(lab.playhead,.25+1.0/60),"Frame advance while paused")
  _key(KEY_TAB)
  _check(not lab.get_node("Overlay").visible,"Tab must hide controls")
- print("MARINE_LAB_REVIEW | bones=",sk.get_bone_count()," | clips=",lab.choices.size(),
+ lab.idle_button.pressed.emit()
+ _check(actor.clip=="Idle" and not lab.combos.button_pressed,"Return to Idle from a combo")
+ var duration := lab.timeline.max_value
+ for frame in 61:
+  actor.sample(duration*frame/60.0)
+  var face := _pose("Head")
+  var chest := _pose("Spine1").origin
+  _check(face.basis.is_equal_approx(Basis.IDENTITY) and absf(face.origin.x-chest.x)<.001
+      and absf(face.origin.z-chest.z)<.01,"Keep Marine upright over the collar in Idle")
+  for side in ["R","L"]:
+   var wrist := _pose("Hand_"+side).origin
+   _check(wrist.y<_pose("UpperArm_"+side).origin.y-.025 and wrist.y>chest.y,
+       "Keep both gloves near the waist in Idle")
+   _check(absf((_pose("Foot_"+side)*Vector3(0,-.1086,0)).y)<.002,"Foot slipped in Idle")
+ print("MARINE_LAB_REVIEW | bones=",sk.get_bone_count()," | clips=",actor.CLIPS.size(),
      " | grip error=",snapped(max_error,.0001)," | failures=",failures)
  quit(0 if failures==0 else 1)
