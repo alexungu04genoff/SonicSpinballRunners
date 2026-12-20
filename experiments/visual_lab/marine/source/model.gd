@@ -87,16 +87,85 @@ func _sneaker(s: int, suffix: String) -> void:
  # Carry the shorts around the knee when the shin folds into a curl.
  loft([[-SHIN,.277,.267],[-.94,.274,.264],[-.11,.233,.231],[.173,.215,.208]],[FUR,FUR,SHORTS],10)
  knees.append(finish(thighs.back(),"Calf_"+suffix,Vector3.DOWN*THIGH))
- loft([[-ANKLE,.729,1.332,.482],[-1.03,.804,1.38,.483],
-     [-.93,.829,1.416,.49],[-.817,.839,1.415,.486],[-.771,.829,1.402,.485],
-     [-.485,.82,1.38,.485],[-.273,.766,1.276,.436],[-.108,.681,1.115,.328],
-     [-.022,.647,.942,.192],[.202,.56,.675,.036],[.263,.467,.537]],
-     [SHORTS,SOLE,MILK,LEAF,LIME,LIME,LIME,LIME,FUR,FUR],16,Vector3.ZERO,Basis.IDENTITY,.87)
- loft([[-.211,.419,1.025,.395],[-.067,.421,.988,.35],[.19,.347,.78,.173]],
-     [LIME,LIME],12,Vector3.ZERO,Basis.IDENTITY,.565)
- loft([[.104,.498,.533],[.165,.609,.617],[.338,.652,.659],[.537,.587,.594],
-     [.631,.451,.481],[.594,.303,.325]],[MILK,WHITE,WHITE,MILK,MILK],13)
+ _shoe_shell()
+ loft([[.105,.438,.46],[.183,.557,.57],[.338,.603,.617],[.523,.551,.565],
+     [.618,.443,.463],[.647,.349,.365],[.573,.269,.273]],[MILK,WHITE,WHITE,WHITE,MILK,MILK],14)
  shoes.append(finish(knees.back(),"Foot_"+suffix,Vector3.DOWN*SHIN))
+
+# Trace the outside from the center of the toe to the center of the heel.
+# The two seams meet the sole at points 4 and 8 and narrow toward the cuff.
+func _shoe_shell() -> void:
+ var edge := [
+     Vector3(0,-.877,1.839),Vector3(.437,-.881,1.805),Vector3(.649,-.89,1.608),
+     Vector3(.666,-.896,1.302),Vector3(.598,-.894,.794),Vector3(.575,-.872,.286),
+     Vector3(.562,-.833,-.237),Vector3(.462,-.808,-.597),Vector3(.22,-.799,-.762),
+     Vector3(0,-.798,-.799)]
+ var welt := [
+     Vector3(0,-.733,1.914),Vector3(.443,-.736,1.86),Vector3(.688,-.739,1.641),
+     Vector3(.741,-.741,1.288),Vector3(.689,-.735,.827),Vector3(.643,-.705,.272),
+     Vector3(.619,-.681,-.241),Vector3(.506,-.666,-.617),Vector3(.237,-.66,-.814),
+     Vector3(0,-.66,-.857)]
+ var body := [
+     Vector3(0,-.551,1.922),Vector3(.442,-.558,1.854),Vector3(.707,-.555,1.649),
+     Vector3(.762,-.556,1.286),Vector3(.695,-.541,.855),Vector3(.67,-.51,.272),
+     Vector3(.663,-.477,-.241),Vector3(.533,-.452,-.641),Vector3(.24,-.447,-.84),
+     Vector3(0,-.446,-.89)]
+ var curve := [
+     Vector3(0,-.396,1.871),Vector3(.419,-.401,1.811),Vector3(.678,-.401,1.609),
+     Vector3(.738,-.402,1.271),Vector3(.671,-.389,.89),Vector3(.657,-.331,.271),
+     Vector3(.646,-.304,-.237),Vector3(.518,-.289,-.629),Vector3(.239,-.282,-.829),
+     Vector3(0,-.28,-.871)]
+ var shoulder := [
+     Vector3(0,-.264,1.761),Vector3(.357,-.268,1.697),Vector3(.593,-.273,1.521),
+     Vector3(.66,-.272,1.24),Vector3(.607,-.251,.93),Vector3(.607,-.157,.262),
+     Vector3(.591,-.133,-.226),Vector3(.473,-.121,-.578),Vector3(.233,-.115,-.773),
+     Vector3(0,-.114,-.817)]
+ var crown := [
+     Vector3(0,-.063,1.327),Vector3(.185,-.076,1.286),Vector3(.314,-.087,1.194),
+     Vector3(.366,-.094,1.065),Vector3(.307,-.068,.959),Vector3(.471,.079,.29),
+     Vector3(.455,.092,-.198),Vector3(.38,.086,-.445),Vector3(.209,.077,-.63),
+     Vector3(0,.077,-.694)]
+ var instep := [
+     Vector3(0,-.017,.899),Vector3(.068,-.018,.886),Vector3(.145,-.024,.88),
+     Vector3(.214,-.036,.873),Vector3(.272,-.058,.855),Vector3(.383,.164,.26),
+     Vector3(.391,.186,-.154),Vector3(.34,.168,-.36),Vector3(.194,.16,-.512),
+     Vector3(0,.153,-.566)]
+ var collar := [
+     Vector3(0,.268,.495),Vector3(.061,.266,.489),Vector3(.12,.263,.479),
+     Vector3(.18,.257,.465),Vector3(.24,.25,.441),Vector3(.384,.27,.198),
+     Vector3(.379,.271,-.139),Vector3(.294,.268,-.33),Vector3(.172,.264,-.428),
+     Vector3(0,.263,-.47)]
+ # One continuous surface. Start at the heel seam so the toe stays smooth.
+ var strips := []
+ var colors := []
+ var bottom := PackedVector3Array()
+ var bevel := PackedVector3Array()
+ var lip := PackedVector3Array()
+ var rim := PackedVector3Array()
+ var count := 2*(edge.size()-1)
+ for j in count+1:
+  var k := (j+8)%count
+  var index := mini(k,count-k)
+  var mirror := Vector3(1 if k<=count/2 else -1,1,1)
+  var strip := PackedVector3Array()
+  for row in [collar,instep,crown,shoulder,curve,body,welt,edge]:
+   strip.append(row[index]*mirror)
+  strips.append(strip)
+  if j==count: break
+  var panel := mini(k,count-1-k)
+  colors.append(ORANGE if panel>=4 and panel<8 else LIME)
+  var point: Vector3 = edge[index]*mirror
+  var flare := Vector3(point.x*.055,0,(point.z-.5)*.021)
+  rim.append(point)
+  lip.append(point+flare+Vector3.DOWN*.026)
+  bevel.append(Vector3(point.x,-ANKLE+.044,point.z)+flare)
+  bottom.append(Vector3(point.x,-ANKLE,point.z)-flare)
+ skin(strips,colors,false)
+ skin([bottom,bevel,lip,rim],[SOLE])
+ for i in range(1,bottom.size()-1):
+  _vertex(bottom[0],Vector3.DOWN,SHORTS)
+  _vertex(bottom[i],Vector3.DOWN,SHORTS)
+  _vertex(bottom[i+1],Vector3.DOWN,SHORTS)
 
 func _arm_mesh(s: int, suffix: String) -> void:
  oval(Vector3.ZERO,Vector3(.181,.187,.18),FUR,9,5)

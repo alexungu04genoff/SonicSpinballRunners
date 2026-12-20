@@ -20,9 +20,14 @@ func map(part: String, color: Color, p: Vector3, n: Vector3) -> Vector2:
   return tile(_shirt,Vector2(.5+p.x*.462,(1.24-p.y)*.75))
  if part.begins_with("Foot_"):
   if color==Model.LIME:
-   # Mirror around the long axis so the toe seam wraps both sides without stretching.
-   var arc := atan2(p.z-.47,absf(p.x)*1.61)/PI+.5
-   return tile(_shoe,Vector2(arc,(.145-p.y)*1.09))
+   # Unfold the toe over its crown. Keep the rear stripe clear of the seam.
+   var u := .5+clampf(p.x*.958,-.49,.49) if p.z>0 else .282+.16*absf(p.x)
+   var v := (.09-p.y+.496*(p.z-1.023))*.718 if p.z>0 else .2-p.y
+   return tile(_shoe,Vector2(u,v))
+  if color==Model.ORANGE:
+   return tile(_fur,Vector2(.521-.422*p.z,.039-.91*p.y))
+  if color==Model.SOLE:
+   return tile(_fold,Vector2(.063,.87-.139*n.y))
   if color==Model.SHORTS: return tile(_tread,Vector2(.5+p.x*.64,(p.z+.87)*.376))
  if color==Model.WHITE or color==Model.MILK:
   if part=="Head" or part.begins_with("Iris_"): return tile(color)
@@ -85,15 +90,20 @@ func _fold(p: Vector2) -> Color:
 func _gold(p: Vector2) -> Color:
  return tones(Color("ad4b12"),Color("ed9114"),Color("ffe451"),.85-.56*p.y-1.35*pow(p.x-.48,2))
 
+# The toe seam crosses the center just once between each pair of stitches.
+const STITCH := [Vector2(.5,.188),Vector2(.5,.389),Vector2(.441,.437),
+    Vector2(.558,.521),Vector2(.441,.605),Vector2(.558,.689),Vector2(.5,.737),Vector2(.5,1.03)]
+
 func _shoe(p: Vector2) -> Color:
- var shade := .67-.49*p.y+.24*pow(p.x,3)+.21*spot(p,Vector2(.98,.61),Vector2(.195,.126))
- var paint := tones(Color("1d592d"),Color("60a521"),Color("aad935"),shade)
- # The inset vamp has a zigzag seam with a highlight along the inside edge.
- var seam := .82-.106*smoothstep(.2,.82,p.y)+.024*sin(25*p.y)-p.x
- if p.y<.89:
-  paint = paint.darkened(.42*(1.0-smoothstep(.004,.024,absf(seam))))
-  paint = paint.lerp(Color("d0ee87"),.36*(1.0-smoothstep(.006,.032,absf(seam-.034))))
- return paint
+ var shade := .844-.237*p.y-.736*pow(p.x-.5,2)-.16*smoothstep(.78,1.0,p.y)
+ shade -= .235*(1-smoothstep(0,.151,p.y))
+ var paint := tones(Color("2e671d"),Color("76b620"),Color("afe52e"),shade)
+ # Measure across the line so diagonal segments stay connected after filtering.
+ var distance := 1.0
+ for i in STITCH.size()-1:
+  var nearest := Geometry2D.get_closest_point_to_segment(p,STITCH[i],STITCH[i+1])
+  distance = minf(distance,p.distance_to(nearest))
+ return paint.darkened(.86*(1.0-smoothstep(.002,.025,distance)))
 
 func _tread(p: Vector2) -> Color:
  var tread := fposmod(p.y-.29*absf(p.x-.5),.2)

@@ -135,7 +135,7 @@ func make_head(parent: Node3D, at: Vector3) -> void:
     var lower := -.93+.51*pow(u,4)
     var y := lerpf(lower,cut,j*.2) if j<=5 else lerpf(cut,brow,(j-5)*.25)
     # Tuck the simplified mask under the muzzle along the cheek seam.
-    var depth := .06-.13*smoothstep(.56,.74,-y) if field else .033
+    var depth := .06-.13*smoothstep(.55,.73,-y) if field else .033
     row.append(_face(Vector2(x*s,y),depth,false))
    if s<0: row.reverse()
    mask.append(row)
