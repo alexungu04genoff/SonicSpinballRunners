@@ -2,6 +2,7 @@ extends Control
 ## Every stage uses the same full-window camera projection at gameplay scale.
 const Runner = preload("runner.gd")
 const Visitors = preload("visitors.gd")
+const Piece = preload("level_piece.gd")
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const Stage = preload("res://scripts/prototype/portrait_stage.gd")
 const PlayView = preload("play_view.gd")
@@ -24,6 +25,12 @@ var unavailable := false
 var box := StyleBoxFlat.new()
 var image_area: Rect2
 var solo := false
+var model := {}
+var definition: RefCounted
+var variant := {}
+var fit := false
+var studio_environment: Environment
+var studio_light := {}
 
 func _ready() -> void:
  mouse_default_cursor_shape = Control.CURSOR_CROSS
@@ -35,13 +42,38 @@ func _ready() -> void:
 
 func mount() -> void:
  stage = Stage.new(128)
+ if not model.is_empty():
+  # Level pieces bring the same WorldEnvironment and key light as the table.
+  for child in stage.get_children():
+   if child != stage.camera: child.free()
+  actor = Piece.new()
+ else:
+  actor = Runner.new() if id in CharacterSpecials.CHARACTERS else Visitors.new()
  add_child(stage)
- actor = Runner.new() if id in CharacterSpecials.CHARACTERS else Visitors.new()
  stage.add_child(actor)
- actor.prepare(id, reference.camera)
+ if actor is Piece:
+  actor.prepare_model(model, definition, variant, stage.camera)
+  unavailable = actor.missing
+  if unavailable: detail = actor.source
+ else:
+  actor.prepare(id, reference.camera)
+  choose(action)
  stage.camera.make_current()
- choose(action)
  frame()
+
+func light_actor(rig: Piece) -> void:
+ if not stage or actor is Piece: return
+ var sun: DirectionalLight3D = stage.find_children("*", "DirectionalLight3D", false, false)[0]
+ var world: WorldEnvironment = stage.find_children("*", "WorldEnvironment", false, false)[0]
+ if not studio_environment:
+  if not rig: return
+  studio_environment = world.environment
+  for field: String in Piece.Atmosphere.LIGHT_FIELDS: studio_light[field] = sun.get(field)
+  studio_light.quaternion = sun.quaternion
+ world.environment = rig.atmosphere.environment if rig else studio_environment
+ var light: Dictionary = rig.atmosphere.lighting if rig else studio_light
+ for field: String in light: sun.set(field, light[field])
+ stage.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func choose(key: String) -> void:
  action = key
@@ -68,10 +100,13 @@ func aim() -> void:
  if not stage or unavailable: return
  pixels_per_ball = reference.size.y * reference.diameter * zoom / reference.span
  var view := Basis(Vector3.UP, angles.x) * Basis(Vector3.RIGHT, -angles.y)
- var offset := view.x * pan.x - view.y * pan.y
- var base := reference.anchor
- if actor is Runner: base += TablePresentation.map_point(actor.ball.position)
- reference.crop(stage.camera, view, base, actor.focus - offset * reference.diameter, image_area.size.y, zoom)
+ if actor is Piece:
+  pixels_per_ball = reference.inspect(stage.camera, view, actor.bounds, pan, image_area.size, zoom, fit)
+ else:
+  var offset := view.x * pan.x - view.y * pan.y
+  var base := reference.anchor
+  if actor is Runner: base += TablePresentation.map_point(actor.ball.position)
+  reference.crop(stage.camera, view, base, actor.focus - offset * reference.diameter, image_area.size.y, zoom)
  stage.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func sample(seconds: float) -> void:
@@ -96,7 +131,7 @@ func _draw() -> void:
  if not actor or unavailable:
   draw_string(font, Vector2(0, size.y * 0.52), detail if unavailable else "Loading…", HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, Color("93abc6"))
   return
- if guides and pixels_per_ball > 0.0:
+ if guides and pixels_per_ball >= 8.0:
   var center := image_area.get_center() + pan * pixels_per_ball
   var lines := Color("78b7e9", 0.17)
   for axis in 2:
@@ -110,6 +145,8 @@ func _draw() -> void:
     cursor += pixels_per_ball
  draw_texture_rect(stage.get_texture(), image_area, false)
  var caption := detail
+ if id == "sky": caption = "Front to see the horizon"
+ if actor is Piece and actor.source.begins_with("No separate"): caption = actor.source
  if solo: caption += "   /   " + actor.source
  if individual_zoom: caption = "%d%%   ·   %s" % [roundi(zoom * 100), caption]
  draw_string(font, Vector2(0, size.y - 9), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x - 2, 15, Art.CYAN if selected else Color("bdd2e7"))

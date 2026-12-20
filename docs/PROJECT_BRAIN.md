@@ -2,6 +2,10 @@
 
 ## Gameplay animation review — 2026-12-20
 
+The [Animation Viewer](../experiments/animation_viewer/README.md) also handles manual Zone review. **Full level** uses the existing Atmosphere Lab review Act. **Four courts** splits it at the original seams. **Backgrounds** isolates the scenery layers. Use **Variants** to compare one piece under all six Run Setup appearances. **Fit** helps inspect a piece, while **Game size** keeps scale comparisons honest.
+
+Count one review per Zone appearance per pass. The first pass covers major issues and the second covers polish. Approval applies to the whole appearance, even if a single prop is selected. Notes and decisions live locally in `user://animation_viewer/visual_reviews.json`. Opening an appearance never marks it reviewed. Keep inspection code and data independent of Prototype saves, settings and bakes.
+
 The runner's curl sets the playfield Ball size. For the uncurled cast, [runner motion](../experiments/visual_lab/runner_motion.gd) restores the relative heights in gameplay, F8 and the viewer. Keep the same camera scale across the lineup. Sonic and Shadow stand together, Cream and Tails are shorter, and Big, Omega and Vector should read as the heavyweights.
 
 Playfield idle and charging keep Marine, Emerl, Sage and Chaos in Ball form. Marine and Emerl use Sonic's axle and translucent shell. Sage and Chaos follow the heading while their animated surfaces speed up with travel. Eggman keeps his cockpit idle until release. Espio and the four custom runners complete Sonic's 20-frame spring turn.

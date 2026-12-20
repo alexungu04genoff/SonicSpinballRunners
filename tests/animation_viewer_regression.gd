@@ -25,6 +25,9 @@ func choose(key: String) -> void:
 func run() -> void:
  if DisplayServer.get_name() == "headless": root.size = Vector2i(1920, 1200)
  viewer = preload("res://experiments/animation_viewer/viewer.tscn").instantiate()
+ # A live review may resume in a different group. Keep the runner fixture
+ # independent of the developer's current session and notes.
+ viewer.review.book.last = {}
  root.add_child(viewer)
  viewer._toggle_play()
  await ready_grid()
