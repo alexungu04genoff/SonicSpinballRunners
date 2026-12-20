@@ -58,7 +58,8 @@ func _dome(p: Vector2) -> Color:
 
 func _jaw(p: Vector2) -> Color:
  var shade := 1.02-.67*p.y-.5*absf(p.x-.5)-.38*(1-smoothstep(.06,.32,p.y))
- return tones(Color("915e40"),Color("d9b786"),Color("fff1cb"),shade)
+ var panel := tones(Color("915e40"),Color("d9b786"),Color("fff1cb"),shade)
+ return panel.darkened(.41*(1.0-smoothstep(.002,.012,absf(p.x-.5))))
 
 func _shutter(p: Vector2) -> Color:
  var t := 1.1-(p-Vector2(.42,.37)).length()*1.42

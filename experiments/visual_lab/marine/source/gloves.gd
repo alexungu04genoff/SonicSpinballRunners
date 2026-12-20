@@ -4,7 +4,9 @@ extends RefCounted
 const SOURCE = preload("res://assets/ui/runners/idle/cream.res")
 const Atlas = preload("res://experiments/visual_lab/paint_atlas.gd")
 const DIGITS := ["Index","Middle","Ring","Pinky","Thumb"]
-const SCALE := 9.2 # Cream's metres to Marine's studio units, fitted to the wrist.
+# The palm offset, finger chains and handheld props share this fit.
+const FIT := .86
+const SCALE := 9.2 * FIT # Cream's metres to Marine's studio units.
 const GLOVE := Rect2i(192,96,64,132)
 const CUFF := Rect2i(52,204,96,52)
 const GLOVE_AT := Vector2i(0,184)

@@ -18,7 +18,7 @@ const LIP := Color("691d37")
 const PINK := Color("ff8293")
 const SIZE := Vector3(1.82,1.745,1.66)
 const IRIS := Vector2(.281,-.214)
-const NOSE := Vector2(0,-.483)
+const NOSE := Vector2(0,-.498)
 const RIGHT := Vector3.RIGHT
 const UP := Vector3.UP
 const FRONT := Vector3.BACK
@@ -57,8 +57,12 @@ func _face(p: Vector2, height: float, muzzle: bool) -> Vector3:
  var point := v*(SIZE+Vector3.ONE*height)
  point.x *= 1.0-.101*smoothstep(.03,.81,-v.y)
  if muzzle:
-  var bump := exp(-p.x*p.x*2.35-pow((p.y+.65)*2.12,2.0))
-  point.z += .185*bump
+  # Carry the smile on the same rounded surface as the nose and lower lip.
+  # The cheek tapers into the mask before it reaches the side of the skull.
+  var cheek := exp(-1.65*p.x*p.x)
+  var bridge := exp(-pow((p.y+.61)*2.3,2.0))
+  var chin := exp(-pow((p.y+1.02)*3.1,2.0))
+  point.z += cheek*(.245*bridge+.202*chin)
  return point
 
 func _oval_points(center: Vector2, radius: Vector2, slant := 0.0, count := 20) -> Array:
@@ -89,10 +93,10 @@ func _patch(center: Vector2, outline: Array, height: float, color: Color, side :
   var lip := PackedVector3Array()
   var inner := PackedVector3Array()
   for point: Vector2 in outline:
-   var p := center.lerp(point,1.055)
-   var v := _face(p,.067 if field else .043,true)
-   lip.append(v.lerp(_face(p,0,false),.225))
-   inner.append(_face(p,-.04,false))
+   var p := center.lerp(point,1.047)
+   var v := _face(p,.052,true)
+   lip.append(v.lerp(_face(p,0,false),.32))
+   inner.append(_face(p,-.062,false))
   skin([rows.back(),lip,inner],[MILK])
  elif color==INK or (not muzzle and height>.12):
   var edge := PackedVector3Array()
@@ -117,7 +121,7 @@ func make_head(parent: Node3D, at: Vector3) -> void:
    # Follow the same steep brow as the mask. A straight diagonal left the
    # crown intersecting the cheek once the gameplay mesh was simplified.
    var under_mask := x > .10 and x < 1.26 and uv.y > -.87 and uv.y < _brow(x / 1.29) + .04
-   var under_cheek := x<.95 and uv.y<-.63 and uv.y> -1.14
+   var under_cheek := x<.81 and uv.y<-.63 and uv.y> -1.11
    ring.append(_face(uv,-.16 if field and (under_mask or under_cheek) else 0.0,false))
   skull.append(ring)
  skin(skull,[FUR])
@@ -140,24 +144,25 @@ func make_head(parent: Node3D, at: Vector3) -> void:
    if s<0: row.reverse()
    mask.append(row)
   skin(mask,[COCOA,COCOA,COCOA,COCOA,COCOA,CREAM],false)
- # One continuous white cheek surface joins the two halves under the nose.
+ head = finish(parent,"Head",at)
+ # Keep an explicit, symmetric contour in the reduced model. One continuous
+ # cheek surface joins the two halves under the nose and rolls into the chin.
  var outline := []
- for i in 48:
-  var a := i*TAU/48
-  var x := 1.238*cos(a)
-  var y := -.904-.556*sin(a)+.153*pow(cos(a),2)
-  y -= smoothstep(0,.56,-sin(a))*(.086+.094*exp(-pow((absf(x)-.53)/.34,2)))
+ var count := 20 if field else 48
+ for i in count:
+  var a := i*TAU/count
+  var x := 1.015*cos(a)
+  var y := -.853-.432*sin(a)+.198*pow(cos(a),2)
+  y -= smoothstep(0,.54,-sin(a))*.103*exp(-pow((absf(x)-.51)/.32,2))
   outline.append(Vector2(x,y))
- _patch(Vector2(0,-.89),outline,.062,MILK,1,true,.012,12)
- var nose := _face(NOSE,.104,true)
+ _patch(Vector2(0,-.814),outline,.063,MILK,1,true,.012,3 if field else 12)
+ var nose := _face(NOSE,.085,true)
  if field:
-  # A single broad ink patch cannot lose a detached highlight or leave
-  # a triangular gap where a tiny sphere intersects the muzzle.
-  _bands(NOSE, _oval_points(NOSE, Vector2(.085,.062), 0.0, 10), [.001,.68,1.0], [INK], .153, 1, true)
+  oval(nose,Vector3(.139,.102,.107),INK,7,3)
  else:
   oval(nose,Vector3(.138,.097,.106),INK,14)
   oval(nose+Vector3(-.04,.04,.083),Vector3(.031,.016,.018),WHITE,8,4)
- head = finish(parent,"Head",at)
+ finish(head,"Muzzle")
  _eye(-1,"R")
  _eye(1,"L")
  _smiles()
@@ -285,8 +290,8 @@ func _smiles() -> void:
  var tongue := [Vector2(-.221,-.877),Vector2(-.13,-.833),Vector2(0,-.813),
      Vector2(.13,-.833),Vector2(.221,-.877),Vector2(.138,-.963),Vector2(0,-.991),Vector2(-.138,-.963)]
  if field:
-  _bands(center,grin,[.001,.55,.84,1.0],[LIP,LIP,INK],.134,1,true)
-  _bands(Vector2(0,-.898),tongue,[.001,1.0],[PINK],.194,1,true)
+  _bands(center,grin,[.001,.55,.84,1.0],[LIP,LIP,INK],.116,1,true)
+  _bands(Vector2(0,-.898),tongue,[.001,1.0],[PINK],.15,1,true)
   mouths.append(finish(head,"Laugh"))
   var gasp := Vector2(0,-.834)
   _bands(gasp,_oval_points(gasp,Vector2(.124,.163),0,9),[.001,.79,1.0],[LIP,INK],.147,1,true)

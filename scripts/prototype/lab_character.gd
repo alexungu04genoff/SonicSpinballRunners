@@ -82,6 +82,9 @@ func advance_on_ball(controller: Node, delta: float) -> void:
      var forward: Vector3 = -ball.track_frame.z if ball.track_speed >= 0.0 else ball.track_frame.z
      frame = Basis.looking_at(forward, ball.track_frame.y, true)
  var center := spring_center if clip == "Dash Ring" else source_radius
+ if celebrating and controller.character == "marine":
+  # Her raised knee lifts the silhouette above the spin pivot in all three poses.
+  center = .516
  if rig:
   # The same axle drives the charge, shell and tucked model, even on rollback.
   presenter.rolling_mesh.visible = clip == "Spin Ball"

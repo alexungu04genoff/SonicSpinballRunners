@@ -14,7 +14,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from runners_clip_bounds import clip_bounds
-from optimize_runners_models import bake_generated
+from optimize_runners_models import bake as bake_model, bake_generated
 
 ROOT = Path(__file__).resolve().parents[1] / "experiments/visual_lab/local"
 CHARACTER = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else "sonic"
@@ -130,7 +130,12 @@ def bake_roll_map(mesh):
 def bake():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = 60
-    bpy.ops.import_scene.gltf(filepath=str(SOURCE))
+    source = SOURCE
+    if CHARACTER == "big":
+        # The static tricks, motion bounds and menu use the same fitted rig.
+        source = OUTPUT.with_name("big_fitted.glb")
+        bake_model(SOURCE, None, 1.0, source)
+    bpy.ops.import_scene.gltf(filepath=str(source))
     rig = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
     skin = next(o for o in bpy.context.scene.objects if o.type == "MESH" and o.find_armature() == rig)
     if "--save-blend" in sys.argv:
@@ -147,7 +152,7 @@ def bake():
         bpy.context.scene.frame_set(round(action.frame_range[0]))
         return skin.evaluated_get(bpy.context.evaluated_depsgraph_get())
 
-    center_tracks, fronts = clip_bounds(SOURCE)
+    center_tracks, fronts = clip_bounds(source)
     centers = {clip: track[:3] for clip, track in center_tracks.items() if "@" not in clip}
     posed = []
     curled_radius = None

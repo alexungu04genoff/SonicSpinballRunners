@@ -5,8 +5,9 @@ const Model = preload("res://experiments/visual_lab/marine/source/model.gd")
 
 func map(part: String, color: Color, p: Vector3, n: Vector3) -> Vector2:
  var curved := Vector2(.5+.5*n.x,.5-.5*n.y)
+ if part=="Muzzle" and color==Model.MILK:
+  return tile(_cheek,Vector2(.5+p.x*.34,(-p.y-.75)*.94))
  if part=="Head":
-  if color==Model.MILK: return tile(_cheek,Vector2(.5+p.x*.34,(-p.y-.75)*.94))
   if color==Model.FUR: return tile(_coat,Vector2(.5+p.x*.274,.5-p.y*.286))
   if color==Model.CREAM:
    if p.z<.5: return tile(_ear,Vector2((absf(p.x)-1.2)*1.24,2.1-p.y))
@@ -30,7 +31,7 @@ func map(part: String, color: Color, p: Vector3, n: Vector3) -> Vector2:
    return tile(_fold,Vector2(.063,.87-.139*n.y))
   if color==Model.SHORTS: return tile(_tread,Vector2(.5+p.x*.64,(p.z+.87)*.376))
  if color==Model.WHITE or color==Model.MILK:
-  if part=="Head" or part.begins_with("Iris_"): return tile(color)
+  if part=="Muzzle" or part.begins_with("Iris_"): return tile(color)
   return tile(_fold,curved)
  if color==Model.FUR:
   if part=="Tail1": return tile(_coat,curved)

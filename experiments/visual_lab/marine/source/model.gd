@@ -4,8 +4,8 @@ const HIP := .433
 const THIGH := 1.07
 const SHIN := 1.24
 const ANKLE := 1.086
-const SLEEVE := 1.336
-const WRIST := 1.287
+const SLEEVE := 1.144
+const WRIST := 1.104
 const SECTION := .81
 const STRIPES := 6
 
@@ -168,11 +168,11 @@ func _shoe_shell() -> void:
   _vertex(bottom[i+1],Vector3.DOWN,SHORTS)
 
 func _arm_mesh(s: int, suffix: String) -> void:
- oval(Vector3.ZERO,Vector3(.181,.187,.18),FUR,9,5)
- loft([[-SLEEVE-.05,.187,.181],[-.542,.182,.176],[.014,.18,.179]],[FUR],9)
+ oval(Vector3.ZERO,Vector3(.155,.161,.155),FUR,9,5)
+ loft([[-SLEEVE-.05,.157,.154],[-.542,.155,.152],[.014,.154,.153]],[FUR],9)
  arms.append(finish(chest,"UpperArm_"+suffix,Vector3(.556*s,1.17,0)))
- oval(Vector3.ZERO,Vector3(.19,.198,.186),FUR,9,5)
- loft([[-WRIST+.12,.195,.194],[0,.186,.182]],[FUR],9)
+ oval(Vector3.ZERO,Vector3(.16,.166,.158),FUR,9,5)
+ loft([[-WRIST+.085,.166,.164],[0,.157,.155]],[FUR],9)
  elbows.append(finish(arms.back(),"ForeArm_"+suffix,Vector3.DOWN*SLEEVE))
  hands.append(gloves.attach(elbows.back(),WRIST,s,suffix))
 

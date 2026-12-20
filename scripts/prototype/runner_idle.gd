@@ -138,7 +138,8 @@ func sample(time: float) -> void:
    _move("Pigtail_R", Vector3(0, 0, -6 * settle))
    _move("Tail1", Vector3(0, 12 * breath, 0))
   "emerl":
-   head = Vector3(2 * breath, 7 * gesture, 8 * gesture)
+   tilt = Vector3(tilt.x, 0, 0)
+   head = Vector3(2 * breath, 2 * gesture, 0)
    _move("ShutterTop", Vector3(-12 * gesture, 0, 0))
   "tails":
    head.z -= 6 * gesture

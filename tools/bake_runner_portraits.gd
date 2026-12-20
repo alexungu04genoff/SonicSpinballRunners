@@ -18,7 +18,7 @@ const PHASE := {"sonic": 0.0, "tails": 0.0, "shadow": 0.1, "knuckles": 0.0, "cre
 const PITCH := {
  "sonic": -22, "shadow": -21, "espio": -47, "metal_sonic": -40, "knuckles": -23,
  "silver": -37, "rouge": -29, "blaze": -29, "vector": -17, "omega": -34,
- "big": -15, "sage": -16, "marine": -4, "charmy": -21, "eggman": -6,
+ "big": -10, "sage": -16, "marine": -4, "charmy": -21, "eggman": -6,
 }
 # Wide silhouettes need more horizontal space to match compact heads at HUD scale.
 const ICON_EDGES := {
@@ -48,6 +48,8 @@ func portrait_model(id: String) -> Node3D:
   if directory.is_empty(): directory = "res://test-results/team-eggman-source-review"
   original = directory.path_join(guest)
   path = "res://assets/models/guests/" + guest
+ elif id == "big":
+  original = "res://experiments/visual_lab/local/runtime/big_fitted.glb"
  elif Assets.PREFIX.has(id):
   original = RIGS.path_join(id).path_join(id.capitalize() + " Runners - original animations.glb")
  if FileAccess.file_exists(original):

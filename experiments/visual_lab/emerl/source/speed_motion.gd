@@ -42,8 +42,9 @@ func _dash(phase: float, power: float, wind: float) -> void:
  hips.position = Vector3(.085*sin(t),lerpf(3.64,3.31+.63*lift,power)-wind*.69,
      lerpf(0.0,-.55,power)-.36*wind)
  hips.rotation_degrees.y = 14*swing*power+wind*20
- chest.rotation_degrees = Vector3(10+power*(29+lift*6)+wind*21,-38*swing*power-42*wind,6*sin(t)*power)
- head.rotation_degrees = Vector3(-9-29*power-10*wind,21*swing*power+21*wind,-5*sin(t)*power)
+ chest.rotation_degrees = Vector3(10+power*(23+lift*4)+wind*21,-29*swing*power-42*wind,4*sin(t)*power)
+ # Keep the head tracking the lane independently of shoulder counter-rotation.
+ head.global_rotation_degrees = Vector3(1+power*(4+lift*2)+11*wind,-3*swing*power,2*sin(t)*power)
  for i in 2:
   var s := float(i*2-1)
   var u := fposmod(phase+i*.5,1.0)*STEP.size()
@@ -57,8 +58,8 @@ func _dash(phase: float, power: float, wind: float) -> void:
   var foot := Vector3(s*.864,ANKLE+floor_height,hips.position.z+lerpf(-s*.77,path.x,power))
   _plant(i,foot,s*(17-13*power),tilt*power)
   var drive := swing*s
-  _arm_pose(i,lerpf(-9.0,9+51*drive,power)-s*32*wind,
-      27-6*drive*power,-11-5*drive,lerpf(67.0,61+44*drive,power),.93,0,20)
+  _arm_pose(i,lerpf(-9.0,4+47*drive,power)-s*32*wind,
+      25-3*drive*power,-9-4*drive,lerpf(67.0,56+34*drive,power),.95,0,20)
 
 func _curl(phase: float) -> void:
  hips.rotation.x = TAU*phase

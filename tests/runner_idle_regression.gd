@@ -89,6 +89,14 @@ func run() -> void:
    motion.sample(motion.timing.y + 0.085)
    for eye in motion.eyes:
     check(eye.get_shader_parameter("blink") > 0.99, "Blink for " + id)
+   if id == "emerl":
+    for t in [0.0, 1.0, 2.8, 3.75, 5.25]:
+     motion.sample(t)
+     var face := rig.global_transform * rig.get_bone_global_pose(head)
+     var left := rig.to_global(rig.get_bone_global_pose(rig.find_bone("Foot_L")).origin)
+     var right := rig.to_global(rig.get_bone_global_pose(rig.find_bone("Foot_R")).origin)
+     check(absf(face.origin.x - (left.x + right.x) * .5) < .01 and face.basis.x.dot(Vector3.RIGHT) > .996,
+      "Emerl faces forward over a centered stance")
    if id == "marine":
     check(rig.get_bone_pose_scale(rig.find_bone("Wink_L")).x > 0.9, "Marine closes her eyes")
     for t in [0.0, 0.75, 2.4, 3.75, 5.25]:

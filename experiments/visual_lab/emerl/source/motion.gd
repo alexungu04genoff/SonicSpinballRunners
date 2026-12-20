@@ -71,6 +71,12 @@ func sample(clip: String, phase: float) -> void:
   chest.rotation_degrees = Vector3(11+3*bounce+10*second-20*kick,
       7+18*first-33*second-17*wind+30*knee,4+4*sway-9*first+11*second-27*kick)
   head.rotation_degrees = Vector3(-9-2*bounce,-6-30*first+42*second+10*wind-23*knee,-5+13*first-7*second+17*kick)
+  if clip == "Battle Idle":
+   # A square guard keeps the crest and chest centered over both boots.
+   hips.position = Vector3(0,3.69+.043*bounce,0)
+   hips.rotation_degrees = Vector3.ZERO
+   chest.rotation_degrees = Vector3(5+1.5*bounce,2*sway,0)
+   head.rotation_degrees = Vector3(-5-1.5*bounce,-2*sway,0)
  elif clip == "Run":
   hips.position = Vector3(.10*sway,3.686-.17*cos(2*t),-.245)
   hips.rotation_degrees.y = -14*sway
@@ -91,7 +97,11 @@ func sample(clip: String, phase: float) -> void:
   var foot := Vector3(s*1.082,ANKLE,s*.115)
   var toe := s*24
   var tilt := 0.0
-  if guard:
+  if clip == "Battle Idle":
+   foot = Vector3(s*1.12,ANKLE,-s*.105)
+   toe = s*17
+   _arm_pose(i,6+3*bounce+4*s,24,-14,96+5*s+2*sway,.96,-6,26)
+  elif guard:
    foot = Vector3(s*1.225-.13,ANKLE,-s*.59)
    toe = -7 if i == 0 else 50
    if i == 0:

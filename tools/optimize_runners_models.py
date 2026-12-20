@@ -14,9 +14,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_FRACTION = 0.35
+# Keep the articulated claws and cuff seams readable on the fishing visitor.
+BIG_MOTION = "Big Runners - original animations.glb"
+BIG_FRACTION = 0.615
 # Marine and Emerl reserve room for the same rolling shell as the rest of the cast.
-PLAYABLE_FRACTIONS = {"marine": 0.232, "emerl": 0.433, "sage": 0.64}
-MARINE_FACE = {"Eye_R", "Iris_R", "Wink_R", "Eye_L", "Iris_L", "Wink_L", "Smirk", "Laugh", "Gasp"}
+PLAYABLE_FRACTIONS = {"marine": 0.261, "emerl": 0.442, "sage": 0.64}
+MARINE_FACE = {"Eye_R", "Iris_R", "Wink_R", "Eye_L", "Iris_L", "Wink_L", "Muzzle", "Smirk", "Laugh", "Gasp"}
 # Simplified shutters can cut through the lens even while both bones survive.
 PROTECTED_JOINTS = {"marine": MARINE_FACE, "emerl": {"ShutterTop", "ShutterBase"}}
 ORIGINAL_FIELD_MODELS = {"beeton", "ganigani", "eggpawn", "flicky"}
@@ -122,8 +125,61 @@ def reduce_surface(simplify, indices, attributes, targets, fraction, locked_join
     return indices
 
 
+def fit_big(doc, binary):
+    """Fit the shared Big skin and lift the ears in the head's local frame."""
+    data = bytearray(binary)
+    skin = doc["skins"][0]
+    names = [doc["nodes"][node]["name"] for node in skin["joints"]]
+    surfaces = doc["meshes"][0]["primitives"]
+    attributes = surfaces[0]["attributes"]
+    if any(p["attributes"] != attributes for p in surfaces):
+        raise ValueError("Expected the shared Big mesh from the Runners extraction")
+    points = accessor_array(doc, data, attributes["POSITION"])
+    normals = accessor_array(doc, data, attributes["NORMAL"])
+    bones = accessor_array(doc, data, attributes["JOINTS_0"])[:, 0]
+    # Scale the face, whiskers and crown together above the collar.
+    head = bones == names.index("Head")
+    pivot = np.array([0, 1.021, -0.02])
+    scale = np.array([1.045, 1.24, 1.105])
+    points[head] = pivot + (points[head] - pivot) * scale
+    normals[head] /= scale
+    for surface in surfaces:
+        if doc["materials"][surface["material"]]["name"].startswith("chr_big_eye_"):
+            ids = np.unique(accessor_array(doc, data, surface["indices"]))
+            eye = points[ids]
+            points[ids] += (eye - eye.mean(axis=0)) * .19 + [0, .003, .002]
+    for side, sign in (("Ear_L", 1), ("Ear_R", -1)):
+        ear = bones == names.index(side)
+        root = np.array([sign * .168, 1.22, -.047])
+        axis = np.array([sign * .94, .342, 0])
+        points[ear] -= .26 * np.outer((points[ear] - root) @ axis, axis)
+        normals[ear] += (.26 / .74) * np.outer(normals[ear] @ axis, axis)
+        # Head local Y points forward. Rotate the animated ear at its root,
+        # keeping the original wind motion and folded ball orientation.
+        index = skin["joints"][names.index(side)]
+        for clip in doc["animations"]:
+            for channel in clip["channels"]:
+                target = channel["target"]
+                if target["node"] != index:
+                    continue
+                output = clip["samplers"][channel["sampler"]]["output"]
+                keys = accessor_array(doc, data, output)
+                if target["path"] == "translation":
+                    keys[:, 0] += .046
+                elif target["path"] == "rotation" and clip["name"] != "bg_jump_ball_loop":
+                    half = sign * np.radians(24) / 2
+                    x, y, z, w = keys.T
+                    keys[:] = keys * np.cos(half) + np.column_stack((z, w, -x, -y)) * np.sin(half)
+    normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-8)
+    return data
+
+
 def bake(path, simplify, fraction, dest=None, protect=()):
     doc, binary = read_glb(path)
+    if path.name == BIG_MOTION:
+        binary = fit_big(doc, binary)
+    if path.name in (BIG_MOTION, "big_runners_poses.glb") and fraction == DEFAULT_FRACTION:
+        fraction = BIG_FRACTION
     accessors, views, buffer = [], [], bytearray()
     copied_views, copied_accessors = {}, {}
 

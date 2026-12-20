@@ -55,6 +55,8 @@ func _review() -> void:
    var pose := sk.get_bone_global_pose(head)
    moved = moved or not start.is_equal_approx(pose)
    _check(pose.is_finite(),"Invalid head pose in "+actor.clip)
+   if actor.clip == "Boost Run":
+    _check(pose.basis.z.dot(Vector3.BACK) > .985, "Boost run turned the visor away from the lane")
    if phase == .5:
     _check(actor.wake.visible == (actor.clip == actor.TARGET),"Incorrect boost effect in "+actor.clip)
    if i == 6 and phase == .5:

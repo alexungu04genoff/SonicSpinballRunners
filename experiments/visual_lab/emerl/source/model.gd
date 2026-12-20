@@ -47,17 +47,17 @@ func _helmet() -> void:
     lat += .23*smoothstep(1.035,1.61,absf(wrapf(theta,-PI,PI)))
    row.append(_skull(theta,lat))
   dome.append(row)
- skin(dome,[PALE,PALE,PALE,PALE,PALE,DARK,PALE])
+ # The jaw and helmet share a boundary. A second shell under the jaw
+ # used to cut through the ivory panels when the field mesh was reduced.
+ var jaw := []
+ var back := []
+ for ring: PackedVector3Array in dome.slice(0,5):
+  jaw.append(ring.slice(21)+ring.slice(0,4))
+  back.append(ring.slice(3,22))
+ skin(jaw,[BONE],false)
+ skin(back,[PALE],false)
+ skin(dome.slice(4),[PALE,DARK,PALE])
  for sign_x in [-1,1]:
-  # The ivory jaw wraps under both lenses and stops at the center seam.
-  var jaw := []
-  for lat in [-1.54,-1.15,-.84,-.58,-.38]:
-   var row := PackedVector3Array()
-   for i in 6:
-    var angle := lerpf(.018, .77, i / 5.0 if sign_x == 1 else 1.0-i/5.0)
-    row.append(_skull(angle*sign_x,lat,.055))
-   jaw.append(row)
-  skin(jaw,[BONE],false)
   _lens(sign_x)
   var axis := Basis(Vector3(0,0,1),-sign_x*PI/2)
   var ear := Vector3(1.405*sign_x,.09,-.09)
@@ -68,7 +68,7 @@ func _helmet() -> void:
       axis*Basis(Vector3.UP,1.04*sign_x),.48)
  # The leading edge continues to a point between the eyes. The back edge
  # comes out of the crown and sweeps behind it, keeping the side profile thin.
- loft([[-.852,.038,.045,1.125],[-.68,.28,.18,1.116],[-.39,.50,.23,1.187],
+ loft([[-.852,.038,.045,1.04],[-.68,.28,.18,1.116],[-.39,.50,.23,1.187],
      [.02,.783,.47,1.017],[.59,.743,.58,.80],[1.025,.665,.74,.46],
      [1.32,.56,.84,.12],[1.72,.47,.74,-.18],[2.12,.36,.56,-.56],
      [2.52,.23,.36,-1.04],[2.78,.108,.16,-1.46],[2.87,.038,.047,-1.66]],
@@ -134,7 +134,7 @@ func _body(root: Node3D) -> void:
   breast.append(row)
  skin(breast,[HONEY,PALE],false)
  for stud: Vector2 in [Vector2(0,1.16),Vector2(-.268,.816),Vector2(.268,.816)]:
-  disc(Vector3(stud.x,stud.y,.762-absf(stud.x)*.18),Vector3(stud.x,-.08,1),.182,.105,BONE,9)
+  disc(Vector3(stud.x,stud.y,.777-absf(stud.x)*.15),Vector3(stud.x,-.08,1),.182,.11,BONE,8)
  # Small service hatch and three recessed heat vents on the back.
  loft([[-.14,.55,.51],[.04,.57,.53],[.13,.50,.47]], [DARK,BEVEL],
      10,Vector3(0,.993,-.65),Basis(PITCH,-PI/2),.6)

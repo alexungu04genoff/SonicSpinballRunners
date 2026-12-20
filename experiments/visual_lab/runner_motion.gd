@@ -7,7 +7,7 @@ const DASH_RING_SECONDS := 20.0 / 60.0
 # the uncurled cast using standing silhouettes at the same camera distance.
 const BODY_SCALE := {
  "shadow": 1.12, "amy": .84, "cream": .73, "tails": .78, "rouge": 1.22,
- "omega": 1.61, "big": 1.71, "vector": 1.49,
+ "omega": 1.61, "big": 1.46, "vector": 1.49,
 }
 const SILVER_FLIGHT_PITCH := -.74
 

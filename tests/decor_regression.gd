@@ -169,14 +169,23 @@ func check_fishing_spots() -> void:
   var sk: Skeleton3D = spot.visitor._rig
   var grip := sk.find_bone("Middle2_" + side)
   var thumb := sk.find_bone("Thumb2_" + side)
+  var cuff := sk.find_bone("Wrist_" + side)
+  var forearm := sk.find_bone("ForeArm_" + side)
+  var rest_axis := sk.get_bone_global_rest(cuff).basis.inverse() * (Vector3.RIGHT if side == "L" else Vector3.LEFT)
   var held := true
+  var aligned := true
   for i in 48:
    spot.visitor._process(.1)
    var handle: Transform3D = spot.visitor._to_rig * spot.visitor._rod.transform
    var finger := handle.affine_inverse() * sk.get_bone_global_pose(grip).origin
    var opposite := handle.affine_inverse() * sk.get_bone_global_pose(thumb).origin
+   var wrist := sk.get_bone_global_pose(cuff)
+   var axis := sk.get_bone_global_pose(forearm).origin.direction_to(wrist.origin)
+   aligned = aligned and (wrist.basis * rest_axis).dot(axis) > .99
+   held = held and opposite.z < -.043 and opposite.y < 0
    held = held and finger.z > .05 and finger.z < .103 and absf(finger.y) < .03 and opposite.z < 0 and absf(finger.x) < .4
   check(held, "Big keeps the rod between thumb and fingers throughout the cast " + side)
+  check(aligned, "Big's cuff follows his forearm through wrist flexion " + side)
  spot.free()
 
 func finish() -> void:

@@ -2,6 +2,7 @@ extends SceneTree
 ## Exercise the same GLB, playhead and expression controls as the standalone lab.
 const Lab = preload("res://experiments/visual_lab/marine/lab.gd")
 const Scene = preload("res://experiments/visual_lab/marine/lab.tscn")
+const Glove = preload("res://experiments/visual_lab/marine/source/gloves.gd")
 var failures := 0
 var sk: Skeleton3D
 
@@ -36,6 +37,11 @@ func _review() -> void:
   return
  var actor := lab.actor
  sk = actor.skeleton
+ for side in ["R","L"]:
+  var upper := _pose("UpperArm_"+side).origin
+  var elbow := _pose("ForeArm_"+side).origin
+  var reach := upper.distance_to(elbow)+elbow.distance_to(_pose("Hand_"+side).origin)
+  _check(reach>.22 and reach<.23,"Keep Marine's arm length proportional to the body")
  _check(actor.clip=="Idle" and lab.idle_button.button_pressed,"Open on Marine's neutral stance")
  _check(lab.choices.size()==20,"Missing Captain or Actions clips")
  _check(lab.find_children("*","CollisionObject3D",true,false).is_empty(),"Keep the lab collisionless")
@@ -50,6 +56,10 @@ func _review() -> void:
   for frame in 61:
    lab._scrub(frame/60.0*lab.timeline.max_value)
    var pose := _pose("Head")
+   if actor.clip in actor.VICTORIES:
+    var collar := _pose("Spine1").origin
+    _check(absf(pose.origin.x-collar.x)<.03 and pose.basis.y.dot(Vector3.UP)>.995,
+        "Victory pose shifted the head off the collar in "+actor.clip)
    if actor.clip=="Ahoy!":
     _check(absf(pose.origin.x)<.001 and pose.basis.x.is_equal_approx(Vector3.RIGHT),
         "Keep Marine centered and level through the wave")
@@ -63,14 +73,14 @@ func _review() -> void:
    _check(int(_visible("Smirk"))+int(_visible("Laugh"))+int(_visible("Gasp"))==1,"Mouth transition in "+actor.clip)
    for side in ["R","L"]:
     _check(_visible("Eye_"+side)!=_visible("Wink_"+side),"Invalid eyelid in "+actor.clip)
-    var palm := _pose("Hand_"+side)*Vector3(0,-.035,0)
+    var palm := _pose("Hand_"+side)*(Vector3(0,-.0454,0)*Glove.FIT)
     if i==1 and side=="R":
      var barrel := _pose("Spyglass")*Vector3(-.021,-.0214,.0417)
      max_error = maxf(max_error,palm.distance_to(barrel))
     if i==2:
      var sign_x := -1 if side=="R" else 1
      var wheel := _pose("Helm")
-     var socket := _pose("Hand_"+side)*Vector3(-.0334*sign_x,-.0676,0)
+     var socket := _pose("Hand_"+side)*(Vector3(-.0334*sign_x,-.0676,0)*Glove.FIT)
      var grip := wheel*Vector3(.179*sign_x,0,0)
      max_error = maxf(max_error,socket.distance_to(grip))
      _check(socket.distance_to(grip)<.001,"Hand slipped off the helm")

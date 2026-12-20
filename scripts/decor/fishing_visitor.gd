@@ -39,17 +39,21 @@ func setup(as_frog: bool) -> void:
    if not mat: continue
    mat = mat.duplicate()
    mesh.set_surface_override_material(i, mat)
-   mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+   mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
+   mat.roughness = .93
+   mat.metallic = 0.0
    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
    mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
  for side in ["L", "R"]:
   var sign_x := 1.0 if side == "L" else -1.0
-  _turn("Ear_" + side, Vector3.BACK, sign_x * 0.43)
-  _aim("Thigh_" + side, "Calf_" + side, Vector3(0.28 * sign_x, 0.12, 1))
-  _aim("Calf_" + side, "Foot_" + side, Vector3(0.22 * sign_x, -0.65, 1))
-  _aim("Foot_" + side, "Toe_" + side, Vector3(0.24 * sign_x, 0.5, 1))
- _turn("Head", Vector3.UP, 0.32)
- _turn("Head", Vector3.RIGHT, -0.34)
+  var ear := _rig.find_bone("Ear_" + side)
+  _rig.set_bone_pose_position(ear, _rig.get_bone_pose_position(ear) + Vector3.RIGHT * .046)
+  _turn("Ear_" + side, Vector3.BACK, sign_x * 0.5)
+  _aim("Thigh_" + side, "Calf_" + side, Vector3(0.39 * sign_x, 0.12, 1))
+  _aim("Calf_" + side, "Foot_" + side, Vector3(0.31 * sign_x, -0.65, 1))
+  _aim("Foot_" + side, "Toe_" + side, Vector3(0.49 * sign_x, 0.32, 1))
+ _turn("Head", Vector3.UP, 0.42)
+ _turn("Head", Vector3.RIGHT, -0.145)
  _turn("Tail", Vector3.UP, 0.82)
  _head = _rig.find_bone("Head")
  _chest = _rig.find_bone("Spine1")
@@ -83,34 +87,44 @@ func _grip(side: String, sign_x: float, handle: Transform3D) -> void:
  var wrist := _rig.get_bone_global_pose(_rig.find_bone(hand)).origin
  var a := shoulder.distance_to(elbow)
  var b := elbow.distance_to(wrist)
- var target := handle * Vector3(sign_x * .302, .054, -.114)
+ var target := handle * Vector3(sign_x * .305, .117, -.101)
  var axis := shoulder.direction_to(target)
  var d := shoulder.distance_to(target)
  var reach := (a*a - b*b + d*d) / (2.0*d)
- var pole := Vector3(sign_x, -.75, -.25).slide(axis).normalized()
+ var pole := Vector3(sign_x, -.49, -.21).slide(axis).normalized()
  var bend := shoulder + axis * reach + pole * sqrt(maxf(0.0, a*a - reach*reach))
  _aim(upper, fore, bend - shoulder)
  _aim(fore, hand, target - bend)
  var index := _rig.find_bone(hand)
  var palm := _rig.get_bone_global_pose(index)
- palm.basis = handle.basis * Basis(Vector3.UP, -sign_x * PI * .5) * _rig.get_bone_global_rest(index).basis
+ var grip := handle.basis * Basis(Vector3.RIGHT, .295) * Basis(Vector3.UP, -sign_x * PI * .5)
+ palm.basis = grip * _rig.get_bone_global_rest(index).basis
  _rig.set_bone_global_pose(index, palm)
+ # The cuff is a child of the hand. Align it with the forearm, so flexing
+ # the palm over the rod doesn't pull a corner of the cuff out of the sleeve.
+ var cuff := _rig.find_bone("Wrist_" + side)
+ var rim := _rig.get_bone_global_pose(cuff)
+ var align := Quaternion((grip.x * sign_x).normalized(), bend.direction_to(target))
+ rim.basis = Basis(align) * grip * _rig.get_bone_global_rest(cuff).basis
+ _rig.set_bone_global_pose(cuff, rim)
  for digit: String in ["Index", "Middle", "Ring", "Pinky", "Thumb"]:
   var first := digit + "1_" + side
   var second := digit + "2_" + side
   _rig.reset_bone_pose(_rig.find_bone(first))
   _rig.reset_bone_pose(_rig.find_bone(second))
   var thumb := digit == "Thumb"
-  var direction := Vector3(-.25 * sign_x, -.94, .36) if thumb else Vector3(0, -1, .34)
+  # The shorter outer fingers need a shallower curl to clear the handle.
+  var direction := Vector3(0, -1, .44 if digit == "Pinky" else .195)
+  if thumb: direction = Vector3(-.26 * sign_x, -1, -.15)
   _aim(first, second, handle.basis * direction)
-  _turn(second, handle.basis.x, -.92 if thumb else 1.24)
+  _turn(second, handle.basis.x, -.97 if thumb else (.89 if digit == "Middle" else .78))
 
 func _build_rod() -> void:
  _rod = Node3D.new()
  _rod.name = "FishingRod"
  add_child(_rod)
  _rod.position.z = 0.615
- _pole(_rod, -0.68, 0.51, 0.05, 0.05, "642f28")
+ _pole(_rod, -0.68, 0.51, 0.043, 0.043, "642f28")
  _pole(_rod, -0.69, -0.61, 0.065, 0.065, "ffc855")
  _pole(_rod, 0.51, 2.00, 0.041, 0.014, "f39533")
  _pole(_rod, 0.46, 0.55, 0.055, 0.055, "ffd857")

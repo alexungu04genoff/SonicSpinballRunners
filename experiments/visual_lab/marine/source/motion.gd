@@ -50,7 +50,7 @@ func _arm(i: int, lift: float, spread: float, turn: float, curl: float, grip: fl
 func _reach(i: int, target: Vector3, pole: Vector3, direction: Vector3, palm: Vector3, grip: float) -> void:
  var y := -direction.normalized()
  var z := ((1-2*i)*palm).cross(y).normalized()
- _bend(arms[i],elbows[i],SLEEVE,WRIST,target+y*.454,pole)
+ _bend(arms[i],elbows[i],SLEEVE,WRIST,target+y*.454*gloves.FIT,pole)
  hands[i].global_basis = Basis(y.cross(z),y,z)
  gloves.pose(i,grip)
 
@@ -95,9 +95,9 @@ func sample(clip: String, phase: float) -> void:
   "Idle":
    # Keep both hands at the waist, one slightly forward like Cream's idle.
    tail[0].rotation_degrees.y = -40+8*sway
-   _reach(0,hips.position+Vector3(-1.91,.73+.048*sway,1.56),Vector3(-.72,-.8,-1),
+   _reach(0,hips.position+Vector3(-1.65,.71+.048*sway,1.37),Vector3(-.72,-.8,-1),
        Vector3(-.55,.38,.76),Vector3(.53,-.51,.64),1.035)
-   _reach(1,hips.position+Vector3(2.16,.75-.048*sway,.48),Vector3(.34,-1,-.81),
+   _reach(1,hips.position+Vector3(1.86,.68-.048*sway,.55),Vector3(.34,-1,-.81),
        Vector3(.90,-.14,.28),Vector3(-.05,-.8,.4),1.063)
    _expression(Smile.SMIRK,blink,0,0)
   "Captain's Orders","Ahoy!":
@@ -141,7 +141,7 @@ func _ring_launch(angle: float) -> void:
   thighs[i].rotation_degrees = Vector3(4,0,9*s)
   knees[i].rotation_degrees = Vector3(5,0,0)
   shoes[i].rotation_degrees = Vector3(46,4*s,0)
-  _arm(i,0,42,0,3,.035,22)
+  _arm(i,0,32,0,3,.035,22)
   hands[i].rotation_degrees.z = s*8
 
 func _lookout(t: float) -> void:
@@ -152,6 +152,7 @@ func _lookout(t: float) -> void:
  head.rotation_degrees = Vector3(8+3*cos(2*t),12*scan,-3)
  _expression(Smile.LAUGH if scan>.36 else Smile.SMIRK,2,0,0)
  scope.global_transform = head.global_transform*Transform3D(Basis(UP,-.085),Vector3(-.498,-.417,1.716))
+ scope.scale = Vector3.ONE*gloves.FIT
  for i in 2: _foot(i,(2*i-1)*1.018,(2*i-1)*.178)
  var grasp := scope.to_global(Vector3(-.209,-.214,.417))
  _reach(0,grasp,Vector3(-1,-.68,.22),scope.global_basis.y+.68*FRONT,RIGHT,.481)
@@ -163,7 +164,8 @@ func _steer(t: float, blink: int) -> void:
  chest.rotation_degrees = Vector3(4,2,turn*10)
  head.rotation_degrees = Vector3(-6,turn*17,-turn*14)
  _expression(Smile.LAUGH if turn>-.54 else Smile.GASP,blink,turn*5,1.3)
- wheel.global_transform = Transform3D(Basis(FRONT,.51*turn),Vector3(0,hips.position.y+.035,1.586))
+ wheel.global_transform = Transform3D(Basis(FRONT,.51*turn),Vector3(0,hips.position.y+.035,1.446))
+ wheel.scale = Vector3.ONE*gloves.FIT
  for i in 2:
   var s := i*2-1
   _foot(i,1.36*s,.42*s)
@@ -171,8 +173,8 @@ func _steer(t: float, blink: int) -> void:
   # Resolve the wrist from that contact frame at every point of the turn.
   var axis := Vector3(-.13,.34*s,-s).normalized()
   var up := Vector3.DOWN.cross(axis).normalized()
-  var frame := wheel.global_basis*Basis(RIGHT,.39)*Basis(axis,up,axis.cross(up)).transposed()
-  var socket := Vector3(-.334*s,-.676,0)
+  var frame := wheel.global_basis.orthonormalized()*Basis(RIGHT,.39)*Basis(axis,up,axis.cross(up)).transposed()
+  var socket := Vector3(-.334*s,-.676,0)*gloves.FIT
   var wrist := wheel.to_global(Vector3(1.79*s,0,0))-frame*socket
   _bend(arms[i],elbows[i],SLEEVE,WRIST,wrist,Vector3(s,-1,-.6))
   hands[i].global_basis = frame
@@ -229,7 +231,7 @@ func _run(t: float, boost: bool) -> void:
   _foot(i,stride*s,step.x*(1+.09*speed)+hips.position.z,maxf(lift,step.y),step.z,3)
   if boost:
    # Keep the trailing hands close to the body with a relaxed elbow bend.
-   _arm(i,-56+6*s*cos(t),32,-6,38,.44,55,-6)
+   _arm(i,-55+6*s*cos(t),29,-6,32,.64,50,-6)
   else:
    var swing := s*cos(t+.46)
    # The opposite fist leads the high knee. Keep the glove above the shoe
@@ -266,9 +268,10 @@ func _combo(clip: String,t: float) -> void:
  var wink := clip=="Victory Wink"
  var star := clip=="Victory Star"
  hips.position = Vector3(0,4.228+.281*bob,0)
- hips.rotation_degrees.y = 17 if wink else -16
- chest.rotation_degrees = Vector3(-9,-12 if wink else 7,-16 if wink else 14)
- head.rotation_degrees = Vector3(7,6,-6 if wink else -23)
+ hips.rotation_degrees.y = 13 if wink else -12
+ chest.rotation_degrees = Vector3(-4,-9 if wink else 8,-5 if wink else 4)
+ # Keep the smile facing the camera as the shoulders rise for each gesture.
+ head.global_rotation_degrees = Vector3(-2,4 if wink else -3,-4 if wink else 2)
  _expression(Smile.LAUGH,3 if star else (2 if wink else 0),0,0)
  for i in 2:
   var s := i*2-1
@@ -281,7 +284,7 @@ func _combo(clip: String,t: float) -> void:
   elif wink:
    if i==0: _hip_hand(i)
    else:
-    _reach(i,hips.position+Vector3(2.90,2.36,1.07),Vector3(1,-1,.18),Vector3(.48,1,0),FRONT,.94)
+    _reach(i,hips.position+Vector3(2.68,2.38,.94),Vector3(1,-1,.18),Vector3(.48,1,0),FRONT,.94)
     gloves.pose(i,.94,2)
   elif i==0:
    _arm(i,108,12,43,9,.98,21)
