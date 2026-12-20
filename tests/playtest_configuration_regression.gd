@@ -3,6 +3,7 @@ const Plan = preload("res://scripts/prototype/run_plan.gd")
 const Profile = preload("res://scripts/prototype/build_profile.gd")
 const Menu = preload("res://scripts/prototype/run_setup_menu.gd")
 const Variants = preload("res://scripts/atmosphere/variants.gd")
+const Swatches = preload("res://scripts/prototype/variant_swatches.gd")
 const Palette = preload("res://scripts/themes/theme_atmosphere.gd")
 const THEMES := ["green_hill", "casino_night", "ice_cap", "rooftop_run", "aquarium_park"]
 var checks := 0
@@ -16,6 +17,21 @@ func check(value: bool, label: String) -> void:
 
 func _initialize() -> void: run.call_deferred()
 
+func check_swatches(theme: String, ids: Array) -> void:
+ var looks: Dictionary = Swatches.LOOKS.get(theme, {})
+ check(looks.size() == ids.size() and looks.has_all(ids), "Swatch catalogue matches the authored variants for " + theme)
+ var button := Button.new()
+ for id: String in ids:
+  if not looks.has(id): continue
+  var look: Array = looks[id]
+  var colors := look.slice(1)
+  check(colors.size() == 3 and Plan.Configuration._unique(colors).size() == 3 and colors.all(func(code: String): return code.length() == 6 and code.is_valid_html_color()), "Three distinct material colors for " + theme + "/" + id)
+  button.icon = null
+  button.text = id
+  Swatches.decorate(button, theme, id)
+  check(button.icon != null and button.icon.get_size() == Vector2(80, 24) and Swatches.SYMBOLS.has(look[0]) and button.accessibility_description == look[0], "Readable setting and icon for " + theme + "/" + id)
+ button.free()
+
 func run() -> void:
  var player_themes := Profile.theme_ids()
  check(player_themes == Plan.Configuration.Registry.IDS and player_themes.size() == 16, "Run Setup and the tools share the same 16 themes")
@@ -27,7 +43,31 @@ func run() -> void:
  check(migrated.selected_theme_ids == ["egg_fleet"] and migrated.atmosphere_overrides == {"egg_fleet": "EF1"}, "Old saves keep only current themes and their valid variants")
  legacy.set_value("run_setup", "selected_themes", ["space_colony_ark"])
  migrated.read_preferences(legacy, [])
- check(migrated.selected_theme_ids == Profile.default_themes(), "A retired-only selection falls back to playable themes")
+ check(migrated.selected_theme_ids == player_themes, "A retired-only selection falls back to all playable themes")
+ legacy.set_value("run_setup", "atmosphere_overrides", {"crisis_city": ["after_the_sirens", "westopolis"]})
+ migrated.read_preferences(legacy, [])
+ check(migrated.selected_variants("crisis_city") == ["westopolis"], "Retiring After the Sirens preserves other saved choices")
+ var defaults := ConfigFile.new()
+ defaults.set_value("player", "sound", true)
+ migrated.read_preferences(defaults, [])
+ check(migrated.selected_theme_ids == player_themes, "An unrelated preference does not narrow the starting pool")
+ for theme: String in player_themes:
+  var authored := Variants.new().read(theme).filter(func(record: Dictionary): return record.name.ends_with(" · Authored"))
+  var total := 0.0
+  for record: Dictionary in authored: total += record.weight
+  check(is_equal_approx(total, 100.0) and authored.all(func(record: Dictionary): return record.weight > 0), theme + " has 100 points across all authored variants")
+  var ids := authored.map(func(record: Dictionary): return record.id)
+  ids.sort()
+  check(migrated.selected_variants(theme) == ids, theme + " starts with every authored variant and no editor-only looks")
+  check_swatches(theme, ids)
+ defaults.set_value("run_setup", "all_authored_variants", true)
+ migrated.set_variants("green_hill", [])
+ migrated.write_preferences(defaults, [])
+ migrated.read_preferences(defaults, [])
+ check(migrated.selected_variants("green_hill").is_empty() and not migrated.selected_variants("ice_cap").is_empty(), "Random survives a round trip alongside All variants")
+ defaults.set_value("run_setup", "atmosphere_overrides", {})
+ migrated.read_preferences(defaults, [])
+ check(migrated.atmosphere_overrides.is_empty(), "An explicit empty saved pool keeps weighted Random for every theme")
  var old_themes: Variant = ProjectSettings.get_setting("playtest/themes")
  var old_characters: Variant = ProjectSettings.get_setting("playtest/characters")
  ProjectSettings.set_setting("playtest/themes", THEMES)
@@ -36,6 +76,8 @@ func run() -> void:
  check(Profile.default_themes() == THEMES, "Playtest defaults include every allowed theme")
  var paths := Plan.source_paths()
  var config := Plan.Configuration.new(paths)
+ config.read_preferences(ConfigFile.new(), paths)
+ check(config.selected_theme_ids == THEMES and config.atmosphere_overrides.size() == THEMES.size() and config.atmosphere_overrides.has_all(THEMES), "Fresh settings follow the packaged theme limits")
  config.atmosphere_overrides = {"casino_night": "CN1", "green_hill": "GH1"}
  config.selected_theme_ids = THEMES.duplicate()
  var settings := ConfigFile.new()
@@ -84,8 +126,9 @@ func run() -> void:
    var allowed := registry.choices(theme, true)
    var expected := records.filter(func(record: Dictionary): return record.name.ends_with(" · Authored"))
    check(not allowed.is_empty() and allowed.size() == expected.size() and allowed.all(func(choice): return choice.name.ends_with(" · Authored")), theme + " offers only the marked versions")
-   if theme in ["amber_archive", "chaos_island", "crazy_gadget", "crisis_city", "cryptic_castle", "meridian_garden", "prism_foundry", "stardust_speedway", "tapestry_heights"]:
-    check(allowed.size() == (7 if theme == "crisis_city" else 6), theme + " includes every saved version")
+   check(allowed.size() == 6, theme + " includes six authored variants")
+   if theme == "crisis_city":
+    check(not allowed.any(func(record): return record.id == "after_the_sirens"), "After the Sirens stays out of player runs")
  for zone in 12:
   check(registry.choose("emerald_coast", 18, zone, "", true).name.ends_with(" · Authored"), "Weighted rotation cannot pick an unmarked Emerald Coast")
  for name: String in ["GateDash", "DropTarget-SW-SP-DT"]:
@@ -102,15 +145,18 @@ func run() -> void:
  settings.set_value("run_setup", "atmosphere_overrides", {"green_hill": ["missing", "default", "GH1", "GH4", "look_sunset"]})
  restored.read_preferences(settings, paths)
  check(restored.selected_variants("green_hill") == pool, "Removing an obsolete variant preserves the other selections")
- var finite := Plan.build(documents, 18, config)
- var stream := Plan.StreamPlan.new(18, true)
+ # Snow Hill has one quarter of Default's weight. A seven-Zone run can
+ # legitimately draw only Default, so exercise multiple complete runs.
  var seen := {}
- for zone in config.zone_count:
-  var batch := stream.next_zone(documents, config.selected_theme_ids, config.atmosphere_overrides, true)
-  var chosen: String = batch[0].atmosphere.id
-  seen[chosen] = true
-  check(chosen in pool and batch.all(func(act): return act.atmosphere.id == chosen), "Endless uses one selected variant for the whole Zone")
-  check(finite.slice(zone * 3, zone * 3 + 3).all(func(act): return act.atmosphere.id == chosen), "Finite and Endless runs reproduce the same seeded selection")
+ for run_seed in [18, 19, 20, 21]:
+  var finite := Plan.build(documents, run_seed, config)
+  var stream := Plan.StreamPlan.new(run_seed, true)
+  for zone in config.zone_count:
+   var batch := stream.next_zone(documents, config.selected_theme_ids, config.atmosphere_overrides, true)
+   var chosen: String = batch[0].atmosphere.id
+   seen[chosen] = true
+   check(chosen in pool and batch.all(func(act): return act.atmosphere.id == chosen), "Endless uses one selected variant for the whole Zone")
+   check(finite.slice(zone * 3, zone * 3 + 3).all(func(act): return act.atmosphere.id == chosen), "Finite and Endless runs reproduce the same seeded selection")
  check(seen.has_all(pool), "The two choices both appear in the seeded rotation")
  config.selected_theme_ids = THEMES.duplicate()
  var menu := Menu.new()
@@ -136,6 +182,9 @@ func run() -> void:
  check(config.atmosphere_overrides.casino_night == "default", "UI selects Default explicitly")
  panel.all_button.pressed.emit()
  check(config.selected_variants("casino_night").size() == panel.variant_buttons.size(), "All variants selects exactly the authored pool")
+ check(panel.variant_buttons.CN1.get_node("Weight").text == "×6" and panel.selection.text.ends_with("Total weight 100"), "Run Settings shows the saved VIP weight and the selected total")
+ panel.variant_buttons.CN1.pressed.emit()
+ check(panel.selection.text.ends_with("Total weight 94"), "The weight total follows the checked variants")
  panel.random_button.pressed.emit()
  check(not config.atmosphere_overrides.has("casino_night"), "Random restores weighted selection")
  menu.zones.value = 1

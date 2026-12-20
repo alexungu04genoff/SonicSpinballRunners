@@ -44,7 +44,7 @@ func run() -> void:
  confirm_choice(tails)
  check(session.selected_character == "tails" and tails.button_pressed, "Controller confirm activates the focused runner")
  var saved_runner: String = session.selected_character
- var default_themes := ["green_hill", "casino_night", "ice_cap", "rooftop_run", "aquarium_park"]
+ var default_themes := Session.Run.RunPlan.Configuration.Profile.theme_ids()
  check(not session.start_button.disabled and session.run_configuration.zone_count == 2 and session.run_configuration.selected_theme_ids == default_themes and session.run_configuration.selected_act_paths == session.available_act_paths, "Fresh menu defaults and valid bakes enable Start")
  var challenge: Button = session.overlay_root.find_child("Challenge", true, false)
  var practice: Button = session.overlay_root.find_child("Practice", true, false)
@@ -59,7 +59,14 @@ func run() -> void:
  confirm_choice(setup.customize)
  await process_frame
  check(panel.is_visible_in_tree() and panel.size == session.overlay_root.size and not session.panel_scroll.visible, "Settings replace the main menu across the full window")
+ confirm_choice(panel.theme_buttons.rooftop_run)
+ var night: Button = panel.variant_buttons.spagonia_night
+ night.grab_focus()
+ check(night.icon != null and night.tooltip_text == night.text and panel.game_name.text == "Sonic Unleashed", "Swatches preserve the game name and existing tooltip on focus")
  confirm_choice(panel.theme_buttons.green_hill)
+ check(panel.all_button.button_pressed and panel.variant_buttons.values().all(func(button: Button): return button.button_pressed), "Fresh setup highlights every authored Green Hill variant")
+ confirm_choice(panel.random_button)
+ check(session.run_configuration.selected_variants("green_hill").is_empty(), "Random clears the explicit selection")
  confirm_choice(panel.variant_buttons.default)
  confirm_choice(panel.variant_buttons.GH1)
  check(session.run_configuration.selected_variants("green_hill") == ["GH1", "default"], "Controller confirm enables two variants for a theme")
@@ -115,7 +122,11 @@ func run() -> void:
  await settle(session)
  check(session.run_configuration.zone_count == 2 and session.run_configuration.selected_theme_ids == default_themes and session.run_configuration.selected_act_paths == session.available_act_paths, "Reset restores defaults")
  check(session.setup_menu.zones.value == 2 and session.setup_menu.run_length.text == "6 Acts", "Reset restores the highlighted Zone count and Act total")
- check(session.run_configuration.atmosphere_overrides.is_empty() and session.setup_menu.advanced.random_button.button_pressed, "Reset restores weighted random variants")
+ check(session.setup_menu.advanced.all_button.button_pressed and not session.setup_menu.advanced.random_button.button_pressed, "Reset restores All variants")
+ for theme: String in default_themes:
+  var ids := Session.Run.RunPlan.Configuration.Variants.new().authored_records(theme).map(func(record: Dictionary): return record.id)
+  ids.sort()
+  check(session.run_configuration.selected_variants(theme) == ids, "Reset selects exactly the authored variants for " + theme)
  check(not session.setup_menu.reason.visible, "Successful validation clears the status")
  session.setup_menu.zones.value = 3
  check(not session.setup_menu.checking and not session.start_button.disabled and "9 Acts" in session.setup_menu.run_length.text, "Changing length reuses the validated pool immediately")

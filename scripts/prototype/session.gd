@@ -77,7 +77,8 @@ func _ready() -> void:
  note_timer.timeout.connect(_flush_run_feel)
  add_child(note_timer)
  available_act_paths = Run.RunPlan.StreamPlan.ROTATION_PATHS.duplicate() if Profile.player_run() else Run.RunPlan.source_paths()
- if run_configuration == null: run_configuration = Run.RunPlan.Configuration.new(available_act_paths)
+ var fresh_setup := run_configuration == null
+ if fresh_setup: run_configuration = Run.RunPlan.Configuration.new(available_act_paths)
  if Profile.player_run() and not run_configuration.single_act_test:
   run_configuration.endless = true
   run_configuration.selected_theme_ids = Profile.theme_ids()
@@ -86,7 +87,7 @@ func _ready() -> void:
  var settings_loaded := settings.load(settings_path) == OK
  if not settings_loaded and FileAccess.file_exists(EXPORT_DEFAULTS_PATH):
   settings_loaded = settings.load(EXPORT_DEFAULTS_PATH) == OK
- if settings_loaded and not run_configuration.single_act_test:
+ if (settings_loaded or fresh_setup) and not run_configuration.single_act_test:
   run_configuration.read_preferences(settings, available_act_paths)
   var saved := str(settings.get_value("player", "character", "sonic"))
   if saved in Run.RunPlan.Configuration.Profile.character_ids(): selected_character = saved

@@ -66,7 +66,7 @@ func run() -> void:
  var appearance_count := 0
  for theme: String in Themes.IDS:
   appearance_count += registry.read(theme).size()
- check(appearance_count == 131, "Combined catalog contains 131 appearances, including Defaults")
+ check(appearance_count == 135, "Combined catalog contains 135 appearances, including Defaults")
  var world_id: int = game.world.get_instance_id()
  var act_hash: String = game.authored_document.fingerprint()
  check(game.theme_selector.item_count == Themes.IDS.size(), "Atmosphere Lab exposes all 16 Zones")

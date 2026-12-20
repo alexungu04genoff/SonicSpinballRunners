@@ -5,6 +5,7 @@ signal variants_changed
 signal reset_requested
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const Roster = preload("res://scripts/themes/theme_roster.gd")
+const Swatches = preload("res://scripts/prototype/variant_swatches.gd")
 const ERAS := {
  "Classic": ["green_hill", "casino_night", "stardust_speedway", "ice_cap"],
  "Adventure": ["emerald_coast", "crazy_gadget", "egg_fleet", "cryptic_castle"],
@@ -295,33 +296,6 @@ func refresh() -> void:
  else:
   _refresh_pool()
 
-# Use the table palette when the recipe inherits its lighting.
-func _palette(values: Dictionary) -> Texture2D:
- var colors := PackedColorArray()
- for keys: Array in [["sky/sky_top_color", "palette/ground_color", "env/background_color", "palette/hardware_base"],
-   ["sky/sky_horizon_color", "env/fog_light_color", "env/ambient_light_color", "palette/hardware_face"],
-   ["sun/light_color", "palette/hardware_paddle"]]:
-  for key: String in keys:
-   if values.get(key) is Color:
-    colors.append(values[key])
-    break
- if colors.is_empty(): return null
- var gradient := Gradient.new()
- gradient.colors = PackedColorArray([Color.TRANSPARENT, Color.TRANSPARENT])
- for i in colors.size():
-  var start := 0.18 + 0.8 * i / colors.size()
-  var end := 0.12 + 0.8 * (i + 1) / colors.size()
-  gradient.add_point(start - 0.015, Color(colors[i], 0))
-  gradient.add_point(start, colors[i])
-  gradient.add_point(end, colors[i])
-  gradient.add_point(end + 0.015, Color(colors[i], 0))
- var icon := GradientTexture2D.new()
- icon.width = 64
- icon.height = 28
- icon.fill_to = Vector2(1.0, 0.16)
- icon.gradient = gradient
- return icon
-
 func select_theme(id: String) -> void:
  if id == selected_theme and not id.is_empty(): return
  selected_theme = id
@@ -347,15 +321,16 @@ func select_theme(id: String) -> void:
  random_description = "Random uses this theme’s default odds."
  if weighted.size() <= 1:
   var only: Dictionary = records[0] if weighted.is_empty() else weighted[0]
-  random_description = "Random uses only %s. Select variants for equal odds." % Art.atmosphere_label(only.name)
+  random_description = "Random uses only %s." % Art.atmosphere_label(only.name)
  for record: Dictionary in records:
   var title := Art.atmosphere_label(record.name)
   var button := _button(variants, title, _toggle_variant.bind(record.id))
   button.toggle_mode = true
   button.theme_type_variation = &"VariantChoice"
-  button.icon = _palette(record.values)
+  Swatches.decorate(button, id, record.id)
   button.alignment = HORIZONTAL_ALIGNMENT_LEFT
   button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+  _show_weight(button, record.weight)
   button.custom_minimum_size.y = 44 if themes.vertical else 60
   button.size_flags_horizontal = SIZE_EXPAND_FILL
   button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -363,6 +338,26 @@ func select_theme(id: String) -> void:
   variant_buttons[record.id] = button
  variant_scroll.scroll_vertical = 0
  _refresh_pool()
+
+func _show_weight(button: Button, weight: float) -> void:
+ button.set_meta("weight", weight)
+ var value := String.num(weight).trim_suffix(".0")
+ button.accessibility_description += " · Weight " + value
+ var label := _label(button, "×" + value, 16, Color.WHITE)
+ label.name = "Weight"
+ label.mouse_filter = MOUSE_FILTER_IGNORE
+ label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ var backing := StyleBoxFlat.new()
+ backing.bg_color = Art.INK
+ backing.set_corner_radius_all(6)
+ backing.content_margin_left = 5
+ backing.content_margin_right = 5
+ label.add_theme_stylebox_override("normal", backing)
+ label.set_anchors_and_offsets_preset(PRESET_CENTER_RIGHT, PRESET_MODE_MINSIZE)
+ # Reserve the gap between the name and swatches for the read-only weight.
+ var icon_width := button.icon.get_width() if button.icon else 0
+ label.position.x -= button.get_theme_stylebox("normal").get_margin(SIDE_RIGHT) + icon_width + 8
+ button.add_theme_constant_override("h_separation", int(label.size.x) + 16)
 
 func _toggle_variant(id: String) -> void:
  var ids: Array = configuration.selected_variants(selected_theme)
@@ -382,7 +377,10 @@ func _refresh_pool() -> void:
  all_button.set_pressed_no_signal(ids.size() == variant_buttons.size())
  if ids.is_empty(): selection.text = random_description
  elif ids.size() == 1: selection.text = "1 variant selected  ·  Plays every time."
- else: selection.text = "%d variants selected  ·  Equal chance per Zone." % ids.size()
+ else:
+  var total := 0.0
+  for id: String in ids: total += variant_buttons[id].get_meta("weight")
+  selection.text = "%d variants selected  ·  Total weight %s" % [ids.size(), String.num(total).trim_suffix(".0")]
 
 func _unhandled_input(event: InputEvent) -> void:
  if not is_visible_in_tree(): return

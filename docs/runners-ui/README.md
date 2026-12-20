@@ -14,9 +14,9 @@ Choose **Challenge** or **Practice**, then pick 1–7 Zones or **Endless**. The 
 
 **Settings** fills the game window. In **Themes**, check the themes to include and select a name to edit its variants. The 16 player themes are grouped into Classic, Adventure, Modern and Originals. The editor and Atmosphere Lab use the same list.
 
-The picker lists only saved variants marked as authored. **Random** uses the weights of enabled authored entries. Select one variant to keep it fixed, or select several to give each an equal chance per Zone. **All variants** includes every authored choice, even those outside the weighted rotation. Deselecting the last choice restores Random. Changing a theme's checkbox preserves its variant choices.
+The picker starts with **All variants** selected for each available theme. Only saved variants marked as authored appear. The number beside each name is its weight. The selected total is 100 with every variant on. If you select two variants with weights of 40 and 10, their chances become 80% and 20%. Select one to keep it fixed. The game draws once per Zone. Deselecting the last choice restores **Random**, which uses the entries enabled for rotation in the Lab. Changing a theme's checkbox preserves its variant choices.
 
-Variant buttons show a small color sample when the saved appearance defines sky, light or table colors. The sample helps distinguish lighting choices without loading a Zone.
+Three slanted swatches show colors from the playfield, trim and scenery. The symbol beside them indicates dawn, morning, day, sunset, night or an indoor setting. A rising chevron marks dawn and a falling chevron marks sunset.
 
 In **Acts**, hover over a board or move focus to it to see its layout, difficulty and playing notes. The list sorts board numbers in order. Browsing leaves the selection and seeded course order unchanged. Select at least three Acts.
 

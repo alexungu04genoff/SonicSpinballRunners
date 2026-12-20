@@ -104,20 +104,28 @@ func fingerprint() -> String:
 func read_preferences(settings: ConfigFile, available: Array) -> void:
  endless = bool(settings.get_value("run_setup", "endless", endless))
  zone_count = clampi(int(settings.get_value("run_setup", "zone_count", 2)), 1, 7)
+ var themes := Profile.theme_ids()
  selected_theme_ids = []
- var saved := Array(settings.get_value("run_setup", "selected_themes", Profile.theme_ids() if Profile.player_run() else Profile.default_themes()))
+ var saved := Array(settings.get_value("run_setup", "selected_themes", themes))
  for id: Variant in saved:
-  if id in Profile.theme_ids() and id not in selected_theme_ids: selected_theme_ids.append(id)
- if not saved.is_empty() and selected_theme_ids.is_empty(): selected_theme_ids = Profile.default_themes()
+  if id in themes and id not in selected_theme_ids: selected_theme_ids.append(id)
+ if not saved.is_empty() and selected_theme_ids.is_empty(): selected_theme_ids = themes
  atmosphere_overrides.clear()
+ # A saved empty dictionary is an explicit choice of weighted Random.
+ var first_setup := not settings.has_section_key("run_setup", "atmosphere_overrides")
+ var select_all := bool(settings.get_value("run_setup", "all_authored_variants", first_setup))
  var saved_variants: Variant = settings.get_value("run_setup", "atmosphere_overrides", {})
- if saved_variants is Dictionary:
-  for theme: Variant in saved_variants:
-   if theme not in Profile.theme_ids(): continue
-   var saved_choice: Variant = saved_variants[theme]
-   var ids: Array = saved_choice if saved_choice is Array else [saved_choice]
-   var available_ids := Variants.new().choices(theme, true).map(func(record: Dictionary): return record.id)
-   set_variants(theme, ids.filter(func(id): return id in available_ids))
+ if not saved_variants is Dictionary: saved_variants = {}
+ var catalog := Variants.new()
+ for theme: String in themes:
+  if not select_all and not saved_variants.has(theme): continue
+  var available_ids := catalog.authored_records(theme).map(func(record: Dictionary): return record.id)
+  if not saved_variants.has(theme):
+   set_variants(theme, available_ids)
+   continue
+  var choice: Variant = saved_variants[theme]
+  var ids: Array = choice if choice is Array else [choice]
+  set_variants(theme, ids.filter(func(id): return id in available_ids))
  var excluded: Array = settings.get_value("run_setup", "excluded_acts", []).duplicate()
  for index in PREVIOUS_BOARD_NAMES.size():
   var old_path := "res://data/acts/Authored/%s.tres" % PREVIOUS_BOARD_NAMES[index]
@@ -130,6 +138,8 @@ func read_preferences(settings: ConfigFile, available: Array) -> void:
  apply_cli_override()
 
 func write_preferences(settings: ConfigFile, available: Array) -> void:
+ if settings.has_section_key("run_setup", "all_authored_variants"):
+  settings.erase_section_key("run_setup", "all_authored_variants")
  settings.set_value("run_setup", "endless", endless)
  settings.set_value("run_setup", "atmosphere_overrides", atmosphere_overrides.duplicate(true))
  settings.set_value("run_setup", "zone_count", zone_count)

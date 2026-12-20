@@ -14,7 +14,7 @@ Rooftop Run uses neutral Default reds, repeating masonry, grass cut around launc
 
 ## One shared project — 2026-12-19
 
-Run Setup, the 30-board player rotation and the 39-Act development pool share the same `main` checkout. The 16 Zones have 131 saved appearances across the editor catalogs. Run Settings shows the authored choices, including all seven for Crisis City. Older saves drop retired Zone and variant IDs while retaining valid selections.
+Run Setup, the 30-board player rotation and the 39-Act development pool share the same `main` checkout. The 16 Zones have 135 saved appearances across the editor catalogs. Run Settings shows six authored variants per Zone including Default, for 96 choices in total. Older saves drop retired Zone and variant IDs while retaining valid selections.
 
 The [loader follow-up](LIFECYCLE_AUDIT.md) moves disk reads onto ordinary workers. Prefetch and collection share a job, and closing the library joins unused reads. During headless baking the renderer finishes mesh creation before advancing the scene. The bake fingerprint ignores empty asset folders and normalizes line endings in text resources. Rebuild derived files when the pipeline changes.
 
@@ -30,7 +30,9 @@ Alex asked to make Metal Sonic, Emerl and Chaos 0 selectable, then remembered Eg
 
 ## Run setup and Special bar — 2026-12-19
 
-The Acts tab draws a read-only preview from the focused board’s saved geometry, difficulty and playing notes. Keep numeric display order separate from the generation pool so seeds stay stable. Appearance samples come from saved colors. Bumpers switch settings tabs. Back returns focus to the shortcut that opened the page. Pause keeps Controls on its own page, and Results keeps Act breakdowns and playtest feedback under Run details.
+The Acts tab draws a read-only preview from the focused board’s saved geometry, difficulty and playing notes. Keep numeric display order separate from the generation pool so seeds stay stable. Bumpers switch settings tabs. Back returns focus to the shortcut that opened the page. Pause keeps Controls on its own page, and Results keeps Act breakdowns and playtest feedback under Run details.
+
+Fresh runs and Reset select all available themes and authored variants unless the build specifies its own defaults. Match each [swatch trio and setting icon](../scripts/prototype/variant_swatches.gd) to the playable surfaces, trim and scenery in Prototype. Skip sky colors. Keep this table in sync when publishing or retiring an authored atmosphere. The Lab keeps its full catalogue.
 
 Alex likes the simple navy, cyan and gold setup. Keep the project logo and runner art. Godot draws the track, loading ball, pause symbol and Type icons. Buttons and dropdowns use the shared flat theme. Sage faces the camera, with the same portrait sizing treatment as the other nine runners.
 
@@ -38,7 +40,7 @@ The Special bar repeats the runner’s Type icon and action name. The charge per
 
 Keep Buddy, Team and Special descriptions short and conversational. Use [the shared vocabulary](../scripts/prototype/mechanic_terms.gd) for bold cyan terms. If one explanation mentions another mechanic, explain both in the same panel. A player reading about physical Rings should learn what a Ring Link does right there. Shared rules like the 100 charge limit belong in **Keywords**, available from setup, pause and Buddy drafts.
 
-Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The player rotation now has 16 themes. The game, editor, graphics tour and Atmosphere Lab all use the same 16-Zone roster and 131 saved appearances. Discard retired theme and variant IDs when reading settings. The Mini ARK Buddy remains a separate gameplay item. Show only authored variants in player runs. Crisis City and the eight previously unmarked themes use all their saved versions. Keep old single-variant preferences readable. More than one selection means an equal chance per selected variant each Zone. Clearing the selection restores the enabled authored entries and their weights.
+Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The game, editor, graphics tour and Atmosphere Lab all use the same 16-Zone roster. Show only authored variants in player runs. After the Sirens remains available in the Lab. Discard retired theme and variant IDs when reading settings. The Mini ARK Buddy remains a separate gameplay item. Keep old single-variant preferences readable. Each theme has 100 points across the authored variants. Display the saved weights and the selected total. Roll once per Zone using the relative weights of the checked entries. Clearing the selection restores the Lab's enabled authored entries and their weights.
 
 ## Thirty Acts and a clear climb — 2026-12-19
 

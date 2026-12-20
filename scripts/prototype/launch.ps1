@@ -10,11 +10,7 @@ $registry = Get-Content -LiteralPath (Join-Path $projectRoot 'scripts\themes\the
 $ids = [regex]::Match($registry, '(?m)^const IDS := \[(.+)\]').Groups[1].Value
 $themes = @([regex]::Matches($ids, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
 if (-not $themes.Count) { throw 'No production themes found in the theme registry.' }
-$defaultIds = [regex]::Match($registry, '(?m)^const DEFAULT_IDS := \[(.+)\]').Groups[1].Value
-$defaultThemes = @([regex]::Matches($defaultIds, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
-if (-not $defaultThemes.Count) { $defaultThemes = $themes }
 if ($PlayerRun) {
-    $defaultThemes = $themes
     $plan = Get-Content -LiteralPath (Join-Path $projectRoot 'scripts\endless\endless_plan.gd') -Raw
     $rotation = [regex]::Match($plan, '(?s)const ROTATION_PATHS := \[(.*?)\]').Groups[1].Value
     $acts = @($acts | Where-Object { $rotation.Contains('"res://data/acts/Authored/' + $_.Name + '"') })
@@ -42,12 +38,12 @@ if ($ActPath) {
 }
 if ($acts.Count -lt 3) { throw 'The prototype requires at least three Acts in data\acts\Authored.' }
 $missing = @(foreach ($act in $acts) {
-    foreach ($theme in $defaultThemes) {
+    foreach ($theme in $themes) {
         $baked = Join-Path $act.DirectoryName ($act.BaseName + ".bake\$theme.res")
         if (-not (Test-Path -LiteralPath $baked) -or (Get-Item -LiteralPath $baked).LastWriteTimeUtc -lt $act.LastWriteTimeUtc) { $baked }
     }
 })
-$missing += @(foreach ($theme in $defaultThemes) {
+$missing += @(foreach ($theme in $themes) {
     $baked = Join-Path $projectRoot "data\endless\themes.bake\$theme.res"
     if (-not (Test-Path -LiteralPath $baked)) { $baked }
 })

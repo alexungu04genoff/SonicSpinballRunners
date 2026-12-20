@@ -123,14 +123,16 @@ func open_settings(opener: Button, index: int) -> void:
  advanced.select_tab(index)
 
 func _reset() -> void:
- configuration.zone_count = 2
+ var settings := ConfigFile.new()
  configuration.endless = Plan.Configuration.Profile.player_run()
- zones.value = 0 if configuration.endless else configuration.zone_count
+ configuration.read_preferences(settings, paths)
  for id: String in theme_checks:
-  theme_checks[id].set_pressed_no_signal(configuration.endless or id in Plan.Configuration.Profile.default_themes())
- configuration.atmosphere_overrides.clear()
- for check: CheckBox in act_checks.values(): check.set_pressed_no_signal(true)
- _changed()
+  theme_checks[id].set_pressed_no_signal(id in configuration.selected_theme_ids)
+ for path: String in act_checks: act_checks[path].set_pressed_no_signal(path in configuration.selected_act_paths)
+ # Changing the Zone count also saves the selections and starts validation.
+ var count: int = 0 if configuration.endless else configuration.zone_count
+ if zones.value == count: _changed()
+ else: zones.value = count
 
 func _changed() -> void:
  run_length.text = "∞ Acts" if configuration.endless else "%d Acts" % (configuration.zone_count * Plan.ACTS_PER_ZONE)

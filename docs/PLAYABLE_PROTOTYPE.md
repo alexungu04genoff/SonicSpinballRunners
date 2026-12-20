@@ -10,7 +10,13 @@ In the checkout, **Play Endless Rotation.cmd** selects this player profile. To p
 
 Extract the Windows ZIP and open **Sonic Spinball Runners.exe**. For an older PC that struggles with the default Vulkan renderer, open **Play Compatibility.cmd** to start with OpenGL and Low power. Keep both launchers beside **Sonic Spinball Runners.pck**. You can also choose **Low power · 75%** in the regular game's graphics settings.
 
-The workflow is **Act Geometry Editor → Play Act → Bake Prototype → Play Prototype**. The production pool combines the authored Acts in `data/acts/Authored` with five base-game themes. The [Loop Workshop](LOOP_WORKSHOP.md) is available through Editor Play. Dated verification counts below describe their original snapshots. Current scoring uses [economy V1](ACT_SCORING.md), with [telemetry v4](PROTOTYPE_TELEMETRY.md), 35 px default rail-ring spacing, and the final configured Goal Ring ending the run.
+The workflow is **Act Geometry Editor → Play Act → Bake Prototype → Play Prototype**. The production pool combines the authored Acts in `data/acts/Authored` with 16 themes. The [Loop Workshop](LOOP_WORKSHOP.md) is available through Editor Play. Dated verification counts below describe their original snapshots. Current scoring uses [economy V1](ACT_SCORING.md), with [telemetry v4](PROTOTYPE_TELEMETRY.md), 35 px default rail-ring spacing, and the final configured Goal Ring ending the run.
+
+On first launch, **Settings → Themes** includes all 16 themes with six authored variants each, including Default. **Reset run setup** restores these defaults. Named builds can supply their own starting selection. The menu remembers your choices.
+
+The number beside each variant shows its weight. With **All variants** checked, the weights total 100 and match the percentage chances for that Zone. Uncheck a variant to divide the odds among the remaining choices in proportion to their weights. A single selection always plays. **Random** uses the entries enabled for rotation in the Atmosphere Lab.
+
+Each variant has three slanted swatches drawn from the playable surfaces and scenery. The small symbol shows dawn, morning, day, sunset, night or an indoor setting. The rising and falling chevrons distinguish dawn from sunset.
 
 The character picker shows each runner’s type and Special. In play, the gold bar under the Act counter tracks the current Act’s score target. Fill it, then shoot the gold Goal Ring. When the unlocked ring is outside the camera view, a gold arrow points toward it. The Special gauge lights up when the move is ready. Press **Space / A** to use it. After clearing an Act, compare the Buddy offers or open **Your Buddies** to see what your picks have earned. Open **Controls** from run setup or pause to review the bindings.
 

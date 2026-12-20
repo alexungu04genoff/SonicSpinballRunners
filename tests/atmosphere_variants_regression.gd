@@ -13,9 +13,27 @@ func check(value: bool, label: String) -> void:
 
 func _initialize() -> void: call_deferred("run")
 
+func check_player_weights(registry: Variants) -> void:
+ var records: Array[Dictionary] = [
+  {"id": "default", "name": "Default · Authored", "enabled": true, "weight": 100, "values": {}},
+  {"id": "common", "name": "Common · Authored", "enabled": false, "weight": 9, "values": {}},
+  {"id": "rare", "name": "Rare · Authored", "enabled": false, "weight": 1, "values": {}},
+  {"id": "zero", "name": "Zero · Authored", "enabled": false, "weight": 0, "values": {}},
+ ]
+ check(registry.save("green_hill", records, registry.revision("green_hill")), "Save authored player weight fixture")
+ var ids := ["common", "rare", "zero"]
+ var counts := {}
+ for run_seed in 300:
+  var id: String = registry.choose("green_hill", run_seed, 0, ids, true).id
+  counts[id] = counts.get(id, 0) + 1
+ check(counts.get("common", 0) > 245 and counts.get("common", 0) < 290 and counts.get("common", 0) + counts.get("rare", 0) == 300, "Checked variants follow their 9:1 weights and exclude unchecked or zero-weight entries")
+ check(registry.choose("green_hill", 18, 0, "zero", true).id == "zero", "A single selection always plays")
+ check(registry.choose("green_hill", 18, 0, "", true).id == "default", "Clearing the selection restores Lab rotation flags")
+
 func run() -> void:
  var registry := Variants.new()
  registry.directory = "user://variant-regression"
+ check_player_weights(registry)
  var records: Array[Dictionary] = [Variants.baseline(), {"id": "pink", "name": "Pink", "enabled": true, "weight": 3.0, "values": {"hue/terrain": 0.7, "hue/neon": -0.7, "hue/decor": 0.1, "brightness/decor": 3.0, "brightness/terrain_ground": 1.3}}]
  var hash_before := Bake.pipeline_hash("ice_cap")
  records[1].values.merge({"weather/snow":0.65,"weather/mist":0.35,"weather/snow/size":1.45,

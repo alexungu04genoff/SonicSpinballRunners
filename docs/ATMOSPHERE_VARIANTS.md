@@ -17,7 +17,7 @@ Every theme offers **Default**, fourteen common starting looks and three signatu
 
 Choose a baseline in **Atmosphere Lab → Try an atmosphere…**. The recipes start from the source art, including the character and hardware colors. Saved edits to Default and user-local drafts cannot change a starting look. All presets share the baked Act and theme geometry.
 
-**Run Setup → Settings → Themes** lists saved variants with an authored marker. Random uses the enabled entries and their saved weights within that list. Players can also select a subset to sample uniformly once per Zone. The full stock recipe collection remains available in the Lab. Castle and Original Zone palettes retain the material colors from the environment branch. Individual colors apply when the loaded scenery exposes the corresponding material binding.
+**Run Setup → Settings → Themes** lists saved variants with an authored marker. By default all authored variants participate. The picker uses each checked variant's saved weight once per Zone. Each theme has 100 points across its authored variants. Selecting a subset divides each weight by the selected total. **Random** uses only the entries enabled for rotation in the Lab. The full stock recipe collection remains available in the Lab. Castle and Original Zone palettes retain the material colors from the environment branch. Individual colors apply when the loaded scenery exposes the corresponding material binding.
 
 ## Smooth shadows on approved appearances — 2026-12-01
 

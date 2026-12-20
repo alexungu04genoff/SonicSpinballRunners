@@ -131,10 +131,16 @@ func choose(theme: String, run_seed: int, zone: int, selection: Variant = "", au
  var records := authored_records(theme) if authored_only else read(theme)
  var random := RandomNumberGenerator.new()
  random.seed = ("atmosphere/v1/%d/%d/%s" % [run_seed, zone, theme]).sha256_text().left(15).hex_to_int()
- # Manual pools can include saved variants that have no rotation weight.
- # Draw once per Zone without advancing the course shuffler.
+ # Draw once per Zone without advancing the course shuffler. A player's
+ # selection supplies eligibility in place of the Lab's rotation flags.
  var override_id: String = selection if selection is String else ""
  if selection is Array and not selection.is_empty():
+  if authored_only:
+   var pool := records.filter(func(record: Dictionary): return record.id in selection)
+   var weights := PackedFloat32Array(pool.map(func(record: Dictionary): return record.weight))
+   if not weights.is_empty() and weights.count(weights[0]) != weights.size():
+    return pool[random.rand_weighted(weights)].duplicate(true)
+  # Keep the existing seeded order for equal weights, including all-zero pools.
   override_id = selection[random.randi_range(0, selection.size() - 1)]
  if not override_id.is_empty():
   for record: Dictionary in records:
