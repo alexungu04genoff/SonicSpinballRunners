@@ -1,0 +1,55 @@
+{
+  "normal": [
+    [
+      {"name": "gh", "board": 1, "theme": "green_hill", "frames": 330}
+    ],
+    [
+      {"name": "z1", "board": 1, "theme": "casino_night", "first": 200, "frames": 377},
+      {"name": "z2", "board": 1, "theme": "ice_cap", "first": 296, "frames": 405},
+      {"name": "z3", "board": 1, "theme": "rooftop_run", "first": 296, "frames": 297},
+      {"name": "z4", "board": 1, "theme": "aquarium_park", "first": 296, "frames": 405},
+      {"name": "z5", "board": 1, "theme": "egg_fleet", "first": 296, "frames": 297},
+      {"name": "z7", "board": 1, "theme": "stardust_speedway", "first": 175, "frames": 380},
+      {"name": "z9", "board": 1, "theme": "prism_foundry", "first": 296, "frames": 297},
+      {"name": "z13", "board": 1, "theme": "chaos_island", "first": 296, "frames": 297}
+    ],
+    [
+      {"name": "eggman", "board": 1, "actor": "eggman", "theme": "egg_fleet", "attempt": 3, "first": 468, "frames": 616, "zoom": 1.55, "special": true},
+      {"name": "rouge", "board": 1, "actor": "rouge", "theme": "casino_night", "attempt": 0, "first": 15, "frames": 150, "zoom": 1.82, "special": true}
+    ],
+    [
+      {"name": "grid", "reveal": ["sonic", "tails", "knuckles", "shadow", "rouge", "eggman", "sage", "amy"]},
+      {"name": "route", "tour": 1589, "zoom": 0.76, "frames": 225, "speed": 273, "jump": 1}
+    ],
+    [
+      {"name": "actors", "portraits": ["sonic", "tails", "knuckles", "shadow", "rouge", "eggman", "sage", "amy"], "frames": 40}
+    ],
+    [
+      {"name": "bridge", "tour": 1589, "zoom": 1.04, "frames": 810, "jump": 2, "play": 2, "first": 488}
+    ]
+  ],
+  "sparse": [
+    [
+      {"name": "hill1", "theme": "green_hill", "variant": "GH1", "board": 1, "first": 365, "frames": 366},
+      {"name": "hill2", "theme": "green_hill", "variant": "GH2", "board": 1, "first": 334, "frames": 417},
+      {"name": "hill3", "theme": "green_hill", "variant": "moonlit", "board": 1, "first": 365, "frames": 366},
+      {"name": "hill4", "theme": "green_hill", "variant": "GH3", "board": 1, "first": 365, "frames": 366},
+      {"name": "hill5", "theme": "green_hill", "variant": "hill_top", "board": 1, "first": 365, "frames": 366},
+      {"name": "move0", "board": 1, "actor": "sonic", "theme": "prism_foundry", "attempt": 4, "first": 471, "frames": 603, "zoom": 1.55, "special": true},
+      {"name": "move2", "board": 1, "actor": "knuckles", "theme": "chaos_island", "attempt": 3, "first": 483, "frames": 634, "zoom": 1.55, "special": true},
+      {"name": "daylight", "board": 1, "theme": "green_hill", "first": 307, "frames": 390}
+    ],
+    [
+      {"name": "newpond", "theme": "casino_night", "next_theme": "green_hill", "board": 4, "attempt": 1, "frames": 785, "draft": "froggy", "seed": 93, "hud": true, "zoom": 1.04, "first": 105, "second_board": 7},
+      {"name": "steer", "theme": "green_hill", "board": 1, "attempt": 2, "frames": 307, "zoom": 1.28, "first": 60},
+      {"name": "cast_shadow", "actor": "shadow", "theme": "egg_fleet", "board": 1, "first": 80, "frames": 124, "zoom": 1.75},
+      {"name": "cast_amy", "actor": "amy", "theme": "aquarium_park", "board": 1, "first": 80, "frames": 124, "zoom": 1.75}
+    ],
+    [
+      {"name": "finale", "board": 1, "theme": "stardust_speedway", "actor": "sage", "morph": 38, "first": 0, "frames": 93, "zoom": 1.55}
+    ],
+    [
+      {"name": "flight", "board": 1, "theme": "rooftop_run", "actor": "tails", "attempt": 10, "first": 535, "frames": 655, "special": true, "zoom": 1.55}
+    ]
+  ]
+}

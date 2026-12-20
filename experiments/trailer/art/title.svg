@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="648" height="320" viewBox="-3 -2 648 320">
+  <title>Sonic Spinball Runners</title>
+  <desc>Trailer lettering traced from the game's 643 by 313 title. The three lines share the original rising baseline.</desc>
+  <defs>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="221" y1="24" x2="231" y2="119">
+      <stop stop-color="#fff76b"/><stop offset=".535" stop-color="#fff458"/>
+      <stop offset=".54" stop-color="#ffd129"/><stop offset="1" stop-color="#ffbf13"/>
+    </linearGradient>
+    <linearGradient id="ice" gradientUnits="userSpaceOnUse" x1="268" y1="181" x2="278" y2="272">
+      <stop stop-color="#bbf5c2"/><stop offset=".32" stop-color="#65ffe9"/>
+      <stop offset=".48" stop-color="#29e3ff"/><stop offset=".68" stop-color="#26bfff"/>
+      <stop offset="1" stop-color="#61edff"/>
+    </linearGradient>
+    <linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="484" y1="226" x2="506" y2="153">
+      <stop stop-color="#ffffac" stop-opacity="0"/><stop offset=".7" stop-color="#fff598" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff598"/>
+    </linearGradient>
+    <linearGradient id="comet" gradientUnits="userSpaceOnUse" x1="401" y1="74" x2="619" y2="56">
+      <stop stop-color="#f30835"/><stop offset=".63" stop-color="#ff522a"/><stop offset="1" stop-color="#ffdc25"/>
+    </linearGradient>
+    <g id="sonic" fill-rule="evenodd">
+      <path d="M94 51Q84 49 69 50C38 51 20 65 19 88C18 103 25 108 41 108L52 108Q58 108 58 112Q58 118 48 119L24 121L15 143Q28 145 47 143C72 141 88 126 89 105Q90 86 70 85L57 85Q50 85 51 81Q52 74 64 73L88 72Z"/>
+      <path d="M149 40C116 43 94 67 95 99C96 123 112 137 136 134C165 131 188 106 190 77C192 52 176 38 149 40ZM148 67C157 66 164 72 162 82C160 95 149 105 136 106C126 107 120 100 122 90C124 79 135 68 148 67Z"/>
+      <path d="M189 127L199 35L224 32L252 73L257 29L283 26L273 116L248 119L219 78L214 124Z"/>
+      <path d="M288 115L298 25L331 21L321 111Z"/>
+      <path d="M412 15L403 43Q398 40 390 41C375 42 364 54 364 67C364 82 377 84 395 70L403 102Q393 106 381 107C349 111 330 96 331 72C332 40 358 16 391 15Q404 14 412 15Z"/>
+    </g>
+    <g id="spinball" fill-rule="evenodd">
+      <path d="M129 154L111 156Q110 150 102 151Q95 152 95 157C95 164 128 157 125 178Q123 201 96 204Q72 206 73 185L91 183Q92 192 101 190Q108 189 108 184C108 176 75 183 78 163Q80 143 104 141Q127 138 129 154Z"/>
+      <path d="M140 138L172 135C190 133 197 141 195 154Q193 177 169 180L154 181L152 198L133 200ZM158 151L156 167L167 166Q175 165 176 157Q177 149 169 150Z"/>
+      <path d="M201 194L208 131L227 129L220 192Z"/>
+      <path d="M234 191L241 128L258 126L280 156L284 124L302 122L295 185L278 187L256 157L252 189Z"/>
+      <path d="M303 184L310 121L343 118Q365 116 363 131Q362 142 353 146Q364 148 362 160Q360 178 338 180ZM327 133L326 145L337 144Q344 143 344 137Q345 131 338 132ZM324 157L323 169L335 168Q342 167 343 161Q344 155 336 156Z"/>
+      <path d="M364 178L392 113L413 111L430 171L410 173L408 163L388 165L384 176ZM393 152L406 151L402 131Z"/>
+      <path d="M436 170L443 108L462 106L457 154L486 151L484 165Z"/>
+      <path d="M492 164L499 102L518 100L513 148L542 145L540 159Z"/>
+    </g>
+    <g id="runners" fill-rule="evenodd">
+      <path d="M82 206L142 200Q175 197 171 226Q169 245 154 253L172 282L145 285L134 257L127 258L124 287L96 290L103 227ZM132 222L130 239L140 238Q149 237 150 229Q151 220 141 221Z"/>
+      <path d="M181 215L204 213L201 247Q200 255 207 254Q214 253 215 245L219 211L241 209L237 246Q234 270 206 273Q175 275 177 251Z"/>
+      <path d="M241 270L250 189L271 187L287 215L290 185L312 183L304 255L286 257L267 226L263 267Z"/>
+      <path d="M311 279L319 198L340 196L356 220L359 194L381 192L374 254L354 256L338 230L333 277Z"/>
+      <path d="M380 262L389 185L439 180L437 198L408 201L407 211L431 209L429 226L405 228L404 241L434 238L432 257Z"/>
+      <path d="M439 251L448 169L481 165Q510 162 508 188Q506 207 494 214L508 243L483 246L471 221L464 222L461 249ZM468 186L466 202L475 201Q484 200 485 193Q486 184 477 185Z"/>
+      <path d="M577 163L570 184L558 185Q545 186 545 192Q545 196 553 195Q579 192 577 213Q575 240 544 246L512 249L521 228L540 226Q550 225 550 219Q550 215 542 216Q517 219 519 198Q522 170 553 165Z"/>
+    </g>
+    <g id="stars">
+      <path d="M387 76L581 58L602 38L603 57L628 54L603 69L606 90L586 81L551 95L567 77L387 80Z"/>
+      <path d="M515 84L534 82L545 75L545 81L561 79L545 89L545 103L534 96L522 99L526 91Z"/>
+    </g>
+    <g id="all">
+      <use xlink:href="#stars"/><use xlink:href="#sonic"/>
+      <use xlink:href="#spinball"/><use xlink:href="#runners"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round">
+    <use xlink:href="#all" fill="#1150a0" stroke="#1150a0" stroke-width="24" transform="translate(1 7)"/>
+    <path d="M66 138L177 96L204 103L305 73L370 112L363 160L403 135L482 179L526 171L568 211L335 247L124 269L99 194Z" fill="#081e55"/>
+    <use xlink:href="#all" fill="#081e55" stroke="#081e55" stroke-width="20"/>
+    <use xlink:href="#stars" fill="url(#comet)"/>
+    <path d="M422 77L611 61L589 65Z" fill="#fff394" opacity=".66"/>
+    <use xlink:href="#sonic" fill="url(#gold)"/>
+    <path d="M156 108L176 98L162 113Z" fill="#fff654"/>
+    <use xlink:href="#spinball" fill="#fff"/>
+    <use xlink:href="#runners" fill="#081e55" stroke="#081e55" stroke-width="7"/>
+    <use xlink:href="#runners" fill="url(#ice)" stroke="#d9ffff" stroke-width="1.25"/>
+    <use xlink:href="#runners" fill="url(#sun)"/>
+    <path d="M145 257L202 250L188 254ZM218 249L267 244L240 249ZM360 235L406 229L383 234ZM485 237L541 229L523 234Z" fill="#d9ffff"/>
+  </g>
+</svg>
