@@ -3,6 +3,7 @@ extends Node3D
 ## Only the viewer clock advances them. The orbit camera never drives a pose.
 const Combo = preload("res://scripts/prototype/combo_celebration.gd")
 const Pose = Combo.CharacterPose
+const Preview = preload("res://scripts/prototype/runner_preview.gd")
 const Tube = preload("res://scripts/authored_act/launch_tube.gd")
 const Plunger = preload("res://scripts/authored_act/launch_tube_visual.gd")
 const Loop = preload("res://scripts/authored_act/loop_path.gd")
@@ -11,7 +12,8 @@ const Dimensions = preload("res://scripts/act_dimensions.gd")
 const TRICK := Combo.MILESTONE_TRICK_SECONDS
 const SMASH := CharacterSpecials.SMASH_RISE + CharacterSpecials.SMASH_DIVE
 const ACTIONS := {
- "idle": "Idle", "launch": "Launcher", "ball": "Ball form", "run": "Boost run",
+ "idle": "Playfield idle", "menu_idle": "Menu idle", "launch": "Launcher",
+ "ball": "Ball form", "run": "Boost run",
  "loop": "Loop", "spring": "Spring", "special": "Special",
  "pose1": "Pose 1", "pose2": "Pose 2", "pose3": "Pose 3",
  "next": "Next Act", "respawn": "Respawn",
@@ -21,6 +23,11 @@ var specials := CharacterSpecials.new()
 var presentation := TablePresentation.new()
 var character := Pose.Presenter.new()
 var pose: Pose
+var portrait: Node3D
+var menu_motion: Preview.Motion
+var portrait_center := Vector3.ZERO
+var portrait_view := Basis.IDENTITY
+var portrait_scale := 1.0
 # The Eggmobile also reads the game’s transfer and Loop state.
 var transfer: Transfer
 var combo_celebration := Combo.new()
@@ -74,6 +81,37 @@ func prepare(runner: String, camera: Camera3D) -> void:
 func _exit_tree() -> void:
  ball.free()
 
+func _prepare_portrait() -> void:
+ # The menu keeps full-detail rigs with the runner's posed skeleton. Reuse
+ # the live motion sampler, including eye materials and Chaos's water surface.
+ if not portrait:
+  var scene := load(Preview.RIG_PATH % id) as PackedScene
+  if not scene:
+   missing = true
+   return
+  portrait = Node3D.new()
+  add_child(portrait)
+  var model := scene.instantiate() as Node3D
+  portrait.add_child(model)
+  menu_motion = Preview.Motion.new(model, id)
+  var camera: Transform3D = model.get_meta("portrait_camera")
+  # bake_runner_portraits.gd places the camera six units from the pivot.
+  portrait_center = camera.origin - camera.basis.z * 6.0
+  portrait_view = camera.basis.inverse()
+  # Preserve the gameplay conversion from source units to table units.
+  # Portrait framing in the menu itself varies with silhouette size.
+  if pose.runners_roll:
+   portrait_scale = pose.radius / float(pose.motion_fit.runners_source_radius)
+  elif pose.sage:
+   portrait_scale = pose.radius / pose.sage.ball_radius
+  else:
+   pose._process(0.0)
+   portrait_scale = pose.guest.art.scale.x if id == "eggman" else pose.guest.scale.x
+ portrait.show()
+ source = "Run Setup / Results"
+ # Two breaths cover the longest gesture cycle across the roster.
+ duration = 9.6
+
 func select(next: String) -> void:
  if transfer:
   transfer.proxy.free()
@@ -81,6 +119,8 @@ func select(next: String) -> void:
   transfer = null
   character.show()
  action = next
+ presentation.visible = action != "menu_idle"
+ if portrait: portrait.hide()
  duration = 2.0
  missing = not (pose.runners_roll or (pose.sage and pose.sage.animated) or pose.guest)
  if missing: return
@@ -109,6 +149,7 @@ func select(next: String) -> void:
   pose.guest.bank = 0
  if not hardware.is_empty(): hardware.root.visible = action == "launch"
  match action:
+  "menu_idle": _prepare_portrait()
   "next", "respawn":
    duration = Transfer.DURATION
    character._process(0.0)
@@ -239,6 +280,12 @@ func _special(time: float) -> float:
 func sample(seconds: float) -> void:
  if missing: return
  var time := fposmod(seconds, duration)
+ if action == "menu_idle":
+  focus = Vector3.UP * presentation.ball_height()
+  var frame := (presentation.camera.global_basis * portrait_view).scaled(Vector3.ONE * portrait_scale)
+  portrait.transform = Transform3D(frame, focus - frame * portrait_center)
+  menu_motion.sample(time)
+  return
  if transfer:
   transfer.elapsed = time
   transfer._draw(time / duration)

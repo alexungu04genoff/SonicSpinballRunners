@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$Windowed, [string]$GodotPath = "$env:ProgramFiles\Godot\Godot.exe")
+param([switch]$Windowed, [switch]$MenuIdle, [string]$GodotPath = "$env:ProgramFiles\Godot\Godot.exe")
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
 if (-not (Test-Path -LiteralPath $GodotPath -PathType Leaf)) {
@@ -25,4 +25,5 @@ if (-not (Test-Path -LiteralPath (Join-Path $root '.godot\global_script_class_ca
 }
 $arguments += @('--rendering-method', 'forward_plus', '--rendering-driver', 'vulkan',
     '--log-file', ".godot/animation-viewer-$PID.log", 'res://experiments/animation_viewer/viewer.tscn')
+if ($MenuIdle) { $arguments += @('--', '--menu-idle') }
 Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $arguments

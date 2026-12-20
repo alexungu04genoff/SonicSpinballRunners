@@ -53,6 +53,7 @@ func _ready() -> void:
  _build_controls()
  _camera(0)
  _group(Group.RUNNERS)
+ if "--menu-idle" in OS.get_cmdline_user_args(): _action(actions.keys().find("menu_idle"))
  get_window().size_changed.connect(_update_window_label)
  get_window().size_changed.connect(_resize_camera)
  _update_window_label()
@@ -250,6 +251,7 @@ func _show_card(pool: Dictionary, key: String, id: String, move: String) -> void
 func _description(id: String, move: String) -> String:
  if group != Group.RUNNERS:
   return actions[move] if group == Group.BADNIKS else ("Fishing spot" if id in ["froggy", "fishing"] else "Bank idle")
+ if move == "menu_idle": return "Run Setup" if view == View.ACTIONS else "Menu idle"
  if move == "special": return CharacterSpecials.CHARACTERS[id].type_action.action_name
  if move in ["next", "respawn"]: return "Checkpoint hop" if move == "next" else "Drain recovery"
  if move.begins_with("pose"): return "Victory turn" if view == View.ACTIONS else actions[move]

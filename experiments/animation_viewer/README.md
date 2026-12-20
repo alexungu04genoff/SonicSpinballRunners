@@ -1,11 +1,11 @@
 # Animation Viewer
 
-Open **Animation Viewer.cmd** in the project root. It opens fullscreen on the secondary display. Use `& ".\Animation Viewer.cmd" -Windowed` for a window. The viewer reads the local game assets and runs independently of a saved run or baked Act.
+Open **Animation Viewer.cmd** in the project root. It opens fullscreen on the secondary display. Use `& ".\Animation Viewer.cmd" -Windowed` for a window or `& ".\Animation Viewer.cmd" -MenuIdle` to open the animated menu portraits. The viewer reads the local game assets and runs independently of a saved run or baked Act.
 
 ## Compare models
 
 - **All models** shows one action across the selected group. The runner rows follow the Speed, Flight and Power order from Run Setup. Each column represents one team.
-- **All actions** shows the selected character in every gameplay state at once. Badniks also have an action sheet. Each animal visitor has one idle.
+- **All actions** shows the selected character's gameplay states and menu idle together. Badniks also have an action sheet. Each animal visitor has one idle.
 - **Single** isolates the selection. Double-click a tile to enter or leave this view. Click a tile to see the current source clip in the status line.
 - **Game size** restores 100% zoom and the selected Prototype camera. The viewer starts in Dramatic Pinball. Wide Pinball, Real Pinball and Top-down are also available.
 
@@ -32,7 +32,11 @@ At 100% each tile is a crop of the full-window play camera. A grid square spans 
 
 The viewer supplies repeatable inputs to the real runner presentation, launcher, checkpoint transfer, Badnik and visitor code. The inspection camera can orbit independently of the gameplay camera used for camera-facing poses. Only the presentation runs. There is no live collision simulation, terrain, follow-camera travel or CRT pass. The timeline loops individual actions at their gameplay rates within a shared review interval.
 
-Idle shows the waiting Ball or the character's dock stance. Most runners wait curled up. The animated portraits belong to Run Setup and are excluded. Boost run and Loop share a source motion for most runners. Special selects Target Boost, Flight or Table Smash by Type. Eggman has a fourth victory pose. The empty tiles on Pose 4 identify the rest of the roster.
+**Playfield idle** shows the waiting Ball or the character's dock stance. Most runners wait curled up.
+
+**Menu idle** uses the full-detail 3D portraits and motion from Run Setup and results, including blinks, gestures and hovering. The viewer uses each runner’s gameplay scale for comparison. The menu itself frames each portrait to fill its card.
+
+Boost run and Loop share a source motion for most runners. Special selects Target Boost, Flight or Table Smash by Type. Eggman has a fourth victory pose. The empty tiles on Pose 4 identify the rest of the roster.
 
 For a shot on a real table with its lighting and post-processing, use [Prototype](../../docs/PRODUCTION_APPEARANCE.md). The separate F8 spin preview retains its source-clip and tuning controls.
 

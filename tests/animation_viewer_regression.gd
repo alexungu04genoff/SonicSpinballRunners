@@ -29,7 +29,7 @@ func run() -> void:
  viewer._toggle_play()
  await ready_grid()
  check(viewer.cards.size() == CharacterSpecials.CHARACTERS.size(), "Roster matches the run picker")
- check(viewer.actions.size() == 13, "Twelve shared states and Eggman's extra pose")
+ check(viewer.actions.size() == 14 and viewer.actions.has("menu_idle"), "Twelve shared gameplay states, menu idle and Eggman's extra pose")
  var valid := 0
  for key: String in viewer.actions.keys():
   choose(key)
@@ -139,7 +139,7 @@ func check_camera() -> void:
  check_scale(first)
  viewer.modes[Viewer.View.ACTIONS].pressed.emit()
  await ready_grid()
- check(viewer.cards.size() == 12, "All gameplay actions together")
+ check(viewer.cards.size() == 13 and viewer.sheet.has("menu_idle"), "All gameplay actions and menu idle together")
  check_scale(viewer.sheet.run)
  var paused := viewer.seconds
  await process_frame
