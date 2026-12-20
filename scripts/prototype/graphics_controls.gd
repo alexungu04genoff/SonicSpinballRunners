@@ -9,6 +9,7 @@ const DETAILS := {
  "directional_shadow_cascades": ["Shadow cascades", ["1", "2", "4"]],
 }
 var profile := ProfilePicker.new()
+var crt_on_ui := CheckButton.new()
 var pickers := {}
 var status := Label.new()
 
@@ -17,11 +18,15 @@ func _ready() -> void:
  var heading := Label.new()
  heading.theme_type_variation = &"RaceHeading"
  heading.text = "VIDEO"
- heading.add_theme_font_size_override("font_size", 17)
+ heading.add_theme_font_size_override("font_size", 20)
  heading.add_theme_color_override("font_color", Color("ffda45"))
  heading.custom_minimum_size.y = 38
  heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
  add_child(heading)
+ crt_on_ui.text = "Apply CRT to menus and HUD"
+ crt_on_ui.tooltip_text = "Turn off to keep the CRT effect on the playfield only."
+ crt_on_ui.custom_minimum_size.y = 42
+ add_child(crt_on_ui)
  add_child(profile)
  profile.label.size_flags_horizontal = SIZE_EXPAND_FILL
  profile.picker.custom_minimum_size.y = 44
@@ -32,9 +37,11 @@ func _ready() -> void:
  for key: String in DETAILS:
   if key == "fxaa" and not Options.smooth_filter_supported(): continue
   var row := HBoxContainer.new()
+  row.add_theme_constant_override("separation", 12)
   add_child(row)
   var label := Label.new()
   label.text = DETAILS[key][0]
+  label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   label.size_flags_horizontal = SIZE_EXPAND_FILL
   row.add_child(label)
   var picker := OptionButton.new()
@@ -52,7 +59,7 @@ func _ready() -> void:
  add_child(status)
  status.hide()
  var hint := Label.new()
- hint.text = "Changing an individual video setting updates the graphics profile."
+ hint.text = "Changing a 3D quality setting updates the graphics profile."
  hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  hint.add_theme_color_override("font_color", Color("b8cce8"))
  add_child(hint)

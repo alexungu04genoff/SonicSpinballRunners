@@ -19,6 +19,7 @@ const PARAMETERS := {
   ["crt_glow", "Phosphor glow", 0, 1, 0.01],
   ["crt_glow_radius", "Glow spread [px]", 0, 8, 0.1],
   ["crt_brightness", "Brightness", -1, 1, 0.005],
+  ["crt_curvature", "Tube curvature", 0, 0.03, 0.001],
   ["crt_vignette", "Vignette", 0, 1, 0.01]],
  Filter.Preset.VHS: [
   ["vhs_speed", "Tape motion speed (×)", 0, 4, 0.05],

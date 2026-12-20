@@ -49,11 +49,11 @@ func setup(buddies: RefCounted, change: int, reroll: Callable) -> Button:
  icon.custom_minimum_size = Vector2(32, 34)
  icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
  wallet.add_child(icon)
- _text(wallet, "Ring Bank", 18, Color.WHITE)
- var balance := _text(wallet, str(buddies.ring_bank), 23, GOLD)
+ _text(wallet, "Ring Bank", 21, Color.WHITE)
+ var balance := _text(wallet, str(buddies.ring_bank), 26, GOLD)
  balance.name = "BankBalance"
  var deposit: int = buddies.act_counters.get("rings_deposited", 0)
- var feedback := _text(wallet, "+%d this Act" % deposit, 15, Color("94eaca"))
+ var feedback := _text(wallet, "+%d this Act" % deposit, 18, Color("94eaca"))
  feedback.name = "BankDeposit"
  wallet.tooltip_text = "Each physical Ring banks once per Act. Retries keep your Rings. Spending never changes score."
 
@@ -65,7 +65,7 @@ func setup(buddies: RefCounted, change: int, reroll: Callable) -> Button:
  var missing: int = maxi(0, price - buddies.ring_bank)
  var available: bool = buddies.has_reroll()
  var reason := "No new offers" if not available else ("Need %d more" % missing if missing else "")
- var hint := _text(actions, reason, 15, Color("ffcead"))
+ var hint := _text(actions, reason, 18, Color("ffcead"))
  hint.name = "RerollHint"
  hint.visible = not reason.is_empty()
  var button := Button.new()
@@ -76,7 +76,7 @@ func setup(buddies: RefCounted, change: int, reroll: Callable) -> Button:
  button.disabled = not available or missing > 0
  button.custom_minimum_size = Vector2(166, 40)
  button.mouse_default_cursor_shape = Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
- button.add_theme_font_size_override("font_size", 17)
+ button.add_theme_font_size_override("font_size", 20)
  for state: String in ["normal", "hover", "pressed"]:
   var fill := GOLD if state == "normal" else Color("fff098" if state == "hover" else "efab31")
   button.add_theme_stylebox_override(state, Cards.box(fill, Color("ffe893"), 1, 8))
@@ -87,7 +87,7 @@ func setup(buddies: RefCounted, change: int, reroll: Callable) -> Button:
  actions.add_child(button)
  button.pressed.connect(reroll)
  var fit := func():
-  line.vertical = line.size.x < 575
+  line.vertical = line.size.x < 665
   actions.alignment = BoxContainer.ALIGNMENT_CENTER if line.vertical else BoxContainer.ALIGNMENT_END
  line.resized.connect(fit)
  fit.call()

@@ -49,18 +49,22 @@ class ZonePicker extends HBoxContainer:
     if active: value_changed.emit(number))
   value = count
 
+func _fit_spacing() -> void:
+ add_theme_constant_override("separation", 5 if get_viewport_rect().size.y < 660 else 12)
+
 func configure(value: RefCounted, available: Array, start: Button) -> void:
  configuration = value
  paths = available
  start_button = start
- add_theme_constant_override("separation", 12)
+ get_viewport().size_changed.connect(_fit_spacing)
+ _fit_spacing()
  var row := HBoxContainer.new()
  row.add_theme_constant_override("separation", 12)
  add_child(row)
  var title := Label.new()
  title.text = "ZONES"
  title.theme_type_variation = &"RaceHeading"
- title.add_theme_font_size_override("font_size", 17)
+ title.add_theme_font_size_override("font_size", 20)
  title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  row.add_child(title)
  zones = ZonePicker.new(0 if configuration.endless else configuration.zone_count)
@@ -69,7 +73,7 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  run_length.custom_minimum_size.x = 67
  run_length.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
  run_length.add_theme_color_override("font_color", Color("b8cce8"))
- run_length.add_theme_font_size_override("font_size", 16)
+ run_length.add_theme_font_size_override("font_size", 19)
  row.add_child(run_length)
  zones.value_changed.connect(func(count: int):
   configuration.endless = count == 0

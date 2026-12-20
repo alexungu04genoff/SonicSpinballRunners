@@ -11,7 +11,7 @@ const ERAS := {
  "Modern": ["crisis_city", "rooftop_run", "aquarium_park", "chaos_island"],
  "Originals": ["meridian_garden", "prism_foundry", "amber_archive", "tapestry_heights"],
 }
-const MUTED := Color("b8cce8")
+const MUTED := Color("c9dcf5")
 const CHECKED = preload("res://assets/ui/runners/selection/checked.svg")
 const UNCHECKED = preload("res://assets/ui/runners/selection/unchecked.svg")
 var configuration: RefCounted
@@ -59,8 +59,7 @@ func configure(config: RefCounted, paths: Array) -> void:
  add_child(content)
  content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  content.add_child(header)
- header.add_theme_constant_override("separation", 36)
- var title := _label(header, "RUN SETTINGS", 32, Color.WHITE, true)
+ var title := _label(header, "RUN SETTINGS", 36, Color.WHITE, true)
  title.size_flags_horizontal = SIZE_EXPAND_FILL
  done = _button(header, "Done", hide)
  done.theme_type_variation = &"PrimaryButton"
@@ -93,13 +92,13 @@ func configure(config: RefCounted, paths: Array) -> void:
  _build_themes()
  _build_acts(paths)
  options.add_theme_constant_override("separation", 12)
- _label(options, "AUDIO", 17, Art.GOLD, true)
+ _label(options, "AUDIO", 20, Art.GOLD, true)
  var footer := HBoxContainer.new()
  content.add_child(footer)
  reset = _button(footer, "Reset run setup", reset_requested.emit)
  reset.theme_type_variation = &"SetupSecondary"
  reset.custom_minimum_size = Vector2(158, 36)
- summary = _label(footer, "", 16)
+ summary = _label(footer, "", 19)
  summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
  summary.size_flags_horizontal = SIZE_EXPAND_FILL
  summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -107,21 +106,23 @@ func configure(config: RefCounted, paths: Array) -> void:
  _fit()
 
 func _fit() -> void:
- var side := maxf((size.x - 1120.0) * 0.5, 16.0)
- var gap := clampf((size.y - 440) * 0.03, 8, 24)
+ var side := maxf((size.x - 1160.0) * 0.5, 24.0)
+ var gap := clampf((size.y - 440) * 0.03, 8, 20)
+ var inset := clampf(size.y * 0.035, 18, 32)
  content.offset_left = side
  content.offset_right = -side
- content.offset_top = gap
- content.offset_bottom = -gap
+ content.offset_top = inset
+ content.offset_bottom = -inset
  content.add_theme_constant_override("separation", int(gap))
  var width := size.x - side * 2
+ header.add_theme_constant_override("separation", 12 if width < 480 else 36)
  # Keep all four eras visible on a desktop. The tabs get their own line on narrow displays.
  var tab_parent: BoxContainer = header if width >= 1020 else content
  if tabs.get_parent() != tab_parent:
   tabs.reparent(tab_parent)
   tab_parent.move_child(tabs, 1)
- var split := clampf(width * 0.32, 240, 360)
- themes.vertical = width < 565
+ var split := clampf(width * 0.32, 264, 368)
+ themes.vertical = width < 600
  theme_list.custom_minimum_size.x = 0 if themes.vertical else split
  theme_list.size_flags_vertical = SIZE_EXPAND_FILL if themes.vertical else SIZE_FILL
  theme_list.size_flags_stretch_ratio = 0.68 if themes.vertical else 1.0
@@ -129,7 +130,7 @@ func _fit() -> void:
  variant_panel.add_theme_constant_override("separation", 4 if themes.vertical else 8)
  var gutter := clampi(int(width * 0.038), 16, 44)
  themes.add_theme_constant_override("separation", gutter)
- variants.columns = 2 if width - split - gutter >= 560 else 1
+ variants.columns = 2 if width - split - gutter >= 630 else 1
  for button: Button in variant_buttons.values():
   button.custom_minimum_size.y = 44 if themes.vertical else 60
  acts.vertical = width < 760
@@ -173,7 +174,7 @@ func _bulk_actions(parent: Container, title: String, checks: Dictionary) -> void
  var row := HBoxContainer.new()
  parent.add_child(row)
  row.add_theme_constant_override("separation", 8)
- _label(row, title, 17, Color.WHITE, true).size_flags_horizontal = SIZE_EXPAND_FILL
+ _label(row, title, 20, Color.WHITE, true).size_flags_horizontal = SIZE_EXPAND_FILL
  for value in [true, false]:
   var button := _button(row, "All" if value else "None", func():
    for check: CheckBox in checks.values(): check.set_pressed_no_signal(value)
@@ -207,7 +208,7 @@ func _build_themes() -> void:
  for era: String in ERAS:
   var ids: Array = ERAS[era].filter(func(id): return theme_checks.has(id))
   if ids.is_empty(): continue
-  var heading := _label(rows, era.to_upper(), 15, Art.GOLD, true)
+  var heading := _label(rows, era.to_upper(), 18, Art.GOLD, true)
   heading.custom_minimum_size.y = 24
   heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
   for id: String in ids:
@@ -221,17 +222,17 @@ func _build_themes() -> void:
    row.add_child(check)
    var button := _button(row, Roster.NAMES[index], select_theme.bind(id))
    Art.group_choice(button, group)
-   button.add_theme_font_size_override("font_size", 16)
+   button.add_theme_font_size_override("font_size", 19)
    button.custom_minimum_size.y = 29
-   button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+   button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
    button.tooltip_text = Roster.GAMES[index] + " · Choose variants"
    theme_buttons[id] = button
  themes.add_child(variant_panel)
  variant_panel.size_flags_horizontal = SIZE_EXPAND_FILL
  variant_panel.add_theme_constant_override("separation", 8)
- theme_title = _label(variant_panel, "", 23, Color.WHITE, true)
- theme_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
- game_name = _label(variant_panel, "", 16)
+ theme_title = _label(variant_panel, "", 26, Color.WHITE, true)
+ theme_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ game_name = _label(variant_panel, "", 19)
  game_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var actions := HBoxContainer.new()
  actions.add_theme_constant_override("separation", 8)
@@ -242,8 +243,8 @@ func _build_themes() -> void:
   button.toggle_mode = true
   button.theme_type_variation = &"SetupChoice"
   button.custom_minimum_size = Vector2(118, 40)
-  button.add_theme_font_size_override("font_size", 16)
- selection = _label(variant_panel, "", 16)
+  button.add_theme_font_size_override("font_size", 19)
+ selection = _label(variant_panel, "", 19)
  selection.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  variants.add_theme_constant_override("h_separation", 12)
  variants.add_theme_constant_override("v_separation", 12)
@@ -258,7 +259,7 @@ func _build_acts(paths: Array) -> void:
  acts.add_child(list)
  acts.add_child(act_preview)
  _bulk_actions(list, "ACTS", act_checks)
- _label(list, "Choose at least three Acts for the rotation.", 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ _label(list, "Choose at least three Acts for the rotation.", 19).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  scroll_page(list, act_grid)
  act_grid.add_theme_constant_override("h_separation", 10)
  act_grid.add_theme_constant_override("v_separation", 10)
@@ -272,7 +273,7 @@ func _build_acts(paths: Array) -> void:
   check.theme_type_variation = &"ActChoice"
   check.text = path.get_file().get_basename()
   if not configuration.Profile.player_run(): check.tooltip_text = path
-  check.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+  check.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   check.button_pressed = path in configuration.selected_act_paths
   check.size_flags_horizontal = SIZE_EXPAND_FILL
   check.custom_minimum_size.y = 46
@@ -357,7 +358,7 @@ func select_theme(id: String) -> void:
   button.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
   button.custom_minimum_size.y = 44 if themes.vertical else 60
   button.size_flags_horizontal = SIZE_EXPAND_FILL
-  button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+  button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   button.tooltip_text = title
   variant_buttons[record.id] = button
  variant_scroll.scroll_vertical = 0

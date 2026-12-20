@@ -27,7 +27,7 @@ class Heading extends Button:
   var font := get_theme_font("font")
   var tint := Art.INK if is_pressed() else accent
   if not type_id.is_empty():
-   var pixels := 15 if size.y >= 52 else 13
+   var pixels := 18 if size.y >= 52 else 16
    var line := font.get_height(pixels)
    var side := clampf(size.y - line - 1, 0.0, Art.TypeIcon.SIDE)
    var origin := ((size - Vector2(side, side + line)) * 0.5).round()
@@ -35,12 +35,12 @@ class Heading extends Button:
    var baseline := origin.y + side + font.get_ascent(pixels)
    draw_string(font, Vector2(0, baseline).round(), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, pixels, Art.INK if is_pressed() else Color("e2ecfe"))
    return
-  var pixels := 14 if stacked else 15
+  var pixels := 17 if stacked else 18
   var text_line := caption if stacked else caption + "  ⓘ"
   while pixels > 10 and font.get_string_size(text_line, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > size.x - 2:
    pixels -= 1
   var baseline := (size.y + font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5
-  if stacked: draw_string(font, Vector2(0, 17), "ⓘ", HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, tint)
+  if stacked: draw_string(font, Vector2(0, 17), "ⓘ", HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, tint)
   draw_string(font, Vector2(0, roundf(baseline) + (9 if stacked else 0)), text_line, HORIZONTAL_ALIGNMENT_CENTER, size.x, pixels, tint)
 
 var roster := GridContainer.new()
@@ -50,7 +50,7 @@ var types: Array[Heading] = []
 var panel := PanelContainer.new()
 var style := StyleBoxFlat.new()
 var title := Label.new()
-var detail := Help.Terms.description(16)
+var detail := Help.Terms.description(19)
 var keywords := Help.new()
 var active: Heading
 var pinned := false
@@ -150,12 +150,12 @@ func fit(view_height: float, width: float, card_height: float) -> void:
  var compact := available < 680 or width < 520
  var gap := 5 if compact else 7
  var left := 70 if width < 550 else 84
- var stacked := (width - left + gap) / teams.size() - gap < 82
+ var stacked := (width - left + gap) / teams.size() - gap < 92
  add_theme_constant_override("margin_top", 50 if stacked else 37)
  add_theme_constant_override("margin_left", left)
  roster.add_theme_constant_override("h_separation", gap)
  roster.add_theme_constant_override("v_separation", gap)
- var height := clampi(roundi((available - 445) / 5.0), 44 if inline_height > 0 else 38, 64)
+ var height := clampi(roundi((available - 445) / 5.0), 44 if inline_height > 0 and available >= 550 else 38, 64)
  for tile: Control in roster.get_children():
   tile.custom_minimum_size.y = height
  for button in teams: button.stacked = stacked
@@ -189,7 +189,7 @@ func _build_panel(surface: Control) -> void:
  var copy := VBoxContainer.new()
  copy.alignment = BoxContainer.ALIGNMENT_CENTER
  copy.add_theme_constant_override("separation", 6)
- title.add_theme_font_size_override("font_size", 17)
+ title.add_theme_font_size_override("font_size", 20)
  title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  copy.add_child(title)
  copy.add_child(detail)
@@ -210,7 +210,7 @@ func _show_info(button: Heading) -> void:
  var padding := 7 if compact or inline_height > 0 else 15
  # Use the empty part of the header on desktop. A short header needs
  # the whole line, and the shortest windows only have room on the left.
- var width := minf(414, grid.size.x)
+ var width := minf(480, grid.size.x)
  if inline_height > 0:
   # Cover the selected runner's text while keeping the portrait visible.
   width = grid.size.x - inline_height + 20

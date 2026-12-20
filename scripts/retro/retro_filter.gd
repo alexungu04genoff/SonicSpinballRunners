@@ -16,10 +16,15 @@ signal preset_changed(index: int)
 ## create their own display when attaching the world.
 class CRTLayer extends CanvasLayer:
  var material := ShaderMaterial.new()
+ # The playfield draws on layer 0, the HUD on 20 and embedded popups on 1024.
+ # Moving this one pass keeps the playfield's resolution and shader identical.
+ var include_ui: bool:
+  get: return layer > 1024
+  set(value): layer = 1025 if value else 1
 
  func _init() -> void:
   name = "RetroCRT"
-  layer = 1025 # Godot draws embedded windows (dropdowns and tooltips) at 1024.
+  include_ui = true
   var copy := BackBufferCopy.new()
   copy.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
   add_child(copy)
@@ -44,6 +49,7 @@ class CRTLayer extends CanvasLayer:
   material.set_shader_parameter("glow_strength", config.crt_glow)
   material.set_shader_parameter("glow_radius", config.crt_glow_radius)
   material.set_shader_parameter("vignette", config.crt_vignette)
+  material.set_shader_parameter("curvature", config.crt_curvature)
   material.set_shader_parameter("brightness", config.crt_brightness)
 
 var settings: Settings = DEFAULTS.duplicate()
@@ -105,7 +111,7 @@ func attach(target: SubViewportContainer, viewport: SubViewport, display: CRTLay
  effect_layer.layer = 100
  world_view.add_child(effect_layer)
  for effect: int in ORDER:
-  if effect == Preset.CRT: continue # The final display pass runs after the UI.
+  if effect == Preset.CRT: continue # The CRT runs at display resolution.
   # Each selected pass reads the result of the previous one in this same frame.
   # Explicit copies prevent Godot's first screen snapshot being reused by every pass.
   var copy := BackBufferCopy.new()

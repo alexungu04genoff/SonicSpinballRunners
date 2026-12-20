@@ -72,7 +72,7 @@ func configure(value: Bindings) -> void:
  var help := Label.new()
  help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  help.text = "Hold and release Launch at a plunger. Retry costs a Ball in Challenge.\nShift + camera cycles backward. Esc pauses. F11 toggles fullscreen."
- help.add_theme_font_size_override("font_size", 16)
+ help.add_theme_font_size_override("font_size", 19)
  help.add_theme_color_override("font_color", Color("b8cce8"))
  help.add_theme_constant_override("line_spacing", 4)
  add_child(help)

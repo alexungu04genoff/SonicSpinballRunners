@@ -53,6 +53,20 @@ func image_now() -> Image:
  await RenderingServer.frame_post_draw
  return root.get_texture().get_image()
 
+func check_curvature(curved: Image) -> void:
+ var slider: HSlider = game.retro_controls.fields.crt_curvature
+ var original := slider.value
+ slider.value = 0.0
+ await frames(3)
+ var flat := await image_now()
+ var size := curved.get_size()
+ var center := Rect2i(Vector2i.ZERO, size).grow(-ceili(mini(size.x, size.y) * 0.06))
+ check(curved.get_region(center).get_data() == flat.get_region(center).get_data(), "Tube curvature preserves the center pixel for pixel")
+ for x in [0, size.x - 1]:
+  for y in [0, size.y - 1]:
+   check(curved.get_pixel(x, y).v == 0.0 and flat.get_pixel(x, y).v > 0.0, "Only the curved tube masks corner (%d, %d)" % [x, y])
+ slider.value = original
+
 func stats(values: Array[float]) -> Dictionary:
  values.sort()
  var total := 0.0
@@ -100,6 +114,7 @@ func run() -> void:
  var width_480p := 2 * roundi(game.view_container.size.aspect() * Filter.VGA_LINES * 0.5)
  check(game.view.size == Vector2i(width_480p, 480) and game.retro_filter.crt_display.get_shader_parameter("raster_lines") == 480 and game.retro_controls.fixed_raster.button_pressed, "Full Retro starts with a 480-line source and matching display raster at the playfield aspect")
  var display := game.retro_filter.crt_layer as Filter.CRTLayer
+ check(is_equal_approx(game.retro_filter.crt_display.get_shader_parameter("curvature"), 0.015), "CRT starts with subtle tube curvature")
  check(display.get_viewport() == root and display.layer > 1024 and display.visible, "CRT covers the root viewport above embedded popups")
  check(game.retro_filter._output.material != display.material, "The world is not filtered by CRT twice")
  if graphical:
@@ -143,7 +158,9 @@ func run() -> void:
    rendered.save_png(output + "/" + ["off-restored", "pixel", "n64", "crt", "vhs"][selected] + ".png")
    # The opaque footer contains actual UI and is independent of the world behind it.
    var footer := rendered.get_region(FOOTER).get_data()
-   if selected == Filter.Preset.CRT: crt_footer = footer
+   if selected == Filter.Preset.CRT:
+    crt_footer = footer
+    await check_curvature(rendered)
    check((baseline.get_region(FOOTER).get_data() != footer) == (selected == Filter.Preset.CRT), "Only CRT affects the HUD in preset " + Filter.NAMES[selected])
    if selected == 0:
     check(baseline.get_data() == rendered.get_data(), "OFF round-trip restores identical full-frame pixels")

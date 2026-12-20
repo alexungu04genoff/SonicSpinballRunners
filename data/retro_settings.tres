@@ -22,3 +22,4 @@ crt_glow = 0.54
 crt_glow_radius = 3.0
 crt_brightness = 0.0
 crt_vignette = 0.14
+crt_curvature = 0.015

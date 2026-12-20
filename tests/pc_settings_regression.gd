@@ -104,6 +104,14 @@ func run() -> void:
  for button: Button in panel.tabs.get_children():
   if button.text == "Options": button.pressed.emit()
  var graphics: Control = panel.options.get_child(-1)
+ check(graphics.crt_on_ui.is_visible_in_tree() and graphics.crt_on_ui.button_pressed and session.crt_layer.layer > 1024, "Video defaults to CRT on menus, the HUD and popups")
+ graphics.crt_on_ui.button_pressed = false
+ var saved := ConfigFile.new()
+ check(saved.load(session.settings_path) == OK and saved.get_value("player", "crt_on_ui", true) == false
+  and session.crt_layer.layer < session.overlay.layer, "Video saves the playfield-only choice and clears the menu immediately")
+ graphics.crt_on_ui.button_pressed = true
+ check(session.crt_layer.layer > 1024, "Turning the UI effect back on covers embedded menus")
+ graphics.crt_on_ui.button_pressed = false
  var view := SubViewport.new()
  root.add_child(view)
  Options.register_view(view)
@@ -115,6 +123,7 @@ func run() -> void:
  check(config.load(Options.settings_path) == OK and config.get_value("rendering", "scale_percent") == 75 and graphics.profile.picker.selected == graphics.profile.picker.item_count - 1, "Individual setting persists and marks profile Custom")
  graphics.profile.picker.item_selected.emit(0)
  check(graphics.pickers.scale_percent.selected == 2, "Selecting a graphics preset refreshes the individual settings")
+ check(not graphics.crt_on_ui.button_pressed and not session.crt_layer.include_ui, "3D quality presets leave the UI choice intact")
  view.free()
  session.configure_act_test(ACT)
  session._show_menu()
@@ -130,6 +139,9 @@ func run() -> void:
   check(shortcut.has_focus() and session.panel_scroll.visible, "Cancel returns to the Act test %s shortcut" % label)
  await session.start_run()
  if await wait_started():
+  var display = session.game.retro_filter
+  check(display.is_enabled(display.Preset.CRT) and display.world_view.size.y == 480 and display.crt_layer.visible
+   and display.crt_layer.layer > 0 and display.crt_layer.layer < session.game.hud.layer, "Playfield-only CRT retains the 480-line world below the HUD")
   var event := InputEventKey.new()
   event.physical_keycode = KEY_H
   check(event.is_action("launch") and session.game.launch_key_name == Session.Bindings.key_name(KEY_H), "Gameplay action and launch hint use the saved key")
@@ -190,6 +202,7 @@ func run() -> void:
  else:
   check(false, "Configured Act starts")
  await session._close_run()
+ check(not session.crt_layer.include_ui, "Closing a run preserves the playfield-only choice")
  session.free()
  DirAccess.remove_absolute(temp + ".cfg")
  DirAccess.remove_absolute(Options.settings_path)

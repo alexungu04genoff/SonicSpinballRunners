@@ -1,0 +1,19 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/runners/selection/on.svg" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/runners/selection/off.svg" id="2"]
+
+[resource]
+default_font_size = 20
+CheckButton/icons/checked = ExtResource("1")
+CheckButton/icons/unchecked = ExtResource("2")
+ActChoice/font_sizes/font_size = 19
+ActChoice/colors/font_color = Color(0.76, 0.84, 0.95, 1)
+PrimaryButton/font_sizes/font_size = 22
+SetupChoice/font_sizes/font_size = 21
+SetupPlay/font_sizes/font_size = 30
+SetupSecondary/font_sizes/font_size = 20
+SetupSecondary/colors/font_color = Color(0.84, 0.9, 1, 1)
+VariantChoice/font_sizes/font_size = 19
+PopupMenu/font_sizes/font_size = 20
+TooltipLabel/font_sizes/font_size = 18

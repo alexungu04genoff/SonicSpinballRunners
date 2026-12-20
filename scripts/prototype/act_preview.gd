@@ -36,11 +36,11 @@ func _init() -> void:
  heading.add_child(title)
  title.size_flags_horizontal = SIZE_EXPAND_FILL
  title.theme_type_variation = &"RaceHeading"
- title.add_theme_font_size_override("font_size", 22)
+ title.add_theme_font_size_override("font_size", 24)
  title.add_theme_color_override("font_color", Art.GOLD)
- title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+ title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  heading.add_child(difficulty)
- difficulty.add_theme_font_size_override("font_size", 16)
+ difficulty.add_theme_font_size_override("font_size", 19)
  difficulty.add_theme_color_override("font_color", Art.CYAN)
  difficulty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
  copy.add_child(description)
@@ -54,8 +54,8 @@ func fit(width: float, height: float) -> void:
  # Keep the board and instructions together on taller screens.
  var map_height := clampf(height - 390, 96, custom_minimum_size.x - 16) if layout.vertical else side
  map.custom_minimum_size = Vector2(0 if layout.vertical else side, map_height)
- title.add_theme_font_size_override("font_size", 18 if width < 550 else 22)
- description.add_theme_font_size_override("font_size", 14 if width < 550 else 16)
+ title.add_theme_font_size_override("font_size", 20 if width < 550 else 24)
+ description.add_theme_font_size_override("font_size", 17 if width < 550 else 19)
  var compact := not layout.vertical or height < 620
  description.max_lines_visible = 4 if compact else -1
  description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS if compact else TextServer.OVERRUN_NO_TRIMMING

@@ -58,7 +58,9 @@ The normal 1280×900 application reserves 210 pixels for its footer, so its **wo
 
 Pixel, N64 and VHS each take an explicit backbuffer copy in the world SubViewport. The root viewport draws the scaled playfield, native-resolution UI and embedded popups. A final CanvasLayer copies that frame and applies CRT once at display resolution. Its full-screen rectangle ignores mouse input. OFF hides the CRT layer and restores the original world sampler, resolution and material.
 
-The Prototype session keeps the same CRT layer from Run Setup through loading, play, pause, Buddy drafts, Results and restarts. Standalone Endless and the visual lab create their own display when they attach the world. The display shader keeps the picture geometry flat.
+The Prototype session keeps the same CRT layer from Run Setup through loading, play, pause, Buddy drafts, Results and restarts. **Settings → Options → Video → Apply CRT to menus and HUD** defaults to on. Switching it off moves the layer between the playfield and the HUD, so the entire UI draws cleanly above it. The player preference survives restarts and graphics profile changes. Both modes use the same 480-line playfield. Standalone Endless and the visual lab create their own display when they attach the world.
+
+The **Tube curvature** slider in Shift+F4 defaults to 0.015. The picture and scanlines bend together near the rounded corners. The bend fades to zero within 5% of the shorter screen dimension from each edge, leaving the center at its original pixel coordinates. Set curvature to zero for a flat screen with square corners. The player menus use a larger font theme at native resolution.
 
 ## Same-scene comparison
 

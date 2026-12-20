@@ -74,10 +74,10 @@ static func _text(parent: Control, caption: String, font_size: int, color: Color
 static func slot(card: Dictionary, level: int, portrait: TextureRect, remove := Callable()) -> PanelContainer:
  var panel := PanelContainer.new()
  panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- panel.custom_minimum_size = Vector2(102, 54)
+ panel.custom_minimum_size = Vector2(124, 54)
  if card.is_empty():
   panel.add_theme_stylebox_override("panel", box(Color("0f213c"), Color("304967"), 1))
-  _text(panel, "Empty", 14, Color("96b0cb"))
+  _text(panel, "Empty", 17, Color("96b0cb"))
   return panel
  var edge: Color = COLORS[card.rarity]
  var frame := box(Color("192b48"), edge, 2)
@@ -99,10 +99,10 @@ static func slot(card: Dictionary, level: int, portrait: TextureRect, remove := 
   panel.focus_entered.connect(func(): frame.border_color = Color.WHITE)
   panel.focus_exited.connect(func(): frame.border_color = edge)
   stack.add_child(portrait)
- var title := _text(stack, card.name, 15, Color.WHITE)
+ var title := _text(stack, card.name, 18, Color.WHITE)
  title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  title.size_flags_vertical = Control.SIZE_EXPAND_FILL
- _text(stack, "%s  ·  Lv.%d" % [card.rarity, level], 13, edge)
+ _text(stack, "%s  ·  Lv.%d" % [card.rarity, level], 15, edge)
  return panel
 
 static func _add_remove_button(portrait: TextureRect, card: Dictionary, remove: Callable) -> void:

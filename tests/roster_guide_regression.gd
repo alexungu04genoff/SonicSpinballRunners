@@ -42,6 +42,8 @@ func run() -> void:
  var sonic: Button = roster.get_node("sonic")
  var team: Button = guide.teams[0]
  var speed: Button = guide.types[0]
+ check(session.start_button.get_theme_font_size("font_size") >= 28 and guide.detail.get_theme_font_size("normal_font_size") >= 18,
+  "Play and runner help use the larger player menu type sizes")
  check(guide.teams.size() == 7 and guide.types.size() == 3, "Seven team headings and three type headings")
  var colors: Array[Color] = []
  for i in guide.teams.size():

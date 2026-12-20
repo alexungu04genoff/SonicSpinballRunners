@@ -26,7 +26,7 @@ alignment = 1
 [node name="RunnerName" type="Label" parent="Details"]
 layout_mode = 2
 theme_type_variation = &"RaceHeading"
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 38
 
 [node name="Ability" type="HBoxContainer" parent="Details"]
 layout_mode = 2
@@ -37,13 +37,13 @@ theme_override_constants/separation = 8
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.82, 0.94, 1, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 autowrap_mode = 3
 
 [node name="Team" type="Label" parent="Details"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.86, 0.36, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_font_sizes/font_size = 19
 autowrap_mode = 3
 
 [node name="Score" type="HBoxContainer" parent="Details"]
@@ -56,10 +56,10 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_type_variation = &"RaceHeading"
 theme_override_colors/font_color = Color(1, 0.87, 0.27, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 44
 
 [node name="Unit" type="Label" parent="Details/Score"]
 layout_mode = 2
 theme_type_variation = &"RaceTitle"
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 21
 text = "PTS"

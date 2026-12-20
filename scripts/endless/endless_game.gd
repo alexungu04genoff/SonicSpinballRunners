@@ -204,7 +204,7 @@ func can_reload_act() -> bool:
 
 func _build_view() -> void:
  # Compose both scenery layers and the transparent foreground for the world
- # effects. The final CRT pass also covers the native-resolution HUD.
+ # effects. The CRT layer can draw before or after the native-resolution HUD.
  var output := SubViewportContainer.new()
  output.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  output.stretch = true

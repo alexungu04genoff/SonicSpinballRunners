@@ -2,7 +2,7 @@
 
 ## All-content Windows playtest — 2026-12-20
 
-The [all-content defaults](../tools/prototype_export/all_content_defaults.cfg) start a two-Zone Challenge with all 39 authored boards, all 16 themes and every authored atmosphere enabled. Sound effects start off. Retro TV stays on from Run Setup through Results, including for players who previously switched it off. N64 and VHS process the playfield. One CRT pass covers the whole screen, including the native-resolution HUD, menus and popups. Pause shows the first Buddy’s effect next to its portrait and supports keyboard and controller focus on equipped cards.
+The [all-content defaults](../tools/prototype_export/all_content_defaults.cfg) start a two-Zone Challenge with all 39 authored boards, all 16 themes and every authored atmosphere enabled. Sound effects start off. N64, VHS and CRT stay on for the playfield. The curved CRT also covers menus, the HUD and popups by default. Turn off **Apply CRT to menus and HUD** under **Settings → Options → Video** to draw the native-resolution UI above the tube. Pause shows the first Buddy’s effect next to its portrait and supports keyboard and controller focus on equipped cards.
 
 The [export plugin](../tools/prototype_export/plugin.gd) collects the shared assets referenced by the included boards and themes. It repacks their compressed resources as single Zstd blocks for the Windows playtest. Godot reads them directly. The original bakes, model files and the editor’s asset library remain intact.
 

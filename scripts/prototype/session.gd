@@ -104,6 +104,7 @@ func _ready() -> void:
  overlay.layer = 40
  add_child(overlay)
  crt_layer = Run.RetroFilter.CRTLayer.new()
+ crt_layer.include_ui = bool(settings.get_value("player", "crt_on_ui", true))
  add_child(crt_layer)
  var arguments := OS.get_cmdline_user_args()
  start_spin_lab = "--spin-lab" in arguments
@@ -148,6 +149,7 @@ func _save_settings() -> void:
  run_configuration.write_preferences(settings, available_act_paths)
  settings.set_value("player", "character", selected_character)
  settings.set_value("player", "sound", sound_enabled)
+ settings.set_value("player", "crt_on_ui", crt_layer.include_ui)
  if settings.has_section_key("player", "retro_tv"): settings.erase_section_key("player", "retro_tv")
  settings.set_value("player", "practice", practice_mode)
  settings.set_value(PRACTICE_RECORDS, "score", practice_best_score)
@@ -186,6 +188,7 @@ func _replace_overlay(next: Control) -> void:
   overlay_root.process_mode = Node.PROCESS_MODE_DISABLED
   overlay_root.queue_free()
  overlay_root = next
+ overlay_root.theme = preload("res://assets/ui/runners/player_menu.tres")
  overlay_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  overlay.add_child(overlay_root)
 
@@ -219,10 +222,10 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
  card.add_child(stack)
  var heading := BoxContainer.new()
  stack.add_child(heading)
- var header := _label(heading, title, 38 if menu else 34, Color.WHITE)
+ var header := _label(heading, title, 40 if menu else 36, Color.WHITE)
  header.theme_type_variation = &"RaceHeading"
  header.size_flags_horizontal = SIZE_EXPAND_FILL
- panel_context = _label(heading, "", 17, Color("b8cce8") if menu else Art.GOLD)
+ panel_context = _label(heading, "", 20, Color("c9dcf5") if menu else Art.GOLD)
  panel_context.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
  panel_context.visible = state in ["paused", "draft", "results"]
  var fit_panel := func():
@@ -233,23 +236,23 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
    scroll.offset_left = maxf(0, left - 12)
    scroll.offset_right = left + Art.setup_width(width) + 12 - width if left > 0 else 0.0
    var height := scroll.get_parent_control().size.y
-   heading.visible = height >= (600 if left > 0 else 680) or run_configuration.single_act_test
+   heading.visible = height >= (630 if left > 0 else 750) or run_configuration.single_act_test
    # On narrow screens the runner card shares the column with the controls.
    var available := height if left > 0 else height - 125
-   stack.add_theme_constant_override("separation", clampi(int((available - 540) / 12), 7, 18))
+   stack.add_theme_constant_override("separation", clampi(int((available - 510) / 14), 4, 18))
   else:
-   heading.vertical = width < 615
-   header.add_theme_font_size_override("font_size", 26 if width < 520 else 34)
+   heading.vertical = width < 680
+   header.add_theme_font_size_override("font_size", 28 if width < 520 else 36)
    header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
    panel_context.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if heading.vertical else HORIZONTAL_ALIGNMENT_RIGHT
-  card.custom_minimum_size.x = Art.setup_width(width) if menu else clampf(width - 48.0, 0.0, 680.0)
+  card.custom_minimum_size.x = Art.setup_width(width) if menu else clampf(width - 48.0, 0.0, 768.0)
  overlay_root.resized.connect(fit_panel)
  fit_panel.call()
  if not subtitle.is_empty():
-  _label(stack, subtitle, 18).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  _label(stack, subtitle, 21).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  return stack
 
-func _label(parent: Node, text: String, size := 18, color := Color("d2e6ed")) -> Label:
+func _label(parent: Node, text: String, size := 20, color := Color("d9eaf5")) -> Label:
  var label := Label.new()
  label.text = text
  label.add_theme_font_size_override("font_size", size)
@@ -306,10 +309,10 @@ func _add_modes(stack: VBoxContainer) -> void:
   copy.add_theme_constant_override("separation", 0)
   mode.add_child(copy)
   copy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-  var title := _label(copy, mode.name.to_upper(), 20, Color.WHITE)
+  var title := _label(copy, mode.name.to_upper(), 23, Color.WHITE)
   title.theme_type_variation = &"RaceHeading"
   title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-  var budget := _label(copy, "Unlimited Balls" if practice else "3 Balls per Act", 16, Color("c9e8ff"))
+  var budget := _label(copy, "Unlimited Balls" if practice else "3 Balls per Act", 19, Color("c9e8ff"))
   budget.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   mode.accessibility_name = "%s, %s" % [mode.name, budget.text]
   mode.toggled.connect(func(active: bool):
@@ -328,7 +331,7 @@ func _show_menu() -> void:
  _add_modes(stack)
  var instructions := "Reach the target. Hit the Goal Ring. Pick a Buddy."
  if testing: instructions = "Reach the target and hit the Goal Ring to finish this Act."
- var goal := _label(stack, instructions, 16, Color("b8cce8"))
+ var goal := _label(stack, instructions, 19, Color("b8cce8"))
  goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  if testing:
@@ -336,9 +339,9 @@ func _show_menu() -> void:
   source.add_theme_constant_override("separation", 12)
   stack.add_child(source)
   var file: String = run_configuration.selected_act_paths[0].get_file()
-  var board := _label(source, file.get_basename(), 18, Art.GOLD)
+  var board := _label(source, file.get_basename(), 21, Art.GOLD)
   board.size_flags_horizontal = SIZE_EXPAND_FILL
-  board.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+  board.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   board.tooltip_text = file
   var themes := OptionButton.new()
   themes.custom_minimum_size = Vector2(190, 44)
@@ -349,7 +352,7 @@ func _show_menu() -> void:
    themes.add_item(Run.RunPlan.Configuration.Registry.NAMES[Run.RunPlan.Configuration.Registry.IDS.find(id)])
    themes.set_item_metadata(themes.item_count - 1, id)
    if id == run_configuration.selected_theme_ids[0]: themes.select(themes.item_count - 1)
-  var atmosphere := _label(stack, "", 16)
+  var atmosphere := _label(stack, "", 19)
   atmosphere.visible = not run_configuration.atmosphere_preview.is_empty()
   atmosphere.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   if atmosphere.visible:
@@ -383,18 +386,21 @@ func _show_menu() -> void:
  else:
   options = VBoxContainer.new()
   options.add_theme_constant_override("separation", 12)
-  _label(options, "AUDIO", 17, Art.GOLD).theme_type_variation = &"RaceHeading"
+  _label(options, "AUDIO", 20, Art.GOLD).theme_type_variation = &"RaceHeading"
   footer = HBoxContainer.new()
   stack.add_child(footer)
  var sound := CheckButton.new()
  sound.text = "Sound effects"
- sound.add_theme_icon_override("checked", preload("res://assets/ui/runners/selection/on.svg"))
- sound.add_theme_icon_override("unchecked", preload("res://assets/ui/runners/selection/off.svg"))
  sound.custom_minimum_size.y = 42
  sound.button_pressed = sound_enabled
  sound.toggled.connect(func(value: bool): sound_enabled = value; _save_settings())
  options.add_child(sound)
- options.add_child(preload("res://scripts/prototype/graphics_controls.gd").new())
+ var graphics := preload("res://scripts/prototype/graphics_controls.gd").new()
+ graphics.crt_on_ui.button_pressed = crt_layer.include_ui
+ graphics.crt_on_ui.toggled.connect(func(enabled: bool):
+  crt_layer.include_ui = enabled
+  _save_settings())
+ options.add_child(graphics)
  footer.add_theme_constant_override("separation", 8)
  if testing:
   _add_page(footer, "Options", "OPTIONS", options)
@@ -442,16 +448,16 @@ func _add_page(button_row: Container, action: String, heading: String, body: Con
  layout.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  layout.add_theme_constant_override("separation", 18)
  var fit := func():
-  var margin := maxf(16, (page.size.x - 1000) * 0.5)
+  var margin := maxf(24, (page.size.x - 1060) * 0.5)
   layout.offset_left = margin
   layout.offset_right = -margin
-  layout.offset_top = clampf((page.size.y - 648) * 0.5, 16, 80)
-  layout.offset_bottom = -16
+  layout.offset_top = clampf((page.size.y - 720) * 0.5, 24, 80)
+  layout.offset_bottom = -24
  page.resized.connect(fit)
  fit.call()
  var header := HBoxContainer.new()
  layout.add_child(header)
- var title := _label(header, heading, 30, Color.WHITE)
+ var title := _label(header, heading, 34, Color.WHITE)
  title.theme_type_variation = &"RaceHeading"
  title.size_flags_horizontal = SIZE_EXPAND_FILL
  title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -499,8 +505,8 @@ func _build_keywords(index: VBoxContainer) -> void:
  cards.add_theme_constant_override("v_separation", 12)
  index.add_child(cards)
  var fit := func():
-  tabs.columns = 5 if index.size.x >= 545 else 3
-  cards.columns = 2 if index.size.x >= 740 else 1
+  tabs.columns = 5 if index.size.x >= 660 else 3
+  cards.columns = 2 if index.size.x >= 820 else 1
  index.resized.connect(fit)
  fit.call()
  var group := ButtonGroup.new()
@@ -516,8 +522,8 @@ func _build_keywords(index: VBoxContainer) -> void:
     var explanation := Terms.definition(term)
     if Terms.NOTES.has(term): explanation += " " + Terms.NOTES[term]
     card.accessibility_name = term + ". " + explanation
-    _label(lines, term, 18, Art.CYAN)
-    var definition := Terms.description(16)
+    _label(lines, term, 21, Art.CYAN)
+    var definition := Terms.description(19)
     lines.add_child(definition)
     var related := Terms.highlight(definition, explanation, [term])
     hints.watch(card, related))
@@ -683,10 +689,10 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
  stack.add_child(heading)
  var count := owned.persistent_slots()
  var single := state == "paused" and count == 1
- var caption := _label(heading, "BUDDIES", 17, Color.WHITE)
+ var caption := _label(heading, "BUDDIES", 20, Color.WHITE)
  caption.theme_type_variation = &"RaceHeading"
  var capacity := owned.slot_capacity()
- _label(heading, "%d / %d slots   " % [count, capacity], 16, Color("b8cce8"))
+ _label(heading, "%d / %d slots   " % [count, capacity], 19, Color("b8cce8"))
  caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
  var toggle := Button.new()
@@ -696,7 +702,7 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
  toggle.accessibility_name = "Buddy effects and contributions"
  toggle.toggle_mode = true
  toggle.custom_minimum_size = Vector2(94, 31)
- toggle.add_theme_font_size_override("font_size", 15)
+ toggle.add_theme_font_size_override("font_size", 18)
  toggle.add_theme_stylebox_override("normal", BuddyCards.box(Color("192b48")))
  toggle.add_theme_stylebox_override("hover", BuddyCards.box(Color("29456b")))
  toggle.add_theme_stylebox_override("pressed", BuddyCards.box(Color("335782")))
@@ -705,7 +711,7 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
  var lookup := _add_keywords(heading)
  lookup.size_flags_horizontal = Control.SIZE_FILL
  lookup.custom_minimum_size = Vector2(98, 31)
- lookup.add_theme_font_size_override("font_size", 15)
+ lookup.add_theme_font_size_override("font_size", 18)
  var slots := GridContainer.new()
  slots.name = "EquippedBuddies"
  slots.add_theme_constant_override("h_separation", 10)
@@ -721,7 +727,7 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
   var summary: RichTextLabel
   if single:
    card.size_flags_horizontal = SIZE_SHRINK_BEGIN
-   summary = Terms.description(17)
+   summary = Terms.description(20)
    summary.size_flags_horizontal = SIZE_EXPAND_FILL
    summary.size_flags_vertical = SIZE_SHRINK_CENTER
    slots.add_child(summary)
@@ -732,11 +738,11 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
  slots.visible = state == "draft" or count > 0
  var fit_slots := func():
   var available := maxf(0, overlay_root.size.x - 96) if state == "draft" else stack.size.x
-  var columns := maxi(1, floori((available + 10) / 118.0))
+  var columns := maxi(1, floori((available + 10) / 136.0))
   # Balance a wrapped roster across rows rather than leaving one card alone.
   var total := maxi(1, slots.get_child_count())
   slots.columns = ceili(float(total) / ceilf(float(total) / columns))
-  if state == "draft": slots.custom_minimum_size.x = minf(maxf(816, capacity * 120), available)
+  if state == "draft": slots.custom_minimum_size.x = minf(maxf(924, capacity * 136), available)
  if single:
   slots.columns = 2
  else:
@@ -755,7 +761,7 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
   toggle.toggled.connect(func(expanded: bool): slots.visible = count > 0 and not expanded)
  if owned.levels.is_empty():
   var hint_text := "Clear this Act to choose your first Buddy." if state == "paused" else "Choose a Buddy for the next Act."
-  _label(list, hint_text, 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  _label(list, hint_text, 19).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  for id: String in owned.levels:
   var entry: Dictionary = Run.Buddies.CATALOG[id]
   var level: int = owned.levels[id]
@@ -770,9 +776,9 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
     "enemy_rings", "physical_ring_cadence": stats.append("%d virtual Rings" % int(owned.run_counters.get("virtual_rings:" + id, 0)))
     "rescue": stats.append("Rescue used" if owned.rescues_used.has(id) else "Rescue ready")
     "next_act_balls": stats.append("Next Act" if owned.next_act_balls > 0 else "Used")
-  var title := _label(list, "%s   ·   %s" % [entry.name, " · ".join(stats)], 17, Color("ffe07a"))
+  var title := _label(list, "%s   ·   %s" % [entry.name, " · ".join(stats)], 20, Color("ffe07a"))
   title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-  var detail := Terms.description(16)
+  var detail := Terms.description(19)
   list.add_child(detail)
   detail.focus_mode = Control.FOCUS_ALL
   detail.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -815,7 +821,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
  var stack := _panel("CHOOSE A BUDDY", "%s   ·   Act %d   ·   Next target %d" % [next_theme, next.act + 1, Run.RunPlan.target(next.sequence)])
  panel_context.text = "ACT CLEARED   ·   %d PTS" % act_result.score
  var buddy_points: int = Run.Buddies.total(act_result.buddy_contributions)
- var earned := _label(stack, _score_breakdown(act_result.normal_score, act_result.team_contributions.score, buddy_points), 16, Color("b8cce8"))
+ var earned := _label(stack, _score_breakdown(act_result.normal_score, act_result.team_contributions.score, buddy_points), 19, Color("b8cce8"))
  earned.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var bank := BankBar.new()
  stack.add_child(bank)
@@ -847,7 +853,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
    picker.accessibility_name = "Copy target" if offer.id == "lock_on_cartridge" else "Bonus category"
    picker.fit_to_longest_item = false
    picker.clip_text = true
-   picker.add_theme_font_size_override("font_size", 15)
+   picker.add_theme_font_size_override("font_size", 18)
    for key: String in offer.options:
     picker.add_item(offer.options[key])
     picker.set_item_metadata(picker.item_count - 1, key)
@@ -880,14 +886,15 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   copy.add_theme_constant_override("separation", 2)
   copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
   row.add_child(copy)
-  var name_label := _label(copy, offer.name, 21, Color("ffe07a"))
+  var name_label := _label(copy, offer.name, 23, Color("ffe07a"))
   name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var tier := "ONE-SHOT" if offer.consumable else "LEVEL %d" % offer.level
   if offer.extra_slots > 0: tier = "+1 SLOT" if offer.extra_slots == 1 else "+%d SLOTS" % offer.extra_slots
-  var level := _label(copy, offer.rarity.to_upper() + "   ·   " + tier, 14, BuddyCards.COLORS[offer.rarity])
+  var level := _label(copy, offer.rarity.to_upper() + "   ·   " + tier, 17, BuddyCards.COLORS[offer.rarity])
+  level.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-  var timing := _label(copy, "", 15)
+  var timing := _label(copy, "", 18)
   timing.name = "BuddyTiming"
   timing.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var update_timing := func():
@@ -900,7 +907,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
    button.accessibility_name = button.tooltip_text.replace("\n", ". ") + ". " + str(offer.description).replace("\n", " ")
   update_timing.call()
   if picker: picker.item_selected.connect(func(_index: int): update_timing.call())
-  var description := Terms.description(16, true)
+  var description := Terms.description(19, true)
   description.name = "BuddyEffect"
   copy.add_child(description)
   var terms := Terms.highlight(description, str(offer.description).replace("\n", " "))
@@ -909,13 +916,14 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   if picker: copy.add_child(picker)
   var example: Dictionary = game.buddies.score_example(offer.id, _card_option(picker))
   if not example.is_empty():
-   var preview := _label(copy, _preview_text(example), 15, Color("ffe07a"))
+   var preview := _label(copy, _preview_text(example), 18, Color("ffe07a"))
    preview.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
    preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
    if picker:
     picker.item_selected.connect(func(_index: int):
      preview.text = _preview_text(game.buddies.score_example(offer.id, _card_option(picker))))
-  var slot := _label(row, status, 14, Color("ffc19f") if locked else Color("8fe9b1"))
+  var slot := _label(row, status, 17, Color("ffc19f") if locked else Color("8fe9b1"))
+  slot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
   slot.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
   slot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -935,7 +943,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   stack.add_theme_constant_override("separation", 6 if overlay_root.size.y < 740 else 10)
   var gap := cards.get_theme_constant("h_separation")
   cards.columns = clampi(floori((available + gap) / (220.0 + gap)), 1, maxi(1, offers.size()))
-  var width := minf(408 if cards.columns == 1 else 264, floorf((available - gap * (cards.columns - 1)) / cards.columns))
+  var width := minf(440 if cards.columns == 1 else 300, floorf((available - gap * (cards.columns - 1)) / cards.columns))
   var height := _offer_height(cards.columns, width)
   var compact := height < 342
   for i in portraits.size():
@@ -986,10 +994,10 @@ func _result_stat(parent: Container, caption: String, value: String) -> void:
  parent.add_child(tile)
  var column := VBoxContainer.new()
  tile.add_child(column)
- var number := _label(column, value, 23, Color.WHITE)
+ var number := _label(column, value, 26, Color.WHITE)
  number.theme_type_variation = &"RaceHeading"
  number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
- var label := _label(column, caption, 14, Color("b8cce8"))
+ var label := _label(column, caption, 17, Color("b8cce8"))
  label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
@@ -1040,47 +1048,47 @@ func _on_completed(summary: Dictionary) -> void:
  elif not endless and not run_configuration.single_act_test:
   best = "%s best across all setups   ·   %d pts" % ["Practice" if summary.practice else "Challenge", practice_best_score if summary.practice else best_score]
  if not best.is_empty():
-  var record := _label(stack, best, 17, Art.CYAN)
+  var record := _label(stack, best, 20, Art.CYAN)
   record.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   record.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var details := VBoxContainer.new()
  details.add_theme_constant_override("separation", 12)
  var open_details := _add_page(stack, "Run details" if Profile.player_run() else "Run details & feedback", "RUN DETAILS", details)
  open_details.theme_type_variation = &"SetupChoice"
- var breakdown := _label(details, "%d PTS     ·     " % summary.score + _score_breakdown(summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)), 18, Art.CYAN)
+ var breakdown := _label(details, "%d PTS     ·     " % summary.score + _score_breakdown(summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)), 21, Art.CYAN)
  breakdown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  for act: Dictionary in summary.acts:
   var data: Dictionary = act.telemetry
   var target_time := "not reached" if data.time_to_target_seconds == null else _time_text(data.time_to_target_seconds)
   var goal_time := "not reached" if data.time_target_to_goal_seconds == null else "+" + _time_text(data.time_target_to_goal_seconds)
   var row := _detail_group(details)
-  var headline := _label(row, "ZONE %d   ·   ACT %d   ·   %s%s" % [act.zone, act.zone_act, act.title, "   ·   NOT CLEARED" if not act.cleared else ""], 16, Art.GOLD)
+  var headline := _label(row, "ZONE %d   ·   ACT %d   ·   %s%s" % [act.zone, act.zone_act, act.title, "   ·   NOT CLEARED" if not act.cleared else ""], 19, Art.GOLD)
   headline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-  var act_line := _label(row, "%d / %d pts   ·   Target %s   ·   Goal %s   ·   Total %s   ·   Buddies %+d" % [act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 16)
+  var act_line := _label(row, "%d / %d pts   ·   Target %s   ·   Goal %s   ·   Total %s   ·   Buddies %+d" % [act.score, act.target, target_time, goal_time, _time_text(data.total_time_seconds), data.final_buddy_score], 19)
   act_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   row.get_parent_control().accessibility_name = headline.text + ". " + act_line.text
   var drafts: Array = summary.get("buddy_drafts", [])
   if act.act <= drafts.size():
    var draft: Dictionary = drafts[act.act - 1]
-   var line := _label(row, _draft_result(draft), 15, Color("94eaca"))
+   var line := _label(row, _draft_result(draft), 18, Color("94eaca"))
    line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var totals := _detail_group(details)
  totals.get_parent_control().accessibility_name = "Buddy totals and run seed"
  if not summary.buddies.is_empty():
-  var team := _label(totals, "BUDDIES", 17, Art.GOLD)
+  var team := _label(totals, "BUDDIES", 20, Art.GOLD)
   team.theme_type_variation = &"RaceHeading"
  for id: String in summary.buddies:
   var level := " · One-shot" if not Run.Buddies.CATALOG[id].persistent else " Lv.%d" % summary.buddies[id]
   var bonus := Run.Buddies.Catalog.extra_slots(id)
   if bonus > 0:
-   _label(totals, "%s   ·   +%d Buddy slot%s" % [Run.Buddies.CATALOG[id].name, bonus, "s" if bonus > 1 else ""], 17, Color("8fe9b1"))
+   _label(totals, "%s   ·   +%d Buddy slot%s" % [Run.Buddies.CATALOG[id].name, bonus, "s" if bonus > 1 else ""], 20, Color("8fe9b1"))
    continue
-  _label(totals, "%s%s   ·   %+d points" % [Run.Buddies.CATALOG[id].name, level, int(summary.buddy_contributions.get(id, 0))], 17, Color("8fe9b1")).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  _label(totals, "%s%s   ·   %+d points" % [Run.Buddies.CATALOG[id].name, level, int(summary.buddy_contributions.get(id, 0))], 20, Color("8fe9b1")).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  if summary.has("buddy_state"):
   for id: String in summary.buddy_state.get("removed", {}):
-   _label(totals, "%s · Removed at Lv.%d · %+d points" % [Run.Buddies.CATALOG[id].name, summary.buddy_state.removed[id], int(summary.buddy_contributions.get(id, 0))], 17).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-  _label(totals, "Virtual Rings  %d   ·   Emergency rescues  %d" % [summary.buddy_state.run.get("virtual_rings", 0), summary.buddy_state.run.get("rescues", 0)], 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
- _label(totals, "Run seed   ·   %d" % summary.seed, 15, Color("b8cce8"))
+   _label(totals, "%s · Removed at Lv.%d · %+d points" % [Run.Buddies.CATALOG[id].name, summary.buddy_state.removed[id], int(summary.buddy_contributions.get(id, 0))], 20).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  _label(totals, "Virtual Rings  %d   ·   Emergency rescues  %d" % [summary.buddy_state.run.get("virtual_rings", 0), summary.buddy_state.run.get("rescues", 0)], 19).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ _label(totals, "Run seed   ·   %d" % summary.seed, 18, Color("b8cce8"))
  if not Profile.player_run(): _add_feedback(details)
  var run_actions := BoxContainer.new()
  run_actions.add_theme_constant_override("separation", 10)
@@ -1117,7 +1125,7 @@ func _draft_result(draft: Dictionary) -> String:
  return " · ".join(actions)
 
 func _add_feedback(details: VBoxContainer) -> void:
- _label(details, "Run feel (optional)", 16)
+ _label(details, "Run feel (optional)", 19)
  run_feel = TextEdit.new()
  run_feel.name = "RunFeel"
  run_feel.placeholder_text = "How did this run feel? What felt fun, frustrating, too easy or confusing?"
@@ -1126,11 +1134,11 @@ func _add_feedback(details: VBoxContainer) -> void:
  run_feel.text = str(last_export.get("run_feel", ""))
  run_feel.text_changed.connect(func(): _set_run_feel(run_feel.text))
  details.add_child(run_feel)
- archive_status = _label(details, "Telemetry saved: " + str(archive_result.path).get_file() if archive_result.get("error", "").is_empty() else str(archive_result.error), 14)
+ archive_status = _label(details, "Telemetry saved: " + str(archive_result.path).get_file() if archive_result.get("error", "").is_empty() else str(archive_result.error), 17)
  archive_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  _action(details, "Open telemetry folder", _open_telemetry_folder)
  _action(details, "Copy run data", _copy_run_data)
- copy_status = _label(details, "", 14, Color("8fe9b1"))
+ copy_status = _label(details, "", 17, Color("8fe9b1"))
  copy_status.hide()
 
 func _archive_run(summary: Dictionary) -> void:

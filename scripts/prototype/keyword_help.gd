@@ -4,7 +4,7 @@ const Terms = preload("res://scripts/prototype/mechanic_terms.gd")
 const Cards = preload("res://scripts/prototype/buddy_cards.gd")
 const GAP := 10.0
 const PAD := 14
-var copy := Terms.description(16)
+var copy := Terms.description(19)
 var source: Control
 var avoid: Control
 var topics: Array[String] = []
@@ -47,8 +47,8 @@ func display(control: Control, terms: Array[String], reserved: Control = null, e
  avoid = reserved
  topics = Terms.related(terms)
  var width := get_parent_control().size.x
- var pixels := 14 if width < 600 or get_parent_control().size.y < 650 else 16
- var span := minf(width - 24, 510 if topics.size() > 1 else 405)
+ var pixels := 16 if width < 600 or get_parent_control().size.y < 650 else 19
+ var span := minf(width - 32, 580 if topics.size() > 1 else 460)
  custom_minimum_size.x = span
  copy.size.x = span - PAD * 2
  copy.add_theme_font_size_override("normal_font_size", pixels)

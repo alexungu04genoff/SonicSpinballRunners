@@ -5,7 +5,7 @@ const FACES = preload("res://assets/ui/runners/faces.png")
 const LINEUP = preload("res://assets/ui/runners/lineup.png")
 const TEAM_COUNT := 7
 const SETUP_WIDTH := 520.0
-const MAX_SETUP_WIDTH := 736.0
+const MAX_SETUP_WIDTH := 800.0
 const INK := Color("0a162b")
 const CYAN := Color("70e1ff")
 const GOLD := Color("ffda45")
@@ -66,7 +66,7 @@ class LoadingScreen extends ColorRect:
   visibility_changed.connect(func(): set_process(is_visible_in_tree()))
 
  func _fit() -> void:
-  message.add_theme_font_size_override("font_size", clampi(int(size.y / 35), 17, 24))
+  message.add_theme_font_size_override("font_size", clampi(int(size.y / 32), 20, 28))
 
  func _process(_delta: float) -> void:
   queue_redraw()
