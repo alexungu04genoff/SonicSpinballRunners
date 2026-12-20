@@ -3,7 +3,7 @@ extends "res://experiments/visual_lab/emerl/source/motion.gd"
 const Actor = preload("res://experiments/visual_lab/emerl/actor.gd")
 const SPEED := {
  "Spin Ball":.8, "Boost Run":.8, "Stumble":1.1, "Fall":1.2, "Spring Jump":1.1,
- "Dash Ring":1.2, "Defeat":2.2, "Asteroid Start":1.5, "Laser Start":1.5,
+ "Dash Ring":Actor.Assets.DASH_RING_SECONDS, "Defeat":2.2, "Asteroid Start":1.5, "Laser Start":1.5,
  "Drill Start":1.5, "Target Boost":1.6,
 }
 
@@ -24,7 +24,8 @@ func sample(clip: String, phase: float) -> void:
    _dash(Actor.target_strides(phase),power,wind)
   "Spin Ball": _curl(phase)
   "Stumble","Defeat": _recover(clip,phase)
-  "Fall","Spring Jump","Dash Ring": _air(clip,phase)
+  "Dash Ring": _ring_launch(phase*TAU)
+  "Fall","Spring Jump": _air(clip,phase)
   _: _start(clip,phase)
 
 # Contact, rear extension, tucked recovery and leading heel from the dash row.
@@ -70,26 +71,35 @@ func _curl(phase: float) -> void:
   feet[i].rotation_degrees = Vector3(51,0,0)
   _arm_pose(i,47,62,9,86,.86,-10,0)
 
+func _ring_launch(angle: float) -> void:
+ hips.basis = Basis(Vector3.UP,angle)
+ hips.position = hips.basis * Vector3(0,4.65,.18)
+ chest.rotation_degrees = Vector3(-6,0,0)
+ head.rotation_degrees = Vector3(-30,0,0)
+ for i in 2:
+  var s := i*2-1
+  thighs[i].rotation_degrees = Vector3(4,0,4*s)
+  knees[i].rotation_degrees = Vector3(4,0,0)
+  feet[i].rotation_degrees = Vector3(47,3*s,0)
+  _arm_pose(i,0,35,0,3,.055,0,17)
+  hands[i].rotation_degrees.z = s*10
+
 func _air(clip: String, phase: float) -> void:
  var pulse := sin(phase*TAU)
  var rise := .5-.5*cos(phase*TAU)
  var spring := clip == "Spring Jump"
- var ring := clip == "Dash Ring"
  hips.position = Vector3(.13*pulse,4.82+.61*rise,0)
- hips.rotation_degrees.y = 360*smoothstep(.03,.97,phase) if ring else 9*pulse
- chest.rotation_degrees = Vector3(-12+13*rise,-12,-12 if ring else 6*pulse)
- head.rotation_degrees = Vector3(-22+7*rise if spring or ring else 16+5*pulse,9,-3*pulse)
+ hips.rotation_degrees.y = 9*pulse
+ chest.rotation_degrees = Vector3(-12+13*rise,-12,6*pulse)
+ head.rotation_degrees = Vector3(-22+7*rise if spring else 16+5*pulse,9,-3*pulse)
  for i in 2:
   var s := float(i*2-1)
-  var tuck := .5+.5*s*pulse if not ring else float(i)
+  var tuck := .5+.5*s*pulse
   thighs[i].rotation_degrees = Vector3(-18-49*tuck,8*s,s*10)
   knees[i].rotation_degrees = Vector3(17+75*tuck,0,0)
   feet[i].rotation_degrees = Vector3(21-29*tuck,0,0)
   if spring:
    _arm_pose(i,-27+24*rise,32+86*rise,0,42,.79)
-  elif ring:
-   if i == 0: _arm_pose(i,127,33,21,29,.92)
-   else: _arm_pose(i,-68,37,4,36,.75)
   else:
    _arm_pose(i,8+14*s*pulse,115+17*s*pulse,7,23,.06,4,53)
 

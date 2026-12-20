@@ -336,7 +336,7 @@ func sample(seconds: float) -> void:
   var sage := pose.sage
   if action != "launch" or tube.phase != Tube.Phase.OUTBOUND:
    sage.elapsed = time
-  sage.morph = sage.morph_duration > sage.elapsed and action not in ["ball", "idle"]
+  sage.morph = sage.morph_duration > sage.elapsed and action not in ["ball", "idle", "spring"]
   sage.advance_on_ball(pose, 0.0)
  else:
   pose.tail_time = time
@@ -351,10 +351,7 @@ func _current_source() -> String:
  if pose.sage: return pose.sage.action
  if id == "eggman": return pose.guest.player.current_animation
  if pose.guest:
-  if pose.guest.rig: return pose.guest.current_clip
-  if action.begins_with("pose"): return ["Idle", "Tidal glide", "Stretch strike"][pose.guest.victory_index]
-  if ball.serve_pending: return "Idle"
-  return "Tidal glide" if pose.motion != &"" else "Water sphere"
+  return pose.guest.current_clip
  if pose.visible: return Pose.Assets.trick_names(id)[pose.trick_index]
  if pose.motion != &"": return pose.motion_player.current_animation
  return Pose.Assets.CURLS[id]

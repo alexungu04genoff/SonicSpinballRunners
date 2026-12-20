@@ -20,6 +20,8 @@ const FLIGHT_CLIPS := {
 }
 static var CURLS := _clips("_jump_ball_loop")
 static var DASH_RING := _clips("_dashring_loop")
+# sn_dashring_loop holds a launch pose through one positive Y turn in 20 frames.
+const DASH_RING_SECONDS := 20.0 / 60.0
 static var BOOST := _clips("_boost_loop")
 const BOOST_SPEED := 1.25
 const DEFAULT_LOOP_CYCLES_PER_SECOND := 3.125

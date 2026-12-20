@@ -58,6 +58,7 @@ func run() -> void:
    viewer._seek(0.25)
    check(viewer.roster.knuckles.actor.pose.motion == &"", "Reverse scrub returns to the Power rise")
    check(viewer.roster.sonic.actor.pose.boost_stride_scale() == 2, "Boost wind-up")
+ check_spring_launch()
  check_continuous_playback()
  choose("idle")
  check(viewer.roster.sonic.actor.source == "sn_ball_loop", "Waiting uses the curl")
@@ -79,6 +80,35 @@ func run() -> void:
  await process_frame
  print("ANIMATION_VIEWER | ", valid, " runner states | ", checks, " checks | ", failures, " failures")
  quit(1 if failures else 0)
+
+func check_spring_launch() -> void:
+ choose("spring")
+ var sonic: Runner = viewer.roster.sonic.actor
+ var period := sonic.pose.motion_player.current_animation_length
+ for id: String in ["chaos", "sage", "emerl", "marine"]:
+  var runner: Runner = viewer.roster[id].actor
+  var pose := runner.pose
+  var frame := Runner.Pose.spring_basis(runner.presentation.camera, runner.character.spin_root.global_position, pose.motion_direction)
+  for i in 5:
+   runner.sample(i * period / 4.0)
+   var forward: Vector3
+   if id == "chaos":
+    var water: Runner.Chaos = pose.guest.chaos
+    check(water.body.visible and not water.ball.visible and runner.source == "Dash Ring", "Chaos uses the spring pose")
+    forward = water.body.global_basis.orthonormalized().z
+   else:
+    var sk: Skeleton3D = pose.sage.skeleton if pose.sage else pose.guest.rig.skeleton
+    var head := sk.find_bone("Head")
+    var rotation := sk.get_bone_global_pose(head).basis * sk.get_bone_global_rest(head).basis.inverse()
+    forward = sk.global_basis.orthonormalized() * rotation.z
+    check(frame.y.dot(forward) > .3, id + " looks up on springs")
+    for side: String in ["L", "R"]:
+     var shoulder := sk.get_bone_global_pose(sk.find_bone("UpperArm_" + side)).origin
+     var hand := sk.get_bone_global_pose(sk.find_bone("Hand_" + side)).origin
+     check(hand.y < shoulder.y, id + " lowers both hands")
+    if pose.sage: check(not pose.sage.ball_root.visible, "Sage emerges on the launch frame")
+   var facing := (frame.inverse() * forward).slide(Vector3.UP).normalized()
+   check(facing.dot(Vector3.BACK.rotated(Vector3.UP, i * PI / 2)) > .999, id + " follows Sonic through each quarter turn")
 
 func check_continuous_playback() -> void:
  var runner: Runner = viewer.roster.chaos.actor

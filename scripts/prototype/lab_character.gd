@@ -10,6 +10,7 @@ var clips: Array
 var victories: Array
 var idle: String
 var curl_height: float
+var spring_center: float
 var clip_duration := 1.0
 var chaos: Chaos
 var animated := false
@@ -27,6 +28,7 @@ func prepare(id: String) -> bool:
   add_child(chaos)
   chaos.configure(1, 0.68, 0.65)
   source_radius = Chaos.PLAY_RADIUS
+  spring_center = 1.10
  elif id in ["marine", "emerl"]:
   var marine := id == "marine"
   rig = Marine.new() if marine else Emerl.new()
@@ -37,6 +39,7 @@ func prepare(id: String) -> bool:
   idle = "Idle" if marine else "Battle Idle"
   # Authored spin pivot and maximum curl radius, in baked GLB units.
   curl_height = 0.473 if marine else 0.431
+  spring_center = .485 if marine else .534
   source_radius = 0.403126 if marine else 0.375232
   _sample_rig("Spin Ball", 0.0, Assets.BOOST_SPEED)
  else:
@@ -69,8 +72,9 @@ func advance_on_ball(controller: Node, delta: float) -> void:
  elif controller.motion != &"":
   match controller.motion:
    &"spring":
-    clip = "Dash Ring" if rig else "Tidal glide"
+    clip = "Dash Ring"
     frame = controller.spring_basis(presenter.table.camera, anchor, controller.motion_direction)
+    anchor.y += controller.flight_lift(spring_center * radius / source_radius, controller.radius)
    &"target_boost", &"dash_panel", &"loop":
     clip = "Boost Run" if rig else "Tidal glide"
     var direction: Vector2 = presenter.specials.homing_direction if controller.motion == &"target_boost" else controller.motion_direction
@@ -83,10 +87,14 @@ func advance_on_ball(controller: Node, delta: float) -> void:
   frame = controller.Presenter.flat_roll_frame(Vector2.UP)
  elif rig:
   frame = controller.Presenter.flat_roll_frame(presenter.roll_heading)
+ var center := spring_center if clip == "Dash Ring" else source_radius
  if rig:
-  _sample_rig(clip, phase, controller.boost_speed)
-  rig.position = Vector3.DOWN * (curl_height if clip == "Spin Ball" else source_radius)
+  _sample_rig(clip, phase, controller.boost_speed, delta)
+  rig.position = Vector3.DOWN * (curl_height if clip == "Spin Ball" else center)
  else:
+  if clip != current_clip:
+   current_clip = clip
+   if clip == "Dash Ring": elapsed = delta
   var index := Chaos.CLIPS.find(clip)
   var length: float = Chaos.LENGTHS[index]
   var time := fposmod(elapsed, length)
@@ -98,14 +106,15 @@ func advance_on_ball(controller: Node, delta: float) -> void:
     cadence = Assets.DEFAULT_LOOP_CYCLES_PER_SECOND * float(controller.boost_speed) / Assets.BOOST_SPEED
    time = fposmod(elapsed * cadence, 1.0) * length
   chaos.sample(index, time)
-  chaos.position = Vector3.DOWN * source_radius
+  chaos.position = Vector3.DOWN * center
  global_transform = Transform3D(frame.scaled(Vector3.ONE * radius / source_radius), anchor)
 
-func _sample_rig(clip: String, phase: float, boost_speed: float) -> void:
+func _sample_rig(clip: String, phase: float, boost_speed: float, delta := 0.0) -> void:
  if current_clip != clip:
   current_clip = clip
   clip_duration = rig.play(clips.find(clip))
-  elapsed = 0.0
+  # Include the launch frame just as the Runners AnimationPlayer does.
+  elapsed = delta if clip == "Dash Ring" else 0.0
  var time := fposmod(elapsed, clip_duration)
  if clip == "Boost Run":
   time = fposmod(elapsed * Assets.BOOST_CYCLES_PER_SECOND * boost_speed, 1.0) * clip_duration

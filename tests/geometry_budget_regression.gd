@@ -152,7 +152,7 @@ func character_peak(id: String) -> int:
   if actor.prepare(id):
    if actor.chaos:
     # Reserve every drop, even when the spray is between frames.
-    for clip in [0, 1, 2, 4]:
+    for clip in [Lab.Chaos.Clip.IDLE, Lab.Chaos.Clip.GLIDE, Lab.Chaos.Clip.STRIKE, Lab.Chaos.Clip.SPHERE, Lab.Chaos.Clip.SPRING]:
      actor.chaos.sample(clip, 0.35)
      for drop in actor.chaos.drops: drop.show()
      for bubble in actor.chaos.bubbles: bubble.show()

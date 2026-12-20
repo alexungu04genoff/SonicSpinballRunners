@@ -1,6 +1,7 @@
 extends RefCounted
 ## Additional limb phrasing for the local study rig, sampled once when it loads.
 const READY := "Launch Ready"
+const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
 const LIMBS := [
  "UpperArm_L", "UpperArm_R", "ForeArm_L", "ForeArm_R", "Hand_L", "Hand_R",
  "Thigh_L", "Thigh_R", "Calf_L", "Calf_R", "Foot_L", "Foot_R", "Spine1", "Head",
@@ -58,6 +59,9 @@ static func prepare(player: AnimationPlayer, skeleton: Skeleton3D) -> void:
  player.get_animation_library("").add_animation(READY, ready)
  for clip: String in player.get_animation_list():
   var anim := player.get_animation(clip)
+  if clip == "Ring Dash":
+   _ring_launch(anim, skeleton)
+   continue
   for track in anim.get_track_count():
    var bone := str(anim.track_get_path(track).get_concatenated_subnames())
    var index := skeleton.find_bone(bone)
@@ -84,6 +88,37 @@ static func prepare(player: AnimationPlayer, skeleton: Skeleton3D) -> void:
 static func local_rotation(axes: Basis, degrees: Vector3) -> Quaternion:
  return (axes.inverse() * Basis.from_euler(degrees * PI / 180.0) * axes).get_rotation_quaternion()
 
+static func _ring_launch(anim: Animation, skeleton: Skeleton3D) -> void:
+ # Hold the silhouette through one spin. Sage's rest arms point sideways,
+ # so lower them in model space before applying the turn at the hips.
+ anim.length = Assets.DASH_RING_SECONDS
+ var pose := {"Spine1": Vector3(-5,0,0), "Head": Vector3(-29,0,0)}
+ for side: String in ["L", "R"]:
+  var s := 1 if side == "L" else -1
+  pose["UpperArm_"+side] = Vector3(0,0,-46*s)
+  pose["Thigh_"+side] = Vector3(5,0,3*s)
+  pose["Foot_"+side] = Vector3(37,0,0)
+ for track in anim.get_track_count():
+  var name := str(anim.track_get_path(track).get_concatenated_subnames())
+  var index := skeleton.find_bone(name)
+  if index < 0: continue
+  var rest := skeleton.get_bone_rest(index)
+  for k in range(anim.track_get_key_count(track)-1,-1,-1): anim.track_remove_key(track,k)
+  match anim.track_get_type(track):
+   Animation.TYPE_POSITION_3D: anim.position_track_insert_key(track,0,rest.origin)
+   Animation.TYPE_SCALE_3D: anim.scale_track_insert_key(track,0,rest.basis.get_scale())
+   Animation.TYPE_ROTATION_3D:
+    var parent := skeleton.get_bone_parent(index)
+    var axes := skeleton.get_bone_global_rest(parent).basis.orthonormalized() if parent >= 0 else Basis.IDENTITY
+    var base := rest.basis.get_rotation_quaternion()
+    if name == "Hips":
+     for k in 21:
+      var turn := local_rotation(axes,Vector3(0,k*18,0))
+      anim.rotation_track_insert_key(track,anim.length*k/20.0,(turn*base).normalized())
+    else:
+     var local := local_rotation(axes,pose.get(name,Vector3.ZERO))
+     anim.rotation_track_insert_key(track,0,(local*base).normalized())
+
 static func animate_track(anim: Animation, track: int, bone: String, rest_frame: Basis, clip: String) -> void:
  var steps := maxi(2, ceili(anim.length * 30.0))
  var keys: Array[Quaternion] = []
@@ -103,7 +138,7 @@ static func offset(clip: String, bone: String, phase: float) -> Vector3:
  var trail := sin(cycle - 1.28)
  var part := bone.get_slice("_", 0)
  if part.begins_with("Hair") or part.begins_with("Skirt"):
-  var wind := 1.0 if clip == "Boost Hover" else 0.65 if clip in ["Flight", "Ring Dash"] else 0.25
+  var wind := 1.0 if clip == "Boost Hover" else 0.65 if clip == "Flight" else 0.25
   var ripple := sin(2.0 * cycle - side) * wind
   if part.begins_with("Hair"):
    return Vector3(5.0 + 5.0 * follow + 2.0 * ripple, 0, 4.0 * trail) * wind
@@ -143,16 +178,4 @@ static func offset(clip: String, bone: String, phase: float) -> Vector3:
     "Hand": return Vector3(6 * trail, 0, 0)
     "Thigh": return Vector3(side * (7 + 3 * follow), 0, 0)
     "Foot": return Vector3(19 + 4 * trail, 0, 0)
-  "Ring Dash":
-   # Keep the reaching hand outside the face through the spring arc.
-   match bone:
-    "Head": return Vector3(-16 + 3 * follow, 9, -4)
-    "UpperArm_L": return Vector3(10 + 4 * wave, -6, -29 + 4 * wave)
-    "ForeArm_L": return Vector3(-5 * follow, 0, -4)
-    "Hand_L": return Vector3(-8 + 6 * trail, 0, 0)
-    "UpperArm_R": return Vector3(-5 * wave, 18, -8)
-    "Thigh_L": return Vector3(-17 + 6 * wave, 0, 5)
-    "Calf_L": return Vector3(22 + 7 * follow, 0, 0)
-    "Thigh_R": return Vector3(9 + 4 * follow, 0, -4)
-   if part == "Foot": return Vector3(12 + 4 * trail, 0, 0)
  return Vector3.ZERO

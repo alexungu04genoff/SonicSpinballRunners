@@ -13,6 +13,7 @@ Run **Chaos Lab.cmd** from the project root on Windows with Godot 4.7.2 and a se
 | 5 | Water sphere | Click the sphere to compress it along the contact normal and send a wave across it. A tap resumes playback. |
 | 6 | Impact test | A repeating drop compresses the ball and sends spray and a ring across the floor. |
 | 7 | Melt & reform | The pool spreads, the body sinks and the crest breaks the surface first. |
+| 8 | Dash Ring | Chaos looks up and lowers both arms for a full turn every 20 frames at 60 Hz. |
 
 In **Water sphere** and **Impact test**, toggle **40 px pass** to move a ball with a nominal 40-pixel diameter across the studio. This is a readability test at a fixed display size. The Prototype camera and collision radius remain independent.
 

@@ -52,6 +52,7 @@ func advance_on_ball(controller: Node, delta: float) -> void:
    &"spring":
     clip = "Ring Dash"
     frame = controller.spring_basis(camera, anchor, controller.motion_direction)
+    lift = Vector3.UP * controller.flight_lift(HEIGHT * .5 * fit, controller.radius) / fit
    &"dash_panel", &"loop":
     clip = "Boost Hover"
     if controller.motion == &"loop":
@@ -60,9 +61,10 @@ func advance_on_ball(controller: Node, delta: float) -> void:
     else: frame = controller.Presenter.flat_roll_frame(controller.motion_direction)
     lift = frame.y * (HEIGHT * 0.5 - ball_radius * 0.6)
  if not animated: clip = BALL
- if action != clip: play(clip, true)
+ # A normal dissolve lasts longer than the entire first spring turn.
+ if action != clip: play(clip, clip != "Ring Dash")
  sample(elapsed + delta, pose_at)
- if clip in ["Flight", "Ring Dash"]: lift = hover_lift()
+ if clip == "Flight": lift = hover_lift()
  # Keep the outgoing skeleton in its last orientation while it dissolves into the moving ball.
  if rig and clip != BALL: rig.transform = Transform3D(frame, lift - frame.y * HEIGHT * 0.5)
  if clip == READY:

@@ -265,8 +265,8 @@ func _description(id: String, move: String) -> String:
  if move in ["launch", "idle"]:
   return {"sage": "Launch stance", "marine": "Idle", "emerl": "Battle idle", "chaos": "Idle"}.get(id, "Charging curl" if move == "launch" else "Held curl")
  if move == "ball": return {"sage": "Cyber Ball", "chaos": "Water sphere"}.get(id, "Spin ball")
- if id == "chaos": return "Tidal glide"
  if move == "spring": return "Ring Dash"
+ if id == "chaos": return "Tidal glide"
  if id == "sage": return "Boost hover"
  return "Boost run" if move == "run" else "Loop run"
 

@@ -30,7 +30,7 @@ func _review() -> void:
     await process_frame
     var actor := lab.actor
     _check(lab.find_children("*","CollisionObject3D",true,false).is_empty(),"Lab must be collisionless")
-    _check(lab.choices.size() == 7,"Motion list is incomplete")
+    _check(lab.choices.size() == 8,"Motion list is incomplete")
     for i in lab.choices.size():
         _key(KEY_1+i)
         _check(lab.selected == i,"Missing clip shortcut %d" % (i+1))

@@ -4,9 +4,10 @@ const Pose = preload("res://experiments/visual_lab/chaos/pose.gd")
 const Surface = preload("res://experiments/visual_lab/chaos/surface.gd")
 const WATER = preload("res://experiments/visual_lab/chaos/water.gdshader")
 const CORE = preload("res://experiments/visual_lab/chaos/core.gdshader")
-enum Clip { IDLE, GLIDE, STRIKE, GATHER, SPHERE, BOUNCE, MELT }
-const CLIPS := ["Idle", "Tidal glide", "Stretch strike", "Gather into ball", "Water sphere", "Impact test", "Melt & reform"]
-const LENGTHS := [4.8, .48, 2.4, 4.2, 3.6, 2.8, 4.8]
+const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
+enum Clip { IDLE, GLIDE, STRIKE, GATHER, SPHERE, BOUNCE, MELT, SPRING }
+const CLIPS := ["Idle", "Tidal glide", "Stretch strike", "Gather into ball", "Water sphere", "Impact test", "Melt & reform", "Dash Ring"]
+const LENGTHS := [4.8, .48, 2.4, 4.2, 3.6, 2.8, 4.8, Assets.DASH_RING_SECONDS]
 const RADIUS := .476
 # One table Ball radius in pose units. The standing crest is about 2.04
 # units high. Keep the studio's smaller floating sphere for the lab studies.
@@ -174,7 +175,9 @@ func _figure(clip: int, phase: float, gather: float, melt: float, orb_y: float) 
         pull = smoothstep(.03,.208,t) - smoothstep(.22,.31,t)
         strike = smoothstep(.235,.347,t) - smoothstep(.47,.676,t)
     pose.skin.gameplay = gameplay
-    pose.build(phase,1.0 if clip == Clip.GLIDE else 0.0,strike,pull,gather,melt)
+    pose.spring = clip == Clip.SPRING
+    body.rotation.y = phase if pose.spring else 0.0
+    pose.build(0.0 if pose.spring else phase,1.0 if clip == Clip.GLIDE else 0.0,strike,pull,gather,melt)
     if clip == Clip.STRIKE:
         _strike_spray((t-.338)/.145,pose.fingertip)
     shell.mesh = pose.skin.bake()
@@ -188,7 +191,7 @@ func _figure(clip: int, phase: float, gather: float, melt: float, orb_y: float) 
     foot_r = body.transform * pose.feet[1]
     focus = body.transform * (pose.head * (Vector3.UP*.213))
     focus.y = maxf(.09,focus.y)
-    var blink := 1.0 if clip == Clip.GLIDE else 1.0 - .89*pow(maxf(0,cos(phase-4.18)),185)
+    var blink := 1.0 if clip in [Clip.GLIDE, Clip.SPRING] else 1.0 - .89*pow(maxf(0,cos(phase-4.18)),185)
     for i in 2:
         var s := float(i*2-1)
         var lens := Basis(Vector3.UP,.60*s) * Basis(Vector3.BACK,.49*s)

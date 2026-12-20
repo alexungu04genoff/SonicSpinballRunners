@@ -1,10 +1,11 @@
 extends "res://experiments/visual_lab/marine/source/model.gd"
+const Assets = preload("res://experiments/visual_lab/runners_sonic_assets.gd")
 const CLIPS := {
  "Captain's Orders":3.8, "Land Ho!":3.4, "Hard to Port":3.2, "Ghost Ship":3.7,
  "Ahoy!":2.4, "Run":.6, "Landing":1.6, "Idle":3.0,
  "Victory Heading":1.2, "Victory Wink":1.2, "Victory Star":1.2,
  "Spin Ball":.8, "Boost Run":.4, "Stumble":1.2, "Fall":1.2, "Spring Jump":1.1,
- "Dash Ring":1.4, "Defeat":2.4, "Asteroid Start":1.6, "Laser Start":1.5, "Drill Start":1.6,
+ "Dash Ring":Assets.DASH_RING_SECONDS, "Defeat":2.4, "Asteroid Start":1.6, "Laser Start":1.5, "Drill Start":1.6,
 }
 enum Smile { SMIRK, LAUGH, GASP }
 
@@ -124,7 +125,24 @@ func sample(clip: String, phase: float) -> void:
   "Landing","Stumble","Defeat": _ground(clip,t)
   "Victory Heading","Victory Wink","Victory Star": _combo(clip,t)
   "Spin Ball": _roll(t)
+  "Dash Ring": _ring_launch(t)
   _: _air(clip,phase)
+
+func _ring_launch(angle: float) -> void:
+ hips.basis = Basis(UP,angle)
+ hips.position = hips.basis * Vector3(0,4.23,.16)
+ chest.rotation_degrees = Vector3(-5,0,0)
+ head.rotation_degrees = Vector3(-30,0,0)
+ _expression(Smile.SMIRK,0,0,4)
+ _follow(0,.35)
+ tail[0].rotation_degrees = Vector3(-24,-12,0)
+ for i in 2:
+  var s := i*2-1
+  thighs[i].rotation_degrees = Vector3(4,0,9*s)
+  knees[i].rotation_degrees = Vector3(5,0,0)
+  shoes[i].rotation_degrees = Vector3(46,4*s,0)
+  _arm(i,0,42,0,3,.035,22)
+  hands[i].rotation_degrees.z = s*8
 
 func _lookout(t: float) -> void:
  var scan := sin(t)
@@ -287,7 +305,6 @@ func _air(clip: String, p: float) -> void:
  var t := p*TAU
  var sway := sin(t)
  var rise := .5-.5*cos(t)
- var ring := clip=="Dash Ring"
  var drill := clip=="Drill Start"
  var fall := clip=="Fall"
  var launch := clip.ends_with("Start")
@@ -296,7 +313,7 @@ func _air(clip: String, p: float) -> void:
  hips.position = Vector3(.154*sway,4.976+.372*rise,0)
  if launch:
   hips.position.y = 3.12-.72*charge+(1.861 if drill else .071)*snap
- hips.rotation_degrees.y = 360*smoothstep(.138,.884,p) if ring or drill else 8*sway
+ hips.rotation_degrees.y = 360*smoothstep(.138,.884,p) if drill else 8*sway
  chest.rotation_degrees = Vector3(21*charge-13*rise,-11*sway,-8*sway)
  head.rotation_degrees = Vector3(15 if fall else -7-9*rise,14*sway,6*sway)
  _expression(Smile.GASP if fall else Smile.LAUGH,0,0,2)
@@ -309,9 +326,7 @@ func _air(clip: String, p: float) -> void:
    thighs[i].rotation_degrees = Vector3(-33+45*tuck,13*s,s*15)
    knees[i].rotation_degrees = Vector3(18+62*tuck,0,0)
    shoes[i].rotation_degrees = Vector3(-12+38*tuck,0,0)
-  if ring:
-   _arm(i,23,99+21*s,-7,14,.029,32)
-  elif drill:
+  if drill:
    _arm(i,-15+43*snap,25+54*charge,3,51+72*snap,.97)
   elif launch:
    var reach := 122.0 if clip=="Asteroid Start" else (87.0 if i==0 else -35.0)
