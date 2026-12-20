@@ -1,6 +1,7 @@
 extends SceneTree
-## Validate the saved menu rigs without a display or the local source bundles.
+## Validate saved menu rigs headlessly and exercise live switches with a display.
 const Preview = preload("res://scripts/prototype/runner_preview.gd")
+const Chaos = preload("res://experiments/visual_lab/chaos/actor.gd")
 const HOVERING := ["silver", "metal_sonic", "charmy", "sage", "eggman"]
 var failures := 0
 var checks := 0
@@ -13,7 +14,52 @@ func check(ok: bool, label: String) -> void:
   failures += 1
   push_error("Idle preview | " + label)
 
+func wait_for_portrait(preview: Preview, id: String) -> void:
+ var deadline := Time.get_ticks_msec() + 10000
+ while preview.texture == null and Time.get_ticks_msec() < deadline:
+  await process_frame
+ check(preview.texture != null and preview.active == id and preview.get_parent_control().self_modulate.a == 0,
+  "Only the live preview is shown after drawing " + id)
+
+func check_switch() -> void:
+ var still := TextureRect.new()
+ root.add_child(still)
+ var preview := Preview.new()
+ still.add_child(preview)
+ preview.select("rouge")
+ await wait_for_portrait(preview, "rouge")
+ preview.select("cream")
+ check(preview.texture == null and still.self_modulate.a == 1, "Only Cream's still is drawn while loading")
+ preview._reveal("rouge")
+ check(preview.texture == null and still.self_modulate.a == 1, "Ignore a late Rouge frame")
+ await wait_for_portrait(preview, "cream")
+ for id: String in ["chaos", "rouge", "cream"]:
+  preview.select(id)
+  await process_frame
+ await wait_for_portrait(preview, "cream")
+ still.free()
+
+func check_water_idle(gameplay: bool) -> void:
+ # Track every vertex because the head and feet stay smooth even when a
+ # tendril flips. Include the transition across the idle loop boundary.
+ var frames := roundi(Chaos.LENGTHS[Chaos.Clip.IDLE] * 60.0)
+ var previous := PackedVector3Array()
+ var largest_step := 0.0
+ for frame in frames + 1:
+  var pose := Chaos.Pose.new()
+  pose.skin.gameplay = gameplay
+  pose.build(TAU * (frame % frames) / frames, 0, 0, 0, 0, 0)
+  var points := pose.skin.vertices
+  if not previous.is_empty():
+   for i in points.size():
+    largest_step = maxf(largest_step, points[i].distance_to(previous[i]))
+  previous = points
+ check(largest_step < 0.02, "Chaos idle vertex step %f (gameplay=%s)" % [largest_step, gameplay])
+
 func run() -> void:
+ if DisplayServer.get_name() != "headless": await check_switch()
+ check_water_idle(false)
+ check_water_idle(true)
  for id: String in CharacterSpecials.CHARACTERS:
   var scene := load(Preview.RIG_PATH % id) as PackedScene
   check(scene != null, "Missing " + id)

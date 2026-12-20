@@ -11,7 +11,7 @@ var selected := ""
 var active := ""
 var loading := ""
 var elapsed := 0.0
-var next_frame := 0.0
+var sampled_frame := -1
 
 func _ready() -> void:
  name = "AnimatedPortrait"
@@ -23,15 +23,15 @@ func _ready() -> void:
  outline.shader = OUTLINE
  material = outline
  add_child(stage)
- texture = stage.get_texture()
- self_modulate = Color.TRANSPARENT
  visibility_changed.connect(_refresh)
  _refresh()
 
 func select(id: String) -> void:
  if id == selected: return
  selected = id
- self_modulate = Color.TRANSPARENT
+ # The outline shader writes its own alpha. Detach the old viewport texture
+ # so it cannot draw over the new runner's still while the rig loads.
+ texture = null
  get_parent_control().self_modulate = Color.WHITE
  _refresh()
 
@@ -69,7 +69,7 @@ func _mount(scene: PackedScene) -> void:
  stage.camera.set_orthogonal(actor.get_meta("portrait_size") * framing, 0.01, 20.0)
  motion = Motion.new(actor, active)
  elapsed = 0.0
- next_frame = 0.0
+ sampled_frame = -1
 
 func _process(delta: float) -> void:
  if selected != active:
@@ -77,16 +77,18 @@ func _process(delta: float) -> void:
    loading = selected
    _request(self, selected, get_tree())
   return
- elapsed += delta
- if elapsed < next_frame: return
- var period := 1.0 / (30.0 if active == "chaos" else 60.0)
- next_frame = maxf(elapsed + period * 0.25, next_frame + period)
+ # Limit expensive pose updates on high-refresh displays. Round the clock
+ # once so a steady 60 Hz idle never skips a frame due to accumulated error.
+ elapsed += minf(delta, 1.0 / 30.0)
+ var frame := roundi(elapsed * 60.0)
+ if frame == sampled_frame: return
+ sampled_frame = frame
  motion.sample(elapsed)
  stage.render_target_update_mode = SubViewport.UPDATE_ONCE
- if self_modulate.a == 0:
+ if texture == null:
   RenderingServer.frame_post_draw.connect(_reveal.bind(active), CONNECT_ONE_SHOT)
 
 func _reveal(id: String) -> void:
- if id != selected or not is_inside_tree(): return
- self_modulate = Color.WHITE
+ if id != selected or id != active or not is_inside_tree(): return
+ texture = stage.get_texture()
  get_parent_control().self_modulate = Color.TRANSPARENT

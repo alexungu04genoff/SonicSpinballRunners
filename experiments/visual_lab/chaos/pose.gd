@@ -59,9 +59,11 @@ func _crown() -> void:
         var root := head * Vector3(.14*s,.149,-.065)
         var tip := root + Vector3((.34 + trail * s + .18 * fold)*s, -.83 + .06 * cos(phase + s) + .51 * glide, -.47 - .57 * glide)
         var elbow := root.lerp(tip,.51) + Vector3(.099*s,.093,-.132)
+        # The first segment runs along head X. Start its cross-section on
+        # head Y so tiny rounding changes cannot flip the entire tendril.
         skin.sweep([root - head.basis.x * .085*s, root, root.lerp(elbow,.48) + Vector3(0,.03,0),
             elbow, elbow.lerp(tip,.49) + Vector3(.018*s,0,0), elbow.lerp(tip,.85) + Vector3(-.017*s,0,.023), tip],
-            [0,.115,.114,.095,.066,.028,0],head.basis.x,.78,14)
+            [0,.115,.114,.095,.066,.028,0],head.basis.y,.78,14)
         _air(elbow,.029)
         _air(elbow.lerp(tip,.22),.013)
 
