@@ -7,6 +7,7 @@ const RunPlan = preload("res://scripts/prototype/run_plan.gd")
 const BALLS_PER_ACT := 3
 const SpawnTransfer = preload("res://scripts/prototype/spawn_transfer.gd")
 var transfer: Node
+var compendium_notice := ""
 var _ball_layer := 0
 var _ball_mask := 0
 var finished := false
@@ -305,6 +306,7 @@ func _start_transfer(drained: bool) -> void:
 
 func _transfer_arrived() -> void:
  transfer = null
+ compendium_notice = ""
  if closing or finished: return
  ball.teleport_to(ball.serve_position, Vector2.ZERO, true)
  previous_goal_position = ball.serve_position
@@ -566,7 +568,9 @@ func _update_hud(delta: float) -> void:
 func _hud_prompt() -> String:
  if loading_boundary: return "Preparing the next Act…"
  if respawn_time >= 0.0: return "BALL LOST · Retrying…"
- if is_instance_valid(transfer): return "Returning to spawn…" if transfer.drain else "Next Act…"
+ if is_instance_valid(transfer):
+  if transfer.drain: return "Returning to spawn…"
+  return "Next Act…" if compendium_notice.is_empty() else compendium_notice
  if not is_instance_valid(ball.launch_tube) or not ball.launch_tube.contained: return ""
  var binding := launch_key_name
  if not launch_pad_name.is_empty() and launch_pad_name != launch_key_name:

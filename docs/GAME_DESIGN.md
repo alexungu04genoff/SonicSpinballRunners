@@ -1,5 +1,11 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Buddy Compendium — 2026-12-20
+
+The [Buddy Compendium](ADVENTURE_BUDDIES_AND_BUZZ.md#buddy-compendium) keeps a portrait and best level for each distinct Buddy the player picks. Challenge, Practice and scored Endless all count. Players keep their discoveries after a loss, restart or removal. Each run still starts with empty slots. The collection has no effect on draft odds, scoring or starting powers.
+
+Collecting every Buddy once completes the current catalog. Completion could unlock character skins in a future update. No cosmetic rewards or thresholds have been set.
+
 ## Seven complete teams — 2026-12-19
 
 The [core roster](CHARACTER_TYPES_AND_TEAMS.md) now offers all 21 characters. Omega completes Team Dark. Espio, Charmy and Vector form Team Chaotix. Marine and Silver join Blaze on Team Sol, and Tikal joins Emerl and Chaos 0. Each team has one Speed, one Flight and one Power runner. The existing seven Team passives apply to every member, including Chaotix's 30% physical Ring score bonus.

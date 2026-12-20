@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Buddy Compendium — 2026-12-20
+
+The [Compendium](ADVENTURE_BUDDIES_AND_BUZZ.md#buddy-compendium) remembers every Buddy we actually picked, including one-shots. Best levels live in `user://buddy_compendium.json`. Open **Buddies** from Run Setup or browse from Pause and Results. The roster still resets every run. The 30-board course can offer 49 of 52. The full board pool includes GateDash for the three specialists. Skins based on completion are a future idea.
+
 ## Gameplay animation review — 2026-12-20
 
 The [Animation Viewer](../experiments/animation_viewer/README.md) also handles manual Zone review. **Full level** uses the existing Atmosphere Lab review Act. **Four courts** splits it at the original seams. **Backgrounds** isolates the scenery layers. Use **Variants** to compare one piece under all six Run Setup appearances. **Fit** helps inspect a piece, while **Game size** keeps scale comparisons honest.

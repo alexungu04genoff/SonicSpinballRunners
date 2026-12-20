@@ -6,6 +6,7 @@ const Archive = preload("res://scripts/prototype/telemetry_archive.gd")
 const Sounds = preload("res://scripts/prototype/score_sounds.gd")
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const BuddyCards = preload("res://scripts/prototype/buddy_cards.gd")
+const Compendium = preload("res://scripts/prototype/buddy_compendium.gd")
 const BankBar = preload("res://scripts/prototype/buddy_bank_bar.gd")
 const RunnerCard = preload("res://scenes/ui/runner_card.tscn")
 const RosterGuide = preload("res://scripts/prototype/roster_guide.gd")
@@ -16,6 +17,7 @@ const KeyboardControls = preload("res://scripts/prototype/keyboard_controls.gd")
 const Settings = preload("res://scripts/prototype/run_settings.gd")
 const Profile = Run.RunPlan.Configuration.Profile
 const SETTINGS_PATH := "user://prototype_settings.cfg"
+const PLAYER_SETTINGS_PATH := "user://player_settings.cfg"
 const EXPORT_DEFAULTS_PATH := "res://data/prototype_export_defaults.cfg"
 const CHALLENGE_RECORDS := "two_zone_challenge_records"
 const PRACTICE_RECORDS := "two_zone_practice_records"
@@ -37,7 +39,8 @@ var best_seconds := 0.0
 var practice_best_score := 0
 var practice_best_seconds := 0.0
 var endless_best_score := 0
-var settings_path := "user://player_settings.cfg" if Profile.player_run() else SETTINGS_PATH
+var settings_path := PLAYER_SETTINGS_PATH if Profile.player_run() else SETTINGS_PATH
+var collection: Compendium.Collection
 var last_summary: Dictionary = {}
 var last_run_configuration: RefCounted
 var copy_status: Label
@@ -127,6 +130,11 @@ func _ready() -> void:
     if requested in Run.RunPlan.Configuration.Profile.character_ids(): selected_character = requested
   start_run.call_deferred()
   return
+ # Both local player menus share discoveries. Isolated sessions can supply
+ # their own collection without writing to the player's profile.
+ if not run_configuration.single_act_test and collection == null:
+  var path := Compendium.Collection.PATH if settings_path in [SETTINGS_PATH, PLAYER_SETTINGS_PATH] else ""
+  collection = Compendium.Collection.new(path)
  _show_menu()
 
 func configure_act_test(path: String, preview_path := "") -> void:
@@ -406,6 +414,8 @@ func _show_menu() -> void:
  if testing:
   _add_page(footer, "Options", "OPTIONS", options)
   _add_page(footer, "Controls", "CONTROLS", _keyboard_controls())
+ else:
+  _add_compendium(footer)
  _add_keywords(footer)
  var quit_button := _action(footer, "Quit", _quit)
  quit_button.theme_type_variation = &"SetupSecondary"
@@ -462,6 +472,10 @@ func _add_page(button_row: Container, action: String, heading: String, body: Con
  title.theme_type_variation = &"RaceHeading"
  title.size_flags_horizontal = SIZE_EXPAND_FILL
  title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ if body is Compendium:
+  var fit_heading := func(): title.add_theme_font_size_override("font_size", clampi(int((page.size.x - 180) / 13), 18, 34))
+  page.resized.connect(fit_heading)
+  fit_heading.call()
  var scroll := Settings.scroll_page(layout, body)
  var back := Button.new()
  back.text = "Back"
@@ -482,6 +496,16 @@ func _add_page(button_row: Container, action: String, heading: String, body: Con
   panel_scroll.show()
   button.grab_focus())
  return button
+
+func _add_compendium(row: Container) -> void:
+ var book := Compendium.new()
+ var title := "Buddies" if state == "menu" else "Buddy Compendium"
+ if state == "results": title += "   %d/%d" % [collection.count(), Run.Buddies.CATALOG.size()]
+ var button := _add_page(row, title, "BUDDY COMPENDIUM", book)
+ button.name = "OpenCompendium"
+ button.tooltip_text = "Buddy Compendium · %d / %d collected" % [collection.count(), Run.Buddies.CATALOG.size()]
+ button.accessibility_name = button.tooltip_text
+ button.pressed.connect(func(): book.open(collection))
 
 func _add_keywords(row: Container) -> Button:
  var index := VBoxContainer.new()
@@ -646,7 +670,8 @@ func _show_pause() -> void:
   game.select_play_camera(pause_camera_picker.get_item_id(index)))
  tools.add_child(pause_camera_picker)
  _add_page(tools, "Controls", "CONTROLS", _keyboard_controls())
- if run_configuration.single_act_test: _add_keywords(tools)
+ if not run_configuration.single_act_test: _add_compendium(tools)
+ else: _add_keywords(tools)
  if _can_inspect_character(): _action(stack, "%s spin preview   [F8]" % game.character_id.capitalize(), _open_spin_lab)
  _add_exit_actions(stack)
 
@@ -880,6 +905,8 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   var portrait := buddy_portrait(offer)
   var mat := BuddyCards.mat(portrait, offer.rarity)
   row.add_child(mat)
+  var undiscovered := collection != null and not collection.levels.has(offer.id)
+  if undiscovered: Compendium.mark_new(portrait)
   if reveal and offer.rarity == "Legendary": BuddyCards.reveal_legendary(mat)
   portraits.append(portrait)
   var copy := VBoxContainer.new()
@@ -904,6 +931,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
    timing.text = when
    timing.add_theme_color_override("font_color", Color("94eaca") if when == "Next Act" else Color("ffce99"))
    button.tooltip_text = "%s · %s · %s" % [offer.name, offer.rarity, status]
+   if undiscovered: button.tooltip_text += "\nPick to add to your Compendium"
    if timing.visible: button.tooltip_text += "\n" + when
    button.accessibility_name = button.tooltip_text.replace("\n", ". ") + ". " + str(offer.description).replace("\n", " ")
   update_timing.call()
@@ -980,6 +1008,11 @@ func _pick_card(id: String, picker: OptionButton) -> void:
 
 func _choose_buddy(id: String, selection := "") -> void:
  if transitioning or not is_instance_valid(game) or not game.choose_buddy(id, selection): return
+ if collection and not id.is_empty() and not run_configuration.single_act_test:
+  var discovery := not collection.levels.has(id)
+  if collection.record(id, game.buddies.levels[id]) and discovery:
+   game.compendium_notice = "Collected %s   ·   %d/%d" % [Run.Buddies.CATALOG[id].name, collection.count(), Run.Buddies.CATALOG.size()]
+  if not collection.error.is_empty(): game.compendium_notice = "Compendium not saved · Check collection"
  state = "playing"
  overlay_root.hide()
 
@@ -1054,8 +1087,13 @@ func _on_completed(summary: Dictionary) -> void:
   record.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  var details := VBoxContainer.new()
  details.add_theme_constant_override("separation", 12)
- var open_details := _add_page(stack, "Run details" if Profile.player_run() else "Run details & feedback", "RUN DETAILS", details)
+ var reports := BoxContainer.new()
+ reports.add_theme_constant_override("separation", 10)
+ stack.add_child(reports)
+ reports.resized.connect(func(): reports.vertical = reports.size.x < 520)
+ var open_details := _add_page(reports, "Run details" if Profile.player_run() else "Run details & feedback", "RUN DETAILS", details)
  open_details.theme_type_variation = &"SetupChoice"
+ if collection and not run_configuration.single_act_test: _add_compendium(reports)
  var breakdown := _label(details, "%d PTS     ·     " % summary.score + _score_breakdown(summary.normal_score, summary.team_contributions.score, Run.Buddies.total(summary.buddy_contributions)), 21, Art.CYAN)
  breakdown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  for act: Dictionary in summary.acts:

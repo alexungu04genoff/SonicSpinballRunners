@@ -103,6 +103,10 @@ func run() -> void:
  root.push_input(shortcut, true)
  check(paused and retro.selected_effects == effects, "The filter shortcut leaves paused gameplay unchanged")
  await capture("pause")
+ press("Buddy Compendium")
+ await frames()
+ check(paused and session.collection.count() == 0 and session.overlay_root.find_child("BuddyCompendium", true, false).is_visible_in_tree(), "Browsing the Compendium in pause keeps play frozen")
+ session.page_back.pressed.emit()
  press("Resume")
  await frames()
  check(session.state == "playing" and not paused, "Resume restores the same run")
@@ -195,6 +199,10 @@ func run() -> void:
    await capture("draft")
    var chosen: String = game.buddies.offers()[0].id
    var previous_level: int = game.buddies.levels.get(chosen, 0)
+   var discovered: int = session.collection.count()
+   var offer_card: Button = session.overlay_root.find_child("Buddy_" + chosen, true, false)
+   check(session.collection.levels == game.buddies.levels, "Viewing a hand never discovers its offers")
+   check((offer_card.find_child("NewBuddy", true, false) != null) == (previous_level == 0), "Only undiscovered cards carry a NEW badge")
    if chosen == "death_egg":
     # This fixture clears each Act with exactly one target-sized switch award.
     # The default Ring category penalizes that award and leaves the exit closed.
@@ -206,6 +214,8 @@ func run() -> void:
       picker.item_selected.emit(option)
       break
    press(str(Session.Run.Buddies.CATALOG[chosen].name))
+   check(session.collection.levels.get(chosen) == previous_level + 1 and session.collection.count() == discovered + int(previous_level == 0), "Accepted picks update the Compendium immediately and upgrades count once")
+   check(game.compendium_notice.is_empty() == (previous_level > 0), "Only a first pick announces a discovery during transfer")
    if chosen == "death_egg":
     check(game.buddies.chosen_category == "gimmick", "Death Egg applies the selected category to upcoming switch awards")
    check(not paused and game.active_sequence == index + 1 and game.balls_remaining == game.starting_balls and is_instance_valid(game.transfer) and game.ball.freeze and game.ball.linear_velocity == Vector2.ZERO, "Buddy choice starts a protected transfer with a fresh Buddy-adjusted budget")
@@ -250,6 +260,10 @@ func run() -> void:
    check(not backstop.unlocked and backstop.collision_layer == 1, "The final connector stays capped after the winning shot")
  check(game.finished and session.state == "results" and session.last_summary.acts.size() == 6, "Only the sixth physical exit produces the completed two-Zone result")
  await capture("results")
+ press("Buddy Compendium")
+ await frames()
+ check(session.state == "results" and session.collection.levels == game.buddies.levels, "Results opens the collection with every picked Buddy")
+ session.page_back.pressed.emit()
  var copied: String = session.run_data_json()
  var data = JSON.parse_string(copied)
  check(data is Dictionary and data.won and data.acts.size() == 6 and data.total_score == session.last_summary.score, "Successful run exports all six Acts as plain JSON")
@@ -293,6 +307,7 @@ func run() -> void:
  check(session.game.score == 0 and session.game.act_score == 0 and session.game.active_sequence == 0 and not session.game.exit_unlocked, "Replay clears progress and locks the first exit again")
  check(session.game.buddies.levels.is_empty() and session.game.scorecraft.award_bonuses.is_empty(), "Replay clears Buddy levels, bonuses and contribution ledgers")
  check(session.game.buddies.draft_history.is_empty(), "A replay starts without previous offers or choices")
+ check(session.collection.count() > 0, "Replay keeps the Compendium independent of the new roster")
  await session.return_to_menu()
  check(session.state == "results" and session.game == null and session.archive_result.path != original_archive and session.run_feel.text.is_empty(), "The replay archives separately with a fresh notes field")
  press("Replay same course")

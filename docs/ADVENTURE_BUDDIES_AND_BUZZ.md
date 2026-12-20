@@ -1,5 +1,15 @@
 # Adventure Buddies, ring pacing and Buzz Bomber
 
+## Buddy Compendium
+
+Open **Buddies** in Run Setup or **Buddy Compendium** from Pause or Results. Select a portrait with the pointer or move focus with the keyboard or controller. The filters show progress by gameplay rarity. An undiscovered slot shows a silhouette and explains draft eligibility. A collected entry shows the name, effects and highest level reached. The screen opens on the latest discovery or upgrade.
+
+**NEW** on a draft card means the player can discover that Buddy by picking it. Only a successful pick counts. Seeing a card, rerolling or keeping the current roster leaves the collection alone. One-shots and slot unlocks count once, like any other Buddy. Upgrades and repeat picks never increase the number collected.
+
+Offers stay random. The course check decides which effects can work on the remaining Acts, or anywhere in the selected Endless pool. The draft then uses the existing rarity weights, roster rules and next-Act checks. For example, an Act with physical Rings makes Ring specialists eligible. Collecting Rings cannot guarantee a particular Buddy. The full 39-board Endless Challenge pool supports all 52 entries with a Speed or Power runner. The 30-board rotation lacks the requirements for Cubot, Cheese and Picky. GateDash in the full pool supports all three in Endless.
+
+Local play saves the highest picked level by catalog ID in `user://buddy_compendium.json`. Both player menus share that file. A successful update keeps the preceding version as `.bak`. The Compendium starts fresh and never reads old telemetry. Unknown IDs remain in the file but do not count toward current completion. The viewer and single-Act tests cannot earn discoveries.
+
 ## Expanded roster
 
 As of 2026-12-19, Prototype and scored Endless use **52 distinct Buddies**. The [Sonic Rumble Party proposal](https://github.com/alexungu04genoff/SonicSpinballRunners/blob/main/docs/BUDDY_CATALOG.md) covers 36 of them. Chip, Dark Chao and Yacker keep their Adventure entries. Dark Chao retains its original 25% and 50% rates. The [live catalog](../scripts/prototype/buddy_catalog.gd) defines every effect and level.
