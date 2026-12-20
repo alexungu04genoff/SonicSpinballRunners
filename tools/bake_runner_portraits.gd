@@ -9,8 +9,8 @@ const RIGS := "res://experiments/visual_lab/local/runners-decomp"
 const SOURCE := RIGS + "/RunnersDecomp/Assets"
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const NATIVE_FACES := {
- "sonic": 0, "tails": 1, "knuckles": 2, "amy": 3, "shadow": 4, "blaze": 5,
- "rouge": 6, "omega": 7, "big": 8, "cream": 9, "espio": 10, "charmy": 11,
+ "sonic": 0, "tails": 1, "amy": 3, "shadow": 4, "blaze": 5,
+ "rouge": 6, "omega": 7, "cream": 9, "espio": 10, "charmy": 11,
  "vector": 12, "silver": 13, "metal_sonic": 14, "tikal": 17,
 }
 # Sample the planted phase of each rig's landing. Preserve the custom studies' poses.
@@ -24,7 +24,7 @@ const PITCH := {
 const ICON_EDGES := {
  "big": 90, "shadow": 90, "cream": 89, "eggman": 89, "marine": 88, "omega": 86,
  "vector": 81, "metal_sonic": 74, "silver": 83, "emerl": 82, "chaos": 82,
- "sage": 66, "rouge": 82,
+ "sage": 66, "rouge": 82, "knuckles": 72,
 }
 const YAW := {"shadow": 6, "knuckles": 5, "tails": 4, "silver": 4, "amy": 4, "cream": 9}
 var stage := preload("res://scripts/prototype/portrait_stage.gd").new(1024)
@@ -118,7 +118,7 @@ func render_body(id: String) -> Image:
  return await render(Vector3(0, 0.65, 0), 3.5, 6.0)
 
 # Frame the entire silhouette, then resample at full resolution for a crisp outline.
-func render(center: Vector3, extent: float, tilt: float) -> Image:
+func render(center: Vector3, extent: float, tilt: float, whiskers_only := false) -> Image:
  camera.size = extent
  camera.position = center + Vector3.BACK.rotated(Vector3.RIGHT, deg_to_rad(-tilt)) * 6.0
  camera.look_at(center)
@@ -131,31 +131,70 @@ func render(center: Vector3, extent: float, tilt: float) -> Image:
  camera.size = maxf(rect.size.x, rect.size.y) * unit * 1.12
  var frame := await capture()
  var bounds := frame.get_used_rect()
+ if whiskers_only:
+  # Big's rear tufts share his head mesh. Limit depth only below the ears,
+  # so the whiskers form the lower silhouette while both ear tips stay intact.
+  var far := camera.far
+  camera.far = 6.06
+  var front := await capture()
+  camera.far = far
+  var lower := Rect2i(bounds.position, bounds.size)
+  lower.position.y += bounds.size.y * 2 / 3
+  lower.end = bounds.end
+  frame.blit_rect(front, lower, lower.position)
+  bounds = frame.get_used_rect()
  return frame.get_region(bounds) if bounds.has_area() else null
 
 func custom_face(id: String, actor: Node3D, body: Image) -> Image:
  if id == "chaos":
-  # The water study builds the head and body as one surface. Isolate its crown.
+  # Include the trailing fins as well as the crest in the HUD silhouette.
   var water := actor as Chaos
   var pose := Chaos.Pose.new()
   pose.build(0, 0, 0, 0, 0, 0)
-  var crown := Chaos.Surface.new()
-  crown.crown(pose.head, -0.055, 0.0)
-  water.shell.mesh = crown.bake()
+  pose.skin = Chaos.Surface.new()
+  pose.glide = .68
+  pose.phase = 1.2
+  pose._crown()
+  water.shell.mesh = pose.skin.bake()
   for bubble in water.bubbles: bubble.hide()
-  return await render(water.focus, 1.5, 6.0)
+  return await render(water.focus, 2.0, 6.0)
  if id == "sage":
   return body.get_region(Rect2i(0, 0, body.get_width(), body.get_height() * 0.321))
  # Separate the rigid head and its attachments from any fingers or shoulders.
  var rig := actor.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
  var index := rig.find_bone("Head")
  var pose := rig.get_bone_global_pose(index)
+ # Aim the profile icon straight ahead independently of the menu stance.
+ if id == "emerl":
+  pose.basis = Basis(Vector3.RIGHT, deg_to_rad(-8))
+ elif id in ["big", "knuckles"]:
+  actor.rotation = Vector3.ZERO
+  pose.basis = Basis(Vector3.BACK, Vector3.DOWN, Vector3.RIGHT)
+  if id == "knuckles": pose.basis = Basis(Vector3.RIGHT, deg_to_rad(4)) * pose.basis
  var center := rig.to_global(pose.origin) + Vector3.UP * 4.0
  pose.origin = rig.to_local(center)
  rig.set_bone_global_pose(index, pose)
+ if id == "knuckles":
+  # Foreshorten the seven locks in the icon, keeping the side and rear rows distinct.
+  fit_attachment(rig, "Hair_C", Vector3.RIGHT, -4, Vector3(1, 1, .76))
+  for side: String in ["L", "R"]:
+   var sign_x := 1.0 if side == "L" else -1.0
+   fit_attachment(rig, "Hair_F_" + side, Vector3.BACK, sign_x * 3, Vector3(1, 1, .65))
+   fit_attachment(rig, "Hair_S_" + side, Vector3.BACK, sign_x * 15, Vector3(1, 1, .65))
+   fit_attachment(rig, "Hair_B_" + side, Vector3.BACK, sign_x * -3, Vector3(1, 1, .69))
+ elif id == "big":
+  fit_attachment(rig, "Ear_L", Vector3.BACK, -4, Vector3.ONE * .84)
+  fit_attachment(rig, "Ear_R", Vector3.BACK, 4, Vector3.ONE * .84)
  for mesh in actor.find_children("*", "MeshInstance3D", true, false):
   mesh.extra_cull_margin = 8.0
- return await render(center, 1.8, 14.0 if id == "eggman" else 8.0)
+ return await render(center, 1.8, 14.0 if id == "eggman" else 8.0, id == "big")
+
+func fit_attachment(rig: Skeleton3D, bone: String, axis: Vector3, angle: float, size: Vector3) -> void:
+ turn(rig, bone, axis, angle)
+ var index := rig.find_bone(bone)
+ var pose := rig.get_bone_global_pose(index)
+ pose.basis = pose.basis.scaled(size)
+ rig.set_bone_global_pose(index, pose)
 
 func load_faces(source: String) -> Dictionary:
  var texture := Image.load_from_file(source.path_join("Texture2D/ui_result_Atlas.png"))
