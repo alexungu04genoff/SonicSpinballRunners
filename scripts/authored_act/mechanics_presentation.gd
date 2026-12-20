@@ -48,13 +48,27 @@ func _spinner(item: Dictionary) -> void:
  frame.rotation.y = -deg_to_rad(float(item.rotation_degrees))
  add_child(frame)
  var width := float(item.properties.width) * table.SCALE
+ var rim := Hardware.fixed(table, "spinner_frame")
+ var ink := Hardware.fixed(table, "spinner_accent")
  for side: float in [-1.0, 1.0]:
-  _box(Vector3(0.035, 0.23, 0.045), Color.WHITE, Vector3(side * width / 2, -0.10, 0), frame, "spinner_frame")
+  var x := side * width / 2
+  _box(Vector3(0.035, 0.21, 0.045), Color.WHITE, Vector3(x, -0.095, 0), frame, "spinner_frame")
+  Gimmicks._disc(table, frame, .048, .038, Vector3(x,-.18,0), ink, "Anchor", 8)
+  var bearing := Gimmicks._disc(table, frame, .041, .047, Vector3(x,0,0), ink, "Bearing", 8)
+  bearing.rotation.z = PI / 2
  _box(Vector3(width + 0.08, 0.025, 0.025), Color.WHITE, Vector3.ZERO, frame, "spinner_frame", "spinner_crossbar")
  var paddle := Node3D.new()
  frame.add_child(paddle)
- _box(Vector3(width * 0.8, 0.16, 0.035), Color.WHITE, Vector3.ZERO, paddle, "spinner_paddle")
- _box(Vector3(width * 0.5, 0.055, 0.038), Color.WHITE, Vector3.ZERO, paddle, "spinner_accent")
+ var span := minf(width * .81, width - .052)
+ _box(Vector3(span, .16, .035), Color.WHITE, Vector3.ZERO, paddle, "spinner_paddle")
+ _box(Vector3(span * .86, .112, .039), Color.WHITE, Vector3.ZERO, paddle, "spinner_accent")
+ # Both sides of the rotating vane carry the same raised diamond.
+ var badge := minf(.068, span * .37)
+ var mark := Gimmicks._box(table, paddle, Vector3(badge,badge,.045), Vector3.ZERO, rim, "Diamond")
+ mark.rotation.z = PI * .25
+ for side: float in [-1.0,1.0]:
+  Gimmicks._box(table, paddle, Vector3(span*.17,.018,.043), Vector3(side*span*.292,0,0), rim, "Stripe")
+ Gimmicks.Shadows.combine(frame, table.has_method("stream_checkpoint"))
  spinners.append({"item": item, "paddle": paddle})
 
 func _field(item: Dictionary) -> void:
@@ -63,24 +77,37 @@ func _field(item: Dictionary) -> void:
  add_child(center)
  var repel: bool = item.properties.mode == "repel"
  var color := Color("f68b6f") if repel else Color("a68ef5")
- var material := table.material(color, 0.1)
+ var material := table.material(color, 0.65)
  material.albedo_color.a = 0.2
  material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
  Hardware.protect(material)
  var radius := float(item.properties.radius) * table.SCALE
  var ring := TorusMesh.new()
- ring.inner_radius = maxf(0.01, radius - 0.012)
+ ring.inner_radius = maxf(0.01, radius - .024)
  ring.outer_radius = radius
  ring.rings = 48
  ring.ring_segments = 6
  table.mesh_node(ring, material, Vector3.ZERO, center)
- table.mesh_node(table.cylinder(0.035, 0.025), material, Vector3.ZERO, center)
+ # Keep the authored 20% opacity on every field surface.
+ # Direction comes from shape and emission, leaving the playfield visible.
+ var glow := table.material(color.lightened(.23), 2.2)
+ glow.albedo_color.a = 0.2
+ glow.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+ Hardware.protect(glow)
+ var size := clampf(radius * .105, .055, .15)
+ # A signed hub and traveling chevrons distinguish attraction from repulsion.
+ Gimmicks._disc(table, center, size*.67, .014, Vector3.ZERO, material, "Pole", 10)
+ Gimmicks._box(table, center, Vector3(size*.82,.008,.018), Vector3.UP*.012, glow, "Polarity")
+ if repel: Gimmicks._box(table, center, Vector3(.018,.008,size*.82), Vector3.UP*.012, glow, "Positive")
  var arcs := Node3D.new()
  center.add_child(arcs)
+ var chevron := PackedVector2Array([Vector2(-.42,-.57),Vector2(.05,-.57),Vector2(.54,0),
+     Vector2(.05,.57),Vector2(-.42,.57),Vector2(.06,0)])
+ for i in chevron.size(): chevron[i] *= size / table.SCALE
+ var arrow := table._prism(chevron,.006,glow,glow)
  for i in 6:
-  var marker := _box(Vector3(0.07, 0.012, 0.018), color, Vector3.ZERO, arcs)
-  marker.material_override = material
-  marker.rotation.y = -i * TAU / 6.0
+  var marker := table.mesh_node(arrow, glow, Vector3.ZERO, arcs)
+  marker.rotation.y = -i * TAU / 6.0 + (0.0 if repel else PI)
  for mesh: Node in center.find_children("*", "GeometryInstance3D", true, false):
   mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  fields.append({"arcs": arcs, "radius": radius, "repel": repel})

@@ -252,7 +252,11 @@ func _spinner_goal_checks(manager: Node) -> void:
   manager.tick(0.1)
  check(awards.filter(func(event): return event[0] == &"spinner_tick").size() == 20 and completions.size() == 2, "Twenty awarded half-turns complete two repeatable Spinner Goals")
  check(item.goal_ticks == 0 and item.completions == 2 and item.pulse > 0.0, "Spinner consumes goal threshold once and exposes completion feedback")
- check(game.score - score_before == 700 and completions.all(func(event): return event == [&"spinner_goal", "sandbox_spinner", 300]), "Spinner ticks and fixed bonuses reach main-game Scorecraft exactly once")
+ var base_score := 0
+ for event: Array in awards: base_score += event[2]
+ check(base_score == 700 and completions.all(func(event): return event == [&"spinner_goal", "sandbox_spinner", 300]), "Spinner pays 20 five-point ticks and two 300-point goals")
+ # Team Sonic rounds the 5% bonus per event. Each tick rounds to zero.
+ check(game.score - score_before == 730, "Scorecraft applies Team Sonic once to each spinner goal")
  item.spin = 0.0
  item.tick_rotation = 0.0
  manager.tick(1.0)

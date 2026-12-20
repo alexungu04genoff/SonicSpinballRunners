@@ -75,25 +75,34 @@ static func _moving_bumper(p, root: Node3D, item: Dictionary, style: Dictionary)
  var puck := Node3D.new()
  root.add_child(puck)
  for layer: Dictionary in [{"radius": 0.5, "y": 0.07, "mat": style.body}, {"radius": 0.46, "y": 0.12, "mat": style.trim}, {"radius": 0.38, "y": 0.15, "mat": style.light}]:
-  var disc := _disc(p, puck, width * float(layer.radius), 0.06, Vector3.UP * float(layer.y), layer.mat, "Oval", 24)
+  var disc := _disc(p, puck, width * float(layer.radius), 0.06, Vector3.UP * float(layer.y), layer.mat, "Oval", 16)
   disc.scale.z = 0.48
  var hub := _disc(p,puck,width*.176,.012,Vector3.UP*.184,style.body,"PatrolHub",12)
  hub.scale.z = .58
  _box(p,puck,Vector3(width*.232,.009,width*.052),Vector3.UP*.194,style.trim,"PatrolInlay")
+ # Paired direction marks travel with the puck, including after a reversal.
+ for side: float in [-1.0,1.0]:
+  var arrow := PackedVector2Array([Vector2(-.045,-.076),Vector2(.017,-.076),Vector2(.079,0),
+      Vector2(.017,.076),Vector2(-.045,.076),Vector2(.017,0)])
+  for i in arrow.size(): arrow[i] *= Vector2(side,1) * width / p.SCALE
+  p.mesh_node(p._prism(arrow,.005,style.body,style.body), null, Vector3(width*.261*side,.181,0), puck).name = "PatrolArrow"
  return {"kind": "moving_bumper", "item": item, "root": root, "puck": puck}
 
 static func _score_chute(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dictionary:
  var width: float = float(item.properties.width) * p.SCALE
  var indicators: Array[Node3D] = []
+ for side: float in [-1.0, 1.0]:
+  _box(p, root, Vector3(.045,.037,width*.68),Vector3(side*width*.5,.019,0),style.body,"ChuteGuide")
  for i in 3:
   var at := Vector3(0, 0.04, (i - 1) * width * 0.3)
-  _box(p, root, Vector3(width, 0.05, 0.035), at, style.body, "ScoreBar")
+  _box(p, root, Vector3(width, .05, .075), at, style.trim, "ScoreBar")
+  _box(p, root, Vector3(width*.92, .012, .054), at + Vector3.UP*.03, style.body, "LampSocket")
   var light := Node3D.new()
   root.add_child(light)
-  _box(p, light, Vector3(width * 0.9, 0.02, 0.04), at + Vector3.UP * 0.03, style.light, "LitBar")
+  _box(p, light, Vector3(width * .86, .012, .04), at + Vector3.UP * .043, style.light, "LitBar")
   indicators.append(light)
   for side: float in [-1.0, 1.0]:
-   _disc(p, root, 0.035, 0.07, at + Vector3.RIGHT * side * width * 0.5, style.trim, "EndCap", 8)
+   _disc(p, root, .044, .079, at + Vector3.RIGHT * side * width * .5, style.trim, "EndCap", 8)
  return {"kind": "score_chute", "item": item, "root": root, "indicators": indicators}
 
 static func _gate(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dictionary:
@@ -348,11 +357,20 @@ static func bind_instance_materials(entry: Dictionary) -> void:
 
 static func _slingshot(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dictionary:
  var width: float = float(item.properties.width) * p.SCALE
- _box(p, root, Vector3(width, 0.12, 8.0 * p.SCALE), Vector3(0, 0.06, 0), style.body, "Chassis")
+ var half: float = width * .5 / p.SCALE
+ var foot := PackedVector2Array([Vector2(-half,-4),Vector2(half,-4),Vector2(half,1),
+     Vector2(half-3,4),Vector2(3-half,4),Vector2(-half,1)])
+ p.mesh_node(p._prism(foot,.12,style.body,style.trim),null,Vector3.ZERO,root).name = "Chassis"
  var rubber := _box(p, root, Vector3(width - 8.0 * p.SCALE, 0.10, 2.0 * p.SCALE), Vector3(0, 0.08, -4.0 * p.SCALE), style.light, "ActiveRubber")
+ # Point down the launch axis (local -Z), with the bright strip on the live edge.
+ var arrow := PackedVector2Array([Vector2(-9,-15),Vector2(0,-24),Vector2(9,-15),
+     Vector2(4,-15),Vector2(0,-19),Vector2(-4,-15)])
+ p.mesh_node(p._prism(arrow,.009,style.body,style.trim),null,Vector3.UP*.006,root).name = "LaunchArrow"
  for side: float in [-1.0, 1.0]:
-  var arrow := _box(p, root, Vector3(0.025, 0.015, 0.13), Vector3(side * 0.04, 0.015, -0.20), style.trim, "LaunchArrow")
-  arrow.rotation.y = side * -0.65
+  var cleat := _box(p, root, Vector3(.042,.138,.086),Vector3(side*(width*.5-.025),.069,-.01),style.trim,"RubberClamp")
+  cleat.rotation.z = side * -.08
+  var stripe := _box(p,root,Vector3(width*.18,.006,.034),Vector3(width*.268*side,.123,.002),style.body,"Inlay")
+  stripe.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  return {"kind": "slingshot", "item": item, "root": root, "rubber": rubber}
 
 static func _drop_bank(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dictionary:
@@ -368,7 +386,8 @@ static func _drop_bank(p, root: Node3D, item: Dictionary, style: Dictionary) -> 
   root.add_child(pad)
   var width: float = float(item.properties.target_size) * p.SCALE
   _box(p,pad,Vector3(width,.165,8*p.SCALE),Vector3(0,.0825,0),material,"TargetFace")
-  _box(p,pad,Vector3(width*.85,.016,8*p.SCALE),Vector3(0,.172,0),style.trim,"TargetCap")
+  _box(p,pad,Vector3(width*.88,.016,8*p.SCALE),Vector3(0,.172,0),style.trim,"TargetCap")
+  _box(p,pad,Vector3(width*.65,.006,4*p.SCALE),Vector3(0,.182,0),material,"TargetInlay")
   # Reverse-facing banks carry the same inset. All pieces retract with the pad.
   for side: float in [-1.0,1.0]:
    var badge := minf(.059,width*.42)

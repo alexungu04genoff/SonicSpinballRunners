@@ -224,8 +224,12 @@ func _wall_and_bank_checks() -> void:
  check(not manager.by_id.wall_green.active and not manager.banks[0].complete and manager.by_id.gate.open, "Repeatable bank clears switches while gate stays open")
  check(not manager.by_id.floor_blue.active, "Switch reset while overlapping requires departure before another press")
  var score_before: int = game.score
+ var event_start := score_events.size()
  for id: String in ["floor_blue", "floor_red", "wall_green"]: manager._activate_switch(manager.by_id[id])
- check(manager.banks[0].complete and game.score - score_before == 550 and manager.by_id.gate.open, "Rearmed mixed bank awards explicit member rewards and one bonus without closing gate")
+ var base_score := 0
+ for event: Array in score_events.slice(event_start): base_score += event[2]
+ check(manager.banks[0].complete and score_events.size() - event_start == 4 and base_score == 550 and manager.by_id.gate.open, "Rearmed mixed bank awards explicit member rewards and one bonus without closing gate")
+ check(game.score - score_before == 578, "Team Sonic adds five for each switch and thirteen for the bank")
  manager.tick(0.25)
  manager.scoring_active = false
  for id: String in ["floor_blue", "floor_red", "wall_green"]: manager._activate_switch(manager.by_id[id])

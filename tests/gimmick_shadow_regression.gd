@@ -100,7 +100,9 @@ func run() -> void:
     var saved := Shadows.combine(entry.root, baked, [entry.rubber] if kind == "slingshot" else [])
     var label := "%s/%s/%s" % [theme, kind, "baked" if baked else "source"]
     report[label] = saved
-    check(saved == 0 if kind == "slingshot" else saved > 0, label + " combines only eligible rigid siblings")
+    check(saved > 0, label + " combines rigid siblings")
+    if kind == "slingshot":
+     check(entry.rubber.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON, label + " keeps the moving rubber as a separate caster")
     check(visible_resources(entry.root) == original, label + " keeps source meshes, materials and emitter identities")
     for i in 3:
      state(entry, i)

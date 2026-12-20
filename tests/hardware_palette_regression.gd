@@ -42,25 +42,34 @@ func run() -> void:
   var bindings := Bindings.new()
   bindings.collect(fixture, theme)
   var values := {}
-  for key: String in bindings.palette_originals: values[key] = Color("c98e30")
+  for key: String in bindings.palette_originals:
+   values[key] = 0.75 if bindings.palette_originals[key] is float else Color("c98e30")
   bindings.apply_palette(values, game.presentation._key_light, false)
+  var color_shaders := {}
   for entry: Dictionary in bindings.palette_parameters:
    var actual: Variant = entry.target.get_shader_parameter(entry.property) if entry.shader else entry.target.get(entry.property)
-   var expected: Variant = Color("c98e30")
+   var expected: Variant = values[entry.key]
+   if entry.shader and expected is Color: color_shaders[entry.target] = true
    # Theme-owned tint roles multiply their authored color instead of replacing it.
-   if entry.mode == "tint": expected = entry.base * expected
+   if entry.mode == "emission_scale" or entry.mode == "tint": expected = entry.base * expected
    elif entry.mode == "haze": expected = entry.unhazed.lerp(expected, entry.amount)
    elif entry.base is Vector3:
     var linear: Color = expected.srgb_to_linear()
     expected = Vector3(linear.r, linear.g, linear.b)
-   check(actual.is_equal_approx(expected), theme + " cosmetic slot responds: " + entry.key)
+   var matches: bool = is_equal_approx(actual, expected) if expected is float else actual.is_equal_approx(expected)
+   check(matches, theme + " cosmetic slot responds: " + entry.key)
   values["ranges/enabled"] = true
   values["ranges/yellow/hue"] = 0.3
-  for key: String in bindings.palette_originals: values["stack/" + key] = false
+  # Hue stacking is a color control. Emission multipliers have numeric values.
+  for key: String in bindings.palette_originals:
+   if bindings.palette_originals[key] is Color: values["stack/" + key] = false
   bindings.apply_palette(values, game.presentation._key_light, false)
   for material: ShaderMaterial in bindings.range_materials:
    if not str(material.get_meta("atmosphere_hue", "")).is_empty(): continue
-   check(not material.get_shader_parameter("atmosphere_ranges_enabled"), "Cosmetic palette can opt out of selective Hue")
+   if color_shaders.has(material):
+    check(not material.get_shader_parameter("atmosphere_ranges_enabled"), "Cosmetic palette can opt out of selective Hue")
+   else:
+    check(material.get_shader_parameter("atmosphere_ranges_enabled"), "Numeric emission controls leave selective Hue enabled")
   values.merge({"hue/ramps": 0.4, "saturation/ramps": 0.5, "brightness/ramps": 1.5, "stack/ramps": false})
   bindings.apply_palette(values, game.presentation._key_light, false)
   var ramp_count := 0
