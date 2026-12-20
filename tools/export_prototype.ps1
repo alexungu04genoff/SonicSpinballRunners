@@ -71,6 +71,7 @@ if ($DefaultSettings) {
 }
 # Preserve the project Forward+/Vulkan settings in the exported snapshot.
 $project += "`n[editor]`n`nexport/convert_text_resources_to_binary=false`n"
+$project += "`n[compression]`nformats/zstd/compression_level=9`n"
 $project += "`n[editor_plugins]`n`nenabled=PackedStringArray(`"res://addons/prototype_export/plugin.cfg`")`n"
 New-Item -ItemType Directory -Force (Join-Path $build 'addons') | Out-Null
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'prototype_export') -Destination (Join-Path $build 'addons\prototype_export') -Recurse

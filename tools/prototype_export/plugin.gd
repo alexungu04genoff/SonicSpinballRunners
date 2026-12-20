@@ -4,27 +4,26 @@ extends EditorPlugin
 var exporter: EditorExportPlugin
 
 class SourceAssets extends EditorExportPlugin:
- const THEMES := preload("res://scripts/themes/theme_roster.gd").IDS
- # Match these review folders exactly. Emerald Coast loads its nested swatches in game.
- const REVIEW_FOLDERS := [
-  "aquarium_texture_refined/final_review",
-  "aquarium_texture_refined/phase3",
-  "aquarium_texture_refined/phase3/red-gold-border",
-  "aquarium_texture_refined/phase3/views",
-  "emerald_coast_texture_choices",
-  "emerald_coast_texture_refined",
-  "ice_texture_refined/review",
-  "rooftop_lighting/screenshots",
-  "rooftop_lighting/texture-ideas-fresh",
-  "rooftop_lighting/texture-phase1-clean",
-  "rooftop_lighting/texture-phase2-clean",
-  "rooftop_lighting/texture-vote-reset",
- ]
+ const ACTS := "res://data/acts/Authored"
+ const BANK := "res://data/endless/assets.bake/"
+ const CHECKS := ["prototype_package_regression.gd", "runtime_models_regression.gd",
+  "prototype_appearance_fixture.gd", "render_profile_support.gd"]
+ var playtest := false
+ var bakes := {}
 
  func _get_name() -> String:
   return "PrototypeSourceAssets"
 
  func _export_begin(_features: PackedStringArray, _is_debug: bool, _path: String, _flags: int) -> void:
+  playtest = ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/prototype_run.tscn"
+  bakes.clear()
+  if playtest:
+   var boards := DirAccess.get_files_at(ACTS)
+   for theme: String in preload("res://scripts/themes/theme_roster.gd").IDS:
+    _include_bake("res://data/endless/themes.bake/" + theme + ".res")
+    for board in boards:
+     if board.ends_with(".tres"):
+      _include_bake(ACTS.path_join(board.get_basename() + ".bake/" + theme + ".res"))
   # GLTFDocument reads the original bytes, including mesh extras and animation tracks.
   # The .gdignore prevents the editor from converting these to imported scenes.
   var models := "res://assets/models"
@@ -34,43 +33,54 @@ class SourceAssets extends EditorExportPlugin:
     if filename.get_extension() in ["glb", "png"]:
      var source := directory.path_join(filename)
      add_file(source, FileAccess.get_file_as_bytes(source), false)
-  preserve_texture_directories("res://assets/textures")
 
- func preserve_texture_directories(directory: String) -> void:
-  # A bake fingerprints texture directory names, even when only import metadata
-  # remains. The PCK derives its directories from files. Keep the existing sidecars
-  # for removed textures so those directories survive export too.
-  var files := DirAccess.get_files_at(directory)
-  var children := DirAccess.get_directories_at(directory)
-  if files.is_empty() and children.is_empty():
-   # Use export-only metadata to represent an empty leaf in the PCK.
-   add_file(directory.path_join("directory.import"), "; Empty texture directory\n".to_utf8_buffer(), false)
-  for filename in files:
-   if filename.ends_with(".import"):
-    var path := directory.path_join(filename)
-    if not FileAccess.file_exists(path.trim_suffix(".import")):
-     add_file(path, FileAccess.get_file_as_bytes(path), false)
-  for child in children:
-   preserve_texture_directories(directory.path_join(child))
+ func _include_bake(path: String) -> void:
+  if bakes.has(path) or not FileAccess.file_exists(path): return
+  bakes[path] = true
+  for dependency in ResourceLoader.get_dependencies(path):
+   var target := dependency.rsplit("::", true, 1)[-1]
+   if target.begins_with(BANK): _include_bake(target)
 
- func _unused_bake(path: String) -> bool:
-  var directory := path.get_base_dir()
-  if directory == "res://data/endless/themes.bake":
-   return path.get_file().get_basename() not in THEMES
-  # A renamed or removed board can leave an entire directory of cached themes.
-  if directory.ends_with(".bake") and directory.get_base_dir() == "res://data/acts/Authored":
-   var board := directory.trim_suffix(".bake") + ".tres"
-   return not FileAccess.file_exists(board) or path.get_file().get_basename() not in THEMES
-  return false
+ # Godot writes compressed resources (RSCC) in 4 KiB blocks. Each board loads
+ # as a unit, so use one Zstd block to share repeated geometry across the Act.
+ func _pack_board(data: PackedByteArray) -> PackedByteArray:
+  var magic := "RSCC".to_ascii_buffer()
+  if data.size() < 24 or data.slice(0, 4) != magic or data.slice(-4) != magic or data.decode_u32(4) != FileAccess.COMPRESSION_ZSTD:
+   return data
+  var block_size := data.decode_u32(8)
+  var size := data.decode_u32(12)
+  if block_size != 4096 or size <= block_size or size > 16 * 1024 * 1024: return data
+  var blocks := 1 + floori(float(size) / block_size)
+  var offset := 16 + 4 * blocks
+  if offset >= data.size() - 4: return data
+  var raw := PackedByteArray()
+  for i in blocks:
+   var end := offset + data.decode_u32(16 + 4 * i)
+   if end > data.size() - 4: return data
+   raw.append_array(data.slice(offset, end).decompress(block_size, FileAccess.COMPRESSION_ZSTD))
+   offset = end
+  if offset != data.size() - 4 or raw.size() != size: return data
+  var compressed := raw.compress(FileAccess.COMPRESSION_ZSTD)
+  if compressed.is_empty() or compressed.size() + 24 >= data.size(): return data
+  var header := data.slice(0, 20)
+  # RSCC stores floor(size / block_size) + 1 lengths, including an empty tail.
+  header.encode_u32(8, size + 1)
+  header.encode_u32(16, compressed.size())
+  return header + compressed + magic
 
  func _export_file(path: String, _type: String, _features: PackedStringArray) -> void:
-  if path.ends_with(".res") and _unused_bake(path):
+  if playtest and path.ends_with(".res") and path.contains(".bake/"):
+   if bakes.has(path):
+    if path.begins_with(BANK): return
+    add_file(path, _pack_board(FileAccess.get_file_as_bytes(path)), false)
    skip()
    return
-  if path.begins_with("res://experiments/") and path.ends_with(".png"):
-   var folder := path.get_base_dir().trim_prefix("res://experiments/")
-   if folder in REVIEW_FOLDERS and ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/prototype_run.tscn":
-    skip()
+  if playtest and path.begins_with("res://tests/"):
+   if path.get_file() not in CHECKS: skip()
+   return
+  if playtest and path.begins_with("res://experiments/") and path.ends_with(".png"):
+   # Emerald Coast loads both swatch sets by name at runtime.
+   if not path.match("res://experiments/emerald_coast_texture_*/swatches/*.png"): skip()
    return
   # Godot exports imported textures, but bake validation hashes original PNGs.
   # Keep both representations so the packaged pipeline verifies identically.
