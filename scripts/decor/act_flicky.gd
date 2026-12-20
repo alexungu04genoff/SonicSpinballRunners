@@ -46,7 +46,9 @@ static func choose_perch(document: Resource, runtime: Dictionary, offset: Vector
     crowded = true
     break
   if not crowded:
-   return {"perch": perch, "phase": rng.randf(), "yaw": rng.randf_range(-0.55, 0.55), "species": pool[rng.randi_range(0, pool.size() - 1)]}
+   var visit := {"perch": perch, "phase": rng.randf(), "yaw": rng.randf_range(-0.55, 0.55), "species": pool[rng.randi_range(0, pool.size() - 1)]}
+   if visit.species == "flicky": visit.plumage = roll_plumage(rng)
+   return visit
  return {}
 
 func enter(table: TablePresentation, state: Dictionary, cell_size: float) -> void:
@@ -57,6 +59,7 @@ func enter(table: TablePresentation, state: Dictionary, cell_size: float) -> voi
   scale = Vector3.ONE * cell_size * table.SCALE * 0.62
   phase = state.phase
   species = state.species
+  plumage = state.get("plumage", "blue") if species == "flicky" else ""
   bind_model()
   visible = rig != null
  set_process(visible)

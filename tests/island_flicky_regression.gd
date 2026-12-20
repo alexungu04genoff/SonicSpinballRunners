@@ -4,6 +4,7 @@ extends SceneTree
 const Themes = preload("res://scripts/themes/theme_registry.gd")
 const Presentation = preload("res://scripts/themes/themed_presentation.gd")
 const Wildlife = preload("res://scripts/decor/island_flicky.gd")
+const Recipe = preload("res://scripts/endless/visual_recipe.gd")
 const Bounds = preload("res://tests/landmark_theme_regression.gd")
 var checks := 0
 var failures := 0
@@ -35,6 +36,8 @@ func run() -> void:
  if "flicky" in Wildlife.available_species():
   var bird := birds[0]
   check(birds.all(func(node): return node.rig and node.player.has_animation(Wildlife.CLIP)), "Palm Island loads three genuine Flicky rigs")
+  check_flock(birds)
+  check_streamed_island(p)
   var initial: float = bird.animation_time
   for i in 3: await process_frame
   check(bird.animation_time > initial, "Local idle advances")
@@ -70,6 +73,33 @@ func run() -> void:
  p.free()
  print("RESULT | Island Flickies | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)
+
+func check_flock(birds: Array) -> void:
+ var seen := {}
+ for bird in birds:
+  var color: String = bird.plumage
+  check(color in Wildlife.FEATHER_COLORS or color == "rainbow", "Every perch has a valid feather color")
+  seen[color] = true
+  bird.bind_model()
+  check(bird.plumage == color, "Rebinding a live perch keeps its plumage")
+ check(seen.size() == 3, "The three Palm Island birds have distinct colors")
+
+func check_streamed_island(p: TablePresentation) -> void:
+ var template := preload("res://scripts/endless/template_presenter.gd").new()
+ template.set_theme_definition(Themes.create("green_hill"))
+ var island: Node3D = template.decor_skin.factory.call("palm_island")
+ var recipe := Recipe.new()
+ recipe.capture(island)
+ recipe.finish()
+ island.free()
+ template.free()
+ check(recipe.animations.size() == 3 and recipe.animations.all(func(a): return not a.values.has("plumage")), "The bake stores three perches without fixed colors")
+ var live := Node3D.new()
+ var nodes: Array[Node] = []
+ for i in recipe.records.size(): recipe.instantiate_one(i, nodes, live)
+ recipe.bind_animations(nodes, p)
+ check_flock(recipe.animations.map(func(a): return nodes[a.index]))
+ live.free()
 
 func check_act_visit(p: TablePresentation) -> void:
  var visitor = preload("res://scripts/decor/act_flicky.gd").new()
@@ -125,6 +155,24 @@ func check_act_visit(p: TablePresentation) -> void:
  check(visitor.choose_perch(document, blocked, offset, rng, Wildlife.SPECIES).is_empty(), "Large hardware excludes its full footprint")
  p.ball = PlaygroundBall.new()
  p.add_child(visitor)
+ if "flicky" in Wildlife.available_species():
+  var colors := {}
+  for i in 512:
+   var visit: Dictionary = visitor.choose_perch(document, runtime, offset, rng, ["flicky"])
+   if not visit.is_empty(): colors[visit.plumage] = visit
+  check(colors.has_all(Wildlife.FEATHER_COLORS.keys()) and colors.has("rainbow"), "Seeded Flicky visits include the six regular colors and rare rainbow")
+  var flicky_id := 0
+  for color in ["rainbow", "cream", "blue", "pink", "yellow", "green", "lavender"]:
+   if not colors.has(color): continue
+   visitor.enter(p, colors[color], cell)
+   if not flicky_id: flicky_id = visitor.rig.get_instance_id()
+   var body: ShaderMaterial = visitor.rig.find_child("Body", true, false).get_active_material(0)
+   var foot: ShaderMaterial = visitor.rig.find_child("Foot", true, false).get_active_material(0)
+   var wing: ShaderMaterial = visitor.rig.find_child("Wing", true, false).get_active_material(0)
+   check(body == wing and body.get_shader_parameter("color_feathers") and not foot.get_shader_parameter("color_feathers"), "Only the body and wings use the feather shader for " + color)
+   check(body.get_shader_parameter("rainbow") == (color == "rainbow") and body.get_shader_parameter("feather_color") == Wildlife.FEATHER_COLORS.get(color, Color.WHITE), "Reused rig applies " + color)
+   visitor.enter(p, colors[color], cell)
+   check(visitor.rig.get_instance_id() == flicky_id and visitor.plumage == color, "Ball retries preserve the same Flicky and " + color + " plumage")
  # Counts from the seven original rigid models after excluding their inverted shells.
  var body_triangles := {"flicky": 180, "picky": 198, "pecky": 132, "pocky": 172, "ricky": 184, "rocky": 116, "cookie": 182}
  for id: String in Wildlife.available_species():

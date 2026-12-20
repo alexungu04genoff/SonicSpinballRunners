@@ -127,6 +127,8 @@ Place **Enemy** in the Act editor and author its patrol once. Each Act visit dea
 
 Each fresh Act has a 75% chance to host one animal on a clear raised bank beside the playable floor. The Act draws from the installed Sonic Runners animals: Flicky, Picky, Pecky, Pocky, Ricky, Rocky and Cookie. A visit keeps its species and perch across Ball retries. The animal plays its original idle animation on its own clock through nearby rolls and wall impacts. Visits are collisionless and award no points.
 
+Flicky visitors keep their feather color across Ball retries. Each Flicky has a 1% chance of rainbow plumage. Otherwise blue, pink, yellow, green, lavender and cream are equally likely. Each Palm Island draws three distinct colors when it loads. Once one bird draws rainbow, the remaining birds on that island draw only from the regular colors. The gradient stays fixed on the feathers as the bird moves. All colors are cosmetic.
+
 Play Act, Prototype and Endless use the same placement rules. Empty banks stay empty when local animal art is unavailable. [Local art setup](ADVENTURE_BUDDIES_AND_BUZZ.md#runners-animal-art)
 
 ## Sage Flight experiment

@@ -87,6 +87,8 @@ func _build_prop(variant: String) -> Node3D:
     flicky.position = perches[i]
     flicky.rotation.y = [-.35, .3, .55][i]
     root.add_child(flicky)
+    # Bakes store only perches. Roll the flock when the island goes live.
+    if not presentation.has_method("stream_checkpoint"): flicky.bind_model()
  return root
 
 func _shrub_tips(root: Node3D) -> void:

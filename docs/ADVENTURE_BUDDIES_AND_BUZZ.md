@@ -212,7 +212,9 @@ Godot binds one rig to each live enemy when opening an Act or attaching a baked 
 
 Run `python tools/extract_runners_character.py animals` with the local Runners checkout to export all seven wildlife rigs. Individual names such as `flicky` or `rocky` also work. Each export keeps the original rigid parts, UVs and `ani_cmn_idle_loop`. The importer removes the inverted outline shell around each part. The Flicky material binds `_DifTex` and the other six bind `_MainTex`. Both slots reference the same 256 by 256 diffuse atlas, `ani_all_body_dif.png`. Flicky also uses the original gold reflection map, `enm_cmn_gold_e1.png`, masked by the diffuse atlas's alpha channel. The six standard animals use the original unlit texture shader.
 
-Runtime loads each species from `assets/models/<species>/idle.glb`. Baked Palm Island scenery stores the perches and binds the shipped Flicky rig when the Act becomes live. [Runners asset bundle](https://github.com/itsmattkc/RunnersAssetBundleDecomp)
+Runtime loads each species from `assets/models/<species>/idle.glb`. Flicky's Body and Wing share a per-bird material. The shader uses the original shading for the beak, eyes and belly, and leaves the Foot mesh on the original gold material. The beak and pupil masks depend on the 256 × 256 atlas layout. Recheck them if the UVs change.
+
+The Act stores [Flicky's plumage](GAME_DESIGN.md#runners-animal-visitors) with the visitor's perch. Baked Palm Island scenery stores only perches, so every live island can draw a new trio. [Runners asset bundle](https://github.com/itsmattkc/RunnersAssetBundleDecomp)
 
 ## Authoring and fixture
 
