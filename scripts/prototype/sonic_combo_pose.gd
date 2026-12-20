@@ -182,17 +182,19 @@ func boost_stride_scale() -> float:
  return 2.0 if motion == &"target_boost" and presenter.specials.windup_remaining > 0.0 else 1.0
 
 func _process(delta: float) -> void:
+ var elapsed := delta if is_inside_tree() and not get_tree().paused else 0.0
  if guest:
-  if not inspecting: guest.advance_on_ball(self, 0.0 if get_tree().paused else delta * boost_stride_scale())
+  if not inspecting: guest.advance_on_ball(self, elapsed * boost_stride_scale())
   return
  if sage:
-  if not inspecting: sage.advance_on_ball(self, 0.0 if get_tree().paused else delta)
+  if not inspecting: sage.advance_on_ball(self, elapsed)
   return
- var ball: PlaygroundBall = presenter.ball
- var speed: float = absf(ball.track_speed) if ball.has_track_frame and not ball.serve_pending else presenter.roll_velocity().length()
- var exposure := smoothstep(5.0, 32.0, speed / ball.radius)
- if runners_roll: runners_roll.set_instance_shader_parameter("roll_exposure", exposure * float(settings.blur))
- var elapsed := delta if is_inside_tree() and not get_tree().paused else 0.0
+ if runners_roll:
+  var ball: PlaygroundBall = presenter.ball
+  var speed: float = absf(ball.track_speed) if ball.has_track_frame and not ball.serve_pending else presenter.roll_velocity().length()
+  var exposure := smoothstep(5.0, 32.0, speed / ball.radius) * float(settings.blur)
+  runners_roll.set_instance_shader_parameter("roll_exposure", exposure)
+  presenter.rolling_mesh.set_instance_shader_parameter("roll_exposure", exposure)
  if shell_fade.elapsed < ShellFade.DURATION:
   shell_fade.advance(elapsed)
   _draw_shell()

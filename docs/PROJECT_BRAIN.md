@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## All-content Windows playtest — 2026-12-20
+
+The [all-content defaults](../tools/prototype_export/all_content_defaults.cfg) start a two-Zone Challenge with all 39 authored boards, all 16 themes and every authored atmosphere enabled. This profile starts with sound effects and the Retro TV filter off. Options and Pause can restore the original filter stack. The regular project keeps its original display defaults. Pause shows the first Buddy’s effect next to its portrait and supports keyboard and controller focus on equipped cards.
+
+The [export plugin](../tools/prototype_export/plugin.gd) collects the shared assets referenced by the included boards and themes. It repacks their compressed resources as single Zstd blocks for the Windows playtest. Godot reads them directly. The original bakes, model files and the editor’s asset library remain intact.
+
 ## Zone materials and gameplay geometry — 2026-12-20
 
 The [geometry guide](GEOMETRY_STYLE.md) records all 16 surface treatments and the before-and-after peaks. The limits are 100,000 triangles for a complete baked Act plus its shared scenery and 2,500 for one playable character. The export check also covers the three Badniks and seven small animals. Rebuild Prototype and Endless caches after presentation changes.

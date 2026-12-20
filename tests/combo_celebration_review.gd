@@ -415,15 +415,18 @@ func run() -> void:
   ball.linear_velocity = Vector2.ZERO
   pose._process(0.0)
   check(is_zero_approx(pose.runners_roll.get_instance_shader_parameter("roll_exposure")), "Curled Sonic keeps sharp textures at rest")
+  check(is_zero_approx(game.character.rolling_mesh.get_instance_shader_parameter("roll_exposure")), "The outer shell stays sharp at rest")
   check(is_equal_approx(1.0 - game.character.rolling_mesh.transparency, 0.45) and is_zero_approx(pose.runners_roll.transparency), "Sonic's shell is 45 percent opaque at rest")
   ball.linear_velocity = Vector2.RIGHT * ball.radius * 40
   pose._process(0.0)
   check(is_equal_approx(pose.runners_roll.get_instance_shader_parameter("roll_exposure"), 1.0), "Fast free roll reaches full directional exposure")
+  check(is_equal_approx(game.character.rolling_mesh.get_instance_shader_parameter("roll_exposure"), 1.0), "The outer shell reaches full exposure at speed")
   check(is_equal_approx(1.0 - game.character.rolling_mesh.transparency, 0.45), "The shell stays 45 percent opaque at full blur")
   ball.has_track_frame = true
   ball.track_speed = -ball.radius * 18
   pose._process(0.0)
   check(is_equal_approx(pose.runners_roll.get_instance_shader_parameter("roll_exposure"), smoothstep(5.0, 32.0, 18.0)), "Track exposure follows signed track speed in either direction")
+  check(is_equal_approx(game.character.rolling_mesh.get_instance_shader_parameter("roll_exposure"), pose.runners_roll.get_instance_shader_parameter("roll_exposure")), "Shell and model agree in reverse")
   ball.has_track_frame = false
   ball.track_speed = 0.0
   ball.linear_velocity = velocity

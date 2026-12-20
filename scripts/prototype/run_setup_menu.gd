@@ -1,8 +1,7 @@
 extends VBoxContainer
 ## Run setup lives inside the session's existing scroll panel.
 signal changed
-signal validation_frame
-signal validation_draw
+const Art = preload("res://scripts/prototype/menu_style.gd")
 const Plan = preload("res://scripts/prototype/run_plan.gd")
 const Registry = preload("res://scripts/themes/theme_registry.gd")
 const Bake = preload("res://scripts/endless/geometry_bake.gd")
@@ -43,24 +42,12 @@ class ZonePicker extends HBoxContainer:
    button.set_meta("zone_count", number)
    button.text = "Endless" if number == 0 else str(number)
    button.accessibility_name = "Endless run" if number == 0 else ("1 Zone" if number == 1 else "%d Zones" % number)
-   button.toggle_mode = true
-   button.button_group = group
-   button.theme_type_variation = &"SetupChoice"
+   Art.group_choice(button, group)
    button.custom_minimum_size = Vector2(28 if number > 0 else 96, 46)
-   button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
    add_child(button)
    button.toggled.connect(func(active: bool):
     if active: value_changed.emit(number))
   value = count
-
-func _ready() -> void:
- RenderingServer.frame_post_draw.connect(_after_draw)
-
-func _process(_delta: float) -> void:
- validation_frame.emit()
-
-func _after_draw() -> void:
- validation_draw.emit()
 
 func configure(value: RefCounted, available: Array, start: Button) -> void:
  configuration = value
@@ -93,7 +80,8 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  advanced.variants_changed.connect(changed.emit)
  advanced.reset_requested.connect(_reset)
  add_child(advanced)
- reason = _label("")
+ reason = Label.new()
+ add_child(reason)
  reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  reason.add_theme_color_override("font_color", Color("b8cce8"))
  reason.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -129,12 +117,6 @@ func open_settings(opener: Button, index: int) -> void:
  settings_opener = opener
  advanced.show()
  advanced.select_tab(index)
-
-func _label(text: String) -> Label:
- var label := Label.new()
- label.text = text
- add_child(label)
- return label
 
 func _reset() -> void:
  configuration.zone_count = 2
@@ -200,7 +182,7 @@ func _validate(ticket: int) -> void:
     if not bake_errors.has(key):
      validation_progress.value = checked - 1
      reason.text = "Checking Act data · %d / %d" % [checked, total]
-     if inspect_bakes: await validation_frame
+     if inspect_bakes: await get_tree().process_frame
      if is_queued_for_deletion(): return
      if ticket != generation:
       _validate(generation)
@@ -252,5 +234,5 @@ func _read_bake(path: String) -> Resource:
  # Adjacent Acts share external meshes and textures. Keep the last bake alive
  # until its successor has loaded, then release the final one after the scan.
  if checking: _previous_bake = result
- if DisplayServer.get_name() != "headless": await validation_draw
+ if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw
  return result

@@ -10,7 +10,8 @@ uniform bool use_shell_markings = false;
 uniform sampler2D runners_skin : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D runners_shell : source_color, repeat_enable, filter_linear_mipmap;
 uniform float smear_mix : hint_range(0.0, 1.0) = 0.76;
-instance uniform float roll_exposure : hint_range(0.0, 1.0) = 0.0;
+// Standalone previews and transition shells keep their full painted exposure.
+instance uniform float roll_exposure : hint_range(0.0, 1.0) = 1.0;
 varying vec3 sphere_position;
 
 void vertex() {
@@ -83,11 +84,12 @@ vec3 curled_colors(vec3 d) {
 }
 
 vec3 painted_roll(vec3 direction) {
+ if (roll_exposure <= 0.0) { return curled_colors(direction); }
  vec3 color = vec3(0.0);
  float weight_sum = 0.0;
  // Sample around the local roll axis: a soft exposure smear, not transparency.
  for (int i = -30; i <= 30; i++) {
-  float offset = float(i) * 0.025 * blur_amount;
+  float offset = float(i) * 0.025 * blur_amount * roll_exposure;
   float weight = 1.0 - abs(float(i)) / 42.0;
   vec3 sample_direction = vec3(direction.x,
    direction.y * cos(offset) - direction.z * sin(offset),
@@ -127,7 +129,7 @@ void fragment() {
   ALBEDO = painted_roll(direction);
   if (use_shell_markings) {
    vec2 uv = roll_map_uv(direction);
-   vec2 blur = vec2(0.015 * blur_amount, 0.0);
+   vec2 blur = vec2(0.015 * blur_amount * roll_exposure, 0.0);
    vec3 markings = 0.5 * texture(runners_shell, uv).rgb
                  + 0.25 * (texture(runners_shell, uv - blur).rgb + texture(runners_shell, uv + blur).rgb);
    ALBEDO = mix(ALBEDO, markings, 0.8);

@@ -85,6 +85,18 @@ func run() -> void:
  game.toggle_pause()
  await frames()
  check(session.state == "paused" and paused, "Pause opens player session controls")
+ var retro: CheckButton
+ for toggle: CheckButton in session.overlay_root.find_children("*", "CheckButton", true, false):
+  if toggle.text == "Retro TV": retro = toggle
+ check(is_instance_valid(retro), "Pause offers a Retro TV switch")
+ if retro:
+  var initial := retro.button_pressed
+  for enabled: bool in [false, true, initial]:
+   retro.button_pressed = enabled
+   var expected: Array = game.retro_filter.settings.default_effects if enabled else []
+   check(paused and game.retro_filter.selected_effects == expected, "Display filter updates without resuming play")
+   var saved := ConfigFile.new()
+   check(saved.load(session.settings_path) == OK and saved.get_value("player", "retro_tv") == enabled, "Run preferences remember the display choice")
  await capture("pause")
  press("Resume")
  await frames()

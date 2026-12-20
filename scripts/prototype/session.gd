@@ -29,6 +29,7 @@ var state := "menu"
 var transitioning := false
 var selected_character := "sonic"
 var sound_enabled := false
+var retro_tv := true
 var practice_mode := false
 var pc_bindings := Bindings.new()
 var best_score := 0
@@ -90,6 +91,7 @@ func _ready() -> void:
   var saved := str(settings.get_value("player", "character", "sonic"))
   if saved in Run.RunPlan.Configuration.Profile.character_ids(): selected_character = saved
   sound_enabled = bool(settings.get_value("player", "sound", false))
+  retro_tv = bool(settings.get_value("player", "retro_tv", true))
   practice_mode = bool(settings.get_value("player", "practice", false))
   # Retain existing completion records across run setups and course versions.
   practice_best_score = maxi(0, int(settings.get_value(PRACTICE_RECORDS, "score", 0)))
@@ -145,6 +147,7 @@ func _save_settings() -> void:
  run_configuration.write_preferences(settings, available_act_paths)
  settings.set_value("player", "character", selected_character)
  settings.set_value("player", "sound", sound_enabled)
+ settings.set_value("player", "retro_tv", retro_tv)
  settings.set_value("player", "practice", practice_mode)
  settings.set_value(PRACTICE_RECORDS, "score", practice_best_score)
  settings.set_value(PRACTICE_RECORDS, "seconds", practice_best_seconds)
@@ -225,6 +228,7 @@ func _panel(title: String, subtitle: String) -> VBoxContainer:
   var width := scroll.get_parent_control().size.x
   if menu:
    var left := Art.setup_left(width)
+   panel_context.visible = left > 0 and not run_configuration.single_act_test
    scroll.offset_left = maxf(0, left - 12)
    scroll.offset_right = left + Art.setup_width(width) + 12 - width if left > 0 else 0.0
    var height := scroll.get_parent_control().size.y
@@ -265,7 +269,7 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
  var card := RunnerCard.instantiate()
  stack.add_child(card)
  var surface := overlay_root
- var guide := RosterGuide.new(surface, Profile.character_ids())
+ var guide := RosterGuide.new(surface, Profile.character_ids(), selected_character)
  stack.add_child(guide)
  var fit_picker := func():
   var stage := Art.runner_stage(surface.size)
@@ -276,35 +280,11 @@ func _add_runner_picker(stack: VBoxContainer) -> void:
   card.layout_setup(stage, surface.size.y < 700)
   guide.fit(surface.size.y, Art.setup_width(surface.size.x), 0.0 if stage.has_area() else card.custom_minimum_size.y)
  card.show_runner(selected_character)
- var group := ButtonGroup.new()
- for id: String in guide.slots:
-  if id.is_empty():
-   var gap := Control.new()
-   gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-   guide.roster.add_child(gap)
-   continue
-  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
-  var button := Button.new()
-  button.name = id
-  button.theme_type_variation = &"SetupChoice"
-  button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-  button.add_theme_constant_override("icon_max_width", 62)
-  button.icon = Art.face(id)
-  button.expand_icon = true
-  if not button.icon: button.text = definition.display_name.left(1)
-  button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-  button.accessibility_name = definition.selection_label
-  button.tooltip_text = definition.display_name + " · " + definition.type_action.label() + "\n" + definition.description
-  button.toggle_mode = true
-  button.button_group = group
-  button.button_pressed = id == selected_character
-  guide.roster.add_child(button)
-  if button.button_pressed: button.call_deferred("grab_focus")
-  button.pressed.connect(func():
-   if selected_character == id: return
-   selected_character = id
-   card.show_runner(id)
-   _save_settings())
+ guide.runner_selected.connect(func(id: String):
+  if selected_character == id: return
+  selected_character = id
+  card.show_runner(id)
+  _save_settings())
  surface.resized.connect(fit_picker)
  fit_picker.call()
 
@@ -316,11 +296,8 @@ func _add_modes(stack: VBoxContainer) -> void:
  for practice: bool in [false, true]:
   var mode := Button.new()
   mode.name = "Practice" if practice else "Challenge"
-  mode.theme_type_variation = &"SetupChoice"
-  mode.toggle_mode = true
-  mode.button_group = group
+  Art.group_choice(mode, group)
   mode.custom_minimum_size.y = 68
-  mode.size_flags_horizontal = Control.SIZE_EXPAND_FILL
   row.add_child(mode)
   var copy := VBoxContainer.new()
   copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -342,24 +319,33 @@ func _add_modes(stack: VBoxContainer) -> void:
     _save_settings())
   mode.button_pressed = practice_mode == practice
 
+func _switch(parent: Container, caption: String, enabled: bool, action: Callable) -> void:
+ var toggle := CheckButton.new()
+ toggle.text = caption
+ toggle.add_theme_icon_override("checked", preload("res://assets/ui/runners/selection/on.svg"))
+ toggle.add_theme_icon_override("unchecked", preload("res://assets/ui/runners/selection/off.svg"))
+ toggle.custom_minimum_size.y = 42
+ toggle.button_pressed = enabled
+ toggle.toggled.connect(action)
+ parent.add_child(toggle)
+
+func _set_retro_tv(enabled: bool) -> void:
+ retro_tv = enabled
+ if is_instance_valid(game) and game.retro_filter:
+  game.retro_filter.set_effects(game.retro_filter.settings.default_effects if enabled else [])
+ _save_settings()
+
 func _show_menu() -> void:
  state = "menu"
  var testing: bool = run_configuration.single_act_test
  var stack := _panel("ACT TEST" if testing else "RUN SETUP", "")
  _add_runner_picker(stack)
  _add_modes(stack)
- var instructions := "Hit the score target, then the Goal Ring, to draft a Buddy."
+ var instructions := "Reach the target. Hit the Goal Ring. Pick a Buddy."
  if testing: instructions = "Reach the target and hit the Goal Ring to finish this Act."
  var goal := _label(stack, instructions, 16, Color("b8cce8"))
  goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
- var sound := CheckButton.new()
- sound.text = "Sound effects"
- sound.add_theme_icon_override("checked", preload("res://assets/ui/runners/selection/on.svg"))
- sound.add_theme_icon_override("unchecked", preload("res://assets/ui/runners/selection/off.svg"))
- sound.custom_minimum_size.y = 42
- sound.button_pressed = sound_enabled
- sound.toggled.connect(func(value: bool): sound_enabled = value; _save_settings())
  if testing:
   var source := HBoxContainer.new()
   source.add_theme_constant_override("separation", 12)
@@ -412,10 +398,11 @@ func _show_menu() -> void:
  else:
   options = VBoxContainer.new()
   options.add_theme_constant_override("separation", 12)
-  _label(options, "AUDIO", 17, Art.GOLD).theme_type_variation = &"RaceHeading"
+  _label(options, "PREFERENCES", 17, Art.GOLD).theme_type_variation = &"RaceHeading"
   footer = HBoxContainer.new()
   stack.add_child(footer)
- options.add_child(sound)
+ _switch(options, "Sound effects", sound_enabled, func(value: bool): sound_enabled = value; _save_settings())
+ _switch(options, "Retro TV filter", retro_tv, _set_retro_tv)
  options.add_child(preload("res://scripts/prototype/graphics_controls.gd").new())
  footer.add_theme_constant_override("separation", 8)
  if testing:
@@ -429,7 +416,8 @@ func _show_menu() -> void:
 func _refresh_settings_hint() -> void:
  var count: int = run_configuration.selected_theme_ids.size()
  var acts: int = run_configuration.selected_act_paths.size()
- setup_menu.customize.tooltip_text = "%d %s   ·   %d %s" % [count, "theme" if count == 1 else "themes", acts, "Act" if acts == 1 else "Acts"]
+ panel_context.text = "%d %s   ·   %d %s" % [count, "theme" if count == 1 else "themes", acts, "board" if acts == 1 else "boards"]
+ setup_menu.customize.tooltip_text = panel_context.text
 
 func _settings_visibility_changed(menu: Control) -> void:
  if menu != setup_menu or not menu.is_inside_tree() or not overlay_root.is_visible_in_tree(): return
@@ -542,10 +530,7 @@ func _build_keywords(index: VBoxContainer) -> void:
     lines.add_child(definition)
     var related := Terms.highlight(definition, explanation, [term])
     hints.watch(card, related))
-  tab.theme_type_variation = &"SetupChoice"
-  tab.size_flags_horizontal = SIZE_EXPAND_FILL
-  tab.toggle_mode = true
-  tab.button_group = group
+  Art.group_choice(tab, group)
   if tabs.get_child_count() == 1:
    tab.button_pressed = true
    tab.pressed.emit()
@@ -554,7 +539,10 @@ func _add_exit_actions(stack: VBoxContainer) -> void:
  var row := HBoxContainer.new()
  row.add_theme_constant_override("separation", 8)
  stack.add_child(row)
- for button: Button in [_action(row, "Return to menu", return_to_menu), _action(row, "Quit", _quit)]:
+ if state == "paused": _action(row, "Restart run", start_run)
+ _action(row, "Return to menu", return_to_menu)
+ _action(row, "Quit", _quit)
+ for button: Button in row.get_children():
   button.theme_type_variation = &"SetupSecondary"
   button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -597,6 +585,7 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
  game.completed.connect(_on_completed)
  game.draft_started.connect(_on_draft_started)
  add_child(game)
+ if not retro_tv and game.retro_filter: game.retro_filter.set_effects([])
  _apply_controls()
  if is_instance_valid(game.controls):
   game.controls.camera_requested.connect(func():
@@ -658,10 +647,10 @@ func _show_pause() -> void:
  pause_camera_picker.item_selected.connect(func(index: int):
   game.select_play_camera(pause_camera_picker.get_item_id(index)))
  tools.add_child(pause_camera_picker)
+ if not run_configuration.single_act_test: _switch(tools, "Retro TV", retro_tv, _set_retro_tv)
  _add_page(tools, "Controls", "CONTROLS", _keyboard_controls())
  if run_configuration.single_act_test: _add_keywords(tools)
  if _can_inspect_character(): _action(stack, "%s spin preview   [F8]" % game.character_id.capitalize(), _open_spin_lab)
- _action(stack, "Restart run", start_run)
  _add_exit_actions(stack)
 
 func _can_inspect_character() -> bool:
@@ -703,6 +692,7 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
  heading.custom_minimum_size.y = 31
  stack.add_child(heading)
  var count := owned.persistent_slots()
+ var single := state == "paused" and count == 1
  var caption := _label(heading, "BUDDIES", 17, Color.WHITE)
  caption.theme_type_variation = &"RaceHeading"
  var capacity := owned.slot_capacity()
@@ -738,7 +728,14 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
   var card := BuddyCards.slot(entry, owned.levels[id], buddy_portrait(entry), remove)
   slots.add_child(card)
   var effect: String = entry.descriptions[owned.levels[id] - 1].replace("\n", " ")
-  hints.watch(card, Terms.highlight(null, effect), effect)
+  var summary: RichTextLabel
+  if single:
+   card.size_flags_horizontal = SIZE_SHRINK_BEGIN
+   summary = Terms.description(17)
+   summary.size_flags_horizontal = SIZE_EXPAND_FILL
+   summary.size_flags_vertical = SIZE_SHRINK_CENTER
+   slots.add_child(summary)
+  hints.watch(card, Terms.highlight(summary, effect), "" if single else effect)
  if state == "draft":
   for i in capacity - count:
    slots.add_child(BuddyCards.slot({}, 0, null))
@@ -750,12 +747,14 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
   var total := maxi(1, slots.get_child_count())
   slots.columns = ceili(float(total) / ceilf(float(total) / columns))
   if state == "draft": slots.custom_minimum_size.x = minf(maxf(816, capacity * 120), available)
- if state == "draft":
-  overlay_root.resized.connect(fit_slots)
+ if single:
+  slots.columns = 2
  else:
-  slots.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-  stack.resized.connect(fit_slots)
- fit_slots.call()
+  if state == "draft": overlay_root.resized.connect(fit_slots)
+  else:
+   slots.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+   stack.resized.connect(fit_slots)
+  fit_slots.call()
  var list := VBoxContainer.new()
  list.name = "BuddyRoster"
  list.visible = state == "paused" and count == 0

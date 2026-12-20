@@ -23,24 +23,31 @@ func layout_setup(stage: Rect2, compact: bool) -> void:
  $Details/Ability/Name.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
  $Details/Ability/Name.autowrap_mode = TextServer.AUTOWRAP_OFF
  add_theme_constant_override("separation", 12 if not vertical else roundi(stage.size.y * 0.13))
- var title_size := 28 if compact else 34
  if vertical:
-  title_size = clampi(int(stage.size.x * 0.13), 32, 54)
   $Portrait.custom_minimum_size = Vector2(0, stage.size.y)
   custom_minimum_size = Vector2(stage.size.x, 0)
   position = stage.position
-  size = custom_minimum_size
+  _fit_title()
  else:
   custom_minimum_size = Vector2(0, 100 if compact else 125)
   $Portrait.custom_minimum_size = Vector2(custom_minimum_size.y, 0)
- $Details/RunnerName.add_theme_font_size_override("font_size", title_size)
+  $Details/RunnerName.add_theme_font_size_override("font_size", 28 if compact else 34)
  queue_redraw()
+
+func _fit_title() -> void:
+ var title: Label = $Details/RunnerName
+ var width := custom_minimum_size.x
+ var full := title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 54).x
+ var scale_to_fit := width * 0.76 / maxf(full, 1)
+ title.add_theme_font_size_override("font_size", mini(clampi(int(width * 0.13), 32, 54), floori(54 * scale_to_fit)))
+ reset_size.call_deferred()
 
 func show_runner(id: String, points := -1) -> void:
  var definition: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
  $Portrait.texture = Art.portrait(id)
  if preview: preview.select(id)
  $Details/RunnerName.text = definition.display_name.to_upper()
+ if in_setup and vertical: _fit_title()
  $Details/Ability.visible = points < 0
  type_icon.show_type(definition.character_type)
  $Details/Ability/Name.text = definition.type_action.label()

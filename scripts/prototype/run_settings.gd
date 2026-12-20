@@ -84,11 +84,8 @@ func configure(config: RefCounted, paths: Array) -> void:
    reset.visible = page == themes or page == acts
    if page == acts and act_preview.path.is_empty() and act_grid.get_child_count():
     act_preview.inspect(act_grid.get_child(0).get_meta("act_path")))
-  tab.theme_type_variation = &"SetupChoice"
-  tab.size_flags_horizontal = SIZE_EXPAND_FILL
+  Art.group_choice(tab, group)
   tab.custom_minimum_size.y = 42
-  tab.toggle_mode = true
-  tab.button_group = group
   tab.button_pressed = i == 0
   if page == controls_page: controls_tab = tab
  scroll_page(options_page, options)
@@ -96,7 +93,7 @@ func configure(config: RefCounted, paths: Array) -> void:
  _build_themes()
  _build_acts(paths)
  options.add_theme_constant_override("separation", 12)
- _label(options, "AUDIO", 17, Art.GOLD, true)
+ _label(options, "PREFERENCES", 17, Art.GOLD, true)
  var footer := HBoxContainer.new()
  content.add_child(footer)
  reset = _button(footer, "Reset run setup", reset_requested.emit)
@@ -197,7 +194,7 @@ func _build_themes() -> void:
  theme_list.add_theme_constant_override("separation", 10)
  _bulk_actions(theme_list, "THEMES", theme_checks)
  var rows := VBoxContainer.new()
- rows.add_theme_constant_override("separation", 3)
+ rows.add_theme_constant_override("separation", 2)
  scroll_page(theme_list, rows)
  var group := ButtonGroup.new()
  for id: String in configuration.Profile.theme_ids():
@@ -211,7 +208,7 @@ func _build_themes() -> void:
   var ids: Array = ERAS[era].filter(func(id): return theme_checks.has(id))
   if ids.is_empty(): continue
   var heading := _label(rows, era.to_upper(), 15, Art.GOLD, true)
-  heading.custom_minimum_size.y = 29
+  heading.custom_minimum_size.y = 24
   heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
   for id: String in ids:
    var index := Roster.IDS.find(id)
@@ -223,13 +220,10 @@ func _build_themes() -> void:
    check.tooltip_text = check.accessibility_name
    row.add_child(check)
    var button := _button(row, Roster.NAMES[index], select_theme.bind(id))
-   button.toggle_mode = true
-   button.button_group = group
-   button.theme_type_variation = &"SetupChoice"
+   Art.group_choice(button, group)
    button.add_theme_font_size_override("font_size", 16)
-   button.custom_minimum_size.y = 32
+   button.custom_minimum_size.y = 29
    button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-   button.size_flags_horizontal = SIZE_EXPAND_FILL
    button.tooltip_text = Roster.GAMES[index] + " · Choose variants"
    theme_buttons[id] = button
  themes.add_child(variant_panel)
@@ -291,7 +285,7 @@ func refresh() -> void:
  var enabled: Array = configuration.selected_theme_ids
  for id: String in theme_buttons: theme_buttons[id].disabled = id not in enabled
  var count: int = configuration.selected_act_paths.size()
- summary.text = "%d %s  ·  %d Acts" % [enabled.size(), "theme" if enabled.size() == 1 else "themes", count]
+ summary.text = "%d %s  ·  %d boards" % [enabled.size(), "theme" if enabled.size() == 1 else "themes", count]
  if enabled.is_empty(): summary.text = "Select at least one theme."
  elif count < 3: summary.text = "Select at least three Acts."
  summary.add_theme_color_override("font_color", Art.GOLD if enabled.is_empty() or count < 3 else MUTED)
@@ -349,10 +343,10 @@ func select_theme(id: String) -> void:
  game_name.text = Roster.GAMES[index]
  var records: Array = configuration.Variants.new().authored_records(id)
  var weighted := records.filter(func(record: Dictionary): return record.enabled and record.weight > 0)
- random_description = "Random uses the saved weights. Select variants to choose your own rotation."
+ random_description = "Random uses this theme’s default odds."
  if weighted.size() <= 1:
   var only: Dictionary = records[0] if weighted.is_empty() else weighted[0]
-  random_description = "Random uses only %s. Choose All variants for equal odds." % Art.atmosphere_label(only.name)
+  random_description = "Random uses only %s. Select variants for equal odds." % Art.atmosphere_label(only.name)
  for record: Dictionary in records:
   var title := Art.atmosphere_label(record.name)
   var button := _button(variants, title, _toggle_variant.bind(record.id))
@@ -386,8 +380,8 @@ func _refresh_pool() -> void:
  random_button.set_pressed_no_signal(ids.is_empty())
  all_button.set_pressed_no_signal(ids.size() == variant_buttons.size())
  if ids.is_empty(): selection.text = random_description
- elif ids.size() == 1: selection.text = "1 variant selected  ·  Used every time this theme appears."
- else: selection.text = "%d variants selected  ·  Each has an equal chance per Zone." % ids.size()
+ elif ids.size() == 1: selection.text = "1 variant selected  ·  Plays every time."
+ else: selection.text = "%d variants selected  ·  Equal chance per Zone." % ids.size()
 
 func _unhandled_input(event: InputEvent) -> void:
  if not is_visible_in_tree(): return

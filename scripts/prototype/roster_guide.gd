@@ -1,6 +1,7 @@
 extends MarginContainer
 ## Keep the headings outside the selectable grid. The grid owns tile placement,
 ## including rounding when the available width does not divide evenly.
+signal runner_selected(id: String)
 const Art = preload("res://scripts/prototype/menu_style.gd")
 const Help = preload("res://scripts/prototype/keyword_help.gd")
 
@@ -35,24 +36,17 @@ class Heading extends Button:
    draw_string(font, Vector2(0, baseline).round(), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, pixels, Art.INK if is_pressed() else Color("e2ecfe"))
    return
   var pixels := 14 if stacked else 15
-  var space := size.x - (2 if stacked else 23)
-  while pixels > 10 and font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > space:
+  var text_line := caption if stacked else caption + "  ⓘ"
+  while pixels > 10 and font.get_string_size(text_line, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > size.x - 2:
    pixels -= 1
-  var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x
-  var x := (size.x - width - (0 if stacked else 20)) * 0.5
-  var center := size.y * 0.5
-  var baseline := center + (font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5
-  draw_string(font, Vector2(x, baseline + (9 if stacked else 0)).round(), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, tint)
-  var at := Vector2(size.x * 0.5, center - 10) if stacked else Vector2(x + width + 13, center)
-  draw_arc(at, 6.5, 0, TAU, 28, tint, 1.5, true)
-  draw_circle(at + Vector2.UP * 3, 1.05, tint, true, -1, true)
-  draw_line(at, at + Vector2.DOWN * 3.5, tint, 1.8, true)
+  var baseline := (size.y + font.get_ascent(pixels) - font.get_descent(pixels)) * 0.5
+  if stacked: draw_string(font, Vector2(0, 17), "ⓘ", HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, tint)
+  draw_string(font, Vector2(0, roundf(baseline) + (9 if stacked else 0)), text_line, HORIZONTAL_ALIGNMENT_CENTER, size.x, pixels, tint)
 
 var roster := GridContainer.new()
 var headings := Control.new()
 var teams: Array[Heading] = []
 var types: Array[Heading] = []
-var slots: Array[String] = []
 var panel := PanelContainer.new()
 var style := StyleBoxFlat.new()
 var title := Label.new()
@@ -62,7 +56,7 @@ var active: Heading
 var pinned := false
 var inline_height := 0.0
 
-func _init(surface: Control, ids: Array) -> void:
+func _init(surface: Control, ids: Array, selected: String) -> void:
  roster.name = "RunnerRoster"
  roster.accessibility_name = "Choose a runner"
  add_child(roster)
@@ -89,10 +83,33 @@ func _init(surface: Control, ids: Array) -> void:
  roster.columns = teams.size()
  # A playtest can enable just part of a team. Keep those rows and columns
  # aligned even when the profile lists runners in a different order.
+ var slots: Array[String] = []
  slots.resize(teams.size() * types.size())
  for id: String in ids:
   var runner: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
   slots[rows[runner.type_action] * roster.columns + columns[runner.team]] = id
+ var group := ButtonGroup.new()
+ for id: String in slots:
+  if id.is_empty():
+   var gap := Control.new()
+   gap.size_flags_horizontal = SIZE_EXPAND_FILL
+   roster.add_child(gap)
+   continue
+  var runner: CharacterDefinition = CharacterSpecials.CHARACTERS[id]
+  var button := Button.new()
+  button.name = id
+  Art.group_choice(button, group)
+  button.add_theme_constant_override("icon_max_width", 62)
+  button.icon = Art.face(id)
+  button.expand_icon = true
+  button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  button.accessibility_name = runner.selection_label
+  button.tooltip_text = runner.display_name + " · " + runner.type_action.label() + "\n" + runner.description
+  button.pressed.connect(runner_selected.emit.bind(id))
+  roster.add_child(button)
+  if id == selected:
+   button.button_pressed = true
+   button.call_deferred("grab_focus")
  roster.sort_children.connect(_align_headings)
  _build_panel(surface)
 

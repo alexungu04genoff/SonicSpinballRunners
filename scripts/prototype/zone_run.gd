@@ -538,7 +538,7 @@ func prepare_to_close() -> void:
 
 func _update_hud(delta: float) -> void:
  fps_update -= delta
- if is_instance_valid(fps_label) and fps_update <= 0.0:
+ if is_instance_valid(fps_label) and fps_label.visible and fps_update <= 0.0:
   fps_label.text = "%d FPS" % Engine.get_frames_per_second()
   fps_update = 0.25
  if not started or closing: return
@@ -554,16 +554,21 @@ func _update_hud(delta: float) -> void:
   detail.text = "%s    %s" % [position_text, "GOAL READY" if exit_unlocked else "TARGET  %d / %d" % [act_score, act_score_target]]
   var target_fraction := 1.0 if exit_unlocked else clampf(float(act_score) / maxi(1, act_score_target), 0.0, 1.0)
   player_hud.update_values(character_id, "∞" if practice_mode else str(balls_remaining), special_meter, target_fraction)
- var hint_text := ""
- if is_instance_valid(ball.launch_tube) and ball.launch_tube.contained:
-  var launch_hint := launch_key_name
-  if not launch_pad_name.is_empty(): launch_hint += " / Xbox " + launch_pad_name
-  hint_text = ball.launch_tube.feedback.replace("Hold Launch", "Hold " + launch_hint)
- if is_instance_valid(transfer): hint_text = "Returning to spawn…" if transfer.drain else "Next Act…"
- if respawn_time >= 0.0: hint_text = "BALL LOST · Retrying…"
- if loading_boundary: hint_text = "Preparing the next Act…"
- hint.text = hint_text
- hint.visible = not hint_text.is_empty()
+ var prompt := _hud_prompt()
+ if prompt != hint.text:
+  hint.text = prompt
+  hint.visible = not prompt.is_empty()
+  hint.reset_size()
+
+func _hud_prompt() -> String:
+ if loading_boundary: return "Preparing the next Act…"
+ if respawn_time >= 0.0: return "BALL LOST · Retrying…"
+ if is_instance_valid(transfer): return "Returning to spawn…" if transfer.drain else "Next Act…"
+ if not is_instance_valid(ball.launch_tube) or not ball.launch_tube.contained: return ""
+ var binding := launch_key_name
+ if not launch_pad_name.is_empty() and launch_pad_name != launch_key_name:
+  binding += " / Xbox " + launch_pad_name
+ return ball.launch_tube.feedback.replace("Hold Launch", "Hold " + binding).replace("Release Launch", "Release " + binding)
 
 func _build_hud() -> void:
  hud = CanvasLayer.new()
@@ -582,7 +587,6 @@ func _build_hud() -> void:
   scorecraft.combo_ended.connect(func(_reason: String, _chain: int, _tier: int): combo_celebration.reset_combo())
  fps_label = Label.new()
  fps_label.name = "FPSCounter"
- fps_label.visible = not RunPlan.Configuration.Profile.player_run()
  fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
  fps_label.add_theme_font_size_override("font_size", 16)
  fps_label.add_theme_color_override("font_shadow_color", Color.BLACK)

@@ -74,26 +74,31 @@ static func _text(parent: Control, caption: String, font_size: int, color: Color
 static func slot(card: Dictionary, level: int, portrait: TextureRect, remove := Callable()) -> PanelContainer:
  var panel := PanelContainer.new()
  panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
- var empty := card.is_empty()
- panel.custom_minimum_size = Vector2(102, 54 if empty else 117)
- var edge: Color = Color("304967") if empty else COLORS[card.rarity]
- var frame := box(Color("0f213c") if empty else Color("192b48"), edge, 1 if empty else 2)
- frame.set_content_margin_all(7)
- panel.add_theme_stylebox_override("panel", frame)
- var stack := VBoxContainer.new()
- stack.alignment = BoxContainer.ALIGNMENT_CENTER
- stack.add_theme_constant_override("separation", 2)
- panel.add_child(stack)
- if empty:
-  _text(stack, "Empty", 14, Color("96b0cb"))
+ panel.custom_minimum_size = Vector2(102, 54)
+ if card.is_empty():
+  panel.add_theme_stylebox_override("panel", box(Color("0f213c"), Color("304967"), 1))
+  _text(panel, "Empty", 14, Color("96b0cb"))
   return panel
+ var edge: Color = COLORS[card.rarity]
+ var frame := box(Color("192b48"), edge, 2)
+ frame.set_content_margin_all(7 if remove.is_valid() else 5)
+ panel.add_theme_stylebox_override("panel", frame)
  panel.name = "Equipped_" + card.id
  panel.tooltip_text = "%s · %s · Level %d\n%s" % [card.name, card.rarity, level, card.descriptions[level - 1]]
+ var stack := VBoxContainer.new()
  stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ stack.add_theme_constant_override("separation", 2)
+ panel.add_child(stack)
  portrait.custom_minimum_size = Vector2(48, 48)
- var image := mat(portrait, card.rarity)
- stack.add_child(image)
- if remove.is_valid(): _add_remove_button(portrait, card, remove)
+ if remove.is_valid():
+  stack.add_child(mat(portrait, card.rarity))
+  _add_remove_button(portrait, card, remove)
+ else:
+  panel.focus_mode = Control.FOCUS_ALL
+  panel.accessibility_name = panel.tooltip_text
+  panel.focus_entered.connect(func(): frame.border_color = Color.WHITE)
+  panel.focus_exited.connect(func(): frame.border_color = edge)
+  stack.add_child(portrait)
  var title := _text(stack, card.name, 15, Color.WHITE)
  title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  title.size_flags_vertical = Control.SIZE_EXPAND_FILL

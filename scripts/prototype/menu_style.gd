@@ -31,11 +31,18 @@ static func setup_left(width: float) -> float:
 static func atmosphere_label(title: String) -> String:
  return title.trim_suffix(" · Authored")
 
+static func group_choice(button: Button, group: ButtonGroup) -> void:
+ button.theme_type_variation = &"SetupChoice"
+ button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+ button.toggle_mode = true
+ button.button_group = group
+
 static func runner_stage(view: Vector2) -> Rect2:
  var left := setup_left(view.x)
  if left == 0: return Rect2()
  var width := left - clampf(view.x * 0.20 - 156.0, 24.0, 106.0)
- var height := minf(332.0, minf(view.y * 0.40, width * 0.74))
+ var height := minf(348.0, minf(view.y * 0.40, width * 0.74))
  var center := Vector2(width * 0.5, view.y * 0.465)
  return Rect2(center - Vector2(width, height) * 0.5, Vector2(width, height))
 
@@ -170,10 +177,14 @@ func _draw_title() -> void:
  var slant := minf(size.y * 0.075, (setup_left(size.x) - split) * 0.65)
  var top := Vector2(split + slant, 0)
  var bottom := Vector2(split - slant, size.y)
- var sky := Color("135ee7")
- var base := Color("102663")
  draw_polygon(PackedVector2Array([Vector2.ZERO, top, bottom, Vector2(0, size.y)]),
-  PackedColorArray([sky, Color("124bc3"), INK, base]))
+  PackedColorArray([Color("127af9"), Color("1046c9"), INK, Color("102663")]))
+ # Follow the angled seam with two rows of finish-line checks.
+ var step := (bottom - top).normalized() * clampf(radius * 0.066, 9, 16)
+ var across := Vector2.RIGHT * step.length()
+ for i in ceili(size.y / step.y) + 1:
+  var at := top + step * i - across * (1 + i % 2)
+  draw_colored_polygon([at, at + step, at + step + across, at + across], Color("70e1ff26"))
  # A single loop of track frames the selected runner. Its tangent runs off
  # the left edge so it stays clear of the controls at every aspect ratio.
  for offset: float in [0.0, 0.11, 0.22]:
@@ -184,12 +195,14 @@ func _draw_title() -> void:
   draw_line(start, end, tint, 2, true)
   draw_arc(center, rail, -2.57, 1.03, 112, tint, 2, true)
   draw_arc(center, rail, 2.05, 2.17, 8, tint, 2, true)
- draw_circle(center, radius, Color("2072ef"), true, -1, true)
+ draw_circle(center + Vector2.DOWN * radius * 0.06, radius * 1.04, Color("071d5a99"), true, -1, true)
+ draw_circle(center, radius, Color("1975ef"), true, -1, true)
+ draw_arc(center, radius * 0.936, -0.79, 4.12, 144, Color("ff9c18"), radius * 0.05, true)
  draw_arc(center, radius, -0.79, 4.12, 144, GOLD, radius * 0.085, true)
  draw_arc(center, radius, 4.25, 4.81, 32, CYAN, radius * 0.085, true)
  draw_circle(center + Vector2.from_angle(-1.13) * radius, radius * 0.091, Color.WHITE, true, -1, true)
  draw_colored_polygon(PackedVector2Array([top, Vector2(size.x, 0), size, bottom]), INK)
- draw_line(top, bottom, Color("2154a4"), 2, true)
+ draw_line(top, bottom, Color("377cef"), 2, true)
  var logo_width := minf(split * 0.57, size.y * 0.35)
  var logo_size := TITLE.get_size() * (logo_width / TITLE.get_width())
  draw_texture_rect(TITLE, Rect2(Vector2(center.x, size.y * 0.132) - logo_size * 0.5, logo_size), false)
