@@ -35,6 +35,11 @@ func _ready() -> void:
     get_viewport().scaling_3d_scale = 1.0
     get_viewport().msaa_3d = Viewport.MSAA_4X
     $Studio.add_child(actor)
+    # Only the lab has a fixed waterline. The live runner can be inverted
+    # or below world Y=0 when travelling around a Loop.
+    for surface in [actor.water, actor.vortex, actor.eyes[0].material_override,
+            actor.brain[0].material_override, actor.bubbles[0].material_override]:
+        surface.set_shader_parameter("studio_floor", true)
     var environment: Environment = $Studio/Environment.environment
     environment.background_mode = Environment.BG_CANVAS
     environment.background_canvas_max_layer = -1

@@ -6,8 +6,11 @@ const WATER = preload("res://experiments/visual_lab/chaos/water.gdshader")
 const CORE = preload("res://experiments/visual_lab/chaos/core.gdshader")
 enum Clip { IDLE, GLIDE, STRIKE, GATHER, SPHERE, BOUNCE, MELT }
 const CLIPS := ["Idle", "Tidal glide", "Stretch strike", "Gather into ball", "Water sphere", "Impact test", "Melt & reform"]
-const LENGTHS := [4.8, 1.24, 2.4, 4.2, 3.6, 2.8, 4.8]
+const LENGTHS := [4.8, .48, 2.4, 4.2, 3.6, 2.8, 4.8]
 const RADIUS := .476
+# One table Ball radius in pose units. The standing crest is about 2.04
+# units high. Keep the studio's smaller floating sphere for the lab studies.
+const PLAY_RADIUS := .80
 
 var body := Node3D.new()
 var water := ShaderMaterial.new()
@@ -105,6 +108,7 @@ func sample(clip: int, seconds: float) -> void:
             gather = smoothstep(.08,.38,t) - smoothstep(.68,.92,t)
         Clip.SPHERE:
             gather = 1.0
+            if gameplay: orb_y = PLAY_RADIUS
         Clip.BOUNCE:
             gather = 1.0
             var beat := fposmod(t*2.0 + .5,1.0)
@@ -134,9 +138,9 @@ func sample(clip: int, seconds: float) -> void:
         _figure(clip,phase,gather,melt,orb_y)
     ball.visible = gather > .08
     if ball.visible:
-        var radius := RADIUS * smoothstep(.08,.86,gather)
+        var radius := (PLAY_RADIUS if gameplay else RADIUS) * smoothstep(.08,.86,gather)
         var squash := 1.0 - .34*impact + .17*recoil
-        if clip != Clip.BOUNCE:
+        if clip != Clip.BOUNCE and not gameplay:
             squash += .018*sin(phase*3.0)
         var width := 1.0 / sqrt(squash)
         ball.position = Vector3(0,orb_y,0)
@@ -184,7 +188,7 @@ func _figure(clip: int, phase: float, gather: float, melt: float, orb_y: float) 
     foot_r = body.transform * pose.feet[1]
     focus = body.transform * (pose.head * (Vector3.UP*.213))
     focus.y = maxf(.09,focus.y)
-    var blink := 1.0 - .89*pow(maxf(0,cos(phase-4.18)),185)
+    var blink := 1.0 if clip == Clip.GLIDE else 1.0 - .89*pow(maxf(0,cos(phase-4.18)),185)
     for i in 2:
         var s := float(i*2-1)
         var lens := Basis(Vector3.UP,.60*s) * Basis(Vector3.BACK,.49*s)

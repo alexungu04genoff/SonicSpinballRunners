@@ -37,6 +37,7 @@ var hints := Label.new()
 var guides := true
 var playing := true
 var seconds := 0.0
+var interval_start := 0.0
 var angles := Vector2.ZERO
 var zoom := 1.0
 var pan := Vector2.ZERO
@@ -167,6 +168,7 @@ func _build_controls() -> void:
  _button(controls, "Turn flight", _steer, "Switch Flight steering  [F]")
 
 func _group(index: int) -> void:
+ interval_start = 0.0
  group = index as Group
  names = {}
  match group:
@@ -194,6 +196,7 @@ func _subject(index: int) -> void:
 func _action(index: int) -> void:
  action = actions.keys()[index]
  if action == "pose4": subject = "eggman"
+ interval_start = 0.0
  seconds = 0.0
  _show_cards()
 
@@ -297,9 +300,18 @@ func _seek(time: float) -> void:
  seconds = clampf(time, 0.0, timeline.max_value)
  timeline.set_value_no_signal(seconds)
  readout.text = "%.2f / %.2f s" % [seconds, timeline.max_value]
+ var at := minf(seconds, timeline.max_value - 0.00001)
  for card in cards:
-  card.sample(minf(seconds, timeline.max_value - 0.00001))
+  var continuous := card.actor is Runner and card.action in Runner.CONTINUOUS
+  card.sample(at + interval_start if continuous else at)
  _status()
+
+# The slider repeats, but continuous motions must not rewind mid-stride.
+func _advance(by: float) -> void:
+ var next := seconds + by
+ var wrapped := fposmod(next, timeline.max_value)
+ interval_start = maxf(0.0, interval_start + (next - wrapped))
+ _seek(wrapped)
 
 func _status() -> void:
  if not pending.is_empty():
@@ -320,7 +332,7 @@ func _process(delta: float) -> void:
   _status()
   if pending.is_empty(): _sync_time()
  elif playing:
-  _seek(fposmod(seconds + minf(delta, 0.1) * float(SPEEDS[speed.selected]), timeline.max_value))
+  _advance(minf(delta, 0.1) * float(SPEEDS[speed.selected]))
 
 func _toggle_play() -> void:
  playing = not playing
@@ -328,10 +340,12 @@ func _toggle_play() -> void:
 
 func _scrub(time: float) -> void:
  if playing: _toggle_play()
+ interval_start = 0.0
  _seek(time)
 
 func _step(by: int) -> void:
- _scrub(fposmod(seconds + by / 60.0, timeline.max_value))
+ if playing: _toggle_play()
+ _advance(by / 60.0)
 
 func _steer() -> void:
  direction *= -1
@@ -430,7 +444,9 @@ func _input(event: InputEvent) -> void:
  if event.echo and event.keycode not in [KEY_COMMA, KEY_PERIOD]: return
  match event.keycode:
   KEY_SPACE: _toggle_play()
-  KEY_HOME: _seek(0.0)
+  KEY_HOME:
+   interval_start = 0.0
+   _seek(0.0)
   KEY_COMMA: _step(-1)
   KEY_PERIOD: _step(1)
   KEY_F: _steer()

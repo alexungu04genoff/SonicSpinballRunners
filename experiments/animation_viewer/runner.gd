@@ -3,6 +3,8 @@ extends Node3D
 ## Only the viewer clock advances them. The orbit camera never drives a pose.
 const Combo = preload("res://scripts/prototype/combo_celebration.gd")
 const Pose = Combo.CharacterPose
+const Chaos = Pose.LabCharacter.Chaos
+const CONTINUOUS := ["ball", "run", "loop"]
 const Preview = preload("res://scripts/prototype/runner_preview.gd")
 const Tube = preload("res://scripts/authored_act/launch_tube.gd")
 const Plunger = preload("res://scripts/authored_act/launch_tube_visual.gd")
@@ -173,6 +175,7 @@ func select(next: String) -> void:
    if action == "idle": duration = 4.8
    if pose.sage: pose.sage.play(Pose.Sage.READY)
   "ball":
+   if id == "chaos": duration = Chaos.LENGTHS[Chaos.Clip.SPHERE]
    ball.linear_velocity = Vector2.DOWN * ball.radius * 12.0
   "run":
    ball.linear_velocity = Vector2.DOWN * float(ActGameplayObjects.defaults("dash_panel").boost_strength)
@@ -279,7 +282,9 @@ func _special(time: float) -> float:
 
 func sample(seconds: float) -> void:
  if missing: return
- var time := fposmod(seconds, duration)
+ # Stride, spin and water each have their own period. Only repeat the
+ # track or scripted event at the boundary of the review interval.
+ var time := seconds if action in CONTINUOUS else fposmod(seconds, duration)
  if action == "menu_idle":
   focus = Vector3.UP * presentation.ball_height()
   var frame := (presentation.camera.global_basis * portrait_view).scaled(Vector3.ONE * portrait_scale)
@@ -296,7 +301,7 @@ func sample(seconds: float) -> void:
  if action == "launch": _launch(time)
  elif action == "special": phase = _special(time)
  elif action == "loop":
-  var distance := Loop.LENGTH * time / duration
+  var distance := Loop.LENGTH * fposmod(time, duration) / duration
   ball.track_frame = Loop.local_frame(distance, true)
   active.runtime.mechanics.progress = distance
  elif action == "ball":

@@ -25,12 +25,17 @@ func build(angle: float, skating: float, strike: float, pull: float, gather: flo
     sinking = smoothstep(.02,.32,melt)
     var sway := sin(phase)
     var breath := sin(phase * 2.0)
-    var hips := Vector3(.045 * sway, .85 + .035 * breath - .12 * glide - .13 * reach, -.085 - .12 * glide)
+    if glide > 0.0:
+        # Highest between contacts, lowest as the support leg takes the weight.
+        sway *= .28
+        breath = cos(phase * 2.0)
+    var hips := Vector3(.045 * sway, .85 + .035 * breath - .076 * glide - .13 * reach, -.085 - .075 * glide)
     var chest := hips + Vector3(.064 * sway + .22 * reach, .296 - .061 * glide, .10 + .23 * glide + .09 * reach)
     chest += Vector3(-.14,-.095,-.055)*windup
     var skull := chest + Vector3(.028 * sway, .239 + .012 * sin(phase * 2.0 - .65), .095 + .08 * glide)
     var tilt := .053 * sin(phase * 2.0 - .4) - .10 * glide - .19 * fold
-    head = Transform3D(Basis.from_euler(Vector3(tilt, .23 * sin(phase - .52) + .77 * reach + .27 * windup, -.073 * sway)), skull)
+    var yaw := lerpf(.23,.042,glide) * sin(phase - .52) + .77 * reach + .27 * windup
+    head = Transform3D(Basis.from_euler(Vector3(tilt, yaw, -.073 * sway)), skull)
     skin.sweep([hips - Vector3.UP * .096, hips - Vector3.UP * .065, hips,
         hips.lerp(chest,.34), hips.lerp(chest,.57), hips.lerp(chest,.89), chest,
         chest.lerp(skull,.31), chest.lerp(skull,.51), skull],
@@ -45,7 +50,7 @@ func build(angle: float, skating: float, strike: float, pull: float, gather: flo
 
 
 func _crown() -> void:
-    var bend := -.075 * glide - .055 * cos(phase)
+    var bend := -.17 * glide - lerpf(.055,.023,glide) * cos(phase)
     var flick := .035 * sin(phase - 1.0)
     skin.crown(head,bend,flick)
     _air(head * Vector3(flick * .7,.501 + .044 * sin(phase),.034 + bend * .78),.032)
@@ -55,7 +60,7 @@ func _crown() -> void:
         skin.sweep([head * Vector3(.156*s,.104,.079), head * Vector3(.196*s,.059,.11),
             head * Vector3(.213*s,-.022,.117), head * Vector3(.222*s,-.128,.133),
             head * Vector3(.231*s,-.191,.142)], [0,.042,.032,.016,0],head.basis.x,.79,9)
-        var trail := .115 * sin(phase - 1.2 + s * .55)
+        var trail := lerpf(.115,.046,glide) * sin(phase - 1.2 + s * .55)
         var root := head * Vector3(.14*s,.149,-.065)
         var tip := root + Vector3((.34 + trail * s + .18 * fold)*s, -.83 + .06 * cos(phase + s) + .51 * glide, -.47 - .57 * glide)
         var elbow := root.lerp(tip,.51) + Vector3(.099*s,.093,-.132)
@@ -75,11 +80,18 @@ func _arm(s: float, chest: Vector3) -> void:
     var wrist := elbow + Vector3((.16 + wave * .054)*s,-.228,.159 + .074 * cos(phase + s))
     var down := Vector3(.44*s,-.89,.23).normalized()
     var fan := Vector3(s,.30,0).normalized()
+    var close_fingers := 0.0
     if glide > 0.0:
-        var stroke := sin(phase) * s
-        elbow += Vector3(.064*s,.091,.35*stroke - .072)
-        wrist += Vector3(.053*s,.245,.618*stroke - .32)
-        down = Vector3(.30*s,-.43,stroke - .43).normalized()
+        # Drive the opposite arm forward and fold the elbow on the upswing.
+        var stroke := -s * cos(phase - .10)
+        var upper := -.50 + 1.04 * stroke
+        var lower := upper + .91 + .56 * stroke
+        # Sweep wide of the rising knee as the fingers pass the hip.
+        var pass_hip := 1.0 - stroke*stroke
+        elbow = shoulder + Vector3((.108+.115*pass_hip)*s,-.29*cos(upper),.29*sin(upper))
+        wrist = elbow + Vector3((.065+.104*pass_hip)*s,-.254*cos(lower),.254*sin(lower))
+        down = Vector3((.17+.18*pass_hip)*s,-cos(lower-.16),sin(lower-.16)).normalized()
+        close_fingers = .28 * pass_hip
     if windup > 0.0:
         elbow = elbow.lerp(shoulder + Vector3(.157*s,-.08,-.26*s),windup)
         wrist = wrist.lerp(shoulder + Vector3(.19*s,.055,-.33*s),windup)
@@ -107,9 +119,9 @@ func _arm(s: float, chest: Vector3) -> void:
     var normal := down.cross(across) * s
     for finger: float in [-1.0,0.0,1.0]:
         var spread := across * finger + normal * (.45 if finger == 0 else -.26)
-        var length := .35 if finger != 0 else .282
+        var length := (.35 if finger != 0 else .282) * (1.0 - close_fingers)
         var root := palm + spread * .067
-        var end := palm + down * length + spread * (.182 + .022 * wave - reach * .038)
+        var end := palm + down * length + spread * (.182 + .022 * wave - reach * .038 - close_fingers*.235)
         if s > 0 and finger == 0:
             fingertip = end
         var knuckle := root.lerp(end,.48) + spread * .023
@@ -121,27 +133,41 @@ func _arm(s: float, chest: Vector3) -> void:
 
 
 func _leg(s: float, hips: Vector3) -> void:
-    var stride := s * cos(phase)
-    var lift := maxf(0, s * sin(phase)) * glide
-    var ankle := Vector3((.269 + reach * .115)*s, .182 + lift * .257, -.072 - .096*s + stride * glide * .45)
-    var knee := hips.lerp(ankle,.56) + Vector3(.047*s,.012,.123 + lift * .136)
     var joint := hips + Vector3(.081*s,-.042,0)
+    var ankle := Vector3((.269 + reach * .115)*s, .182, -.072 - .096*s)
+    var knee := hips.lerp(ankle,.56) + Vector3(.047*s,.012,.123)
+    var pitch := Basis.IDENTITY
+    if glide > 0.0:
+        # +Z is forward. Plant while the foot sweeps back, then tuck the
+        # heel on recovery. Both feet leave the ground at full extension.
+        var stride := s * cos(phase)
+        var lift := smoothstep(-.36,.91,-s*sin(phase))
+        ankle = Vector3(.155*s, .182 + lift*(.337-.13*stride), hips.z + .50*stride - .123*lift)
+        pitch = Basis(Vector3.RIGHT, lift*(.66-.43*stride))
+        # Bend toward the front of the runner without stretching the shin.
+        var span := ankle - joint
+        var forward := Vector3(0,span.z,-span.y).normalized()
+        knee = joint.lerp(ankle,.5) + forward*sqrt(maxf(.003,.36*.36-.25*span.length_squared()))
     var toes := Vector3(.52*s,-.43,.88).normalized()
+    if glide > 0.0:
+        toes = Vector3(.20*s,-.43,1).normalized()
     ankle = ankle.lerp(hips + Vector3(s*.224,-.262,.168),fold)
     knee = knee.lerp(hips + Vector3(s*.242,-.031,.235),fold)
     feet.append(ankle)
     skin.sweep([hips, joint, joint.lerp(knee,.17), joint.lerp(knee,.48), knee, knee.lerp(ankle,.61),
-        ankle + Vector3.UP*.052, ankle, ankle + toes*.124, ankle + toes*.201],
+        ankle + Vector3.UP*.052, ankle, ankle + pitch*toes*.124, ankle + pitch*toes*.201],
         [0,.068,.073,.058,.046,.061,.091,.123,.119,0],Vector3.RIGHT,.87,12)
     var side := Vector3(.84*s,0,-.51)
+    if glide > 0.0:
+        side = Vector3(.98*s,0,-.196)
     for toe: float in [-1.0,1.0]:
-        var start := ankle + toes*.075 + side*toe*.058
-        var tip := ankle + toes*.419 + side*toe*.156
-        tip.y = .022 + lift * .28 + fold * .34
+        var start := ankle + pitch*(toes*.075 + side*toe*.058)
+        var tip := ankle + pitch*(toes*.419 + side*toe*.156)
+        if glide == 0.0: tip.y = .022 + fold * .34
         skin.sweep([ankle, start, start.lerp(tip,.37), start.lerp(tip,.71), start.lerp(tip,.93),tip],
-            [0,.088,.074,.052,.026,0],side,.80,10)
-    skin.sweep([ankle, ankle + Vector3(0,-.039,-.062),ankle + Vector3(0,-.107,-.149),
-        ankle + Vector3(0,-.17,-.196)], [0,.091,.057,0], Vector3.RIGHT,.82,10)
+            [0,.088,.074,.052,.026,0],pitch*side,.80,10)
+    skin.sweep([ankle, ankle + pitch*Vector3(0,-.039,-.062),ankle + pitch*Vector3(0,-.107,-.149),
+        ankle + pitch*Vector3(0,-.17,-.196)], [0,.091,.057,0], Vector3.RIGHT,.82,10)
     _air(ankle,.055)
     _air(ankle.lerp(knee,.37),.023)
     _air(knee,.015)

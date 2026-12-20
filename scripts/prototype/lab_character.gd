@@ -26,7 +26,7 @@ func prepare(id: String) -> bool:
   chaos.gameplay = true
   add_child(chaos)
   chaos.configure(1, 0.68, 0.65)
-  source_radius = Chaos.RADIUS
+  source_radius = Chaos.PLAY_RADIUS
  elif id in ["marine", "emerl"]:
   var marine := id == "marine"
   rig = Marine.new() if marine else Emerl.new()
@@ -60,7 +60,8 @@ func advance_on_ball(controller: Node, delta: float) -> void:
  var phase := 0.0
  if controller.motion in [&"loop", &"target_boost"] or presenter.specials.smash_remaining > 0.0:
   victory_hold = 0.0
- if victory_hold > 0.0:
+ var celebrating := victory_hold > 0.0
+ if celebrating:
   phase = clampf(1.0 - victory_hold / victory_duration, 0.0, 1.0)
   frame = VictoryTurn.basis(presenter.table.camera.global_basis, phase)
   clip = victories[victory_index] if rig else ["Idle", "Tidal glide", "Stretch strike"][victory_index]
@@ -86,9 +87,18 @@ func advance_on_ball(controller: Node, delta: float) -> void:
   _sample_rig(clip, phase, controller.boost_speed)
   rig.position = Vector3.DOWN * (curl_height if clip == "Spin Ball" else source_radius)
  else:
-  var index := ["Idle", "Tidal glide", "Stretch strike", "Gather into ball", "Water sphere"].find(clip)
-  chaos.sample(index, phase * Chaos.LENGTHS[index] if victory_hold > 0.0 else fposmod(elapsed, Chaos.LENGTHS[index]))
-  chaos.position = -chaos.ball.position if clip == "Water sphere" else Vector3.DOWN * source_radius
+  var index := Chaos.CLIPS.find(clip)
+  var length: float = Chaos.LENGTHS[index]
+  var time := fposmod(elapsed, length)
+  if celebrating:
+   time = phase * length
+  elif index == Chaos.Clip.GLIDE and controller.motion in [&"dash_panel", &"target_boost", &"loop"]:
+   var cadence := Assets.BOOST_CYCLES_PER_SECOND * float(controller.boost_speed)
+   if controller.motion == &"loop":
+    cadence = Assets.DEFAULT_LOOP_CYCLES_PER_SECOND * float(controller.boost_speed) / Assets.BOOST_SPEED
+   time = fposmod(elapsed * cadence, 1.0) * length
+  chaos.sample(index, time)
+  chaos.position = Vector3.DOWN * source_radius
  global_transform = Transform3D(frame.scaled(Vector3.ONE * radius / source_radius), anchor)
 
 func _sample_rig(clip: String, phase: float, boost_speed: float) -> void:

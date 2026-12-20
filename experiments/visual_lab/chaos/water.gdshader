@@ -9,6 +9,7 @@ uniform float phase = 0.0;
 uniform float density = 0.68;
 uniform float waves = 1.0;
 uniform bool orb = false;
+uniform bool studio_floor = false;
 uniform float impact = 0.0;
 uniform vec3 tap_axis = vec3(0.0,1.0,0.0);
 uniform float tap_age = 1.0;
@@ -35,7 +36,7 @@ float glint(vec3 n, vec3 lamp, float size) {
 }
 
 void fragment() {
-    if (elevation < -0.006) {
+    if (studio_floor && elevation < -0.006) {
         discard;
     }
     vec3 n = normalize(NORMAL);

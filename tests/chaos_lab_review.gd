@@ -42,6 +42,7 @@ func _review() -> void:
             if actor.body.visible:
                 _check(actor.shell.mesh.get_aabb().is_finite(),"Invalid surface")
         _check(start.is_equal_approx(actor.focus),"Loop seam in %d" % i)
+    _check_stride(actor)
     _key(KEY_3)
     lab._scrub(.91)
     _check(actor.drops[0].visible,"Strike spray missing")
@@ -94,6 +95,19 @@ func _review() -> void:
         await _capture(lab)
     print("CHAOS_LAB_REVIEW | failures=",failures)
     quit(1 if failures else 0)
+
+
+func _check_stride(actor: Lab.Actor) -> void:
+    var glide := Lab.Actor.Clip.GLIDE
+    for step in [0.0, .5]:
+        actor.sample(glide, (step + .2) * Lab.Actor.LENGTHS[glide])
+        var planted := actor.foot_r if step == 0 else actor.foot_l
+        var raised := actor.foot_l if step == 0 else actor.foot_r
+        actor.sample(glide, (step + .3) * Lab.Actor.LENGTHS[glide])
+        var push := actor.foot_r if step == 0 else actor.foot_l
+        var swing := actor.foot_l if step == 0 else actor.foot_r
+        _check(planted.y < raised.y and push.y < swing.y, "Alternating foot contact")
+        _check(push.z < planted.z and swing.z > raised.z, "Push backward and recover forward along +Z")
 
 
 func _capture(lab: Lab) -> void:

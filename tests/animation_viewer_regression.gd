@@ -58,6 +58,7 @@ func run() -> void:
    viewer._seek(0.25)
    check(viewer.roster.knuckles.actor.pose.motion == &"", "Reverse scrub returns to the Power rise")
    check(viewer.roster.sonic.actor.pose.boost_stride_scale() == 2, "Boost wind-up")
+ check_continuous_playback()
  choose("idle")
  check(viewer.roster.sonic.actor.source == "sn_ball_loop", "Waiting uses the curl")
  check(viewer.roster.sage.actor.source == Runner.Pose.Sage.READY, "Sage braces on the launcher")
@@ -78,6 +79,34 @@ func run() -> void:
  await process_frame
  print("ANIMATION_VIEWER | ", valid, " runner states | ", checks, " checks | ", failures, " failures")
  quit(1 if failures else 0)
+
+func check_continuous_playback() -> void:
+ var runner: Runner = viewer.roster.chaos.actor
+ var water: Runner.Chaos = runner.pose.guest.chaos
+ choose("run")
+ var height := water.shell.mesh.get_aabb().size.y * water.global_basis.y.length()
+ check(height > runner.pose.radius * 2.0 and height < runner.pose.radius * 2.6, "Chaos fits the running lineup")
+ choose("ball")
+ var period: float = Runner.Chaos.LENGTHS[Runner.Chaos.Clip.SPHERE]
+ check(is_equal_approx(runner.duration, period), "Full water cycle on the timeline")
+ var dt := 1.0 / 60.0
+ viewer._seek(viewer.timeline.max_value - dt * .5)
+ var bubble := water.bubbles[0].global_position
+ var angles := {}
+ for card in viewer.cards:
+  if card.actor.pose.runners_roll: angles[card.id] = card.actor.character.roll_angle
+ viewer._step(1)
+ for id: String in angles:
+  var presenter = viewer.roster[id].actor.character
+  var advance := wrapf(float(presenter.roll_angle) - angles[id], -PI, PI)
+  check(advance > 0.0 and advance < PI*.5, "Forward spin through the timeline wrap: " + id)
+ check(water.bubbles[0].global_position.distance_to(bubble) < runner.pose.radius * .05, "Water wraps without a bubble jump")
+ viewer._step(-1)
+ check(water.bubbles[0].global_position.is_equal_approx(bubble), "Reverse step restores the last frame")
+ for t in [0.0, .24, .93, 1.99, 2.01, 3.59]:
+  viewer._seek(t)
+  check(water.ball.global_position.is_equal_approx(runner.character.spin_root.global_position), "Water centered on the Ball")
+  check(water.ball.global_basis.get_scale().is_equal_approx(Vector3.ONE * runner.pose.radius * 2), "Constant water diameter")
 
 func projected_width(camera: Camera3D, at: Vector3, diameter: float) -> float:
  var edge := camera.global_basis.x * diameter * 0.5

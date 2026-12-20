@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded, shadows_disabled;
 
 uniform int kind = 0;
+uniform bool studio_floor = false;
 varying vec3 local;
 varying float elevation;
 
@@ -14,7 +15,7 @@ void vertex() {
 }
 
 void fragment() {
-    if (elevation < 0.042) {
+    if (studio_floor && elevation < 0.042) {
         discard;
     }
     vec3 n = normalize(NORMAL);
