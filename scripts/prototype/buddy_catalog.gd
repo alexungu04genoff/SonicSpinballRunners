@@ -40,7 +40,7 @@ const CATEGORIES := {"physical_ring": "Rings", "bumper": "Bumpers", "enemy": "En
 const ALTERNATIVES := {
  "hero_chaos": "chao", "chao": "hero_chaos", "dark_chaos": "dooms_eye", "dooms_eye": "dark_chaos",
 }
-const ENTRIES := {
+const BASE_ENTRIES := {
  "chip": {"name": "Chip", "requires": "challenge", "max_level": 1, "persistent": true, "effects": [{"id": "rescue", "values": [1]}], "descriptions": ["Once per run, Chip comes to the rescue when you lose your last Ball."]},
  "dark_chao": {"name": "Dark Chao", "requires": "enemy", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["enemy"], "values": [0.25, 0.50]}, {"id": "enemy_rings", "values": [1, 2]}], "descriptions": ["Each enemy you defeat earns 25% more points and 1 virtual Ring.", "Each enemy you defeat earns 50% more points and 2 virtual Rings."]},
  "dark_chaos": {"name": "Dark Chaos Chao", "max_level": 2, "persistent": true, "effects": [{"id": "score_percent", "kinds": ["*"], "values": [0.08, 0.16]}, {"id": "starting_balls", "values": [-1, -1]}], "descriptions": ["Get an 8% score bonus. In Challenge, start each Act with one fewer Ball.", "Get a 16% score bonus. You still start each Act with just one fewer Ball in Challenge."]},
@@ -96,9 +96,22 @@ const ENTRIES := {
  "merlina": {"name": "Merlina", "requires": "future_pick", "max_level": 1, "persistent": false, "effects": [{"id": "extra_slots", "values": [2]}], "descriptions": ["Merlina summons 2 extra Buddy slots for the rest of this run. She takes no slot."]}
 }
 
+const Pilot = preload("res://scripts/prototype/buddy_pilot.gd")
+static var pilot_enabled := Pilot.enabled()
+static var exclusions := {}
+static var ENTRIES: Dictionary = _build_entries()
 static var _sources := {}
 
+static func _build_entries() -> Dictionary:
+ for id: String in ALTERNATIVES: exclusions[id] = [ALTERNATIVES[id]]
+ return Pilot.expand(BASE_ENTRIES, exclusions) if pilot_enabled else BASE_ENTRIES
+
+static func portrait_path(id: String) -> String:
+ if pilot_enabled and ENTRIES[id].get("pilot", false): return Pilot.PORTRAITS + id + ".png"
+ return PORTRAITS + id + ".png"
+
 static func gameplay_rarity(id: String) -> String:
+ if pilot_enabled and ENTRIES[id].get("pilot", false): return ENTRIES[id].rarity
  return GAMEPLAY_OVERRIDES.get(id, SOURCE_RARITIES[id])
 
 static func extra_slots(id: String) -> int:
@@ -111,7 +124,7 @@ static func definition(id: String) -> Dictionary:
   _sources = JSON.parse_string(FileAccess.get_file_as_string(PORTRAITS + "sources.json"))
  var item: Dictionary = ENTRIES[id].duplicate(true)
  item.merge({"id": id, "display_name": item.name, "source_game": SOURCE_GAME,
-  "art_path": PORTRAITS + id + ".png", "source_art_url": _sources.get(id, {}).get("asset_url", ""),
-  "source_rarity": SOURCE_RARITIES[id], "rarity": gameplay_rarity(id),
+  "art_path": portrait_path(id), "source_art_url": _sources.get(id, {}).get("asset_url", ""),
+  "source_rarity": SOURCE_RARITIES.get(id, ""), "rarity": gameplay_rarity(id),
   "extra_slots": extra_slots(id), "consumable": not item.persistent and extra_slots(id) == 0})
  return item

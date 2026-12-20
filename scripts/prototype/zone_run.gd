@@ -402,7 +402,8 @@ func _spend_ball() -> bool:
  if balls_remaining > 0: return true
  if buddies.rescue():
   balls_remaining = 1
-  status_message = "CHIP RESCUE · Emergency Ball"
+  var rescuer: String = buddies.rescues_used.keys().back()
+  status_message = Buddies.CATALOG[rescuer].name.to_upper() + " RESCUE · Emergency Ball"
   return true
  _finish_run(false)
  return false
@@ -416,7 +417,7 @@ func _on_retry_requested() -> void:
 func _grant_buddy_charge(amount: float, id: String) -> void:
  var before := special_meter
  var excess := {}
- if id == "shahra": specials.refund(amount)
+ if Buddies.CATALOG[id].effects[0].id == "special_refund": specials.refund(amount)
  else: excess = specials.charge(amount)
  buddies.record_charge(id, special_meter - before, excess)
 

@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Buddy Pilot — 2026-12-20
+
+Open `Play Buddy Pilot.cmd` for the [isolated 100-Buddy experiment](BUDDY_PILOT.md). It uses Boards 1–30, 48 extra local Rumble Party portraits and three alternate triggers. Progress lives in a separate user directory. The regular game still has 52. Alex wants to consider 151 later.
+
 ## Buddy decisions — 2026-12-20
 
 Alex’s rule is **“Every Buddy should either create, reward, or meaningfully improve a gameplay decision.”** Ask which shot, risk or draft choice changes. A few Foundations like Chao are welcome. Keep the Big fishing cameo and the Froggy swap when playing as Big. The [52-Buddy audit](BUDDY_DECISIONS.md) separates live rules from unshipped ideas. It uses only Boards 1–30. Recheck Dreamcast and Lock-On Cartridge before replacing fixed bonuses, and only preview Acts the run has actually scheduled.

@@ -79,7 +79,8 @@ func _ready() -> void:
  note_timer.wait_time = 0.6
  note_timer.timeout.connect(_flush_run_feel)
  add_child(note_timer)
- available_act_paths = Run.RunPlan.StreamPlan.ROTATION_PATHS.duplicate() if Profile.player_run() else Run.RunPlan.source_paths()
+ var numbered_boards := Profile.player_run() or Run.Buddies.Catalog.pilot_enabled
+ available_act_paths = Run.RunPlan.StreamPlan.ROTATION_PATHS.duplicate() if numbered_boards else Run.RunPlan.source_paths()
  var fresh_setup := run_configuration == null
  if fresh_setup: run_configuration = Run.RunPlan.Configuration.new(available_act_paths)
  if Profile.player_run() and not run_configuration.single_act_test:
@@ -340,6 +341,8 @@ func _show_menu() -> void:
  _add_modes(stack)
  var instructions := "Reach the target. Hit the Goal Ring. Pick a Buddy."
  if testing: instructions = "Reach the target and hit the Goal Ring to finish this Act."
+ elif Run.Buddies.Catalog.pilot_enabled:
+  instructions = "Buddy Pilot · 100 Buddies · Separate progress"
  var goal := _label(stack, instructions, 19, Color("b8cce8"))
  goal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -919,6 +922,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
   var tier := "ONE-SHOT" if offer.consumable else "LEVEL %d" % offer.level
   if offer.extra_slots > 0: tier = "+1 SLOT" if offer.extra_slots == 1 else "+%d SLOTS" % offer.extra_slots
+  if offer.get("pilot", false): tier = "PILOT · " + tier
   var level := _label(copy, offer.rarity.to_upper() + "   ·   " + tier, 17, BuddyCards.COLORS[offer.rarity])
   level.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

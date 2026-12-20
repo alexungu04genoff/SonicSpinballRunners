@@ -10,7 +10,17 @@ $registry = Get-Content -LiteralPath (Join-Path $projectRoot 'scripts\themes\the
 $ids = [regex]::Match($registry, '(?m)^const IDS := \[(.+)\]').Groups[1].Value
 $themes = @([regex]::Matches($ids, '"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
 if (-not $themes.Count) { throw 'No production themes found in the theme registry.' }
-if ($PlayerRun) {
+$numberedBoards = $PlayerRun -or [bool]$env:SSR_BUDDY_PILOT
+if ($env:SSR_BUDDY_PILOT) {
+    $folder = Join-Path $projectRoot 'assets\ui\buddies\pilot'
+    $manifest = Get-Content -LiteralPath (Join-Path $folder 'sources.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($id in $manifest.PSObject.Properties.Name) {
+        if (-not (Test-Path -LiteralPath (Join-Path $folder "$id.png") -PathType Leaf)) {
+            throw "Missing $id.png. Run tools\import_buddy_pilot.ps1 -Archive <path to your portrait ZIP> first."
+        }
+    }
+}
+if ($numberedBoards) {
     $plan = Get-Content -LiteralPath (Join-Path $projectRoot 'scripts\endless\endless_plan.gd') -Raw
     $rotation = [regex]::Match($plan, '(?s)const ROTATION_PATHS := \[(.*?)\]').Groups[1].Value
     $acts = @($acts | Where-Object { $rotation.Contains('"res://data/acts/Authored/' + $_.Name + '"') })
@@ -48,7 +58,7 @@ $missing += @(foreach ($theme in $themes) {
     if (-not (Test-Path -LiteralPath $baked)) { $baked }
 })
 if ($Bake -or $missing) {
-    $pool = if ($PlayerRun) { '--act-rotation' } else { '--prototype' }
+    $pool = if ($numberedBoards) { '--act-rotation' } else { '--prototype' }
     $arguments = @('--headless', '--path', ('"{0}"' -f $projectRoot), 'res://scenes/act_baker.tscn', '--', $pool)
     $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru
     if ($process.ExitCode -ne 0) { throw 'Prototype baking failed. See the Godot log.' }

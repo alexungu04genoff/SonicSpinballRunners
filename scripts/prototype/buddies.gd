@@ -5,7 +5,7 @@ signal charge_requested(base_amount: float, buddy_id: String)
 signal stored_charge_released(normal: float, team_bonus: float, buddy_id: String)
 const Catalog = preload("res://scripts/prototype/buddy_catalog.gd")
 const Course = preload("res://scripts/prototype/buddy_course.gd")
-const CATALOG = Catalog.ENTRIES
+static var CATALOG: Dictionary = Catalog.ENTRIES
 const BASE_SLOTS := 5
 const FIRST_REROLL_COST := 20
 const REROLL_INCREMENT := 10
@@ -56,9 +56,9 @@ func can_acquire(id: String) -> bool:
 
 func _eligible(id: String) -> bool:
  if not CATALOG.has(id): return false
- if levels.has(Catalog.ALTERNATIVES.get(id, "")): return false
+ if _conflicts(id, levels): return false
  if id in ["dreamcast", "lock_on_cartridge"] and _score_sources(id, _draft_targets).is_empty(): return false
- if id == "chip" and rescues_used.has(id): return false
+ if CATALOG[id].effects[0].id == "rescue" and not rescues_used.is_empty(): return false
  if id in ["hero_chao", "jade_wisp"] and run_counters.has(id): return false
  return int(levels.get(id, 0)) < int(CATALOG[id].max_level)
 
@@ -74,9 +74,11 @@ func remove(id: String) -> bool:
   copied_level = 0
  if id == "death_egg": chosen_category = ""
  if id == "tornado": _rail_armed = false
- if id == "chocola": act_counters.erase("chocola_ready")
- if id == "game_gear": act_counters.erase("powered_rings")
- if id == "light_chaos_chao": act_counters.erase("trio")
+ match CATALOG[id].effects[0].id:
+  "ring_bumper": act_counters.erase("chocola_ready")
+  "bumper_primes_ring": act_counters.erase("cheese_ready")
+  "special_rings": act_counters.erase("powered_rings")
+  "trio": act_counters.erase("trio")
  _count("removals")
  # Keep the draw. Recheck slots, levels and selectors without undoing
  # points, earned Balls or once-per-run uses.
@@ -89,6 +91,7 @@ func remove(id: String) -> bool:
 func _matches(id: String, targets: Dictionary) -> bool:
  if targets.is_empty() or not CATALOG[id].has("requires"): return true
  var requirement: String = CATALOG[id].requires
+ if requirement == "impact_targets": return targets.get("bumper", false) or targets.get("enemy", false)
  if not targets.get(requirement, false): return false
  if requirement == "future_pick":
   # This pick grants space. Only later drafts can actually fill it.
@@ -222,6 +225,11 @@ static func _weighted_pick(pool: Array, rng: RandomNumberGenerator) -> String:
    return choices[rng.randi_range(0, choices.size() - 1)]
  return ""
 
+static func _conflicts(id: String, others: Variant) -> bool:
+ for other: String in Catalog.exclusions.get(id, []):
+  if others.has(other): return true
+ return false
+
 func _draw_ids(roll: int, previous: Array) -> Array[String]:
  var valid: Array[String] = []
  var replacements: Array[String] = []
@@ -258,10 +266,17 @@ func _draw_ids(roll: int, previous: Array) -> Array[String]:
     # wider pool so an exhausted roster doesn't force a Legendary.
     var immediate := valid.filter(func(id): return Catalog.extra_slots(id) == 0)
     pool = immediate if drawn.is_empty() and not immediate.is_empty() else valid + replacements
+  # Reserve just the opening sample. Rerolls and all later drafts use the full pool.
+  if Catalog.pilot_enabled and draft_index == 0 and roll == 0 and drawn.is_empty():
+   var trial := pool.filter(func(candidate): return CATALOG[candidate].get("pilot", false))
+   if _draft_targets.has("next_act"): trial = trial.filter(_useful_next)
+   if not trial.is_empty(): pool = trial
   var id := _weighted_pick(pool, rng)
   var source := valid if id in valid else replacements
   source.erase(id)
-  if Catalog.ALTERNATIVES.has(id): source.erase(Catalog.ALTERNATIVES[id])
+  for other: String in Catalog.exclusions.get(id, []):
+   valid.erase(other)
+   replacements.erase(other)
   drawn.append(id)
  if _draft_targets.has("next_act"):
   # Keep the original draw whenever possible. Trade at most one card within
@@ -273,7 +288,7 @@ func _draw_ids(roll: int, previous: Array) -> Array[String]:
  while drawn.size() < 3 and not held.is_empty():
   var id := _weighted_pick(held, rng)
   held.erase(id)
-  if Catalog.ALTERNATIVES.get(id, "") not in drawn: drawn.append(id)
+  if not _conflicts(id, drawn): drawn.append(id)
  return drawn
 
 func _is_upgrade(id: String) -> bool:
@@ -413,7 +428,7 @@ func score_example(id: String, selection := "") -> Dictionary:
   rate = active[example_source]
  elif id == "death_egg":
   kind = {"physical_ring": "ring", "bumper": "bumper", "enemy": "enemy", "gimmick": "switch"}.get(selection, "ring")
- elif id == "orca": kind = "bumper"
+ elif CATALOG[id].effects[0].id == "last_ball_bumper": kind = "bumper"
  elif id == "master_king_koco": kind = "bumper"
  else: return {}
  if not rate.is_empty():
@@ -423,7 +438,7 @@ func score_example(id: String, selection := "") -> Dictionary:
  if kind == "switch": source = "switch"
  var before := _example_total(kind, source, active, levels.has("dreamcast"), chosen_category)
  var after := _example_total(kind, source, next, levels.has("dreamcast") or id == "dreamcast", selection if id == "death_egg" else chosen_category)
- if id == "orca": after += roundi(100 * _amount("orca"))
+ if CATALOG[id].effects[0].id == "last_ball_bumper": after += roundi(100 * _amount(id))
  if id == "master_king_koco": after += roundi(100 * _rate_growth(id))
  return {"kind": kind, "before": before, "after": after}
 
@@ -436,9 +451,9 @@ func _example_total(kind: String, source: String, rates: Dictionary, amplify: bo
   points += _rate_bonus(id, kind, 100, rate, factor, true)
  return points + _category_points(Scorecraft.score_category(kind), 100, category) + total(_growth(kind, 100))
 
-## Round Hero's total once. Only its fixed base can be copied or amplified.
+## Round a clean-Ball bonus once. Only its fixed base can be copied or amplified.
 static func _rate_bonus(id: String, kind: String, normal: int, rate: Dictionary, factor: float, clean: bool) -> int:
- if id == "hero_chaos" and clean:
+ if rate.has("clean") and id != "lock_on_cartridge" and clean:
   return roundi(normal * (float(rate.percent) * factor + float(rate.clean)))
  return Scorecraft.buddy_bonus(kind, normal, rate, factor)
 
@@ -463,11 +478,10 @@ func begin_act(base_balls: int, practice: bool, zone_index: int) -> int:
  if zone != zone_index:
   zone_counters.clear()
   zone = zone_index
- if levels.has("shahra") and not run_counters.has("shahra_armed"):
-  _count("shahra_armed")
  var stock := base_balls
  for id: String in levels:
   for effect: Dictionary in CATALOG[id].effects:
+   if effect.id == "special_refund" and not run_counters.has(id + "_armed"): _count(id + "_armed")
    if effect.id == "starting_balls" and not practice: stock += int(_value(id, effect))
  stock = maxi(1, stock) + next_act_balls
  next_act_balls = 0
@@ -487,7 +501,8 @@ func cleared_act(clean: bool, challenge: bool, has_next: bool) -> void:
  if act_counters.has("rings_deposited"): return
  ring_bank += _ring_sources.size()
  _count("rings_deposited", _ring_sources.size())
- act_counters.erase("shahra_armed")
+ for id: String in levels:
+  if CATALOG[id].effects[0].id == "special_refund": act_counters.erase(id + "_armed")
  _stored_charge.clear()
  if levels.has("master_king_koco") and _rate_growth("master_king_koco") < float(CATALOG.master_king_koco.effects[0].cap):
   _count("master_king_koco")
@@ -509,16 +524,19 @@ func special_used() -> void:
  # after a successful spend, even if the remaining meter space is limited.
  var stored := _stored_charge
  _stored_charge = {}
- if levels.has("game_gear"):
-  act_counters["powered_rings"] = int(act_counters.get("powered_rings", 0)) + int(CATALOG.game_gear.effects[0].rings)
- if act_counters.has("shahra_armed") and _once("shahra"):
-  charge_requested.emit(_amount("shahra"), "shahra")
+ for id: String in levels:
+  var effect: Dictionary = CATALOG[id].effects[0]
+  if effect.id == "special_rings":
+   act_counters["powered_rings"] = int(act_counters.get("powered_rings", 0)) + int(effect.rings)
+  if effect.id == "special_refund" and act_counters.has(id + "_armed") and _once(id):
+   charge_requested.emit(_value(id, effect), id)
  for id: String in stored:
   stored_charge_released.emit(stored[id].normal, stored[id].team, id)
  if levels.has("hero_koco") and _rate_growth("hero_koco") < float(CATALOG.hero_koco.effects[0].cap):
   _count("hero_koco")
 
 func rack_cleared(object_id: String) -> void:
+ if CATALOG.picky.effects[0].id != "rack_growth": return
  if not levels.has("picky") or object_id.is_empty() or _seen_racks.has(object_id): return
  if _seen_racks.size() >= int(CATALOG.picky.effects[0].every): return
  _seen_racks[object_id] = true
@@ -543,17 +561,24 @@ func _charge_once(id: String) -> void:
  if _once(id): charge_requested.emit(_amount(id), id)
 
 func record_charge(id: String, gained: float, excess := {}) -> void:
- if not excess.is_empty() and id in ["mini_mother_wisp", "orange_wisp", "tornado_2"] and not act_counters.has("rings_deposited"):
+ if not excess.is_empty() and not act_counters.has("rings_deposited") and CATALOG[id].effects.any(func(e): return e.id in ["link_charge", "tier_charge", "spring_charge"]):
   _stored_charge[id] = excess
  var key := "charge:" + id
  for counters: Dictionary in [run_counters, zone_counters, act_counters]:
   counters[key] = float(counters.get(key, 0.0)) + gained
 
 func combo_advanced(kind: StringName, _object_id: String, tier: int, _started: bool, scoring: Scorecraft = null) -> void:
- if kind == &"ring_link" and levels.has("cyan_wisp") and scoring != null:
-  scoring.remaining += _amount("cyan_wisp")
-  _count("cyan_wisp")
- if tier == 4: _charge_once("tornado_2")
+ for id: String in levels:
+  for effect: Dictionary in CATALOG[id].effects:
+   if effect.id == "link_time" and kind == &"ring_link" and scoring != null:
+    scoring.remaining += float(_value(id, effect))
+    _count(id)
+   if effect.id == "tier_charge" and tier == 4:
+    # Egg Emperor can also pay out on a Special impact in the same Act.
+    var key := id if CATALOG[id].effects.size() == 1 else id + ":tier_charge"
+    if not act_counters.has(key):
+     _count(key)
+     charge_requested.emit(_value(id, effect), id)
 
 func spring_used() -> void:
  _charge_once("orange_wisp")
@@ -577,14 +602,13 @@ func _distinct(id: String, object_id: String, seen: Dictionary, bonuses: Diction
 
 ## Repeated hits fill one part only. Cash out on the third distinct event,
 ## whether it arrived through Scorecraft or the physical pickup callback.
-func _trio(part: String, bonuses: Dictionary) -> void:
- if not levels.has("light_chaos_chao"): return
+func _trio(id: String, part: String, bonuses: Dictionary) -> void:
  if not act_counters.has("trio"): act_counters.trio = {}
  act_counters.trio[part] = true
  if act_counters.trio.size() == 3:
   act_counters.erase("trio")
-  bonuses.light_chaos_chao = int(_amount("light_chaos_chao"))
-  _count("light_chaos_chao")
+  bonuses[id] = int(_amount(id))
+  _count(id)
 
 ## Resolve against the accepted normal award. No secondary scoring or pickup events.
 func resolve_award(details: Dictionary, built: bool, rates: Dictionary, source_type: String, last_ball: bool) -> void:
@@ -601,7 +625,7 @@ func resolve_award(details: Dictionary, built: bool, rates: Dictionary, source_t
   if (required == "switch" and not switch_hit) or (required == "drop_bank" and source_type != "drop_target_bank"):
    bonuses.erase(id)
    continue
-  if id == "hero_chaos" and clean:
+  if rate.has("clean") and id != "lock_on_cartridge" and clean:
    var reward := _rate_bonus(id, kind, normal, rate, 1.0, true)
    if reward > 0: bonuses[id] = reward
   if levels.has("dreamcast") and id != "lock_on_cartridge":
@@ -610,30 +634,46 @@ func resolve_award(details: Dictionary, built: bool, rates: Dictionary, source_t
  var signed_points := _category_points(details.category, normal, chosen_category)
  if signed_points != 0: bonuses.death_egg = signed_points
  bonuses.merge(_growth(kind, normal))
- if kind in ["bumper", "enemy"]: _trio(kind, bonuses)
- if built and levels.has("pixel_chao") and details.chain >= 2:
-  var key := "pixel_chao:%d" % details.chain
-  if not act_counters.has(key):
-   act_counters[key] = true
-   _count("pixel_chao")
-   bonuses.pixel_chao = int(details.chain) * int(_amount("pixel_chao"))
- if kind == "bumper":
-  if levels.has("chocola") and act_counters.erase("chocola_ready"):
-   bonuses.chocola = int(_value("chocola", CATALOG.chocola.effects[0]))
-  _distinct("clucky", details.object_id, _seen_bumpers, bonuses)
-  if last_ball and details.fresh_bumper and levels.has("orca"):
-   bonuses.orca = roundi(normal * _amount("orca"))
- if kind == "switch" and switch_hit: _distinct("cubot", details.object_id, _seen_switches, bonuses)
- if kind in ["bumper", "enemy"] and details.ability in ["homing", "table_smash"] and _once("caliburn"):
-  bonuses.caliburn = int(_amount("caliburn"))
+ for id: String in levels:
+  var effect: Dictionary = CATALOG[id].effects[0]
+  match effect.id:
+   "trio":
+    if kind in ["bumper", "enemy"]: _trio(id, kind, bonuses)
+   "tier_points":
+    if built and details.chain >= 2:
+     var key := id + ":%d" % details.chain
+     if not act_counters.has(key):
+      act_counters[key] = true
+      _count(id)
+      bonuses[id] = int(details.chain) * int(_value(id, effect))
+   "ring_bumper":
+    if kind == "bumper" and act_counters.erase("chocola_ready"):
+     bonuses[id] = int(_value(id, effect))
+   "bumper_primes_ring":
+    if kind == "bumper": act_counters.cheese_ready = true
+   "distinct_bumpers":
+    if kind == "bumper": _distinct(id, details.object_id, _seen_bumpers, bonuses)
+   "last_ball_bumper":
+    if kind == "bumper" and last_ball and details.fresh_bumper:
+     bonuses[id] = roundi(normal * _amount(id))
+   "distinct_switches":
+    if kind == "switch" and switch_hit: _distinct(id, details.object_id, _seen_switches, bonuses)
+   "combo_four":
+    if built:
+     _count(id)
+     if int(act_counters[id]) % int(effect.every) == 0: bonuses[id] = int(_value(id, effect))
+   "first_impact":
+    if kind in ["bumper", "enemy"] and details.ability in ["homing", "table_smash"] and _once(id):
+     bonuses[id] = int(_value(id, effect))
+   "first_link":
+    if built and kind == "ring" and _once(id): bonuses[id] = int(_value(id, effect))
+   "link_charge":
+    if built and kind == "ring": _charge_once(id)
  if kind == "enemy" and details.multiplier == 4 and _once("mini_ark"):
   bonuses.mini_ark = int(_amount("mini_ark"))
  if built and _rail_armed and _once("tornado"):
   _rail_armed = false
   bonuses.tornado = int(_amount("tornado"))
- if built and kind == "ring":
-  if _once("ricky"): bonuses.ricky = int(_amount("ricky"))
-  _charge_once("mini_mother_wisp")
 
 func rescue() -> bool:
  for id: String in levels:
@@ -647,15 +687,21 @@ func rescue() -> bool:
 func physical_ring_collected(source_id := "", bonuses := {}) -> void:
  # Respawned pickups still score and advance Buddy cadence as usual.
  if not source_id.is_empty() and not act_counters.has("rings_deposited"):
+  if levels.has("picky") and CATALOG.picky.effects[0].id == "ring_growth" and not _ring_sources.has(source_id):
+   if _rate_growth("picky") < float(CATALOG.picky.effects[0].cap): _count("picky")
   _ring_sources[source_id] = true
  _count("physical_rings")
- _trio("ring", bonuses)
- if levels.has("chocola"): act_counters.chocola_ready = true
- if levels.has("game_gear") and int(act_counters.get("powered_rings", 0)) > 0:
-  act_counters.powered_rings -= 1
-  bonuses.game_gear = int(_amount("game_gear"))
  for id: String in levels:
   for effect: Dictionary in CATALOG[id].effects:
+   match effect.id:
+    "trio": _trio(id, "ring", bonuses)
+    "ring_bumper": act_counters.chocola_ready = true
+    "bumper_primes_ring":
+     if act_counters.erase("cheese_ready"): bonuses[id] = int(_value(id, effect))
+    "special_rings":
+     if int(act_counters.get("powered_rings", 0)) > 0:
+      act_counters.powered_rings -= 1
+      bonuses[id] = int(_value(id, effect))
    if effect.id != "physical_ring_cadence": continue
    cadence[id] = int(cadence.get(id, 0)) + 1
    if int(cadence[id]) >= int(effect.every):
@@ -667,9 +713,9 @@ func physical_ring_collected(source_id := "", bonuses := {}) -> void:
 
 func enemy_destroyed(_enemy_type: StringName, _object_id: String, _source: StringName) -> void:
  _count("enemies")
- if levels.has("red_wisp"): charge_requested.emit(float(_value("red_wisp", CATALOG.red_wisp.effects[0])), "red_wisp")
  for id: String in levels:
   for effect: Dictionary in CATALOG[id].effects:
+   if effect.id == "enemy_charge": charge_requested.emit(_value(id, effect), id)
    if effect.id == "enemy_rings": _virtual_rings(int(_value(id, effect)), id)
 
 func _virtual_rings(amount: int, id: String) -> void:
@@ -693,44 +739,52 @@ func state() -> Dictionary:
   "removed": removed_levels.duplicate(), "rescues_used": rescues_used.duplicate(), "next_act_balls": next_act_balls, "cadence": cadence.duplicate(), "run": run_counters.duplicate(), "zone": zone_counters.duplicate(), "act": act_counters.duplicate(true), "summary": summary(), "copied_id": copied_id, "copied_level": copied_level, "chosen_category": chosen_category, "rail_armed": _rail_armed}
 
 func progress(id: String) -> String:
- match id:
-  "chocola": return "Bumper bonus ready" if act_counters.has("chocola_ready") else "Collect a physical Ring"
-  "red_wisp": return "%.1f charge gained" % run_counters.get("charge:red_wisp", 0.0)
-  "cyan_wisp": return "+%d seconds this run" % run_counters.get(id, 0)
-  "pixel_chao": return "%d / 3 combo tiers this Act" % act_counters.get(id, 0)
-  "game_gear": return "%d powered Rings left" % act_counters.get("powered_rings", 0)
-  "light_chaos_chao":
+ var effect: Dictionary = CATALOG[id].effects[0]
+ match effect.id:
+  "ring_bumper": return "Bumper bonus ready" if act_counters.has("chocola_ready") else "Collect a physical Ring"
+  "bumper_primes_ring": return "Ring bonus ready" if act_counters.has("cheese_ready") else "Hit a bumper"
+  "enemy_charge": return "%.1f charge gained" % run_counters.get("charge:" + id, 0.0)
+  "link_time": return "+%s seconds this run" % str(float(run_counters.get(id, 0)) * _amount(id))
+  "tier_points": return "%d / 3 combo tiers this Act" % act_counters.get(id, 0)
+  "special_rings": return "%d powered Rings left" % act_counters.get("powered_rings", 0)
+  "trio":
    var missing := PackedStringArray()
    for part in ["ring", "bumper", "enemy"]:
     if not act_counters.get("trio", {}).has(part): missing.append(part.capitalize())
    return "Need " + " + ".join(missing)
-  "magic_lamp", "merlina": return "+%d slot%s this run" % [Catalog.extra_slots(id), "s" if Catalog.extra_slots(id) > 1 else ""]
-  "lock_on_cartridge": return "%s Lv.%d" % [CATALOG[copied_id].name, copied_level]
-  "death_egg": return Catalog.CATEGORIES[chosen_category]
-  "jade_wisp": return "Refund used" if run_counters.has(id) else "Refund ready"
-  "hero_chao": return "Reward earned" if run_counters.has(id) else "Clean Act needed"
-  "hero_chaos":
+  "extra_slots": return "+%d slot%s this run" % [Catalog.extra_slots(id), "s" if Catalog.extra_slots(id) > 1 else ""]
+  "copy": return "%s Lv.%d" % [CATALOG[copied_id].name, copied_level]
+  "category": return Catalog.CATEGORIES[chosen_category]
+  "refund": return "Refund used" if run_counters.has(id) else "Refund ready"
+  "clean_act": return "Reward earned" if run_counters.has(id) else "Clean Act needed"
+  "score_percent":
+   if not effect.has("clean"): return ""
    if _draft_open: return "Clean bonus resets next Act"
    return "Base bonus" if act_counters.has("ball_lost") else "Clean Ball bonus active"
-  "shahra":
-   if run_counters.has(id): return "Wish used · +%d charge" % int(run_counters.get("charge:shahra", 0))
-   if not run_counters.has("shahra_armed"): return "Wish next Act"
-   return "Wish ready" if act_counters.has("shahra_armed") else "Wish expired"
-  "flicky", "rc_ufo":
-   var label := "%d / %d physical Rings" % [cadence.get(id, 0), CATALOG[id].effects[0].every]
-   if id == "rc_ufo": label += " · +%d charge" % int(run_counters.get("charge:rc_ufo", 0))
+  "special_refund":
+   var reward := "Wish" if id == "shahra" else "Refund"
+   if run_counters.has(id): return reward + " used · +%d charge" % int(run_counters.get("charge:" + id, 0))
+   if not run_counters.has(id + "_armed"): return reward + " next Act"
+   return reward + (" ready" if act_counters.has(id + "_armed") else " expired")
+  "physical_ring_cadence":
+   var label := "%d / %d physical Rings" % [cadence.get(id, 0), effect.every]
+   if effect.has("charge"): label += " · +%d charge" % int(run_counters.get("charge:" + id, 0))
    return label
-  "picky": return "%d / 3 racks" % _seen_racks.size() if _seen_racks.size() < 3 else "+2% active"
-  "master_king_koco": return "+%d%% Bumper score" % roundi(_rate_growth(id) * 100)
-  "hero_koco": return "%d / 8 Specials · +%d%% Ring score" % [run_counters.get(id, 0), roundi(_rate_growth(id) * 100)]
-  "clucky", "cubot": return "%d distinct this Act" % act_counters.get(id, 0)
-  "tornado": return "Ready for a builder" if _rail_armed else ("Used this Act" if act_counters.has(id) else "Finish a rail")
-  "orange_wisp", "mini_mother_wisp", "tornado_2":
+  "ring_growth": return "%d / 24 distinct Rings · +%d%%" % [run_counters.get(id, 0), roundi(_rate_growth(id) * 100)]
+  "combo_four": return "%d / 4 combo hits" % (int(act_counters.get(id, 0)) % int(effect.every))
+  "rack_growth": return "%d / 3 racks" % _seen_racks.size() if _seen_racks.size() < 3 else "+2% active"
+  "act_growth": return "+%d%% Bumper score" % roundi(_rate_growth(id) * 100)
+  "special_growth": return "%d / 8 Specials · +%d%% Ring score" % [run_counters.get(id, 0), roundi(_rate_growth(id) * 100)]
+  "distinct_bumpers", "distinct_switches": return "%d distinct this Act" % act_counters.get(id, 0)
+  "rail_builder": return "Ready for a builder" if _rail_armed else ("Used this Act" if act_counters.has(id) else "Finish a rail")
+  "spring_charge", "link_charge", "tier_charge", "first_impact":
+   if effect.id == "first_impact" and CATALOG[id].effects.size() == 1: return "Used this Act" if act_counters.has(id) else "Ready"
    var label := "%.1f charge gained" % run_counters.get("charge:" + id, 0.0)
    if _stored_charge.has(id):
     label += " · %.1f saved for next Special" % (_stored_charge[id].normal + _stored_charge[id].team)
+   if effect.id == "first_impact": label = ("Impact used" if act_counters.has(id) else "Impact ready") + " · " + label
    return label
-  "ricky", "caliburn", "mini_ark", "pink_wisp": return "Used this Act" if act_counters.has(id) else "Ready"
+  "first_link", "first_max_enemy", "rail_time": return "Used this Act" if act_counters.has(id) else "Ready"
  return ""
 
 func summary() -> String:
@@ -741,7 +795,7 @@ func summary() -> String:
   if Catalog.extra_slots(id) > 0: label = CATALOG[id].name + " (" + progress(id) + ")"
   for effect: Dictionary in CATALOG[id].effects:
    if effect.id == "rescue": label += " (rescue used)" if rescues_used.has(id) else " (rescue ready)"
-  if id in ["death_egg", "lock_on_cartridge", "jade_wisp", "hero_chao", "shahra", "master_king_koco"]: label += " (" + progress(id) + ")"
+  if id in ["death_egg", "lock_on_cartridge", "jade_wisp", "hero_chao", "shahra", "gray_wisp", "master_king_koco"]: label += " (" + progress(id) + ")"
   names.append(label)
  return " · ".join(names) if not names.is_empty() else "No Buddies yet"
 

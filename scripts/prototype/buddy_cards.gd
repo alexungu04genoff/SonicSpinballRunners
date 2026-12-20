@@ -10,7 +10,14 @@ static var _portraits := {}
 ## Fit the visible artwork once per texture, keeping the source files intact.
 static func portrait_texture(path: String) -> Texture2D:
  if not _portraits.has(path):
-  var texture: Texture2D = load(path)
+  var texture: Texture2D
+  if path.begins_with(preload("res://scripts/prototype/buddy_pilot.gd").PORTRAITS):
+   # Pilot PNGs stay outside the import/export pipeline.
+   var image := Image.load_from_file(path)
+   image.generate_mipmaps()
+   texture = ImageTexture.create_from_image(image)
+  else:
+   texture = load(path)
   var portrait := AtlasTexture.new()
   portrait.atlas = texture
   portrait.region = texture.get_image().get_used_rect()

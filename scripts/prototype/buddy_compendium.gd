@@ -16,6 +16,7 @@ const HINTS := {
  "lane": "An upcoming Act has lanes that award points.",
  "switch": "An upcoming Act has scoring floor or wall switches.",
  "impact": "A Speed or Power runner with bumpers or enemies ahead.",
+ "impact_targets": "An upcoming Act has bumpers or enemies.",
  "link": "An upcoming Act supports a Ring Link.",
  "spinner_tick": "An upcoming Act has a Spinner that awards points per tick.",
  "four_switches": "One board has four scoring switches. GateDash qualifies in the full rotation.",
@@ -85,6 +86,8 @@ func open(collection: Collection) -> void:
  name = "BuddyCompendium"
  add_theme_constant_override("separation", 14)
  _progress()
+ if Catalog.pilot_enabled:
+  _line(self, "Buddy Pilot · 100 Buddies · Collection progress stays in this playtest.", 16, Art.GOLD)
  if not book.error.is_empty(): _line(self, book.error, 17, Color("ffac73"))
  tabs = GridContainer.new()
  tabs.add_theme_constant_override("h_separation", 8)
@@ -158,7 +161,7 @@ func _progress() -> void:
  progress.size_flags_horizontal = SIZE_EXPAND_FILL
  progress.size_flags_vertical = SIZE_SHRINK_CENTER
  row.add_child(progress)
- _line(row, "%d%%" % floori(100 * fraction), 21, Art.GOLD).autowrap_mode = TextServer.AUTOWRAP_OFF
+ _line(row, "%d%%" % floori(100.0 * book.count() / Catalog.ENTRIES.size()), 21, Art.GOLD).autowrap_mode = TextServer.AUTOWRAP_OFF
 
 func _tile(id: String, tier: String) -> void:
  var known := book.levels.has(id)
@@ -185,7 +188,7 @@ func _tile(id: String, tier: String) -> void:
  tile.focus_entered.connect(_select.bind(id))
  tile.pressed.connect(_select.bind(id))
  grid.add_child(tile)
- var image := Art.icon(Cards.portrait_texture(Catalog.PORTRAITS + id + ".png"), Vector2.ZERO)
+ var image := Art.icon(Cards.portrait_texture(Catalog.portrait_path(id)), Vector2.ZERO)
  image.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
  if not known: image.self_modulate = Color.BLACK
  tile.add_child(image)
@@ -207,7 +210,7 @@ func _fit() -> void:
  tabs.columns = 3 if size.x < 396 else 5
  detail.custom_minimum_size.x = 0 if narrow else floorf(size.x * 0.35)
  var width := size.x if narrow else size.x - detail.custom_minimum_size.x - 18
- # Keep all 52 in view on desktop and give smaller tiers larger portraits.
+ # Fit the roster on desktop and give smaller tiers larger portraits.
  grid.columns = mini(ceili(sqrt(shown * 1.35)), maxi(4, int((width - 10) / (60 if compact else 72))))
  var side := clampf(floorf((width - 10) / grid.columns) - 8, 46, 224)
  if narrow: side = minf(side, 52 if shown > grid.columns else 120)

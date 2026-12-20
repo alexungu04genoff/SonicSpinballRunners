@@ -2,7 +2,9 @@
 
 **Research and design proposal · 20 December 2026 · Baseline `3a4083cf`**
 
-Keep the 52 live IDs intact. Add 48 distinct Sonic Rumble Party identities in small batches. Use familiar scoring and movement rules across related Buddies, so the player can recognize a build before learning its exact numbers. All 48 are proposals. This document and its [machine-readable companion](buddy_100_candidates.json) do not change gameplay, drafts, saved runs, the Compendium or the earlier rework.
+This research snapshot keeps the 52 live IDs intact and proposes 48 distinct Sonic Rumble Party additions. Use familiar scoring and movement rules across related Buddies, so the player can recognize a build before learning its exact numbers.
+
+**Pilot update** · The opt-in [Buddy Pilot](BUDDY_PILOT.md) now reads the [machine-readable companion](buddy_100_candidates.json). Holiday Omochao fills the Christmas Yeti slot, and three earlier proposals are active in that mode. The counts, source checks and estimates below describe the original study. Normal runs retain the live 52.
 
 > Every Buddy should either create, reward, or meaningfully improve a gameplay decision.
 

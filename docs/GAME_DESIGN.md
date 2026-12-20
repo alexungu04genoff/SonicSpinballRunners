@@ -10,6 +10,8 @@ Prefer actions players control. For scarce mechanics, give the Buddy a related u
 
 The [decision audit](BUDDY_DECISIONS.md) applies this rule to all 52 live Buddies on Boards 1–30. The alternate triggers, HUD examples and balance targets there are proposals for playtesting.
 
+The [Buddy Pilot](BUDDY_PILOT.md) tests **100 collectible Buddies** on the numbered Boards. It uses 48 additional Rumble Party portraits and tries the proposed Cheese, Cubot and Picky triggers. The standard game stays at 52. **151** is the longer-term collection target, subject to balance and variety.
+
 ## Buddy Compendium — 2026-12-20
 
 The [Buddy Compendium](ADVENTURE_BUDDIES_AND_BUZZ.md#buddy-compendium) keeps a portrait and best level for each distinct Buddy the player picks. Challenge, Practice and scored Endless all count. Players keep their discoveries after a loss, restart or removal. Each run still starts with empty slots. The collection has no effect on draft odds, scoring or starting powers.

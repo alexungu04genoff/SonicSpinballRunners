@@ -1,0 +1,290 @@
+{
+  "bronze_crown_koco": {
+    "buddy": "Bronze Crown Koco",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPBronzeCrownKoco.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/6/6a/SRPBronzeCrownKoco.png/revision/latest?cb=20260408194255&format=original",
+    "sha256": "b17e115d5d90c19bd83adc300539b384466f1462df367764cb61509918d6c733"
+  },
+  "basket_chao": {
+    "buddy": "Basket Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPBasketChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/0/05/SRPBasketChao.png/revision/latest?cb=20261005092525&format=original",
+    "sha256": "553429ad06b478d5d7d19eea5902aca3618adf623667e303005ca6f4db18e54c"
+  },
+  "purple_wisp": {
+    "buddy": "Purple Wisp",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumblePurpleWisp.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/d/dc/SRumblePurpleWisp.png/revision/latest?cb=20251008203144&format=original",
+    "sha256": "e391b91592a4fda63f5e58f2333492e1636a5b563bbd11b7b141f7e8a22f77cb"
+  },
+  "chao_hand_puppet": {
+    "buddy": "Chao Hand Puppet",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPChaoHandPuppet.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/4/4d/SRPChaoHandPuppet.png/revision/latest?cb=20260925162035&format=original",
+    "sha256": "300e317518233a364a8cf0cde2844f2048e2effffb458361fd604ce57959b261"
+  },
+  "flicky_pink": {
+    "buddy": "Flicky (Pink)",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPFlicky(Pink).png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/7/77/SRPFlicky%28Pink%29.png/revision/latest?cb=20260713081450&format=original",
+    "sha256": "b628bcf427721b41e4ba9f1bd0765704e6fc50fa82fd9ad72dbb404161711310"
+  },
+  "rc_satellite": {
+    "buddy": "RC Satellite",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPRCSatellite.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/3/38/SRPRCSatellite.png/revision/latest?cb=20260520204356&format=original",
+    "sha256": "d663791338ec72eef564b2d4af6f022e2953d322d57e111a341a7e9e2326538c"
+  },
+  "rc_helicopter": {
+    "buddy": "RC Helicopter",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPRCHelicopter.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/9/99/SRPRCHelicopter.png/revision/latest?cb=20260805081804&format=original",
+    "sha256": "409d1bffb58c060582c29c2c10eefed167ccf3620fb920c90722950255a5dc62"
+  },
+  "rc_hovercraft": {
+    "buddy": "RC Hovercraft",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPRCHovercraft.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/3/3f/SRPRCHovercraft.png/revision/latest?cb=20261005092549&format=original",
+    "sha256": "161b2d273e94fb82c7314c4dacf0aedf4adaa8508f9e4d93a187b9ff3489014d"
+  },
+  "magenta_wisp": {
+    "buddy": "Magenta Wisp",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleMagentaWisp.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/8/8a/SRumbleMagentaWisp.png/revision/latest?cb=20251008203421&format=original",
+    "sha256": "ec69abf31462c24f9d6eeb8ec3f92c9b68aba922b474ec6eec247b1c3cd783cc"
+  },
+  "green_crystal_monster_s": {
+    "buddy": "Green Crystal Monster (S)",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPGreenCrystalMonster(S).png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/e/e2/SRPGreenCrystalMonster%28S%29.png/revision/latest?cb=20261016100610&format=original",
+    "sha256": "1d25ff9569789c4b42d401466971349cf73e41cfd77cd03bc13a2e0a6efd70e8"
+  },
+  "holiday_omochao": {
+    "buddy": "Holiday Omochao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRHolidayOmochao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/b/b2/SRHolidayOmochao.png/revision/latest?cb=20251202033026&format=original",
+    "sha256": "99bae435ff79d5752e1d24334819259fbacb4a5867219e4f60eddb5c74f2ac9b"
+  },
+  "blowfish_transporter": {
+    "buddy": "Blowfish Transporter",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPBlowfishTransporter.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/8/8b/SRPBlowfishTransporter.png/revision/latest?cb=20261023113656&format=original",
+    "sha256": "08ca1967098d322aada6ef7e76e87a91b9e8425549c7590a466cecfad29c6b2a"
+  },
+  "chili_dog_platter": {
+    "buddy": "Chili Dog Platter",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleChiliDogPlatter.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/0/0f/SRumbleChiliDogPlatter.png/revision/latest?cb=20251008200446&format=original",
+    "sha256": "0edc4bcbedac7346459708e8b0ea6a26362b83287ead117ce52fee1433393f9c"
+  },
+  "gray_wisp": {
+    "buddy": "Gray Wisp",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleGrayWisp.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/9/9c/SRumbleGrayWisp.png/revision/latest?cb=20260114101926&format=original",
+    "sha256": "21aa2b5c5992e56709b88af926c5f2f6e9adda1572702a6e1d79e9f79fffb6e6"
+  },
+  "pro_racer_chao": {
+    "buddy": "Pro Racer Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:ProRacerChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/7/78/ProRacerChao.png/revision/latest?cb=20261120104406&format=original",
+    "sha256": "df76cd873a2fd443aee8a0b6f598a6fec5a87efa2f7aa7e144257d400b66bf09"
+  },
+  "space_ranger_chao": {
+    "buddy": "Space Ranger Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPSpaceRangerChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/a/ad/SRPSpaceRangerChao.png/revision/latest?cb=20260520204328&format=original",
+    "sha256": "70d595b779ae5d00663494b719735e730e041fb2171945a81f904fd92adf3f0a"
+  },
+  "new_yoke_city_froggy": {
+    "buddy": "New Yoke City Froggy",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleNewYokeCityFroggy.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/7/7a/SRumbleNewYokeCityFroggy.png/revision/latest?cb=20260114101955&format=original",
+    "sha256": "58534bd9e262a747aeec268626b6ea038748685b144c23035b399f7c58674b19"
+  },
+  "tweedledee_cheese": {
+    "buddy": "Tweedledee Cheese",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPTweedledeeCheese.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/d/d4/SRPTweedledeeCheese.png/revision/latest?cb=20260925162133&format=original",
+    "sha256": "efeac9849fb67828375f2bc898851808e97088d64d47af591a84383052866982"
+  },
+  "tweedledum_chocola": {
+    "buddy": "Tweedledum Chocola",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPTweedledumChocola.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/f/ff/SRPTweedledumChocola.png/revision/latest?cb=20260925162211&format=original",
+    "sha256": "1f2cbcf1426a248a08b8144b2fbc407f741d11d06fdbff35c3a16d3f8e06a7df"
+  },
+  "crimson_wisp": {
+    "buddy": "Crimson Wisp",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleCrimsonWisp.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/4/48/SRumbleCrimsonWisp.png/revision/latest?cb=20251008203338&format=original",
+    "sha256": "f0a134bc6a76a967909aee06ae1a3313d5290d8d994f9c53ecef12f5991866ba"
+  },
+  "ninja_koco": {
+    "buddy": "Ninja Koco",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleNinjaKoco.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/6/69/SRumbleNinjaKoco.png/revision/latest?cb=20251008201636&format=original",
+    "sha256": "5324141ac73557830f48fce63a12bf8cbb791de4d7bfb540b1a937590bc6bb4b"
+  },
+  "pirate_koco": {
+    "buddy": "Pirate Koco",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPPirateKoco.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/0/0c/SRPPirateKoco.png/revision/latest?cb=20260826100101&format=original",
+    "sha256": "7e9eeaba7f63cac1fbbe35d6c4169e259924d0c4250bf29cb302c6ed1a2664e3"
+  },
+  "scepter_of_darkness": {
+    "buddy": "Scepter of Darkness",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPScepterOfDarkness.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/0/0c/SRPScepterOfDarkness.png/revision/latest?cb=20261105095159&format=original",
+    "sha256": "39e5e5230007d7509120ef663ff9bea48dc569d5132dde2bde00429844d44958"
+  },
+  "raider_chao": {
+    "buddy": "Raider Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPRidersChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/a/ae/SRPRidersChao.png/revision/latest?cb=20260805081740&format=original",
+    "sha256": "ee668830b813000800e6139aa1e63fff0f7a2dbc343cfebd1ef4630b7a1fcca6"
+  },
+  "rc_airship": {
+    "buddy": "RC Airship",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleRCAirship.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/2/22/SRumbleRCAirship.png/revision/latest?cb=20251008202558&format=original",
+    "sha256": "a88392c5fca2861714d3bf7eb6554d37bd8602fad874a9fde531e7d99aef1dfd"
+  },
+  "rc_turtle": {
+    "buddy": "RC Turtle",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleRCTurtle.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/f/f2/SRumbleRCTurtle.png/revision/latest?cb=20251226123047&format=original",
+    "sha256": "bbcc72c58fcef4927f358f3deca19b91b2eddac5682869fcf7c11dd20a3569b6"
+  },
+  "flying_dog": {
+    "buddy": "R-1/A Flying Dog",
+    "file_page": "https://sonic.fandom.com/wiki/File:RPR-1-AFlyingDog.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/6/6c/RPR-1-AFlyingDog.png/revision/latest?cb=20260826100224&format=original",
+    "sha256": "466219b0f26d5045811e5b3fb85e18c28277ceb0f3be92547e516f10836aabb1"
+  },
+  "sage_blue": {
+    "buddy": "Sage (blue)",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPLightSage.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/3/3a/SRPLightSage.png/revision/latest?cb=20260826100037&format=original",
+    "sha256": "07bfd8efbadbe1887b118d4f1b4b4ac80c2a5e519ff865d99db9011803363e83"
+  },
+  "eggie": {
+    "buddy": "Eggie",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleEggie.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/b/bc/SRumbleEggie.png/revision/latest?cb=20251008193143&format=original",
+    "sha256": "fa3b3ad398c4e4acefabeeab7a3ed893e32d1450cb9e85a69602ff23f1f31fff"
+  },
+  "birdie": {
+    "buddy": "Birdie",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPBirdie.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/4/42/SRPBirdie.png/revision/latest?cb=20260504130703&format=original",
+    "sha256": "61f89bf1bc19514093c7a820177c661648002c6070d1dcf259cceba433454c3e"
+  },
+  "grand_sorcerer_chao": {
+    "buddy": "Grand Sorcerer Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPGrandSorcererChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/7/7d/SRPGrandSorcererChao.png/revision/latest?cb=20261023113611&format=original",
+    "sha256": "3435cb55bdd776759ca779c05a10c6e27593ea38d5068c19ee51ff38bc18b108"
+  },
+  "sonic_chao": {
+    "buddy": "Sonic Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleSonicChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/b/b3/SRumbleSonicChao.png/revision/latest?cb=20251008191403&format=original",
+    "sha256": "6250794d48cf4c8058869880cc8a7c0bcee5bf334e1e912fbc1ae0ff548836b4"
+  },
+  "tails_chao": {
+    "buddy": "Tails Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleTailsChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/d/de/SRumbleTailsChao.png/revision/latest?cb=20251008193234&format=original",
+    "sha256": "712db3c47f9dd047c6878b097fba73ef84b3c67c5ec0edf31eb53e5a09e17dbd"
+  },
+  "echidna_tribe_knuckles_chao": {
+    "buddy": "Echidna Tribe Knuckles Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPEchidnaTribeKnucklesChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/7/78/SRPEchidnaTribeKnucklesChao.png/revision/latest?cb=20260909083731&format=original",
+    "sha256": "50a94944785444d96fd13e655997286dc8830a64224d0a03e66abbc85b82fd45"
+  },
+  "agent_chao": {
+    "buddy": "Agent Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleCyberAgentChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/5/56/SRumbleCyberAgentChao.png/revision/latest?cb=20251008195150&format=original",
+    "sha256": "0122d05f217463f312a575447d3d28364a33e88bc1c4f7b4ad105c849fe05a8c"
+  },
+  "nega_mother_wisp": {
+    "buddy": "Nega-Mother Wisp",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPNega-MotherWisp.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/a/ad/SRPNega-MotherWisp.png/revision/latest?cb=20260513124910&format=original",
+    "sha256": "5783af19260675e6427cc291265cb3ed7b6ef3629eb7da89a345b3a7f0a60148"
+  },
+  "sage_red": {
+    "buddy": "Sage (red)",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleSage.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/2/24/SRumbleSage.png/revision/latest?cb=20260406120558&format=original",
+    "sha256": "2fc839f5f6cadaacfa044fa0831366226d4e112a72f3667e8f995fcb955ce3d4"
+  },
+  "genesis": {
+    "buddy": "Genesis",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPGenesis.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/2/2d/SRPGenesis.png/revision/latest?cb=20260609184731&format=original",
+    "sha256": "5555e064b2186b956ed0daac5a35ed984136f5ff7289cbf56a83dd2e66ac3297"
+  },
+  "green_crystal_monster_l": {
+    "buddy": "Green Crystal Monster (L)",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPGreenCrystalMonster(L).png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/c/c3/SRPGreenCrystalMonster%28L%29.png/revision/latest?cb=20261016100635&format=original",
+    "sha256": "4e5c8501e6df5a883b1762414a2d666f291cd00e24c4aead1318b531ed9640e2"
+  },
+  "nutcracker_chao": {
+    "buddy": "Nutcracker Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPNutcrackerChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/f/f6/SRPNutcrackerChao.png/revision/latest?cb=20261210084328&format=original",
+    "sha256": "c0e32efe19dc7c4c70a943dfd7ed4310c3917f14b2d5963ed108b2bd5f5ef2a3"
+  },
+  "knight_sonic_chao": {
+    "buddy": "Knight Sonic Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPKnightSonicChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/f/f1/SRPKnightSonicChao.png/revision/latest?cb=20260724092412&format=original",
+    "sha256": "403fa7cdf01adb703974a286f12b784030bddd98f174abbcacd925fa8067b7b3"
+  },
+  "sega_saturn": {
+    "buddy": "Sega Saturn",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPSegaSaturn.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/8/8e/SRPSegaSaturn.png/revision/latest?cb=20260925162233&format=original",
+    "sha256": "0fbfdde0343e49191d3f276129870cda724eb1c4c46ca2e749ffd28ceeda2b6c"
+  },
+  "gun_military_truck": {
+    "buddy": "GUN Military Truck",
+    "file_page": "https://sonic.fandom.com/wiki/File:GUNTruckBuddy.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/5/5c/GUNTruckBuddy.png/revision/latest?cb=20261120103924&format=original",
+    "sha256": "94fc62e1d1c3cdd26071ba642bb73c94baf0f035a0540d5fd620f732c69905c1"
+  },
+  "marching_band_chao": {
+    "buddy": "Marching Band Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleMarchingBandChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/a/a1/SRumbleMarchingBandChao.png/revision/latest?cb=20251008195037&format=original",
+    "sha256": "62149bf777bd0bca252cb2c2a804b4984a622b3ab0c69180b2afd58186676eed"
+  },
+  "egg_emperor": {
+    "buddy": "Egg Emperor",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRPEggEmperor.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/5/57/SRPEggEmperor.png/revision/latest?cb=20260724092510&format=original",
+    "sha256": "78c8b8505a2d584257e21b8350cf8aaa44b5ee2b8b65f568d22357f211bf04fe"
+  },
+  "excalibur_sonic_chao": {
+    "buddy": "Excalibur Sonic Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleExcaliburSonicChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/3/32/SRumbleExcaliburSonicChao.png/revision/latest?cb=20251104020856&format=original",
+    "sha256": "41a30f3068cb85e53945208bc2f2fea42a1461087961270ac50dfe8aa40d7053"
+  },
+  "king_arthur": {
+    "buddy": "King Arthur",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleKingArthur.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/6/6b/SRumbleKingArthur.png/revision/latest?cb=20251104020654&format=original",
+    "sha256": "2d06102c8b92b226c24b3fbd96219d3cc9c9389f6c6e0ffa6b04fa1be7fb4bdb"
+  },
+  "steampunk_chao": {
+    "buddy": "Steampunk Chao",
+    "file_page": "https://sonic.fandom.com/wiki/File:SRumbleSteampunkChao.png",
+    "asset_url": "https://static.wikia.nocookie.net/sonic/images/e/eb/SRumbleSteampunkChao.png/revision/latest?cb=20251217142200&format=original",
+    "sha256": "304fba5ec52a30dc7b2b68be68343c2ab3ace9630cca17016f4fa73ae2900321"
+  }
+}
