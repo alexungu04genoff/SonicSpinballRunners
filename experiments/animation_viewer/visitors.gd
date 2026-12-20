@@ -83,12 +83,12 @@ func select(next: String) -> void:
 
 func sample(seconds: float) -> void:
  if missing: return
- var time := fposmod(seconds, duration)
- if animal: animal.set_animation_time(time)
+ if animal: animal.set_animation_time(seconds)
  elif fishing:
-  fishing._time = time
+  fishing._time = seconds
   fishing._pose()
  else:
+  var time := fposmod(seconds, duration) if action in ["hit", "return"] else seconds
   var item: Dictionary = enemy.item
   item.alive = action != "hit" or time < 0.72
   item.death_remaining = 0.0 if item.alive else 1.0 - time

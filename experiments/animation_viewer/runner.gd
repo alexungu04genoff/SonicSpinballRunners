@@ -4,7 +4,7 @@ extends Node3D
 const Combo = preload("res://scripts/prototype/combo_celebration.gd")
 const Pose = Combo.CharacterPose
 const Chaos = Pose.LabCharacter.Chaos
-const CONTINUOUS := ["ball", "run", "loop"]
+const CONTINUOUS := ["idle", "menu_idle", "ball", "run", "loop", "spring"]
 const Preview = preload("res://scripts/prototype/runner_preview.gd")
 const Tube = preload("res://scripts/authored_act/launch_tube.gd")
 const Plunger = preload("res://scripts/authored_act/launch_tube_visual.gd")
@@ -111,7 +111,7 @@ func _prepare_portrait() -> void:
    portrait_scale = pose.guest.art.scale.x if id == "eggman" else pose.guest.scale.x
  portrait.show()
  source = "Run Setup / Results"
- # Two breaths cover the longest gesture cycle across the roster.
+ # Two breaths span the longest gesture. Blinks and sways keep independent clocks.
  duration = 9.6
 
 func select(next: String) -> void:
@@ -282,8 +282,7 @@ func _special(time: float) -> float:
 
 func sample(seconds: float) -> void:
  if missing: return
- # Stride, spin and water each have their own period. Only repeat the
- # track or scripted event at the boundary of the review interval.
+ # Each presenter owns its continuous motions. Only scripted events restart here.
  var time := seconds if action in CONTINUOUS else fposmod(seconds, duration)
  if action == "menu_idle":
   focus = Vector3.UP * presentation.ball_height()

@@ -153,7 +153,7 @@ func _build_controls() -> void:
  play.theme_type_variation = &"PrimaryButton"
  _button(controls, "−1 f", _step.bind(-1), "Previous frame  [,]")
  _button(controls, "+1 f", _step.bind(1), "Next frame  [.]")
- _button(controls, "Restart", _seek.bind(0.0), "Home")
+ _button(controls, "Restart", _restart, "Home")
  timeline.step = 0.0001
  timeline.value_changed.connect(_scrub)
  timeline.custom_minimum_size.y = 36
@@ -169,6 +169,7 @@ func _build_controls() -> void:
 
 func _group(index: int) -> void:
  interval_start = 0.0
+ seconds = 0.0
  group = index as Group
  names = {}
  match group:
@@ -290,28 +291,33 @@ func _highlight() -> void:
   card.queue_redraw()
 
 func _sync_time() -> void:
+ if not pending.is_empty(): return
  var length := 0.0
  for card in cards:
   if card.actor and not card.unavailable: length = maxf(length, card.actor.duration)
+ # Shortening the range can emit value_changed and pause playback mid-switch.
+ timeline.set_value_no_signal(0.0)
  timeline.max_value = maxf(0.001, length)
- if pending.is_empty(): _seek(fposmod(seconds, timeline.max_value))
+ _advance(0.0)
 
 func _seek(time: float) -> void:
  seconds = clampf(time, 0.0, timeline.max_value)
  timeline.set_value_no_signal(seconds)
  readout.text = "%.2f / %.2f s" % [seconds, timeline.max_value]
- var at := minf(seconds, timeline.max_value - 0.00001)
- for card in cards:
-  var continuous := card.actor is Runner and card.action in Runner.CONTINUOUS
-  card.sample(at + interval_start if continuous else at)
+ var at := interval_start + minf(seconds, timeline.max_value - 0.00001)
+ for card in cards: card.sample(at)
  _status()
 
-# The slider repeats, but continuous motions must not rewind mid-stride.
+# Only the slider wraps. Each actor samples the same elapsed time in every layout.
 func _advance(by: float) -> void:
- var next := seconds + by
- var wrapped := fposmod(next, timeline.max_value)
- interval_start = maxf(0.0, interval_start + (next - wrapped))
- _seek(wrapped)
+ var elapsed := maxf(0.0, interval_start + seconds + by)
+ var offset := fposmod(elapsed, timeline.max_value)
+ interval_start = elapsed - offset
+ _seek(offset)
+
+func _restart() -> void:
+ interval_start = 0.0
+ _seek(0.0)
 
 func _status() -> void:
  if not pending.is_empty():
@@ -320,6 +326,9 @@ func _status() -> void:
  for card in cards:
   if card.selected:
    var clip: String = card.detail if card.unavailable else card.actor.source
+   if not card.unavailable and card.action == "special" and card.actor.pose.motion == &"target_boost":
+    var phase := "Wind-up" if card.actor.specials.windup_remaining > 0.0 else "Dash"
+    clip += "    /    %s · %.0f× stride rate" % [phase, card.actor.pose.boost_stride_scale()]
    status.text = "%s    /    %s    /    %s" % [names[subject], actions[action], clip]
    status.tooltip_text = status.text
 
@@ -328,7 +337,7 @@ func _process(delta: float) -> void:
   var card: Card = pending.pop_front()
   card.mount()
   if card.actor is Runner: card.actor.direction = direction
-  card.sample(seconds)
+  card.sample(interval_start + seconds)
   _status()
   if pending.is_empty(): _sync_time()
  elif playing:
@@ -340,7 +349,6 @@ func _toggle_play() -> void:
 
 func _scrub(time: float) -> void:
  if playing: _toggle_play()
- interval_start = 0.0
  _seek(time)
 
 func _step(by: int) -> void:
@@ -444,9 +452,7 @@ func _input(event: InputEvent) -> void:
  if event.echo and event.keycode not in [KEY_COMMA, KEY_PERIOD]: return
  match event.keycode:
   KEY_SPACE: _toggle_play()
-  KEY_HOME:
-   interval_start = 0.0
-   _seek(0.0)
+  KEY_HOME: _restart()
   KEY_COMMA: _step(-1)
   KEY_PERIOD: _step(1)
   KEY_F: _steer()

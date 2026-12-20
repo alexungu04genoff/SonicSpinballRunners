@@ -21,7 +21,7 @@ At 100% each tile is a crop of the full-window play camera. A grid square spans 
 | Up / Down | Previous or next model |
 | Left / Right | Previous or next action |
 | Space | Pause or resume all tiles |
-| Drag the timeline | Pause and seek all tiles together |
+| Drag the timeline | Pause and seek all tiles within the current interval |
 | Comma / Period | Step backward or forward by 1/60 second |
 | Home | Restart the preview |
 | F | Reverse Flight steering |
@@ -30,13 +30,15 @@ At 100% each tile is a crop of the full-window play camera. A grid square spans 
 
 ## What the viewer samples
 
-The viewer supplies repeatable inputs to the real runner presentation, launcher, checkpoint transfer, Badnik and visitor code. The inspection camera can orbit independently of the gameplay camera used for camera-facing poses. Only the presentation runs. There is no live collision simulation, terrain, follow-camera travel or CRT pass. The timeline loops individual actions at their gameplay rates within a shared review interval.
+The viewer supplies repeatable inputs to the real runner presentation, launcher, checkpoint transfer, Badnik and visitor code. The inspection camera can orbit independently of the gameplay camera used for camera-facing poses. Only the presentation runs. There is no live collision simulation, terrain, follow-camera travel or CRT pass.
+
+All tiles share one elapsed time. The slider repeats to give you a short interval to scrub. Breathing, blinks, rolling and other continuous motions keep going across that boundary. For example, Sage’s fragments orbit continuously and Chaos’s water repeats every 3.6 seconds. Events such as launches and victory poses replay at their own durations. **Restart** or **Home** returns every tile to time zero.
 
 **Playfield idle** shows the waiting Ball or the character's dock stance. Most runners wait curled up.
 
 **Menu idle** uses the full-detail 3D portraits and motion from Run Setup and results, including blinks, gestures and hovering. The viewer uses each runner’s gameplay scale for comparison. The menu itself frames each portrait to fill its card.
 
-Boost run and Loop share a source motion for most runners. Special selects Target Boost, Flight or Table Smash by Type. Eggman has a fourth victory pose. The empty tiles on Pose 4 identify the rest of the roster.
+Boost run and Loop share a source motion for most runners. Special selects Target Boost, Flight or Table Smash by Type. During Target Boost, the runner takes double-speed strides for the 0.5-second wind-up, then returns to the normal Boost cadence as the dash begins. Eggman has a fourth victory pose. The empty tiles on Pose 4 identify the rest of the roster.
 
 For a shot on a real table with its lighting and post-processing, use [Prototype](../../docs/PRODUCTION_APPEARANCE.md). The separate F8 spin preview retains its source-clip and tuning controls.
 
