@@ -20,45 +20,84 @@ def verify_takes(folder):
     """Stop when a new game build no longer supports the locked edit."""
     edit.prepare(folder)
     cut.meta.cache_clear()
-    for i in edit.WORLDS:
-        key = cut.zone(i)
+    manifest = json.loads((cut.HERE/'shots.json').read_text())
+    jobs = {job['name']: job for groups in manifest.values() for group in groups for job in group}
+    check(sorted(edit.WORLD_ORDER) == list(range(8)) and
+          sorted(edit.LOOK_ORDER) == list(range(21)), 'Missing or repeated appearance')
+    for key,job in jobs.items():
+        if 'theme' in job:
+            check(job == cut.meta(key)['request'], f'Capture does not match manifest for {key}')
+    steer = cut.meta('openhill')
+    gate = edit.GATE
+    reference = np.array(steer['trace'][:gate+1])
+    check(steer['theme'] == 'green_hill' and reference[-1,10] > 300,
+          'The next Act is not visible above the connector')
+    for i,theme in enumerate(edit.WORLDS):
+        key = 'icegate' if i == 7 else 'world'+str(i)
         shot = cut.meta(key)
-        check(shot['request']['board'] == 1, f'{key}: expected Board 1')
-        a = np.array([row[:10] for row in shot['trace'][:297]])
-        b = np.array([row[:10] for row in cut.meta('gh')['trace'][:297]])
-        check(a.shape == b.shape and np.allclose(a, b, rtol=0, atol=.01),
-              f'{key}: Ball, HUD or projection changed before the first hold')
+        check((shot['board'],shot['next'],shot['theme'],shot['variant'],shot['seed']) ==
+              ('Board 1','Board 2',theme,'default',197), f'{key}: wrong Endless course')
+        trace = np.array(shot['trace'][:gate+1])
+        check(shot['request']['plate'] == gate and trace.shape == reference.shape and
+              np.allclose(trace,reference,rtol=0,atol=.01),
+              f'{key}: camera, score or trajectory diverged before the hold')
+    check(cut.meta('icegate')['trace'][645][8] == 1, 'Missing Act 2 entry on resume')
 
-    for i, variant in enumerate(['default', 'GH1', 'GH2', 'moonlit', 'GH3', 'hill_top']):
-        shot = cut.meta('hill'+str(i) if i else 'daylight')
-        check(shot['variant'] == variant and shot['request']['theme'] == 'green_hill',
-              f'Wrong appearance for {variant}')
-        check(np.allclose(shot['trace'][365][:10], cut.meta('daylight')['trace'][365][:10],
-                          rtol=0, atol=.01), f'{variant}: mismatched freeze')
+    check(len(edit.VARIANTS) == 21 and len(edit.SWAPS) == len(edit.WORLDS) == 8,
+          'Incorrect number of worlds or authored appearances')
+    for i,(theme,variant,_,_) in enumerate(edit.VARIANTS):
+        shot = cut.meta('look'+str(i))
+        check(dict(edit.appearance_names(theme)).get(variant),
+              f'Missing appearance name for {theme}/{variant}')
+        check(shot['variant'] == variant and shot['request']['theme'] == theme and
+              shot['request']['plate'] == 365, f'Wrong appearance for {theme}/{variant}')
+        check(np.allclose(shot['trace'][365][:10],cut.meta('look0')['trace'][365][:10],
+                          rtol=0,atol=.01), f'{theme}/{variant}: mismatched freeze')
 
-    steer = cut.meta('steer')
-    check([139, 'flipper', 1] in steer['events'], 'Missing opening flipper strike')
-    for column in (12, 13):
-        axis = [r[column] for r in steer['trace'][182:272]]
-        check(min(axis) < 0 < max(axis), 'Missing steering or steering response')
-    bridge = cut.route_data['bridge'][522:702]
-    check(len(bridge) == 180 and not any(r[-1] for r in bridge) and
-          bridge[104][1:5] == [0,2,'ice_cap','Board 1'] and
-          bridge[105][1:5] == [1,0,'stardust_speedway','Board 9'],
+    check([165,'flipper',1] in steer['events'] and
+          edit.source(edit.b(0)) == ('openhill',165), 'Missing opening flipper strike')
+    check(edit.source(edit.b(15)) == ('openhill',580) and
+          any(n == 580 and kind == 'score' and value[:3] == ['ring',32,2]
+              for n,kind,value in steer['events']), 'Missing opening Ring combo')
+    for cue,index in zip(edit.SWAPS,edit.WORLD_ORDER):
+        check(edit.source(cue) == ('icegate' if index == 7 else 'world'+str(index),gate),
+              'World change does not match the held frame')
+    for cue,index in zip(edit.BEATS,edit.LOOK_ORDER):
+        check(edit.source(cue) == ('look'+str(index),365),
+              'Variant change does not match the held frame')
+    for column in (12,13):
+        axis = [steer['trace'][edit.source(f)[1]][column] for f in range(edit.b(1),edit.b(12))]
+        check(min(axis)<0<max(axis),'Missing steering input or response')
+    bridge = cut.route_data['bridge'][559:694]
+    check(len(bridge) == 135 and not any(r[-1] for r in bridge) and
+          bridge[67][1:5] == [0,2,'ice_cap','Board 1'] and
+          bridge[68][1:5] == [1,0,'stardust_speedway','Board 9'],
           'The connected Act 3 crossing moved or waited on streaming')
 
-    events = cut.meta('newpond')['events']
-    check([237, 'draft', ['chocola','omochao','froggy']] in events and
-          [292, 'pick', 'froggy'] in events, 'Different reward hand')
-    check(any(n == 220 and kind == 'score' and data[2] == 4 for n,kind,data in events),
-          'Missing combo')
-    check(any(n == 397 and kind == 'score' and data[3].get('froggy') == 31
-              for n,kind,data in events), 'Missing real payout')
-    for left,right,take,start,name,ability in edit.SHOTS:
-        if ability:
-            check(any(start <= n < start+edit.b(right)-edit.b(left) and kind == 'special'
-                      and actor == name for n,kind,actor in cut.meta(take)['events']),
-                  f'Missing {name} special')
+    draft = cut.meta('lucky9')
+    events = draft['events']
+    check(draft['request']['hud'] and draft['request']['second_board'] == 9 and
+          [134,'draft',['chocola','omochao','froggy']] in events and
+          [189,'pick','chocola'] in events and [190,'cameo','Board 9'] in events and
+          any(k=='offer' and '30 extra points' in d for _,k,d in events) and
+          any(k=='alternate' and '15%' in d for _,k,d in events),
+          'Check the HUD, draft descriptions and scenery visitor')
+    for beat,n,chain,bonus in [(79,80,2,0),(83,122,3,0),(98,413,0,0),
+                               (100,430,1,30),(103,550,4,0)]:
+        check(edit.source(edit.b(beat)) == ('lucky9',n) and
+              any(t == n and kind == 'score' and data[2] == chain and
+                  data[3].get('chocola',0) == bonus for t,kind,data in events),
+              f'Missing on-beat award at {beat}')
+    for beat,shot in zip((106,112,116),edit.SHOTS):
+        take,n = edit.source(edit.b(beat))
+        check(take == shot[2] and [n,'special',shot[4]] in cut.meta(take)['events'],
+              f'{take}: Special moved off the beat')
+    for f in range(48,edit.b(143)):
+        take,n = edit.source(f)
+        check(take in jobs, f'Missing {take} in shots.json')
+        theme = (cut.route_data[take][n][3] if take in cut.route_data
+                 else cut.meta(take)['request']['theme'])
+        check(theme in edit.WORLDS, f'Unannounced Zone at frame {f}')
 
     morph = json.loads((folder/'finale/morph.json').read_text())
     check(len(morph) == 90 and all(r[0] == i and r[4] for i,r in enumerate(morph))
@@ -70,7 +109,7 @@ def verify_takes(folder):
     check(len(edit.CALLS) == len(cut.REVEAL) == 8 and
           set(cut.REVEAL) == {'sonic','tails','knuckles','amy','shadow','rouge','eggman','sage'},
           'Check trailer-only character masking')
-    print('Verified both holds, flipper, steering, crossing, draft, payout, Specials and Sage.', flush=True)
+    print('Verified 8 worlds, 21 looks, steering, crossings, HUD, combo, draft, Chocola payout, Specials and Sage.', flush=True)
 
 
 def main():

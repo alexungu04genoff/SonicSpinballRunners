@@ -1,4 +1,4 @@
-"""Picture edit for the nine-Zone trailer. All indices are at 30 fps."""
+"""Endless reveal. Time all cut points against the remix's 160 BPM pulse."""
 from pathlib import Path
 import sys
 import subprocess
@@ -6,39 +6,75 @@ import json
 from bisect import bisect_right
 
 import cut as c
-from remix import beat as b, END
+from remix import beat as b, END, LOGO, LEAD
+from functools import lru_cache
 
-WORLDS = [0,1,3,9,13,7,5,4,2]
-SWAPS = [296]+[b(x) for x in (19,21,23,25,27,29,30,31)]
-SKIES = ['GREEN HILL','SNOW HILL','SUNSET HILL','MOONLIT HILL','PALMTREE PANIC  /  BAD FUTURE','HILL TOP']
-VARIANTS = [b(x) for x in (67,70,71,72,73,74,74.5,75,75.5)]
+WORLDS = ['green_hill','casino_night','rooftop_run','aquarium_park',
+          'egg_fleet','stardust_speedway','tapestry_heights','ice_cap']
+# Group neighbouring palettes so that the darkest and lightest looks do
+# not alternate. The IDs in the manifest stay stable across edit revisions.
+WORLD_ORDER = (0,1,3,5,4,2,6,7)
+LOOK_ORDER = (0,1,5,2,4,3, 7,8,6, 12,9,14,10,11,13, 18,15,17,16,19,20)
+GATE = 616
+# Start on the backbeat. The last three changes accelerate to every beat.
+SWAPS = [b(x) for x in (18,19,21,23,25,26,27,28)]
+LOOKS = {
+    'green_hill': ('default','GH1','GH2','moonlit','GH3','hill_top'),
+    'rooftop_run': ('RR1','spagonia_night','speed_highway'),
+    'egg_fleet': ('default','EF1','EF2','EF6','egg_carrier','death_egg'),
+    'tapestry_heights': ('default','windy_valley','kingdom_valley','sky_rail','toy_kingdom','stormwoven'),
+}
+VARIANTS = [(zone,variant,i,len(group)) for zone,group in LOOKS.items()
+            for i,variant in enumerate(group)]
+# The short pickups fall between related palettes. Leave the bright
+# Rooftop Run change a full beat on either side.
+BEATS = [b(x) for x in (58,60,61,61.5,62,63, 64,65,66,
+                         67,68,69,70,70.5,71, 72,73,74,75,75.5,76)]
 CALLS = [b(i) for i in range(144,160,2)]
-SHOTS = [(105,110,'move0',504,'sonic','TARGET BOOST'),
-         (110,115,'flight',565,'tails','FLIGHT'),
-         (115,122,'move2',550,'knuckles','TABLE SMASH'),
+SHOTS = [(105,110,'boost',500,'sonic','TARGET BOOST'),
+         (110,115,'flight',568,'tails','SLOW YOUR FALL'),
+         (115,122,'smash',543,'knuckles','TABLE SMASH'),
          (122,124,'cast_shadow',99,'shadow',None),
          (124,126,'rouge',96,'rouge',None),
          (126,128,'cast_amy',99,'amy',None),
          (128,130,'eggman',480,'eggman',None)]
 
 
+def at(f, a, z, start, stop):
+    """Sample real frames between two beat-aligned events without interpolation."""
+    return start + round((stop-start)*(f-b(a))/(b(z)-b(a)))
+
+
 def source(f):
     if f<48 or f>=b(143): return None
-    if f<226: return 'steer', f+46
-    if f<296: return 'gh',f
-    if f<b(32): return c.zone(WORLDS[bisect_right(SWAPS,f)-1]),296
-    if f<b(38): return 'z2',296+f-b(32)
-    if f<b(46): return 'route',18+f-b(38)
-    if f<b(62): return 'bridge',702+f-b(62)
-    if f<VARIANTS[1]: return 'daylight',min(365,365+f-b(67))
-    if f<b(76): return 'hill'+str([0,1,2,3,4,5,1,3,2][bisect_right(VARIANTS,f)-1]),365
-    if f<b(80): return 'hill2',365+f-b(76)
-    if f<b(84): return 'newpond',237+f-b(84)
-    if f<b(93): return 'newpond',239+int((f-b(84))*51/(b(93)-b(84)))
-    if f<b(101): return 'newpond',350+f-b(93)
-    if f<b(105): return 'newpond',515+f-b(101)
+    if f<b(5): return 'openhill',165+f-b(0)
+    if f<b(12): return 'openhill',363+f-b(8)
+    if f<b(13): return 'openhill',at(f,12,13,550,564)
+    if f<b(15): return 'openhill',at(f,13,15,564,580)
+    if f<b(18): return 'openhill',at(f,15,18,580,GATE)
+    if f<b(29):
+        zone=WORLD_ORDER[bisect_right(SWAPS,f)-1]
+        return ('icegate' if zone==7 else 'world'+str(zone)),GATE
+    if f<b(36): return 'icegate',GATE+f-b(29)
+    if f<b(44): return 'route',f-b(36)
+    if f<b(56): return 'bridge',627+f-b(50)
+    if f<BEATS[0]: return 'look0',365+f-BEATS[0]
+    if f<b(78): return 'look'+str(LOOK_ORDER[bisect_right(BEATS,f)-1]),365
+    if f<b(79): return 'lucky9',at(f,78,79,67,80)
+    if f<b(83): return 'lucky9',at(f,79,83,80,122)
+    if f<b(84): return 'lucky9',122+f-b(83)
+    if f<b(88): return 'lucky9',min(145,at(f,84,88,136,146))
+    if f<b(96): return 'lucky9',at(f,88,96,147,188)
+    if f<b(98): return 'lucky9',413+f-b(98)
+    if f<b(100): return 'lucky9',at(f,98,100,413,430)
+    if f<b(102): return 'lucky9',430+f-b(100)
+    if f<b(103): return 'lucky9',550+f-b(103)
+    if f<b(105): return 'lucky9',at(f,103,105,550,570)
     for left,right,take,start,name,ability in SHOTS:
-        if f<b(right): return take,start+f-b(left)
+        if f<b(right):
+            if take=='flight' and f>=b(112): return take,at(f,112,115,591,623)
+            if take=='smash' and f>=b(116): return take,at(f,116,121,554,614)
+            return take,start+f-b(left)
     t=f-b(130)
     return 'finale',('m%03d'%t if t<90 else t-90)
 
@@ -46,14 +82,13 @@ def source(f):
 def tracking(f,take,n):
     """Reframe before the real display shader so the CRT raster never slides."""
     scale,cx,cy=1.,800,450
-    if f<135:
-        scale+=.35*max(0,1-abs(f-93)/54)
-        cy=525
-    if 202<=f<265:
-        scale=(1.28/1.17 if f>=226 else 1.) + .035*max(0,1-abs(f-226)/24)
-        if f>=226:
-            scale=1+(scale-1)*(1-c.ease((f-232)/33))
-        cy=509
+    if take=='openhill':
+        # Meet the next upswing at the same screen position on the two cuts.
+        x,y=c.meta(take)['trace'][n][6:8]
+        match=max(max(0,1-abs(f-b(v))/24) for v in (5,12))
+        scale+=.48*max(0,1-abs(f-b(0))/50)+.22*match
+        dx=800-(x*match+800*(1-match))*scale
+        return [scale,c.clamp(dx,1600*(1-scale),0),410*(1-scale)]
     if b(105)<=f<b(130):
         x,y=c.meta(take)['trace'][n][6:8]
         scale=1.36 if f>=b(122) else 1.24
@@ -68,7 +103,7 @@ def tracking(f,take,n):
 def display_job():
     rows=[]
     for f in range(48,b(143)):
-        if b(84)<=f<b(93):continue
+        if b(84)<=f<b(96):continue
         take,n=source(f)
         name=n if isinstance(n,str) else '%05d'%n
         rows.append([f,f'{take}/{name}.jpg',*tracking(f,take,n)])
@@ -80,29 +115,134 @@ def raw(take,n):
     return c.Image.open(p).convert('RGB')
 
 
-def frame(f, full=False):
+
+@lru_cache(16)
+def palette_curve(gain,black):
+    return [min(255,round(black+gain*i)) for i in range(256)]*3
+
+
+def picture(f,full):
+    take,n=source(f)
+    if full:
+        im=raw('display',f)
+        # Match the brightest snow/sky highlights to neighbouring holds.
+        # Work on the actual filtered frame, never blend moving trails.
+        if take in ('look1','look6','look12','look15','look16','look17','look19'):
+            im=im.point(palette_curve(.875,4))
+        elif take in ('look3','look4','look7','look10','look11','look13','world5'):
+            im=im.point(palette_curve(.96,12))
+        elif b(105)<=f<b(130):
+            im=im.point(palette_curve(.88,11))
+        return im
+    scale,x,y=tracking(f,take,n)
+    im=raw(take,n)
+    if scale>1:
+        im=c.zoom(im,scale,-x/(scale-1),-y/(scale-1),-x/(scale-1),-y/(scale-1))
+    return im
+
+
+@lru_cache(40)
+def soft_edge(size,step,snap=False):
+    # Cross centre just as the sound attacks. Shorten the overlap on
+    # matched boards. Allow more time for large exposure changes.
+    y,x=c.np.mgrid[0:90,0:160]
+    diagonal=(.5-x/159)+(.5-y/89)*.19
+    v=(.5+(step+.28)*.58+diagonal*1.6 if snap else
+       .5+(step+.32)*.195+diagonal*.79)
+    v=c.np.clip(v,0,1)
+    return c.Image.fromarray((255*v*v*(3-2*v)).round().astype('uint8')).resize(size)
+
+
+def sweep(f,full):
+    im=picture(f,full)
+    for cue in SWAPS[1:]+BEATS[1:]:
+        snap=cue not in (b(25),b(66),b(67),b(72))
+        if abs(f-cue)>(2 if snap else 4): continue
+        before=im if f<cue else picture(cue-1,full)
+        after=im if f>=cue else picture(cue,full)
+        return c.Image.composite(after,before,soft_edge(im.size,f-cue,snap))
+    return im
+
+
+@lru_cache(4)
+def appearance_names(zone):
+    # Keep the actual names from the authored appearances, without the
+    # editor's Authored suffix. Correct one spelling for the trailer only.
+    cfg=c.PROJECT/'data'/'atmospheres'/f'{zone}.cfg'
+    names={}
+    for line in cfg.read_text(encoding='utf-8-sig').splitlines():
+        if line.startswith('['): key=line.strip('[]')
+        elif line.startswith('name='):
+            name=json.loads(line[5:]).removesuffix(' · Authored')
+            names[key]=name.replace('Windmil Isle','Windmill Isle')
+    ordered = (VARIANTS[i] for i in LOOK_ORDER)
+    return [(v,names[v]) for z,v,_,_ in ordered if z==zone]
+
+
+def variant_tag(im,f):
+    index=max(0,bisect_right(BEATS,f)-1)
+    zone,active,_,_=VARIANTS[index]
+    c.strap(im,80,74,'BUT WAIT...' if f<BEATS[1] else 'VARIANTS!',c.GOLD,62)
+    if f<BEATS[0]: return
+    rows=appearance_names(zone)
+    top=831-52*len(rows)
+    x=1051
+    c.slab(im,x,top,462,840-top,c.INK,.08)
+    c.slab(im,x+21,top-66,461,65,c.ICE)
+    c.label(im,(x+251,top-37),zone.replace('_',' ').upper(),37,c.INK,'mm')
+    for k,(key,name) in enumerate(rows):
+        y=top+6+52*k
+        left=x+round((840-y)*.08)
+        if active==key:
+            c.slab(im,left-16,y,483,49,c.GOLD)
+        ink=c.INK if active==key else '#c0d8ed'
+        px=34
+        while c.font(px).getlength(name)>412: px-=1
+        c.label(im,(left+21,y+21),name,px,ink)
+
+
+def buddy_feedback(im,f,n):
+    if b(84)<=f<b(96):
+        return c.draft(im,f-b(84),f-b(88))
+    entries=[row for row in c.meta('lucky9')['events'] if row[1]=='score' and row[0]<=n]
+    if f<b(84) or f>=b(102):
+        chain=entries[-1][2][2]
+        if chain>=2: c.strap(im,83,645,f'×{chain}  COMBO',c.GOLD,47)
+    else:
+        bonuses=[row[2][3]['chocola'] for row in entries if 'chocola' in row[2][3]]
+        if bonuses:
+            c.strap(im,83,645,f'CHOCOLA   +{bonuses[-1]}',c.GOLD,47)
+        else:
+            c.strap(im,83,645,'RING  +  BUMPER',c.ICE,42)
+    return im
+
+
+def layer(f, full):
     photo=None
-    if f<48: im=c.title(f,False)
-    elif f>=b(170): im=c.title(f-b(170),True)
+    if f<48: im=c.opening(f)
+    elif f>=LOGO: im=c.end_card(f-LOGO)
     elif f>=b(143):
-        im=c.backdrop_grid(f-b(143),bisect_right(CALLS,f),f-CALLS[-1])
+        im=c.backdrop_grid(f-b(143),bisect_right(CALLS,f),f-CALLS[-1],f-b(164))
     else:
         take,n=source(f)
-        if full and not b(84)<=f<b(93):
-            photo=raw('display',f)
+        if b(84)<=f<b(96):
+            im=raw(take,n)
+        elif full:
+            photo=sweep(f,True)
             im=c.Image.new('RGBA',(1600,900))
         else:
-            im=raw(take,n)
-            scale,x,y=tracking(f,take,n)
-            if scale>1:
-                im=c.zoom(im,scale,-x/(scale-1),-y/(scale-1),-x/(scale-1),-y/(scale-1))
-        if f<296:
-            if f<114:
-                dx=-510*(1-c.ease((f-48)/9)+c.ease((f-105)/9))
+            im=sweep(f,False)
+        if f<b(18):
+            if f<b(1):
+                dx=-510*(1-c.ease((f-48)/9)+c.ease((f-b(1)+9)/9))
                 c.strap(im,72+dx,715,'GREEN HILL',c.GOLD,43)
-            if 136<=f<226:
-                x=c.meta('steer')['trace'][n][12]
-                dy=214*int(100*(1-c.ease((f-136)/7)+c.ease((f-219)/7)))/100
+                if f<b(0)-2:
+                    hits=(b(-4),b(-3),b(-2),b(-1)-1)
+                    i=bisect_right(hits,f)-1
+                    c.count_in(im,('1','2','3','GO!')[i],f-hits[i])
+            if b(1)<=f<b(12):
+                x=c.meta(take)['trace'][n][12]
+                dy=214*int(100*(1-c.ease((f-b(1))/7)+c.ease((f-b(12)+7)/7)))/100
                 y=round(754+dy)
                 c.strap(im,85,y-32,'STEER',c.ICE,41)
                 d=c.ImageDraw.Draw(im)
@@ -113,45 +253,59 @@ def frame(f, full=False):
                 d.line([(335,y),(493,y)],'#496591',5)
                 u=414+int(74*x)
                 d.ellipse((u-21,y-21,u+21,y+21),fill=c.GOLD)
-            if 230<=f<296:
-                dx=-995*(1-c.ease((f-230)/7)+c.ease((f-291)/5))
+            if b(12)<=f<b(18):
+                dx=-995*(1-c.ease((f-b(12))/7)+c.ease((f-b(18)+5)/5))
                 c.strap(im,74+dx,75,'ANOTHER GREEN HILL LEVEL?',c.GOLD,47)
-        elif f<b(32):
+                if f>=b(15):
+                    chain=next(v[2] for tick,k,v in reversed(c.meta(take)['events'])
+                               if k=='score' and tick<=n)
+                    if chain>=2:
+                        dx=-475*(1-c.pop((f-b(15)+2)/6)+c.ease((f-b(18)+5)/5))
+                        c.strap(im,83+dx,698,f'×{chain}  COMBO',c.GOLD,47)
+        elif f<b(29):
             idx=bisect_right(SWAPS,f)-1
             # One quiet beat on Green Hill. Let the first swap answer the joke.
             if f>=b(19)+5:
                 dx=-655*(1-c.ease((f-b(19)-5)/6))
-                c.strap(im,87+dx,626,'ONE BOARD.',c.ICE,54)
+                c.strap(im,87+dx,626,'MANY BOARDS.',c.ICE,54)
             if f>=b(20)+3:
-                dx=-760*(1-c.ease((f-b(20)-3)/6))
-                c.slab(im,53+dx,718,639,110,c.INK)
-                c.slab(im,61+dx,710,639,110,c.GOLD)
-                c.label(im,(92+dx,758),'MANY WORLDS.',73,c.INK)
-            if idx:c.small_tag(im,c.ZONES[WORLDS[idx]].upper())
+                dx=-950*(1-c.ease((f-b(20)-3)/6))
+                c.slab(im,53+dx,718,847,110,c.INK)
+                c.slab(im,61+dx,710,847,110,c.GOLD)
+                c.label(im,(92+dx,758),'EVEN MORE WORLDS.',69,c.INK)
+            if idx:c.small_tag(im,WORLDS[WORLD_ORDER[idx]].replace('_',' ').upper())
+        elif take=='icegate':
+            dx=-790*(1-c.ease((f-b(29))/8)+c.ease((f-b(36)+8)/8))
+            c.strap(im,81+dx,705,'AS YOU REMEMBER IT.',c.ICE,54)
+            if f>=b(31):
+                tag=dx-570*(1-c.ease((f-b(31))/6))
+                c.slab(im,98+tag,649,504,56,c.GOLD)
+                c.label(im,(355+tag,673),'OBLIGATORY CRT FILTER',33,c.INK,'mm')
         elif take in ('route','bridge'):
             row=c.route_data[take][n]
-            c.strap(im,73,703,row[3].replace('_',' ').upper()+'    /    ACT '+str(row[2]+1),c.ICE,38)
-            c.slab(im,93,648,238,55,c.ICE)
-            c.label(im,(218,670),'ENDLESS',33,c.INK,'mm')
+            place=row[3].replace('_',' ').upper()+'    /    ACT '+str(row[2]+1)
+            if f<b(42):
+                title='3 ACTS PER ZONE.'
+            elif f<b(48):
+                title='PICK YOUR FINISH LINE.'
+                place='1 TO 7 ZONES'
+            else:
+                title='OR GO ENDLESS.'
+            c.strap(im,73,703,title,c.ICE,48)
+            width=c.font(31).getlength(place)+64
+            c.slab(im,94,647,width,56,c.ICE)
+            c.label(im,(101+width/2,671),place,31,c.INK,'mm')
             if take=='bridge' and 586<=n<627: c.small_tag(im,'NEXT   /   STARDUST SPEEDWAY')
-        elif b(67)<=f<b(76):
-            c.strap(im,80,74,'BUT WAIT...' if f<b(69) else 'VARIANTS!',c.GOLD,66)
-            c.small_tag(im,SKIES[0 if take=='daylight' else int(take[-1])])
-        elif take=='newpond':
-            if b(84)<=f<b(93): im=c.draft(im,int((f-b(84))*.5))
-            elif 397<=n<440:
-                extra=c.meta(take)['events']
-                value=sum(r[2][3].get('froggy',0) for r in extra if r[1]=='score' and r[0]<=n)
-                c.strap(im,92,663,f'FROGGY   +{value}',c.GOLD,47)
-            elif 220<=n<237: c.strap(im,96,677,'×4  COMBO',c.GOLD,51)
+        elif b(56)<=f<b(78): variant_tag(im,f)
+        elif take=='lucky9': im=buddy_feedback(im,f,n)
         elif b(105)<=f<b(130):
             a,z,_,_,who,ability=next(j for j in SHOTS if f<b(j[1]))
             im=c.character(im,who,f-b(a),b(z)-b(a),ability)
-        elif take=='finale' and f<b(130)+62:
-            c.strap(im,79,709,'SAGE',c.RED,46)
-    for pt in (48,b(38),b(46),b(62),b(80),b(84),b(93),b(101),b(105),b(130),b(143),b(170)):
-        if -4<=f-pt<4:c.wipe(im,f-pt)
-    if f>=END-10: im=c.Image.blend(im,c.Image.new('RGB',im.size,c.INK),(f-END+10)/9)
+        elif take=='finale' and f<b(134):
+            c.sage_intro(im,f-b(130),b(132)-b(130),b(134)-b(130))
+    if f>=END-36:
+        t=(f-END+36)/35
+        im=c.Image.blend(im,c.Image.new('RGB',im.size,'black'),t*t*(3-2*t))
     if photo is not None:
         # Preserve the physical CRT line spacing. Only the editorial overlay
         # needs to be scaled to delivery size.
@@ -164,7 +318,27 @@ def frame(f, full=False):
     return im
 
 
+JOINS = (48,b(36),b(44),b(56),b(78),b(84),b(96),b(102),b(105),b(110),b(115),
+         b(122),b(124),b(126),b(128),b(130),b(143),LOGO)
+
+
+@lru_cache(2)
+def side(f,full):
+    return layer(f,full)
+
+
+def frame(f,full=False):
+    im=layer(f,full)
+    for cue in JOINS:
+        if abs(f-cue)>4: continue
+        before=im if f<cue else side(cue-1,full)
+        after=im if f>=cue else side(cue,full)
+        return c.Image.composite(after,before,soft_edge(im.size,f-cue,cue==48))
+    return im
+
+
 def prepare(folder):
+    side.cache_clear()
     c.BASE=folder.resolve()
     c.route_data={k:json.loads((c.BASE/k/'route.json').read_text()) for k in ['route','bridge']}
     for f in range(END):
@@ -190,6 +364,10 @@ def encode(path, preview=False):
          '-metadata','title=Sonic Spinball Runners | Green Hill Reveal',
          '-metadata','comment=Music: General Offensive - Green Hill Zone [Indie-Rock Remix]',str(path)]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as w:
+        still=c.warning()
+        if not preview: still=still.resize((1920,1080),c.HD)
+        lead=still.tobytes()
+        for _ in range(0,LEAD,2 if preview else 1): w.stdin.write(lead)
         for i in range(0,END,2 if preview else 1):
             im=frame(i,not preview)
             if im.mode!='RGB' or im.size!=((1600,900) if preview else (1920,1080)):

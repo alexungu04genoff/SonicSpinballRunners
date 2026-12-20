@@ -37,6 +37,28 @@ class ExitAim extends Node:
 
 var route_driver: ExitAim
 
+# Preserve the in-game award numbers, multiplier, and corner HUD in the draft
+# run. Its exit pointers and floating table captions crowd the lane close-up.
+class TrailerPoints extends "res://scripts/prototype/score_overlay.gd":
+ func _draw_goal(_goal: Node3D) -> void:
+  pass
+ func track_label(label: Label3D) -> void:
+  label.hide()
+
+# Use the standard Endless planner with a one-theme pool, as in Prototype.
+# Each take gets the same shuffle, board seams and controller inputs.
+class EndlessTake extends "res://scripts/endless/endless_game.gd":
+ var film_theme: String
+ var film_atmosphere: String
+ func _default_run_seed() -> int:
+  return 197
+ func _stream_limit() -> int:
+  # Keep the three connected Acts in memory. The next Zone's shader warmup
+  # needs continuous draws, which are disabled during sparse capture.
+  return 2
+ func _next_planned_zone(documents: Array) -> Array[Dictionary]:
+  return planner.next_zone(documents, [film_theme], {film_theme:film_atmosphere}, true)
+
 func _initialize() -> void:
  run.call_deferred()
 
@@ -67,6 +89,9 @@ func run() -> void:
    if not await display_pass():
     quit(1)
     return
+   continue
+  if job.has("stream"):
+   await stream_take()
    continue
   if job.has("tour"):
    await tour()
@@ -148,6 +173,84 @@ func save_frame() -> void:
  var path := out.path_join("%05d.jpg" % tick)
  if root.get_texture().get_image().save_jpg(path,0.97) != OK: push_error("Failed " + path)
 
+func draw_take() -> void:
+ # Never freeze a fading ribbon in space. Keep the actual character, ground
+ # marker and spin effect. Motion frames on either side retain the game trail.
+ var clean := tick == int(request.get("plate",-1))
+ var trail: Node3D = game.character.trail
+ var shown := trail.visible
+ if clean: trail.hide()
+ RenderingServer.force_draw(false,1.0/30)
+ if clean: trail.visible = shown
+
+func stream_take() -> void:
+ tick = 0
+ trace = []
+ events = []
+ seed(18)
+ var stage := Node.new()
+ root.add_child(stage)
+ game = EndlessTake.new()
+ game.film_theme = request.theme
+ game.film_atmosphere = request.get("variant","default")
+ game.act_rotation = true
+ game.opening_act_count = 3
+ stage.add_child(game)
+ # The library warms shaders using frame_post_draw. Supply those frames even
+ # on minimized, selectively rendered takes before the camera starts moving.
+ while not game.started:
+  await process_frame
+  if not scouting: RenderingServer.force_draw(false,0.0)
+ Report.disable_native_input(game)
+ game.retro_filter.set_effects([])
+ game.hud.hide()
+ game.toggle_tour()
+ game.tour_speed = 0.0
+ for i in int(request.stream): game.jump_tour_boundary()
+ var p = game.presentation
+ p.camera_settings.zoom = float(request.get("zoom",1.14))
+ p.reset_camera(p.tour_focus)
+ for i in 12: await process_frame
+ var initial = game.active
+ var theme: String = initial.plan.theme
+ var variant: String = initial.plan.atmosphere.id
+ var title: String = initial.document.title
+ var upcoming: String = game.resident[int(request.stream)+1].document.title
+ game.toggle_tour()
+ route_driver = ExitAim.new()
+ route_driver.live = game
+ player = Driver.new()
+ player.start_attempt(int(request.get("attempt",2)),game.run_seed)
+ game.scorecraft.score_awarded.connect(awarded)
+ var strikes := 0
+ var first := int(request.get("first",0))
+ for i in int(request.frames):
+  tick = i
+  await process_frame
+  var a = game.active
+  var hits := 0
+  for pad in a.runtime.flippers: hits += pad.strikes
+  if hits > strikes: cue("flipper",hits)
+  strikes = hits
+  var xy: Vector2 = game.ball.position - a.plan.offset
+  var point: Vector2 = p.camera.unproject_position(game.character.spin_root.global_position)
+  var lip: Vector2 = p.camera.unproject_position(Vector3(0,0,a.plan.offset.y*TablePresentation.SCALE))
+  trace.append([i,xy.x,xy.y,game.score,game.rings_collected,game.special_meter,point.x,point.y,
+   a.plan.sequence,game.ball_number,lip.y,game.ball.linear_velocity.length(),game.controls.virtual_steering,
+   game.ball.steering_contribution,game.ball.linear_velocity.x])
+  if not scouting and i >= first-4:
+   draw_take()
+   if i >= first: save_frame()
+ route_driver.free()
+ var file := FileAccess.open(out.path_join("take.json"),FileAccess.WRITE)
+ file.store_string(JSON.stringify({"request":request,"trace":trace,"events":events,"variant":variant,
+  "board":title,"next":upcoming,"theme":theme,"seed":game.run_seed}))
+ file.close()
+ print("TAKE ",request.name," ",title," -> ",upcoming," ",variant," ",trace.size())
+ await game.prepare_to_close()
+ stage.free()
+ game = null
+
 func film() -> bool:
  tick = 0
  events = []
@@ -167,6 +270,9 @@ func film() -> bool:
    return false
  session = fixture.session
  game = fixture.game
+ if request.has("draft") and request.get("hud",false):
+  game.score_overlay.set_script(TrailerPoints)
+  game.score_overlay.game = game
  game.scorecraft.score_awarded.connect(awarded)
  game.specials.special_activated.connect(func(id): cue("special", id))
  game.ball.launched.connect(func(_v): cue("launch"))
@@ -193,12 +299,20 @@ func film() -> bool:
  var sample := int(request.get("sample",1))
  var draft_frame := -1
  var pick := ""
+ var cameo := false
  while tick < last:
   await process_frame
+  # Stage only the existing scenery visitor, independently of the chosen
+  # Buddy. No equipment, bonus, colliders or scoring events are injected.
+  if request.get("cameo",false) and not cameo and game.active_sequence == 1 and not game.drafting:
+   var a = game.active
+   game.fishing_spot.enter(a.document,a.runtime,a.plan.offset,null,true,false)
+   cameo = true
+   cue("cameo",a.document.title)
   var sample_now := tick >= first and (tick-first) % sample == 0
   if not scouting:
    if "--sparse" in OS.get_cmdline_user_args():
-    if sample_now or tick in [first-3,first-2,first-1]: RenderingServer.force_draw(false, 1.0/30)
+    if sample_now or tick in [first-3,first-2,first-1]: draw_take()
    else:
     await RenderingServer.frame_post_draw
   if game.finished: break
@@ -212,6 +326,13 @@ func film() -> bool:
     pick = request.draft
     if not hand.any(func(item): return item.id == pick): return false
     cue("draft",hand.map(func(item):return item.id))
+    if pick == "chocola":
+     var card = session.overlay_root.find_child("Buddy_chocola",true,false)
+     var effect: RichTextLabel = card.find_child("BuddyEffect",true,false)
+     cue("offer",effect.get_parsed_text())
+     var other = session.overlay_root.find_child("Buddy_omochao",true,false)
+     cue("alternate",other.find_child("BuddyEffect",true,false).get_parsed_text())
+     other.grab_focus()
    if tick == draft_frame + 12:
     session.overlay_root.find_child("Buddy_"+pick,true,false).grab_focus()
    if tick == draft_frame + 55:

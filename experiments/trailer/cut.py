@@ -3,6 +3,7 @@ import io
 import json
 import math
 import os
+import xml.etree.ElementTree as ET
 from functools import lru_cache
 from pathlib import Path
 
@@ -26,7 +27,6 @@ BASE = None
 # out of the game's importer and leave assets/ui/runners/title.png intact.
 LOGO = Image.open(io.BytesIO(resvg_py.svg_to_bytes(
     svg_path=str(HERE/'art/title.svg'), zoom=4, skip_system_fonts=True))).convert('RGBA')
-ZONES = json.loads((PROJECT/'scripts/themes/theme_roster.gd').read_text(encoding="utf-8").split('const NAMES := ')[1].splitlines()[0])
 
 REVEAL = ['sonic','tails','knuckles','shadow','rouge','eggman','sage','amy']
 TINT = {'shadow':'#ff4147','sonic':'#139bff','eggman':'#ff6530','tails':'#ffae22',
@@ -41,10 +41,6 @@ def ease(x):
 
 def pop(x):
     return 1+2.35*(clamp(x)-1)**3+1.35*(clamp(x)-1)**2
-
-
-def zone(i):
-    return 'gh' if not i else 'z'+str(i)
 
 
 @lru_cache(60)
@@ -99,7 +95,14 @@ def meta(take):
     return json.loads((BASE/take/'take.json').read_text(encoding='utf-8'))
 
 
-def backdrop_grid(t, count, last):
+@lru_cache(1)
+def hill_portrait(folder):
+    # A callback in the caption area only. The real grid stays at 21 tiles.
+    with Image.open(folder/'openhill'/'00058.jpg') as frame:
+        return frame.crop((974,0,1374,400)).resize((149,149),HD)
+
+
+def backdrop_grid(t, count, last, gag=-1):
     im=speedfield(t)
     slot=Image.open(BASE/'grid'/f'{count:02}.png').convert('RGB')
     # The same control positions and exact portraits as the game's 7x3 picker.
@@ -108,7 +111,7 @@ def backdrop_grid(t, count, last):
     d=ImageDraw.Draw(im)
     d.rectangle((0,287,1599,292),ICE)
     d.rectangle((0,620,1599,625),GOLD)
-    label(im,(800,172),'CHOOSE YOUR RUNNER',87,WHITE,'mm',6)
+    label(im,(800,172),'CHOOSE YOUR SPINBALLER',81,WHITE,'mm',6)
     if count and last<28:
         name=REVEAL[count-1]
         text={'amy':'AMY ROSE','eggman':'DR. EGGMAN'}.get(name,name.upper())
@@ -121,6 +124,21 @@ def backdrop_grid(t, count, last):
         # Keep the actual eight portraits in place for the whole final hold.
         slab(im,446,699,702,88,INK)
         label(im,(799,737),"WHO'S NEXT?",51,GOLD,'mm')
+        if 0<=gag<45:
+            alt=im.copy()
+            slab(alt,443,689,709,111,INK)
+            slab(alt,443,689,14,111,GOLD)
+            label(alt,(885,737),'GREEN HILL?!',58,WHITE,'mm')
+            tile_x=505+round(22*(1-pop((gag+1)/7)))
+            tile_y=665
+            draw=ImageDraw.Draw(alt)
+            draw.rounded_rectangle((tile_x-8,tile_y-8,tile_x+156,tile_y+156),10,fill=GOLD)
+            put(alt,hill_portrait(BASE),tile_x,tile_y)
+            cursor=tile_x-12-round(6*math.cos(gag*math.tau/11.25))
+            draw.polygon([(cursor,740),(cursor-39,715),(cursor-39,765)],GOLD)
+            slab(alt,cursor-113,715,81,50,GOLD)
+            label(alt,(cursor-64,736),'P1',31,INK,'mm')
+            im=Image.blend(im,alt,min(1,(gag+1)/4,(45-gag)/4))
     return im
 
 
@@ -128,7 +146,10 @@ def character(im,name,t,n,ability=None):
     # The left two thirds retain the actual camera. The right wedge is the
     # project's animated picker portrait, from its own transparent viewport.
     accent=TINT[name]
-    slide=round(650*(1-ease((t+1)/6)+ease((t-n+5)/5)))
+    # Keep one steady frame for the whole lineup. Only the first and last
+    # shots move the panel. This avoids large white and red sweeps per cut.
+    slide=round(650*((1-ease((t+1)/8) if name=='sonic' else 0)+
+                     (ease((t-n+8)/8) if name=='eggman' else 0)))
     start=1060+slide
     d=ImageDraw.Draw(im)
     top=start+153
@@ -149,7 +170,7 @@ def character(im,name,t,n,ability=None):
     d.ellipse((px-radius,415-radius,px+radius,415+radius),fill=accent,outline=WHITE,width=6)
     d.arc((px-228,187,px+228,643),start=205+5*t,end=470+5*t,fill=GOLD,width=6)
     stage=Image.open(BASE/'actors'/f'{name}{int(t*39/(n-1)):03}.png').convert('RGBA')
-    size=round((485+15*math.sin(math.pi*t/n))*(.74+.26*pop((t+1)/7)))
+    size=round((485+15*math.sin(math.pi*t/n))*(.74+.26*pop((t+1)/7) if name=='sonic' else 1))
     rig=resize(stage,size)
     # A thin arcade-style keyline on the portrait, never on the physics ball.
     edge=rig.getchannel('A').filter(ImageFilter.MaxFilter(7))
@@ -160,33 +181,52 @@ def character(im,name,t,n,ability=None):
     slab(im,1006+slide,659,560,107,INK)
     label(im,(1300+slide,705),s,65,WHITE,'mm')
     if ability:
-        strap(im,81,708,ability,accent,51)
-        slab(im,98,655,279,55,GOLD)
-        label(im,(241,678),'SPECIAL',35,INK,'mm')
+        # The team passive stays put across the three cuts. The lower tag
+        # changes with the actual runner type and the move on screen.
+        strap(im,81,69,'TEAM SONIC   /   +5% SCORE',ICE,36)
+        kind={'sonic':'SPEED','tails':'FLIGHT','knuckles':'POWER'}[name]
+        strap(im,81,715,ability,accent,48)
+        slab(im,96,660,337,55,GOLD)
+        label(im,(270,684),kind+'  SPECIAL',32,INK,'mm')
     return im
 
 
-def draft(im,t):
-    # Keep the draft portraits and actual selection border. Crop off the
-    # explanatory copy that gives away Big's playable slot.
+def warning():
+    """Unanimated warning, independent of the game display filter."""
+    im=Image.new('RGB',(W,H),'#08162c')
+    d=ImageDraw.Draw(im)
+    d.polygon([(800,142),(724,269),(876,269)],GOLD)
+    d.rounded_rectangle((792,183,808,229),radius=6,fill=INK)
+    d.ellipse((792,237,808,253),fill=INK)
+    label(im,(800,365),'PHOTOSENSITIVITY WARNING',68,WHITE,'mm',kind='plain')
+    d.rectangle((598,448,1002,452),'#416284')
+    label(im,(800,551),'Rapid flashes and color changes may trigger',49,WHITE,'mm',kind='wide')
+    label(im,(800,620),'seizures in people with photosensitive epilepsy.',49,WHITE,'mm',kind='wide')
+    return im
+
+
+def draft(im,t,selected):
+    # Reframe the live hand. Read the focused description from the same
+    # recording, keeping the other cards' hidden hints out of the picture.
     screen=speedfield(t)
-    crop=im.crop((326,373,1276,565))
-    width=round(1410+73*ease(t/16))
-    cards=resize(crop,width)
-    top=296
-    x=(W-width)//2
-    slab(screen,-130,top-23,1810,cards.height+46,INK)
-    put(screen,cards,x,top)
-    label(screen,(800,170),'CHOOSE A BUDDY',79,WHITE,'mm',6)
-    if t>=10:
-        center=round(x+width*.827)
-        amount=ease((t-10)/6)
-        for i in range(3):
-            y=top+cards.height+17+i*21+9*math.sin(t*.4)
-            if amount>.15+i*.21:
-                ImageDraw.Draw(screen).polygon([(center-33,y+17),(center,y),(center+33,y+17),(center+21,y+17),(center,y+7),(center-21,y+17)],GOLD)
-        slab(screen,441,712,695,78,GOLD)
-        label(screen,(800,746),'FROGGY    +20% ON LANES',44,INK,'mm')
+    cards=resize(im.crop((326,384,1276,569)),1382)
+    x=(W-cards.width)//2
+    put(screen,cards,x,226)
+    label(screen,(800,106),'A SONIC PINBALL ROGUELITE.',72,WHITE,'mm',5)
+    slot=0 if selected>=0 else 1
+    center=round(x+cards.width*(.175+.325*slot))
+    left=center-209
+    slab(screen,left,495,423,10,GOLD)
+    ImageDraw.Draw(screen).polygon([(center-21,501),(center,520),(center+21,501)],GOLD)
+    slab(screen,120,536,1325,210,INK,.12)
+    slab(screen,120,536,13,210,ICE,.12)
+    label(screen,(800,582),'CHOCOLA' if slot==0 else 'OMOCHAO',43,GOLD,'mm')
+    event='offer' if slot==0 else 'alternate'
+    text=next(d for _,kind,d in meta('lucky9')['events'] if kind==event)
+    lines=[text] if slot else text.replace(' on your next bumper.', '\non your next bumper.').splitlines()
+    for i,line in enumerate(lines):
+        label(screen,(800,676+(i-(len(lines)-1)/2)*51),line,38,WHITE,'mm',kind='wide')
+    label(screen,(800,807),'DRAFT A BUDDY   /   5 OPEN SLOTS',38,WHITE,'mm',4)
     return screen
 
 
@@ -216,17 +256,73 @@ def flare(im,x,y,r):
         d.polygon(pts,WHITE)
 
 
-def title(t,outro):
+@lru_cache(1)
+def title_top():
+    """Render the top word and comet from the same outlined logo."""
+    root=ET.parse(HERE/'art/title.svg').getroot()
+    href='{http://www.w3.org/1999/xlink}href'
+    for node in root.iter():
+        if node.get('id') in ('runners','spinball'):
+            node[:] = []
+        if node.get(href) in ('#runners','#spinball'):
+            node.set('display','none')
+    for child in list(root[-1]):
+        if child.tag.endswith('path') and child.get('fill') in ('#081e55','#d9ffff'):
+            root[-1].remove(child)
+    svg=ET.tostring(root,encoding='unicode')
+    a=Image.open(io.BytesIO(resvg_py.svg_to_bytes(
+        svg_string=svg, zoom=4, skip_system_fonts=True))).convert('RGBA')
+    return a.crop((0,0,a.width,a.getbbox()[3]))
+
+
+def opening(t):
+    # Two accents in the recording, followed by the four-count over play.
+    # Lift the first line into its final position before the rest lands.
+    im=speedfield(2*t)
+    d=ImageDraw.Draw(im)
+    for start in (2,25):
+        age=t-start
+        if not 0<=age<15: continue
+        for i,col in enumerate((GOLD,ICE,'#2380e0')):
+            r=114+age*71-i*53
+            if r>15:
+                d.ellipse((800-r,450-r,800+r,450+r),outline=col,width=max(2,20-age))
+        for i in range(34):
+            a=i*math.tau/34
+            r=195+age*46+i%5*44
+            q=r+92+(i%4)*64
+            dx,dy=math.cos(a)*1.6,math.sin(a)
+            d.polygon([(800+dx*r,450+dy*r),(800+dx*q-dy*7,450+dy*q+dx*4),
+                       (800+dx*q+dy*7,450+dy*q-dx*4)],fill=('#196ede','#339dfa','#1254ad')[i%3])
+    if t<25:
+        fly=ease((t+1)/4)
+        lift=ease((t-19)/6)
+        w=round(1140+132*(1-ease((t-3)/6))+54*lift+2*min(t,19))
+        part=resize(title_top(),w)
+        x=800-part.width/2-1060*(1-fly)
+        y=451-part.height/2-(w*LOGO.height/LOGO.width-part.height)*.5*lift
+        put(im,part,x,y)
+        flare(im,x+.89*w,y+.40*part.height,73*clamp(1-abs(t-9)/6))
+    else:
+        w=round(1130+161*(1-ease((t-25)/6))+3*(t-25))
+        logo=resize(LOGO,w)
+        x,y=800-logo.width*.5,446-logo.height*.5
+        put(im,logo,x,y)
+        flare(im,x+.18*w,y+logo.height*.78,68*clamp(1-abs(t-34)/6))
+    if t<3: im=Image.blend(Image.new('RGB',(W,H),INK),im,(t+1)/3)
+    return im
+
+
+def end_card(t):
     im=speedfield(t)
-    y=394 if outro else 445
-    speed=1 if outro else 1.5
+    y=376
     for i in range(3):
-        rad=round((t*speed-3*i+2)*32)
+        rad=round((t-3*i+2)*32)
         if rad<6 or rad>1140: continue
         x=800
         ImageDraw.Draw(im).ellipse((x-rad,y-rad,x+rad,y+rad),outline=[ICE,GOLD,'#2184ff'][i],width=max(2,round(34-rad/37)))
     scale=pop((t+1)/13)
-    w=(1100 if outro else 1050)*scale + min(t,55)*.76
+    w=1100*scale+115*ease(t/246)
     logo=resize(LOGO,w)
     x=800-logo.width*.5-850*(1-ease((t+1)/9))
     top=y-logo.height/2
@@ -234,23 +330,50 @@ def title(t,outro):
     for k,j in [(0,18),(1,26)]:
         r=clamp(1-abs(t-j)/7)
         flare(im,x+logo.width*(.87 if k==0 else .18),top+logo.height*(.21 if k==0 else .78),r*59)
-    if outro:
-        z=ease((t-12)/9)
-        x=800+1400*(1-z)
-        slab(im,x-413,718,814,73,INK)
-        slab(im,x-413,718,15,73,GOLD)
-        slab(im,x+383,718,15,73,GOLD)
-        label(im,(x,752),'A FAN GAME IN DEVELOPMENT',44,WHITE,'mm')
-    if not outro and t<3: im=Image.blend(Image.new('RGB',(W,H),INK),im,(t+1)/3)
+    flare(im,x+logo.width*.855,top+logo.height*.24,49*clamp(1-abs(t-90)/9))
+    z=ease((t-12)/9)
+    x=800+1400*(1-z)
+    slab(im,x-273,726,530,80,INK)
+    slab(im,x-273,726,13,80,GOLD)
+    slab(im,x+244,726,13,80,GOLD)
+    label(im,(x,760),'IN DEVELOPMENT',47,WHITE,'mm')
     return im
 
 
-def wipe(im,t):
-    # Short diagonal whip. A delayed second strip leaves the action visible.
+def count_in(im,word,t):
+    # Sit over the checkerboard margin, away from contact with the flipper.
+    go=word=='GO!'
+    scale=1+.22*(1-ease(t/5))
+    x=200 if go else 189
+    y=591
+    size=round((142 if go else 162)*scale)
+    label(im,(x-6,y+9),word,size,'#104eb6','mm',11)
+    label(im,(x,y),word,size,GOLD if go else WHITE,'mm',8)
+    for i in range(3):
+        slab(im,112+i*48,684,39,9,GOLD if go or i<int(word) else INK)
+
+
+def sage_intro(im,t,second,end):
+    # The reveal stays in the margin. The continuous character animation
+    # and its own dissolve occupy the centre of the frame.
+    out=ease((t-end+7)/7)
+    x=55-650*(1-ease((t+1)/8)+out)
     d=ImageDraw.Draw(im)
-    x=round((t+4)*332)-410
-    for a,b,color in [(0,38,WHITE),(-75,47,GOLD),(-325,230,'#1554d7'),(-357,30,ICE)]:
-        d.polygon([(x+a+265,0),(x+a+265+b,0),(x+a+b,H),(x+a,H)],color)
+    for i in range(17):
+        y=438+(i*79)%348
+        w=8+(i*11)%23
+        start=x+(i*107)%475+round(t*(1.9 if i%2 else -.8))
+        d.rectangle((start,y,start+w*2,y+w),fill=('#cf4662','#50d2e8','#5f558e')[i%3])
+    slab(im,x+7,501,456,159,'#963d62')
+    slab(im,x,492,456,159,'#110f2b')
+    slab(im,x+7,492,10,159,'#fa557d')
+    for dx,dy,col in [(-6,4,'#e8446a'),(5,-3,'#40bbe4'),(0,0,WHITE)]:
+        label(im,(x+254+dx,559+dy),'SAGE',151,col,'mm')
+    if t>=second-3:
+        left=x+126-560*(1-ease((t-second+4)/4))
+        slab(im,left-7,661,323,77,'#13122e')
+        slab(im,left,654,323,77,'#ff738c')
+        label(im,(left+170,687),'IS HERE!',61,'#110f2b','mm')
 
 
 def strap(im,x,y,text,accent=GOLD,px=40):

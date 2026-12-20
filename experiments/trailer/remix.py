@@ -12,11 +12,15 @@ import cut
 
 RATE = 48000
 IN_POINT = 86.92
-END = 2096
+LEAD = 4 * cut.FPS
 # At 30 fps each beat spans 11.25 frames. Anchor the first strike
 # to the count-in and round absolute cues to avoid drift.
 def beat(n):
     return round(93 + n * 11.25)
+
+
+LOGO = beat(172)
+END = beat(196)
 
 
 def master(root):
@@ -58,10 +62,13 @@ def make_audio(root, recording):
         track[n:m] += song[offset+n:offset+m] * gain * np.sin(overlaps)
         track[m:] = song[offset+m:offset+length] * gain
 
-    splice(153.59, 8.25, .138, 1.1)
+    # Skip five whole bars before the final guitar hit. Leave the first
+    # half of its nine-second sustain alone, then ease out the delay repeats.
+    splice(IN_POINT + LOGO / cut.FPS - .21, 20 * 60 / 160, .18, 1.)
     track[:960] *= np.linspace(0, 1, 960)[:, None]
-    tail = int(1.43 * RATE)
-    track[-tail:] *= np.linspace(1, 0, tail)[:, None]
+    tail = int(4.5 * RATE)
+    track[-tail:] *= np.cos(np.linspace(0, np.pi / 2, tail))[:, None] ** 2
+    track = np.pad(track, ((LEAD * RATE // cut.FPS, 0), (0, 0)))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE),
                     '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', str(root / 'score.wav')],
                    input=track.astype('<f4', copy=False).tobytes(), check=True)
