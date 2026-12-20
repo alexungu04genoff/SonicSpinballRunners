@@ -41,6 +41,45 @@ These are comparisons against the [original proposals](BUDDY_BALANCE_REVIEW.md).
 
 **Five-slot stack.** Equip Magician Chao, Egg Golem, Blue Wisp, Lock-On Cartridge copying Blue Wisp, and Dreamcast. At 510 normal points, the live drop bank paid 605 / 1,212 extra. Raising both specialists at once paid 899 / 1,798 extra. An ordinary bank of the same value paid 318 / 638 live and 382 / 765 proposed. Both Blue Wisp and its copy correctly stayed out of the ordinary award. Check repeated completions before shipping both increases together.
 
+## Proposed Buddy rework for Boards 1–30
+
+These are ideas for playtesting. The live effects and draft rules above still apply. The counts below use only authored Acts with “Board” in the filename. All 30 have both flipper sides, 4–8 bumpers, 16–24 physical Rings including rail Rings, and 2–3 enemies. All support Ring Links and reaching ×4 according to the draft scanner. The counts measure available mechanics. They do not measure how often a player can trigger a reward.
+
+Keep the existing Buddy IDs, portraits, rarity, level limits and Compendium discoveries. A pair of values gives level one and level two. Flat points pay once without creating extra pickups, hits or charge. Only a successful flipper shot counts. A button press alone cannot arm a reward.
+
+### Shared picks
+
+| Buddy | Boards supporting the current effect | Proposed effect |
+|---|---:|---|
+| Froggy | 5 | Cast with a flipper shot. Reel in the next Ring for +40 / 80 points. Up to three catches per Act. Big goes fishing in every Act. Playing as Big? Look for Froggy! |
+| Cheese | 0 | A bumper primes the next Ring for +30 / 60 points. Pair with Chocola for the reverse sequence. |
+| Cubot | 0 | Every fourth combo-building hit in an Act pays 80 points. Count Ring Links and fresh hits at the cap. |
+| Picky | 0 | Every eight distinct physical Rings across Acts add 2% to all scoring while equipped, up to 6%. Use the same location identity as Ring Bank deposits. |
+| Pink Wisp | 5 | The first flipper shot during each active combo extends its timer by one second. |
+| Orange Wisp | 5 | The first shot from the outer third of a flipper per Act grants 12 charge. Keep the existing overflow behavior. |
+| Koco | 5 | Every five Rings in one combo pay 60 / 120 points. A broken chain resets the count. |
+| Omochao | 5 | Each Act, the first Ring, bumper hit and enemy defeat pay 25 / 50 points apiece. |
+| Orbot | 5 | Consecutive shots from opposite sides prime the next bumper for 60 / 120 points. Start another pair after collecting it. |
+| Pecky | 5 | Defeat two enemies in one Act for 100 / 200 points, once per Act. Special attacks count. |
+| Egg Golem | 10 | Bumper awards paid at ×3 or ×4 earn 20% / 40% more. A repeat paying ×1 cannot trigger it. |
+| Egg Carrier | 5 | Load up to five Rings. A successful Special pays 20 / 40 points per loaded Ring and clears the hold. Keep the actual Rings. |
+
+Froggy remains available to every Type. Keep the existing fishing spot and the visitor swap for Big. Froggy, Cheese and Orbot can each hold one pending bonus. Clear pending rewards at an Act change or removal. Keep per-Act limits across Ball retries.
+
+### One exclusive pick per Type
+
+Each of these currently matches five boards. Filter on the runner’s Type before rolling the opening hand or a reroll. Every Type gets one Common exclusive. The offers still depend on the draw. Players can collect all three across different runs.
+
+| Type | Buddy | Proposed effect |
+|---|---|---|
+| Speed | Yellow Wisp | Target Boost pays 40 / 80 points times the multiplier immediately before impact. A bumper still ends the combo. |
+| Flight | Tornado | Pause combo decay during Flight. Hits can still build the combo. Resume the timer when Flight ends. |
+| Power | Blue Wisp | Table Smash pays 40 / 80 points per target for its first three targets, including Rings, bumpers and enemies. |
+
+**Optional sixteenth card.** Magician Chao currently matches 18 boards. Keep its existing completion bonuses and add 30 / 60 points per Ring Link to give it a use on the other 12.
+
+For the first balance test, compare repeatable score bonuses with Chao over the same runs, check the Cheese and Chocola interaction, and compare the three Type rewards at equal meter spend. Check the effect of replacing fixed rates on Dreamcast and Lock-On Cartridge choices. Avoid allowing either to copy a conditional reward as an unconditional rate.
+
 ## Reproduce the comparisons
 
 Run from the project root after importing resources.
