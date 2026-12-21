@@ -270,7 +270,7 @@ func film() -> bool:
    return false
  session = fixture.session
  game = fixture.game
- if request.has("draft") and request.get("hud",false):
+ if request.has("draft"):
   game.score_overlay.set_script(TrailerPoints)
   game.score_overlay.game = game
  game.scorecraft.score_awarded.connect(awarded)

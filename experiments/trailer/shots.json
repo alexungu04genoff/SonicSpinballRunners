@@ -67,10 +67,10 @@
       {"name": "look20", "board": 1, "theme": "tapestry_heights", "variant": "stormwoven", "first": 365, "frames": 366, "plate": 365}
     ],
     [
-      {"name": "buddy_froggy", "theme": "ice_cap", "next_theme": "green_hill", "board": 4, "attempt": 1, "frames": 459, "draft": "froggy", "seed": 93, "hud": true, "zoom": 1.04, "first": 59, "second_board": 9}
+      {"name": "hill_return", "theme": "green_hill", "next_theme": "casino_night", "board": 4, "attempt": 1, "frames": 643, "draft": "froggy", "seed": 93, "hud": false, "zoom": 0.90, "first": 345, "second_board": 9}
     ],
     [
-      {"name": "buddy_chocola", "theme": "ice_cap", "next_theme": "green_hill", "board": 4, "attempt": 1, "frames": 592, "draft": "chocola", "seed": 93, "hud": true, "zoom": 1.04, "first": 134, "second_board": 9}
+      {"name": "ice_draft", "theme": "ice_cap", "next_theme": "green_hill", "board": 4, "attempt": 1, "frames": 592, "draft": "chocola", "seed": 93, "hud": true, "zoom": 1.04, "first": 59, "second_board": 9}
     ],
     [
       {"name": "boost", "board": 1, "actor": "sonic", "theme": "aquarium_park", "attempt": 4, "first": 471, "frames": 603, "zoom": 1.55, "special": true},

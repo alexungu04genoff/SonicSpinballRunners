@@ -19,8 +19,8 @@ def beat(n):
     return round(93 + n * 11.25)
 
 
-LOGO = beat(188)
-END = beat(212)
+LOGO = beat(192)
+END = beat(224)
 
 
 def master(root):
@@ -30,20 +30,45 @@ def master(root):
     scan = subprocess.run(command + ['-af', target + ':print_format=json', '-f', 'null', '-'],
                           stderr=subprocess.PIPE, text=True, check=True).stderr
     stats, _ = json.JSONDecoder().raw_decode(scan[scan.rfind('{'):])
-    measured = (f":measured_I={stats['input_i']}:measured_LRA={stats['input_lra']}"
-                f":measured_TP={stats['input_tp']}:measured_thresh={stats['input_thresh']}"
-                f":offset={stats['target_offset']}:linear=true:print_format=summary")
-    subprocess.run(command + ['-af', target + measured, '-ar', str(RATE), '-c:a', 'pcm_s16le',
+    gain = min(-14.0 - float(stats['input_i']), -1.6 - float(stats['input_tp']))
+    print(f'Continuous mix, constant gain {gain:.2f} dB', flush=True)
+    subprocess.run(command + ['-af', f'volume={gain:.2f}dB', '-ar', str(RATE), '-c:a', 'pcm_s16le',
                               str(root / 'mix.wav')], check=True)
 
 
-def make_audio(root, recording):
-    # Decode to float so peaks above full scale in the source survive until mastering.
+def decode_stereo(file):
     raw = subprocess.check_output([
-        'ffmpeg', '-v', 'error', '-threads', '1', '-filter_threads', '1',
-        '-i', str(recording), '-map', '0:a:0', '-vn', '-ac', '2',
+        'ffmpeg', '-v', 'error', '-xerror', '-threads', '1', '-filter_threads', '1',
+        '-i', str(file), '-map', '0:a:0', '-vn', '-ac', '2',
         '-ar', str(RATE), '-f', 'f32le', '-'])
-    song = np.frombuffer(raw, '<f4').reshape(-1, 2)
+    return np.frombuffer(raw, '<f4').reshape(-1, 2)
+
+
+def verify_audio(movie, recording):
+    """Check time alignment through the AAC encode, including the last chord."""
+    first = round(86.92 * RATE)
+    length = round(87.1 * RATE)
+    lead = 4 * RATE
+    expected = decode_stereo(recording)[first:first+length]
+    actual = decode_stereo(movie)
+    if len(expected) != length or not lead+length <= len(actual) <= lead+length+1024:
+        raise ValueError('Unexpected duration for the continuous music cut')
+    if np.max(np.abs(actual[:lead-1024])) > .0001:
+        raise ValueError('Audio during the static warning')
+    # Zero-lag correlation is insensitive to the single mastering gain.
+    # Check every tenth of a second so a local skip cannot hide in the mean.
+    src = expected.reshape(-1, RATE // 5)
+    out = actual[lead:lead+length].reshape(src.shape)
+    def dot(a,b):
+        return np.einsum('ij,ij->i',a,b,dtype=np.float64)
+    corr = dot(src,out) / np.maximum(1e-14,np.sqrt(dot(src,src)*dot(out,out)))
+    if not np.all(corr > .93):
+        raise ValueError(f'Check soundtrack continuity near {4 + np.argmin(corr)/10:.1f}s')
+    print(f'Audio verified in {len(corr)} windows. Lowest correlation {min(corr):.4f}.')
+
+
+def make_audio(root, recording):
+    song = decode_stereo(recording)
     if abs(len(song) / RATE - 176.646) > .25:
         raise ValueError('This cut needs the 176.65s video mix. Check the in point for other masters.')
 
@@ -51,27 +76,12 @@ def make_audio(root, recording):
     start = round(IN_POINT * RATE)
     track = song[start:start + length].copy()
 
-    def splice(cue, source_cue, fade, advance=0.):
-        # Anchor in samples so even an eighth note retains its exact length.
-        # Fade into the attack without mixing a second copy of the downbeat.
-        m = round((beat(0) / cut.FPS + cue * 60 / 160 - advance) * RATE)
-        n = m - round(fade * RATE)
-        offset = start + round((source_cue - cue) * 60 / 160 * RATE)
-        overlaps = np.linspace(0, np.pi / 2, m - n, dtype=np.float32)[:, None]
-        track[n:m] *= np.cos(overlaps)
-        track[n:m] += song[offset+n:offset+m] * np.sin(overlaps)
-        track[m:] = song[offset+m:offset+length]
-
-    # Borrow the four-bar guitar break from earlier in the same recording
-    # for Big. Bring back the band on Chocola's first bumper. The eight
-    # vocal calls keep their original relationship to the roster.
-    splice(92, -32, .048)
-    splice(108, 92, .12)
-    # Skip five bars before the last guitar hit and let the delay ring out.
-    splice(188, 192, .18, .03)
-    track[:960] *= np.linspace(0, 1, 960)[:, None]
-    tail = int(4.5 * RATE)
-    track[-tail:] *= np.cos(np.linspace(0, np.pi / 2, tail))[:, None] ** 2
+    # One uninterrupted excerpt. All editorial timing lives in the picture.
+    # Preserve the original guitar decay. Only soften the file boundaries.
+    edge = RATE // 100
+    ramp = np.linspace(0, 1, edge, dtype=np.float32)[:, None]
+    track[:edge] *= ramp
+    track[-edge:] *= ramp[::-1]
     track = np.pad(track, ((LEAD * RATE // cut.FPS, 0), (0, 0)))
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE),
                     '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', str(root / 'score.wav')],

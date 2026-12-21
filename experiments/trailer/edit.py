@@ -30,24 +30,35 @@ VARIANTS = [(zone,variant,i,len(group)) for zone,group in LOOKS.items()
 # Rooftop Run change a full beat on either side.
 BEATS = [b(x) for x in (58,60,61,61.5,62,63, 64,65,66,
                          67,68,69,70,70.5,71, 72,73,74,75,75.5,76)]
-CALLS = [b(i) for i in range(160,176,2)]
-SHOTS = [(121,126,'boost',500,'sonic','TARGET BOOST'),
-         (126,131,'flight',568,'tails','SLOW YOUR FALL'),
-         (131,138,'smash',543,'knuckles','TABLE SMASH'),
-         (138,140,'cast_shadow',99,'shadow',None),
-         (140,142,'rouge',96,'rouge',None),
-         (142,144,'cast_amy',99,'amy',None),
-         (144,146,'eggman',480,'eggman',None)]
-FROG = 'buddy_froggy'
-CHOCO = 'buddy_chocola'
-# The same play from launch through three Ring / bumper pairs and the
-# last enemy. These source frames are recorded events, never interpolated.
-CHAIN = [(104,332),(105,343),(107,413),(108,430),(112,477),(112.25,479),
-         (113,492),(114,511),(115.5,534),(116,547),(116.5,550),(121,591)]
+CALLS = [b(i) for i in range(144,160,2)]
+SHOTS = [(105,110,'boost',500,'sonic','TARGET BOOST'),
+         (110,115,'flight',568,'tails','SLOW YOUR FALL'),
+         (115,122,'smash',543,'knuckles','TABLE SMASH'),
+         (122,124,'cast_shadow',99,'shadow',None),
+         (124,126,'rouge',96,'rouge',None),
+         (126,128,'cast_amy',99,'amy',None),
+         (128,130,'eggman',480,'eggman',None)]
+HILL = 'hill_return'
+CHOCO = 'ice_draft'
+# Pin the actual contacts to the music. Each pair is a beat and the
+# recorded frame number. The third award meets the vocal pickup.
+CHAIN = [(91,399),(92,413),(93,430),(96,477),(96.25,479),
+         (97,492),(98,511),(99.5,534),(100,547),(100.5,550),(105,591)]
+# A single wide camera take returns to Green Hill for the closing riff.
+# The same game camera keeps the visitor, Ball and table in context.
+RETURN = [(168,375),(171,413),(172.5,430),(177,477),(177.25,479),
+          (179,492),(180.5,511),(182.5,534),(183.75,547),(184,550),
+          (188,598),(190,621),(190.5,626),(191.5,635),(192,641)]
 
 
 def showing_hand(f):
-    return b(84)<=f<b(92) or b(98)<=f<b(104)
+    return b(84)<=f<b(91)
+
+
+def retime(f, anchors):
+    for (a,start),(z,stop) in zip(anchors,anchors[1:]):
+        if b(a)<=f<b(z): return at(f,a,z,start,stop)
+    raise ValueError(f'No shot at {f}')
 
 
 def at(f, a, z, start, stop):
@@ -56,7 +67,8 @@ def at(f, a, z, start, stop):
 
 
 def source(f):
-    if f<48 or f>=b(159): return None
+    if b(168)<=f<LOGO: return HILL,retime(f,RETURN)
+    if f<48 or f>=b(143): return None
     if f<b(5): return 'openhill',165+f-b(0)
     if f<b(12): return 'openhill',363+f-b(8)
     if f<b(13): return 'openhill',at(f,12,13,550,564)
@@ -70,22 +82,17 @@ def source(f):
     if f<b(56): return 'bridge',627+f-b(50)
     if f<BEATS[0]: return 'look0',365+f-BEATS[0]
     if f<b(78): return 'look'+str(LOOK_ORDER[bisect_right(BEATS,f)-1]),365
-    if f<b(79): return FROG,at(f,78,79,67,80)
-    if f<b(83): return FROG,at(f,79,83,80,122)
-    if f<b(84): return FROG,122+f-b(83)
-    if f<b(88): return FROG,min(145,at(f,84,88,136,146))
-    if f<b(92): return FROG,at(f,88,92,147,188)
-    if f<b(98): return FROG,at(f,92,98,404,449)
-    if f<b(104): return CHOCO,at(f,98,104,147,188)
-    if f<b(121):
-        for (a,start),(z,stop) in zip(CHAIN,CHAIN[1:]):
-            if f<b(z): return CHOCO,at(f,a,z,start,stop)
+    if f<b(79): return CHOCO,at(f,78,79,67,80)
+    if f<b(83): return CHOCO,at(f,79,83,80,122)
+    if f<b(84): return CHOCO,122+f-b(83)
+    if f<b(91): return CHOCO,at(f,84,91,147,188)
+    if f<b(105): return CHOCO,retime(f,CHAIN)
     for left,right,take,start,name,ability in SHOTS:
         if f<b(right):
-            if take=='flight' and f>=b(128): return take,at(f,128,131,591,623)
-            if take=='smash' and f>=b(132): return take,at(f,132,137,554,614)
+            if take=='flight' and f>=b(112): return take,at(f,112,115,591,623)
+            if take=='smash' and f>=b(116): return take,at(f,116,121,554,614)
             return take,start+f-b(left)
-    t=f-b(146)
+    t=f-b(130)
     return 'finale',('m%03d'%t if t<90 else t-90)
 
 
@@ -99,21 +106,12 @@ def tracking(f,take,n):
         scale+=.48*max(0,1-abs(f-b(0))/50)+.22*match
         dx=800-(x*match+800*(1-match))*scale
         return [scale,c.clamp(dx,1600*(1-scale),0),410*(1-scale)]
-    if take==FROG and b(92)<=f<b(98):
-        # Track the scenery socket after the draft. Keep the end of the
-        # fishing rod in the shot as the camera travels up the board.
-        x,y=c.meta(take)['trace'][n][10:12]
-        t=c.clamp((f-b(92.5))/(b(94)-b(92.5)))
-        t=t*t*(3-2*t)
-        scale=1+2.2*t
-        return [scale,c.clamp(t*(647-3.2*x),1600*(1-scale),0),
-                      c.clamp(t*(603-3.2*y),900*(1-scale),0)]
-    if b(121)<=f<b(146):
+    if b(105)<=f<b(130):
         x,y=c.meta(take)['trace'][n][6:8]
-        scale=1.36 if f>=b(138) else 1.24
+        scale=1.36 if f>=b(122) else 1.24
         # Reduce horizontal jumps on the rapid cast cuts. Let the player
         # follow more of the trajectory in the three longer ability shots.
-        hold=.85 if f>=b(138) else .44
+        hold=.85 if f>=b(122) else .44
         return [scale,c.clamp(775+(.97-hold)*(x-810)-x*scale,1600*(1-scale),0),
                       c.clamp(480+.5*(y-485)-y*scale,900*(1-scale),0)]
     return [scale,cx*(1-scale),cy*(1-scale)]
@@ -121,8 +119,8 @@ def tracking(f,take,n):
 
 def display_job():
     rows=[]
-    for f in range(48,b(159)):
-        if showing_hand(f):continue
+    for f in range(48,LOGO):
+        if showing_hand(f) or b(143)<=f<b(168):continue
         take,n=source(f)
         name=n if isinstance(n,str) else '%05d'%n
         rows.append([f,f'{take}/{name}.jpg',*tracking(f,take,n)])
@@ -150,7 +148,7 @@ def picture(f,full):
             im=im.point(palette_curve(.875,4))
         elif take in ('look3','look4','look7','look10','look11','look13','world5'):
             im=im.point(palette_curve(.96,12))
-        elif b(121)<=f<b(146):
+        elif b(105)<=f<b(130):
             im=im.point(palette_curve(.88,11))
         return im
     scale,x,y=tracking(f,take,n)
@@ -223,17 +221,11 @@ def variant_tag(im,f):
 def buddy_feedback(im,f,take,n):
     events=c.meta(take)['events']
     if showing_hand(f):
-        choice='omochao' if f<b(88) else 'froggy' if f<b(92) else 'chocola'
-        return c.draft(im,f-b(84),choice,events)
+        return c.draft(im,f-b(84),events)
     if f<b(84):
         entries=[row for row in events if row[1]=='score' and row[0]<=n]
         chain=entries[-1][2][2]
         if chain>=2: c.strap(im,83,645,f'×{chain}  COMBO',c.GOLD,47)
-    elif take==FROG:
-        # Let the camera find Big before delivering the punchline.
-        if f>=b(94)-3:
-            dx=-720*(1-c.pop((f-b(94)+4)/6))
-            c.strap(im,85+dx,688,'GET A CAT FREE.',c.GOLD,69)
     else:
         # Accumulate only recorded bonuses. Multiple Rings can arm one hit.
         ready=False
@@ -257,8 +249,8 @@ def layer(f, full):
     photo=None
     if f<48: im=c.opening(f)
     elif f>=LOGO: im=c.end_card(f-LOGO)
-    elif f>=b(159):
-        im=c.backdrop_grid(f-b(159),bisect_right(CALLS,f),f-CALLS[-1],f-b(180))
+    elif b(143)<=f<b(168):
+        im=c.backdrop_grid(f-b(143),bisect_right(CALLS,f),f-CALLS[-1],f-b(164))
     else:
         take,n=source(f)
         if showing_hand(f):
@@ -333,14 +325,14 @@ def layer(f, full):
             c.label(im,(101+width/2,671),place,31,c.INK,'mm')
             if take=='bridge' and 586<=n<627: c.small_tag(im,'NEXT   /   STARDUST SPEEDWAY')
         elif b(56)<=f<b(78): variant_tag(im,f)
-        elif take in (FROG,CHOCO): im=buddy_feedback(im,f,take,n)
-        elif b(121)<=f<b(146):
+        elif take==CHOCO: im=buddy_feedback(im,f,take,n)
+        elif b(105)<=f<b(130):
             a,z,_,_,who,ability=next(j for j in SHOTS if f<b(j[1]))
             im=c.character(im,who,f-b(a),b(z)-b(a),ability)
-        elif take=='finale' and f<b(150):
-            c.sage_intro(im,f-b(146),b(148)-b(146),b(150)-b(146))
-    if f>=END-36:
-        t=(f-END+36)/35
+        elif take=='finale' and f<b(134):
+            c.sage_intro(im,f-b(130),b(132)-b(130),b(134)-b(130))
+    if f>=END-72:
+        t=(f-END+72)/71
         im=c.Image.blend(im,c.Image.new('RGB',im.size,'black'),t*t*(3-2*t))
     if photo is not None:
         # Preserve the physical CRT line spacing. Only the editorial overlay
@@ -354,8 +346,8 @@ def layer(f, full):
     return im
 
 
-JOINS = (48,b(36),b(44),b(56),b(78),b(84),b(92),b(98),b(104),b(121),b(126),
-         b(131),b(138),b(140),b(142),b(144),b(146),b(159),LOGO)
+JOINS = (48,b(36),b(44),b(56),b(78),b(84),b(91),b(105),b(110),b(115),
+         b(122),b(124),b(126),b(128),b(130),b(143),b(168),LOGO)
 
 
 @lru_cache(2)

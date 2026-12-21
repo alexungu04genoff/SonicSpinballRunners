@@ -123,8 +123,7 @@ def backdrop_grid(t, count, last, gag=-1):
     elif last>=28:
         # Keep the actual eight portraits in place for the whole final hold.
         slab(im,446,699,702,88,INK)
-        reply="YOU HAD YOUR TURN." if gag>=43 else "WHO'S NEXT?"
-        label(im,(799,737),reply,51,GOLD,'mm')
+        label(im,(799,737),"WHO'S NEXT?",51,GOLD,'mm')
         if 0<=gag<45:
             alt=im.copy()
             slab(alt,443,689,709,111,INK)
@@ -139,7 +138,7 @@ def backdrop_grid(t, count, last, gag=-1):
             draw.polygon([(cursor,740),(cursor-39,715),(cursor-39,765)],GOLD)
             slab(alt,cursor-113,715,81,50,GOLD)
             label(alt,(cursor-64,736),'P1',31,INK,'mm')
-            im=Image.blend(im,alt,min(1,(gag+1)/4,(45-gag)/4))
+            im=Image.blend(im,alt,min(1,(gag+1)/4))
     return im
 
 
@@ -206,16 +205,17 @@ def warning():
     return im
 
 
-def draft(im,t,choice,events):
+def draft(im,t,events):
     # Reframe the live hand. Read the focused description from the same
     # recording, keeping the other cards' hidden hints out of the picture.
     screen=speedfield(t)
     cards=resize(im.crop((326,384,1276,569)),1382)
     x=(W-cards.width)//2
     put(screen,cards,x,226)
-    title='WHAT IF WE PICK CHOCOLA?' if choice=='chocola' else 'A SONIC PINBALL ROGUELITE.'
+    title='A SONIC PINBALL ROGUELITE.'
     label(screen,(800,106),title,72,WHITE,'mm',5)
     hand=next(d for _,kind,d in events if kind=='draft')
+    choice=next(d for _,kind,d in events if kind=='pick')
     slot=hand.index(choice)
     center=round(x+cards.width*(.175+.325*slot))
     left=center-209
@@ -223,17 +223,12 @@ def draft(im,t,choice,events):
     ImageDraw.Draw(screen).polygon([(center-21,501),(center,520),(center+21,501)],GOLD)
     slab(screen,120,536,1325,210,INK,.12)
     slab(screen,120,536,13,210,ICE,.12)
-    if choice=='froggy':
-        # Keep the second half of the joke and Big's playable slot a surprise.
-        label(screen,(800,632),'PICK A FROG.',95,GOLD,'mm')
-    else:
-        label(screen,(800,582),choice.upper(),43,GOLD,'mm')
-        event='alternate' if choice=='omochao' else 'offer'
-        text=next(d for _,kind,d in events if kind==event)
-        lines=text.replace(' on your next bumper.', '\non your next bumper.').splitlines()
-        for i,line in enumerate(lines):
-            label(screen,(800,676+(i-(len(lines)-1)/2)*51),line,38,WHITE,'mm',kind='wide')
-    footer='RUN 2   /   SAME HAND' if choice=='chocola' else 'DRAFT A BUDDY   /   5 OPEN SLOTS'
+    label(screen,(800,582),choice.upper(),43,GOLD,'mm')
+    text=next(d for _,kind,d in events if kind=='offer').split('. ')[0]+'.'
+    lines=text.replace(' on your next bumper.', '\non your next bumper.').splitlines()
+    for i,line in enumerate(lines):
+        label(screen,(800,676+(i-(len(lines)-1)/2)*51),line,41,WHITE,'mm',kind='wide')
+    footer='DRAFT A BUDDY   /   5 OPEN SLOTS'
     label(screen,(800,807),footer,38,WHITE,'mm',4)
     return screen
 
@@ -252,16 +247,12 @@ def bumper_score(im,take,ready,awards,chain):
     slab(im,64,589,11,159,accent,.12)
     put(im,chocola_icon(BASE/take),103,612)
     label(im,(234,625),'CHOCOLA',32,WHITE)
-    if not awards or ready:
-        label(im,(234,688),'HIT A BUMPER!' if ready else 'GET A RING!',38,accent)
-    else:
+    if awards:
         label(im,(234,686),f'+{sum(awards)} TOTAL',43,GOLD)
-    # Keep earlier rewards visible when the next Ring arms the next hit.
-    for i,points in enumerate(awards):
-        x=551+i*103
-        slab(im,x,662,94,68,INK)
-        slab(im,x,658,94,64,GOLD)
-        label(im,(x+52,685),f'+{points}',36,INK,'mm')
+    else:
+        label(im,(234,686),'RING  +  BUMPER',32,ICE)
+    if ready:
+        ImageDraw.Draw(im).rectangle((99,608,218,727),outline=ICE,width=5)
 
 
 def speedfield(f):
@@ -355,10 +346,10 @@ def end_card(t):
         if rad<6 or rad>1140: continue
         x=800
         ImageDraw.Draw(im).ellipse((x-rad,y-rad,x+rad,y+rad),outline=[ICE,GOLD,'#2184ff'][i],width=max(2,round(34-rad/37)))
-    scale=pop((t+1)/13)
-    w=1100*scale+115*ease(t/246)
+    # Land the full wordmark on the final chord, then let it settle.
+    w=1100+89*(1-ease(t/8))+115*ease(t/300)
     logo=resize(LOGO,w)
-    x=800-logo.width*.5-850*(1-ease((t+1)/9))
+    x=800-logo.width*.5
     top=y-logo.height/2
     put(im,logo,x,top)
     for k,j in [(0,18),(1,26)]:
