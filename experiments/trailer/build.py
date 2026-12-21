@@ -19,120 +19,134 @@ def check(ok, message):
 def verify_takes(folder):
     """Stop when a new game build no longer supports the locked edit."""
     edit.prepare(folder)
-    cut.meta.cache_clear()
     manifest = json.loads((cut.HERE/'shots.json').read_text())
     jobs = {job['name']: job for groups in manifest.values() for group in groups for job in group}
-    check(sorted(edit.WORLD_ORDER) == list(range(8)) and
-          sorted(edit.LOOK_ORDER) == list(range(21)), 'Missing or repeated appearance')
     for key,job in jobs.items():
         if 'theme' in job:
             check(job == cut.meta(key)['request'], f'Capture does not match manifest for {key}')
-    steer = cut.meta('openhill')
-    gate = edit.GATE
-    reference = np.array(steer['trace'][:gate+1])
-    check(steer['theme'] == 'green_hill' and reference[-1,10] > 300,
-          'The next Act is not visible above the connector')
-    for i,theme in enumerate(edit.WORLDS):
-        key = 'icegate' if i == 7 else 'world'+str(i)
-        shot = cut.meta(key)
-        check((shot['board'],shot['next'],shot['theme'],shot['variant'],shot['seed']) ==
-              ('Board 1','Board 2',theme,'default',197), f'{key}: wrong Endless course')
-        trace = np.array(shot['trace'][:gate+1])
-        check(shot['request']['plate'] == gate and trace.shape == reference.shape and
-              np.allclose(trace,reference,rtol=0,atol=.01),
-              f'{key}: camera, score or trajectory diverged before the hold')
-    check(cut.meta('icegate')['trace'][645][8] == 1, 'Missing Act 2 entry on resume')
 
-    check(len(edit.VARIANTS) == 21 and len(edit.SWAPS) == len(edit.WORLDS) == 8,
-          'Incorrect number of worlds or authored appearances')
-    for i,(theme,variant,_,_) in enumerate(edit.VARIANTS):
-        shot = cut.meta('look'+str(i))
-        check(dict(edit.appearance_names(theme)).get(variant),
-              f'Missing appearance name for {theme}/{variant}')
-        check(shot['variant'] == variant and shot['request']['theme'] == theme and
-              shot['request']['plate'] == 365, f'Wrong appearance for {theme}/{variant}')
-        check(np.allclose(shot['trace'][365][:10],cut.meta('look0')['trace'][365][:10],
-                          rtol=0,atol=.01), f'{theme}/{variant}: mismatched freeze')
-
-    check([165,'flipper',1] in steer['events'] and
-          edit.source(edit.b(0)) == ('openhill',165), 'Missing opening flipper strike')
-    check(edit.source(edit.b(15)) == ('openhill',580) and
-          any(n == 580 and kind == 'score' and value[:3] == ['ring',32,2]
-              for n,kind,value in steer['events']), 'Missing opening Ring combo')
+    check(sorted(edit.WORLD_ORDER)==list(range(8)) and edit.WORLD_ORDER[-1]==6,
+          'Save Tapestry Heights for the Zone reveal')
+    reference=np.array(cut.meta('openhill')['trace'][:edit.GATE+1])
+    check(reference[-1,10]>300, 'The next board should be in view at the hold')
     for cue,index in zip(edit.SWAPS,edit.WORLD_ORDER):
-        check(edit.source(cue) == ('icegate' if index == 7 else 'world'+str(index),gate),
-              'World change does not match the held frame')
-    for cue,index in zip(edit.BEATS,edit.LOOK_ORDER):
-        check(edit.source(cue) == ('look'+str(index),365),
-              'Variant change does not match the held frame')
-    for column in (12,13):
-        axis = [steer['trace'][edit.source(f)[1]][column] for f in range(edit.b(1),edit.b(12))]
-        check(min(axis)<0<max(axis),'Missing steering input or response')
-    bridge = cut.route_data['bridge'][559:694]
-    check(len(bridge) == 135 and not any(r[-1] for r in bridge) and
-          bridge[67][1:5] == [0,2,'ice_cap','Board 1'] and
-          bridge[68][1:5] == [1,0,'stardust_speedway','Board 9'],
-          'The connected Act 3 crossing moved or waited on streaming')
+        key='heights' if index==6 else 'icegate' if index==7 else 'world'+str(index)
+        shot=cut.meta(key)
+        check((shot['board'],shot['next'],shot['theme'],shot['variant'],shot['seed']) ==
+              ('Board 1','Board 2',edit.WORLDS[index],'default',197), f'{key}: wrong course')
+        trace=np.array(shot['trace'][:edit.GATE+1])
+        check(shot['request']['plate']==edit.GATE and
+              np.allclose(trace,reference,rtol=0,atol=.01) and
+              edit.source(cue)==(key,edit.GATE), f'{key}: divergent trajectory or visible ribbon')
 
-    # One on-screen choice. The return to Green Hill is a separate run.
-    hill = cut.meta(edit.HILL)
-    chao = cut.meta(edit.CHOCO)
-    for take,buddy in ((edit.HILL,'froggy'),(edit.CHOCO,'chocola')):
-        draft = cut.meta(take)
-        events = draft['events']
-        check(draft['request']['second_board'] == 9 and
-              [134,'draft',['chocola','omochao','froggy']] in events and
-              [189,'pick',buddy] in events, f'Check the three Common choices in {take}')
-    check(chao['request']['hud'] and not hill['request']['hud'] and
-          hill['request']['theme']=='green_hill' and
-          [190,'visitor',['BigTheCat','Board 9']] in hill['events'] and
-          not any(k=='visitor' for _,k,_ in chao['events']) and
-          any(k=='offer' and '30 extra points' in d for _,k,d in chao['events']),
-          'Check the fishing visitor and Chocola card')
-    for beat,n,kind,chain,bonus in [(79,80,'ring',2,0),(83,122,'bumper',3,0),
-                                   (92,413,'ring',0,0),(93,430,'bumper',1,30),
-                                   (96.25,479,'ring',1,0),(97,492,'bumper',2,30),
-                                   (98,511,'ring',2,0),(100,547,'bumper',3,30),
-                                   (100.5,550,'enemy',4,0)]:
-        check(edit.source(edit.b(beat)) == (edit.CHOCO,n) and
-              any(t==n and k=='score' and d[0]==kind and d[2]==chain and
-                  d[3].get('chocola',0)==bonus for t,k,d in chao['events']),
-              f'Missing on-beat {kind} at beat {beat}')
-    check(sum(d[3].get('chocola',0) for t,k,d in chao['events'] if k=='score')==90,
-          'Unexpected Chocola award total')
-    frames = [edit.source(f) for f in range(edit.b(168),edit.LOGO)]
-    check(all(k==edit.HILL for k,_ in frames) and
-          all(0<=j-i<=2 for (_,i),(_,j) in zip(frames,frames[1:])),
-          'Final shot must be one continuous pass through Green Hill')
-    for beat,n,kind in [(171,413,'ring'),(172.5,430,'bumper'),(177,477,'flipper'),
-                        (179,492,'bumper'),(182.5,534,'flipper'),(184,550,'enemy'),
-                        (188,598,'flipper'),(190,621,'ring')]:
-        check(edit.source(edit.b(beat)) == (edit.HILL,n) and
-              any(t==n and (d[0] if k=='score' else k)==kind for t,k,d in hill['events']),
-              f'Missing closing {kind} on beat {beat}')
-    for beat,shot in zip((106,112,116),edit.SHOTS):
-        take,n = edit.source(edit.b(beat))
-        check(take == shot[2] and [n,'special',shot[4]] in cut.meta(take)['events'],
-              f'{take}: Special moved off the beat')
+    check(len(edit.VARIANTS)==len(set(edit.VARIANTS))==len(edit.BEATS)==24,
+          'Need 24 distinct authored looks')
+    for i,(theme,variant) in enumerate(edit.VARIANTS):
+        key='dash'+str(i)
+        shot=cut.meta(key)
+        check(dict(edit.appearance_names(theme)).get(variant) and
+              (shot['theme'],shot['variant'],shot['board'],shot['next'])==
+              (theme,variant,'Board 1','Board 2'),f'{key}: wrong atmosphere or geometry')
+        check(edit.source(edit.b(80+i))==(key,553+edit.b(80+i)-edit.b(80)),
+              f'{key}: missing quarter note')
+        if i:
+            # Both sides of the wipe must depict the very same physics tick.
+            before=cut.meta('dash'+str(i-1))['trace']
+            start=553+edit.b(80+i)-edit.b(80)-4
+            check(np.allclose(shot['trace'][start:start+8],before[start:start+8],
+                              rtol=0,atol=.01),f'{key}: wipe would duplicate the Ball')
+    check(cut.meta('dash0')['trace'][553][8]==0 and cut.meta('dash23')['trace'][-1][8]==1,
+          'Missing crossing during the appearance comparison')
+
+    def at_event(beat,key,tick,kind):
+        check(edit.source(edit.b(beat))==(key,tick) and
+              any(t==tick and (d[0] if k=='score' else k)==kind
+                  for t,k,d in cut.meta(key)['events']),f'{key}: missing {kind} on beat {beat}')
+
+    for take,left,right in [('roofloop',edit.b(3.5),edit.b(8)),('green_loop',edit.b(177),edit.LOGO)]:
+        shot=cut.meta(take)
+        times=[edit.source(f)[1] for f in range(left,right)]
+        check([70,'loop',True] in shot['events'] and [130,'loop',False] in shot['events']
+              and times[0]<70<130<times[-1] and np.all(np.diff(times)<=3)
+              and np.all(np.diff(times)>=0) and shot['trace'][-1][8]==2,
+              f'{take}: preserve the full Loop and its exit')
+    at_event(0,'roofloop',237,'flipper')
+    at_event(1.5,'roofloop',261,'lane')
+    at_event(2,'roofloop',266,'bumper')
+    at_event(3,'roofloop',285,'bumper')
+    for channel in (12,13):
+        axis=[cut.meta('roofloop')['trace'][edit.source(f)[1]][channel]
+              for f in range(edit.b(0),edit.b(3.5))]
+        check(min(axis)<0<max(axis),'Missing recorded steering or response')
+    for beat,tick,kind in [(170,165,'flipper'),(172.5,363,'bumper'),(175,564,'enemy'),(176,580,'ring')]:
+        at_event(beat,'openhill',tick,kind)
+    pad=cut.meta('openhill')['trace']
+    check(pad[573][11]>pad[571][11]+40,'Speed pad acceleration missing')
+    for beat,tick,kind in [(182,130,'loop'),(185,169,'enemy'),(189,237,'flipper'),
+                           (190.5,261,'lane'),(191,266,'bumper')]:
+        at_event(beat,'green_loop',tick,kind)
+
+    draft=cut.meta(edit.DRAFT)
+    events=draft['events']
+    check(draft['request']['hud'] and
+          [134,'draft',['chocola','omochao','froggy']] in events and
+          [189,'pick','froggy'] in events and [190,'visitor',['BigTheCat','Board 9']] in events and
+          any(k=='offer' and d.startswith('Earn 20% more on lanes.') for _,k,d in events),
+          'Check the Common hand, Froggy choice and fishing visitor')
+    check(draft['trace'][122][3]==1114 and draft['trace'][188][8]==0 and
+          draft['trace'][189][8]==1 and all(r[3]==1114 for r in draft['trace'][189:229]),
+          'Keep the Act 1 score through the transfer')
+    frames=[edit.source(f)[1] for f in range(edit.b(24),edit.b(27.5)+1)]
+    check(set(range(189,229))<=set(frames),'Show the complete handoff to Act 2')
+    for beat,tick,kind in [(10,80,'ring'),(14.5,122,'bumper'),(35,418,'lane'),
+                           (35.5,426,'lane'),(36,430,'bumper'),(38.5,477,'flipper')]:
+        at_event(beat,edit.DRAFT,tick,kind)
+    check([(t,d[3]['froggy']) for t,k,d in events if k=='score' and 'froggy' in d[3]]
+          ==[(418,31),(426,28)],'The two real lane bonuses should total 59')
+
+    fly=np.array(cut.flight)
+    check(fly.shape==(91,5) and set(fly[:,1])=={0,1,2} and
+          np.all(np.diff(fly[:,0])==1) and np.all(np.diff(fly[:,4])<0),
+          'The continuous Tapestry Heights camera must cross three boards')
+    velocity=np.diff(fly[:,2:],axis=0)
+    check(np.linalg.norm(velocity[0])<.01 and np.linalg.norm(velocity[-1])<.01
+          and np.max(np.linalg.norm(np.diff(velocity,axis=0),axis=1))<.025,
+          'The camera must ease into and out of the matched Tapestry Heights take')
+    for i,link in enumerate(edit.ROUTES):
+        mid=edit.CROSS[link]
+        rows=cut.route_data[link][mid-79:mid+79]
+        destination=[('stardust_speedway','Board 9'),('casino_night','Board 14')][i]
+        check(len(rows)==158 and not any(r[-1] for r in rows) and
+              all(r[1:5]==[0,2,'ice_cap','Board 1'] for r in rows[:79]) and
+              all(r[1:5]==[1,0,*destination] for r in rows[79:]) and
+              edit.source(edit.b(62+12*i))==(link,mid),f'Check the {link} crossing')
+    for beat,shot in zip((105,111,116,127),(*edit.SHOTS[:3],edit.SHOTS[-1])):
+        key,n=edit.source(edit.b(beat))
+        check(key==shot[2] and [n,'special',shot[4]] in cut.meta(key)['events'],
+              f'{key}: Special missed the accent')
     for f in range(48,edit.LOGO):
         if edit.b(143)<=f<edit.b(168): continue
-        take,n = edit.source(f)
-        check(take in jobs, f'Missing {take} in shots.json')
-        theme = (cut.route_data[take][n][3] if take in cut.route_data
-                 else cut.meta(take)['request']['theme'])
-        check(theme in edit.WORLDS, f'Unannounced Zone at frame {f}')
+        take,n=edit.source(f)
+        theme=(cut.route_data[take][n][3] if take in cut.route_data
+               else cut.meta(take)['request']['theme'])
+        check(theme in edit.WORLDS,f'Unexpected Zone at frame {f}')
 
-    morph = json.loads((folder/'finale/morph.json').read_text())
-    check(len(morph) == 90 and all(r[0] == i and r[4] for i,r in enumerate(morph))
-          and morph[0][1] == 'Hover' and morph[-1][1] == 'Cyber Ball'
-          and morph[0][2] == 0 and morph[-1][2] == 1
-          and sum(0 < r[2] < 1 and r[3] for r in morph) >= 12
-          and [53, 'launch', ''] in cut.meta('finale')['events'],
+    morph=json.loads((folder/'finale/morph.json').read_text())
+    check(len(morph)==90 and all(r[0]==i and r[4] for i,r in enumerate(morph))
+          and morph[0][1]=='Hover' and morph[-1][1]=='Cyber Ball'
+          and morph[0][2]==0 and morph[-1][2]==1
+          and sum(0<r[2]<1 and r[3] for r in morph)>=12
+          and [53,'launch',''] in cut.meta('finale')['events'],
           'Sage must enter, finish her dissolve and launch on the same take')
-    check(len(edit.CALLS) == len(cut.REVEAL) == 8 and
-          set(cut.REVEAL) == {'sonic','tails','knuckles','amy','shadow','rouge','eggman','sage'},
-          'Check trailer-only character masking')
-    print('Verified 8 worlds, 21 looks, steering, crossings, one draft, wide Green Hill return, three Chocola awards, combo, Specials and Sage.', flush=True)
+    grid=json.loads((folder/'grid/mask.json').read_text())
+    allowed={'TEAM SONIC','TEAM DARK','TEAM ROSE'}
+    check(grid['slots']==21 and grid['reveal']==jobs['grid']['reveal']==cut.REVEAL and
+          cut.REVEAL==['sonic','tails','knuckles','shadow','rouge','amy','silver','sage']
+          and all(set(h)<=allowed|{'???'} for h in grid['headers']) and
+          set(grid['headers'][-1])==allowed|{'???'} and grid['headers'][-1].count('???')==4,
+          'Check the 13 mystery slots and four masked team headings')
+    print('Verified two Loops, Froggy, the handoff, 8 Zones, 24 moving looks, both routes, '
+          'four Specials, Sage and the masked roster.', flush=True)
 
 
 def main():

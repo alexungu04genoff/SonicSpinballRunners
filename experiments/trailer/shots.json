@@ -1,18 +1,19 @@
 {
   "normal": [
     [
-      {"name": "eggman", "board": 1, "actor": "eggman", "theme": "egg_fleet", "attempt": 3, "first": 468, "frames": 616, "zoom": 1.55, "special": true},
       {"name": "rouge", "board": 1, "actor": "rouge", "theme": "casino_night", "attempt": 0, "first": 15, "frames": 150, "zoom": 1.82, "special": true}
     ],
     [
-      {"name": "grid", "reveal": ["sonic", "tails", "knuckles", "shadow", "rouge", "eggman", "sage", "amy"]},
-      {"name": "route", "tour": 1589, "zoom": 0.76, "frames": 225, "speed": 273, "jump": 1}
+      {"name": "grid", "reveal": ["sonic", "tails", "knuckles", "shadow", "rouge", "amy", "silver", "sage"], "headings": ["Sonic", "Dark", "Rose"]}
     ],
     [
-      {"name": "actors", "portraits": ["sonic", "tails", "knuckles", "shadow", "rouge", "eggman", "sage", "amy"], "frames": 40}
+      {"name": "actors", "portraits": ["sonic", "tails", "knuckles", "shadow", "rouge", "amy", "silver", "sage"], "frames": 40}
     ],
     [
-      {"name": "bridge", "tour": 1589, "zoom": 1.04, "frames": 810, "jump": 2, "play": 2, "first": 488}
+      {"name": "stardust_link", "tour": 86431, "zoom": 1.04, "frames": 1240, "jump": 2, "play": 2, "first": 480, "tail": 138}
+    ],
+    [
+      {"name": "casino_link", "tour": 4507, "zoom": 1.04, "frames": 1240, "jump": 2, "play": 2, "first": 480, "tail": 138}
     ]
   ],
   "sparse": [
@@ -38,39 +39,94 @@
       {"name": "world5", "stream": 0, "theme": "stardust_speedway", "attempt": 2, "zoom": 1.13, "first": 616, "plate": 616, "frames": 617}
     ],
     [
-      {"name": "world6", "stream": 0, "theme": "tapestry_heights", "attempt": 2, "zoom": 1.13, "first": 616, "plate": 616, "frames": 617}
+      {"name": "heights", "stream": 0, "theme": "tapestry_heights", "attempt": 2, "zoom": 1.13, "first": 616, "plate": 616, "frames": 707, "glide": 90}
     ],
     [
       {"name": "icegate", "stream": 0, "theme": "ice_cap", "attempt": 2, "zoom": 1.13, "first": 616, "plate": 616, "frames": 700}
     ],
     [
-      {"name": "look0", "board": 1, "theme": "green_hill", "variant": "default", "first": 340, "frames": 366, "plate": 365},
-      {"name": "look1", "board": 1, "theme": "green_hill", "variant": "GH1", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look2", "board": 1, "theme": "green_hill", "variant": "GH2", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look3", "board": 1, "theme": "green_hill", "variant": "moonlit", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look4", "board": 1, "theme": "green_hill", "variant": "GH3", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look5", "board": 1, "theme": "green_hill", "variant": "hill_top", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look6", "board": 1, "theme": "rooftop_run", "variant": "RR1", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look7", "board": 1, "theme": "rooftop_run", "variant": "spagonia_night", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look8", "board": 1, "theme": "rooftop_run", "variant": "speed_highway", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look9", "board": 1, "theme": "egg_fleet", "variant": "default", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look10", "board": 1, "theme": "egg_fleet", "variant": "EF1", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look11", "board": 1, "theme": "egg_fleet", "variant": "EF2", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look12", "board": 1, "theme": "egg_fleet", "variant": "EF6", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look13", "board": 1, "theme": "egg_fleet", "variant": "egg_carrier", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look14", "board": 1, "theme": "egg_fleet", "variant": "death_egg", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look15", "board": 1, "theme": "tapestry_heights", "variant": "default", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look16", "board": 1, "theme": "tapestry_heights", "variant": "windy_valley", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look17", "board": 1, "theme": "tapestry_heights", "variant": "kingdom_valley", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look18", "board": 1, "theme": "tapestry_heights", "variant": "sky_rail", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look19", "board": 1, "theme": "tapestry_heights", "variant": "toy_kingdom", "first": 365, "frames": 366, "plate": 365},
-      {"name": "look20", "board": 1, "theme": "tapestry_heights", "variant": "stormwoven", "first": 365, "frames": 366, "plate": 365}
+      {"name": "dash0", "stream": 0, "theme": "green_hill", "variant": "default", "attempt": 2, "zoom": 1.04, "first": 548, "frames": 570}
     ],
     [
-      {"name": "hill_return", "theme": "green_hill", "next_theme": "casino_night", "board": 4, "attempt": 1, "frames": 643, "draft": "froggy", "seed": 93, "hud": false, "zoom": 0.90, "first": 345, "second_board": 9}
+      {"name": "dash1", "stream": 0, "theme": "green_hill", "variant": "GH1", "attempt": 2, "zoom": 1.04, "first": 559, "frames": 581}
     ],
     [
-      {"name": "ice_draft", "theme": "ice_cap", "next_theme": "green_hill", "board": 4, "attempt": 1, "frames": 592, "draft": "chocola", "seed": 93, "hud": true, "zoom": 1.04, "first": 59, "second_board": 9}
+      {"name": "dash2", "stream": 0, "theme": "green_hill", "variant": "hill_top", "attempt": 2, "zoom": 1.04, "first": 570, "frames": 592}
+    ],
+    [
+      {"name": "dash3", "stream": 0, "theme": "green_hill", "variant": "GH2", "attempt": 2, "zoom": 1.04, "first": 581, "frames": 603}
+    ],
+    [
+      {"name": "dash4", "stream": 0, "theme": "green_hill", "variant": "GH3", "attempt": 2, "zoom": 1.04, "first": 593, "frames": 615}
+    ],
+    [
+      {"name": "dash5", "stream": 0, "theme": "green_hill", "variant": "moonlit", "attempt": 2, "zoom": 1.04, "first": 604, "frames": 626}
+    ],
+    [
+      {"name": "dash6", "stream": 0, "theme": "rooftop_run", "variant": "spagonia_night", "attempt": 2, "zoom": 1.04, "first": 615, "frames": 637}
+    ],
+    [
+      {"name": "dash7", "stream": 0, "theme": "rooftop_run", "variant": "speed_highway", "attempt": 2, "zoom": 1.04, "first": 626, "frames": 648}
+    ],
+    [
+      {"name": "dash8", "stream": 0, "theme": "rooftop_run", "variant": "empire_city", "attempt": 2, "zoom": 1.04, "first": 638, "frames": 660}
+    ],
+    [
+      {"name": "dash9", "stream": 0, "theme": "rooftop_run", "variant": "RR2", "attempt": 2, "zoom": 1.04, "first": 649, "frames": 671}
+    ],
+    [
+      {"name": "dash10", "stream": 0, "theme": "rooftop_run", "variant": "default", "attempt": 2, "zoom": 1.04, "first": 660, "frames": 682}
+    ],
+    [
+      {"name": "dash11", "stream": 0, "theme": "rooftop_run", "variant": "RR1", "attempt": 2, "zoom": 1.04, "first": 671, "frames": 693}
+    ],
+    [
+      {"name": "dash12", "stream": 0, "theme": "egg_fleet", "variant": "EF6", "attempt": 2, "zoom": 1.04, "first": 683, "frames": 705}
+    ],
+    [
+      {"name": "dash13", "stream": 0, "theme": "egg_fleet", "variant": "default", "attempt": 2, "zoom": 1.04, "first": 694, "frames": 716}
+    ],
+    [
+      {"name": "dash14", "stream": 0, "theme": "egg_fleet", "variant": "death_egg", "attempt": 2, "zoom": 1.04, "first": 705, "frames": 727}
+    ],
+    [
+      {"name": "dash15", "stream": 0, "theme": "egg_fleet", "variant": "EF1", "attempt": 2, "zoom": 1.04, "first": 716, "frames": 738}
+    ],
+    [
+      {"name": "dash16", "stream": 0, "theme": "egg_fleet", "variant": "EF2", "attempt": 2, "zoom": 1.04, "first": 728, "frames": 750}
+    ],
+    [
+      {"name": "dash17", "stream": 0, "theme": "egg_fleet", "variant": "egg_carrier", "attempt": 2, "zoom": 1.04, "first": 739, "frames": 761}
+    ],
+    [
+      {"name": "dash18", "stream": 0, "theme": "tapestry_heights", "variant": "sky_rail", "attempt": 2, "zoom": 1.04, "first": 750, "frames": 772}
+    ],
+    [
+      {"name": "dash19", "stream": 0, "theme": "tapestry_heights", "variant": "default", "attempt": 2, "zoom": 1.04, "first": 761, "frames": 783}
+    ],
+    [
+      {"name": "dash20", "stream": 0, "theme": "tapestry_heights", "variant": "kingdom_valley", "attempt": 2, "zoom": 1.04, "first": 773, "frames": 795}
+    ],
+    [
+      {"name": "dash21", "stream": 0, "theme": "tapestry_heights", "variant": "windy_valley", "attempt": 2, "zoom": 1.04, "first": 784, "frames": 806}
+    ],
+    [
+      {"name": "dash22", "stream": 0, "theme": "tapestry_heights", "variant": "toy_kingdom", "attempt": 2, "zoom": 1.04, "first": 795, "frames": 817}
+    ],
+    [
+      {"name": "dash23", "stream": 0, "theme": "tapestry_heights", "variant": "stormwoven", "attempt": 2, "zoom": 1.04, "first": 806, "frames": 828}
+    ],
+    [
+      {"name": "green_loop", "stream": 1, "theme": "green_hill", "attempt": 0, "zoom": 1.04, "first": 18, "frames": 400}
+    ],
+    [
+      {"name": "roofloop", "stream": 1, "theme": "rooftop_run", "attempt": 0, "zoom": 1.04, "first": 28, "frames": 352}
+    ],
+    [
+      {"name": "froggy_run", "theme": "green_hill", "next_theme": "casino_night", "board": 4, "attempt": 1, "frames": 649, "draft": "froggy", "seed": 93, "hud": true, "zoom": 0.92, "first": 59, "second_board": 9}
+    ],
+    [
+      {"name": "silver_flight", "actor": "silver", "board": 1, "theme": "stardust_speedway", "attempt": 4, "first": 695, "frames": 818, "zoom": 1.88, "special": true, "steer": [655,681,-1]}
     ],
     [
       {"name": "boost", "board": 1, "actor": "sonic", "theme": "aquarium_park", "attempt": 4, "first": 471, "frames": 603, "zoom": 1.55, "special": true},

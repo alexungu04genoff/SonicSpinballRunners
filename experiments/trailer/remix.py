@@ -12,7 +12,7 @@ import cut
 
 RATE = 48000
 IN_POINT = 86.92
-LEAD = 4 * cut.FPS
+LEAD = 2 * cut.FPS
 # At 30 fps each beat spans 11.25 frames. Anchor the first strike
 # to the count-in and round absolute cues to avoid drift.
 def beat(n):
@@ -46,10 +46,15 @@ def decode_stereo(file):
 
 def verify_audio(movie, recording):
     """Check time alignment through the AAC encode, including the last chord."""
-    first = round(86.92 * RATE)
-    length = round(87.1 * RATE)
-    lead = 4 * RATE
-    expected = decode_stereo(recording)[first:first+length]
+    first = round(IN_POINT * RATE)
+    length = END * RATE // cut.FPS
+    verify_samples(movie, decode_stereo(recording)[first:first+length])
+
+
+def verify_samples(movie, expected):
+    """Compare every music window with a reference that excludes the silent warning."""
+    length = END * RATE // cut.FPS
+    lead = LEAD * RATE // cut.FPS
     actual = decode_stereo(movie)
     if len(expected) != length or not lead+length <= len(actual) <= lead+length+1024:
         raise ValueError('Unexpected duration for the continuous music cut')
@@ -63,7 +68,7 @@ def verify_audio(movie, recording):
         return np.einsum('ij,ij->i',a,b,dtype=np.float64)
     corr = dot(src,out) / np.maximum(1e-14,np.sqrt(dot(src,src)*dot(out,out)))
     if not np.all(corr > .93):
-        raise ValueError(f'Check soundtrack continuity near {4 + np.argmin(corr)/10:.1f}s')
+        raise ValueError(f'Check soundtrack continuity near {lead/RATE + np.argmin(corr)/10:.1f}s')
     print(f'Audio verified in {len(corr)} windows. Lowest correlation {min(corr):.4f}.')
 
 

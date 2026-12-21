@@ -28,8 +28,8 @@ BASE = None
 LOGO = Image.open(io.BytesIO(resvg_py.svg_to_bytes(
     svg_path=str(HERE/'art/title.svg'), zoom=4, skip_system_fonts=True))).convert('RGBA')
 
-REVEAL = ['sonic','tails','knuckles','shadow','rouge','eggman','sage','amy']
-TINT = {'shadow':'#ff4147','sonic':'#139bff','eggman':'#ff6530','tails':'#ffae22',
+REVEAL = ['sonic','tails','knuckles','shadow','rouge','amy','silver','sage']
+TINT = {'shadow':'#ff4147','sonic':'#139bff','silver':'#24ecc1','tails':'#ffae22',
         'knuckles':'#fb3e4b','rouge':'#bc77fd','amy':'#ff61b8','sage':'#e4315a'}
 def clamp(a,lo=0,hi=1):
     return min(hi,max(lo,a))
@@ -114,7 +114,7 @@ def backdrop_grid(t, count, last, gag=-1):
     label(im,(800,172),'CHOOSE YOUR SPINBALLER',81,WHITE,'mm',6)
     if count and last<28:
         name=REVEAL[count-1]
-        text={'amy':'AMY ROSE','eggman':'DR. EGGMAN'}.get(name,name.upper())
+        text={'amy':'AMY ROSE'}.get(name,name.upper())
         w=font(54).getlength(text)+164
         slab(im,800-w/2-9,697,w,92,INK)
         slab(im,800-w/2-15,697,18,92,TINT[name])
@@ -126,10 +126,10 @@ def backdrop_grid(t, count, last, gag=-1):
         label(im,(799,737),"WHO'S NEXT?",51,GOLD,'mm')
         if 0<=gag<45:
             alt=im.copy()
-            slab(alt,443,689,709,111,INK)
-            slab(alt,443,689,14,111,GOLD)
-            label(alt,(885,737),'GREEN HILL?!',58,WHITE,'mm')
-            tile_x=505+round(22*(1-pop((gag+1)/7)))
+            slab(alt,329,689,1004,111,INK)
+            slab(alt,329,689,14,111,GOLD)
+            label(alt,(940,737),'WHO INVITED GREEN HILL?',51,WHITE,'mm')
+            tile_x=381+round(22*(1-pop((gag+1)/7)))
             tile_y=665
             draw=ImageDraw.Draw(alt)
             draw.rounded_rectangle((tile_x-8,tile_y-8,tile_x+156,tile_y+156),10,fill=GOLD)
@@ -149,7 +149,7 @@ def character(im,name,t,n,ability=None):
     # Keep one steady frame for the whole lineup. Only the first and last
     # shots move the panel. This avoids large white and red sweeps per cut.
     slide=round(650*((1-ease((t+1)/8) if name=='sonic' else 0)+
-                     (ease((t-n+8)/8) if name=='eggman' else 0)))
+                     (ease((t-n+8)/8) if name=='silver' else 0)))
     start=1060+slide
     d=ImageDraw.Draw(im)
     top=start+153
@@ -176,7 +176,7 @@ def character(im,name,t,n,ability=None):
     edge=rig.getchannel('A').filter(ImageFilter.MaxFilter(7))
     im.paste(INK,(px-size//2,414-size//2,px-size//2+size,414-size//2+size),edge)
     put(im,rig,px-size//2,414-size//2)
-    s={'amy':'AMY ROSE','eggman':'DR. EGGMAN'}.get(name,name.upper())
+    s={'amy':'AMY ROSE'}.get(name,name.upper())
     slab(im,1020+slide,670,558,108,accent)
     slab(im,1006+slide,659,560,107,INK)
     label(im,(1300+slide,705),s,65,WHITE,'mm')
@@ -200,8 +200,7 @@ def warning():
     d.ellipse((792,237,808,253),fill=INK)
     label(im,(800,365),'PHOTOSENSITIVITY WARNING',68,WHITE,'mm',kind='plain')
     d.rectangle((598,448,1002,452),'#416284')
-    label(im,(800,551),'Rapid flashes and color changes may trigger',49,WHITE,'mm',kind='wide')
-    label(im,(800,620),'seizures in people with photosensitive epilepsy.',49,WHITE,'mm',kind='wide')
+    label(im,(800,572),'Rapid flashes and color changes.',60,WHITE,'mm',kind='wide')
     return im
 
 
@@ -225,34 +224,26 @@ def draft(im,t,events):
     slab(screen,120,536,13,210,ICE,.12)
     label(screen,(800,582),choice.upper(),43,GOLD,'mm')
     text=next(d for _,kind,d in events if kind=='offer').split('. ')[0]+'.'
-    lines=text.replace(' on your next bumper.', '\non your next bumper.').splitlines()
-    for i,line in enumerate(lines):
-        label(screen,(800,676+(i-(len(lines)-1)/2)*51),line,41,WHITE,'mm',kind='wide')
-    footer='DRAFT A BUDDY   /   5 OPEN SLOTS'
-    label(screen,(800,807),footer,38,WHITE,'mm',4)
+    label(screen,(800,667),text,50,WHITE,'mm',kind='wide')
+    label(screen,(800,807),'PICK A BUDDY   /   5 OPEN SLOTS',38,WHITE,'mm',4)
     return screen
 
 
 @lru_cache(1)
-def chocola_icon(folder):
+def froggy_icon(folder):
     with Image.open(folder/'00165.jpg') as frame:
-        return frame.crop((435,392,541,498)).resize((112,112),HD)
+        return frame.crop((1056,392,1162,498)).resize((100,100),HD)
 
 
-def bumper_score(im,take,ready,awards,chain):
-    """Editorial tally of Chocola's contributions, separate from the HUD."""
-    if chain>=4: strap(im,87,490,f'×{chain}  COMBO',GOLD,48)
-    accent=ICE if ready else GOLD
-    slab(im,64,589,472,159,INK,.12)
-    slab(im,64,589,11,159,accent,.12)
-    put(im,chocola_icon(BASE/take),103,612)
-    label(im,(234,625),'CHOCOLA',32,WHITE)
-    if awards:
-        label(im,(234,686),f'+{sum(awards)} TOTAL',43,GOLD)
-    else:
-        label(im,(234,686),'RING  +  BUMPER',32,ICE)
-    if ready:
-        ImageDraw.Draw(im).rectangle((99,608,218,727),outline=ICE,width=5)
+def lane_bonus(im,take,awards):
+    """Show only the incremental Buddy points already in the score."""
+    tint=GOLD if awards else ICE
+    slab(im,64,565,493,136,INK,.12)
+    slab(im,64,565,11,136,tint,.12)
+    put(im,froggy_icon(BASE/take),101,582)
+    label(im,(228,600),'FROGGY',32,WHITE)
+    line=f'+{sum(awards)} LANE BONUS' if awards else '+20% ON LANES'
+    label(im,(228,657),line,36,tint)
 
 
 def speedfield(f):
@@ -338,8 +329,10 @@ def opening(t):
     return im
 
 
-def end_card(t):
+def end_card(t,background=None):
     im=speedfield(t)
+    if background is not None:
+        im=Image.blend(im,background,.45*(1-ease(t/50)))
     y=376
     for i in range(3):
         rad=round((t-3*i+2)*32)
@@ -389,6 +382,8 @@ def sage_intro(im,t,second,end):
         w=8+(i*11)%23
         start=x+(i*107)%475+round(t*(1.9 if i%2 else -.8))
         d.rectangle((start,y,start+w*2,y+w),fill=('#cf4662','#50d2e8','#5f558e')[i%3])
+    slab(im,x+43,427,393,65,GOLD)
+    label(im,(x+247,454),'NEW CHARACTER',38,INK,'mm')
     slab(im,x+7,501,456,159,'#963d62')
     slab(im,x,492,456,159,'#110f2b')
     slab(im,x+7,492,10,159,'#fa557d')

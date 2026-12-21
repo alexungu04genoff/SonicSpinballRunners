@@ -59,6 +59,20 @@ class EndlessTake extends "res://scripts/endless/endless_game.gd":
  func _next_planned_zone(documents: Array) -> Array[Dictionary]:
   return planner.next_zone(documents, [film_theme], {film_theme:film_atmosphere}, true)
 
+# Keep the selected pool and sorted source order identical to the run setup.
+# Only the seed differs between the two Ice Cap approaches.
+class RouteTake extends "res://scripts/endless/endless_game.gd":
+ const ZONES := ["green_hill","casino_night","ice_cap","rooftop_run",
+  "aquarium_park","egg_fleet","stardust_speedway","tapestry_heights"]
+ func _source_paths() -> Array:
+  var paths := Plan.ROTATION_PATHS.duplicate()
+  paths.sort()
+  return paths
+ func _next_planned_zone(documents: Array) -> Array[Dictionary]:
+  var defaults := {}
+  for zone in ZONES: defaults[zone] = "default"
+  return planner.next_zone(documents, ZONES, defaults, true)
+
 func _initialize() -> void:
  run.call_deferred()
 
@@ -160,6 +174,10 @@ func drive() -> void:
   return
  if not driving or paused or game.finished: return
  player.play(game, 1.0 / Engine.physics_ticks_per_second)
+ if request.has("steer"):
+  var input: Array = request.steer
+  if tick >= int(input[0]) and tick < int(input[1]):
+   game.controls.virtual_steering = float(input[2])
  if request.get("special",false) and game.specials.ready_to_use() and game.specials.can_use():
   game.controls.special_requested.emit()
 
@@ -168,6 +186,10 @@ func cue(kind: String, data = "") -> void:
 
 func awarded(item: Dictionary) -> void:
  cue("score", [item.kind, item.total, item.chain, item.buddy_bonuses, item.ability])
+
+func observe_play() -> void:
+ game.scorecraft.score_awarded.connect(awarded)
+ game.ball.loop_changed.connect(func(riding: bool): cue("loop",riding))
 
 func save_frame() -> void:
  var path := out.path_join("%05d.jpg" % tick)
@@ -200,7 +222,11 @@ func stream_take() -> void:
  # on minimized, selectively rendered takes before the camera starts moving.
  while not game.started:
   await process_frame
-  if not scouting: RenderingServer.force_draw(false,0.0)
+  if not scouting:
+   # Fixed FPS is uncapped. Pace shader warmup on the review display
+   # instead of submitting UI-only frames as fast as the CPU can run.
+   OS.delay_msec(12)
+   RenderingServer.force_draw(false,0.0)
  Report.disable_native_input(game)
  game.retro_filter.set_effects([])
  game.hud.hide()
@@ -221,13 +247,36 @@ func stream_take() -> void:
  route_driver.live = game
  player = Driver.new()
  player.start_attempt(int(request.get("attempt",2)),game.run_seed)
- game.scorecraft.score_awarded.connect(awarded)
+ observe_play()
  var strikes := 0
  var first := int(request.get("first",0))
+ var glide := int(request.get("glide",0))
+ var start_focus := Vector2.ZERO
+ var start_eye := Vector3.ZERO
+ var end_focus := Vector2.ZERO
+ var flight := []
  for i in int(request.frames):
   tick = i
   await process_frame
   var a = game.active
+  # Begin from the exact live camera on the matched hold. Travel across
+  # the connected boards on one curve, independent of activation changes.
+  if glide > 0 and tick >= first:
+   if tick == first:
+    start_focus = p.camera_focus
+    start_eye = p.camera.position
+    end_focus = game.resident[2].bounds().get_center()
+    p.touring = true
+   var u := clampf(float(tick-first)/glide,0.0,1.0)
+   var eased := smoothstep(0.0,1.0,u)
+   var lift := 0.62*pow(sin(PI*u),2.0) + 0.18*eased
+   p.tour_focus = start_focus.lerp(end_focus,eased)
+   var offset := start_eye - TablePresentation.map_point(start_focus)
+   p.camera.position = start_eye + TablePresentation.map_point(p.tour_focus-start_focus) + offset*lift
+   var board := 0
+   for part in game.resident:
+    if p.tour_focus.y < part.bounds().end.y: board = maxi(board,part.plan.sequence)
+   flight.append([tick,board,p.camera.position.x,p.camera.position.y,p.camera.position.z])
   var hits := 0
   for pad in a.runtime.flippers: hits += pad.strikes
   if hits > strikes: cue("flipper",hits)
@@ -242,6 +291,10 @@ func stream_take() -> void:
    draw_take()
    if i >= first: save_frame()
  route_driver.free()
+ if glide > 0:
+  var movement := FileAccess.open(out.path_join("movement.json"),FileAccess.WRITE)
+  movement.store_string(JSON.stringify(flight))
+  movement.close()
  var file := FileAccess.open(out.path_join("take.json"),FileAccess.WRITE)
  file.store_string(JSON.stringify({"request":request,"trace":trace,"events":events,"variant":variant,
   "board":title,"next":upcoming,"theme":theme,"seed":game.run_seed}))
@@ -273,7 +326,7 @@ func film() -> bool:
  if request.has("draft"):
   game.score_overlay.set_script(TrailerPoints)
   game.score_overlay.game = game
- game.scorecraft.score_awarded.connect(awarded)
+ observe_play()
  game.specials.special_activated.connect(func(id): cue("special", id))
  game.ball.launched.connect(func(_v): cue("launch"))
  game.hud.visible = request.get("hud",false)
@@ -453,10 +506,13 @@ func tour() -> void:
  # only once the next Zone is resident, to keep the connecting seam in view.
  var stage := Node.new()
  root.add_child(stage)
- game = preload("res://scenes/endless_runner.tscn").instantiate()
+ events = []
+ game = RouteTake.new()
  game.act_rotation = true
  stage.add_child(game)
- while not game.started: await process_frame
+ while not game.started:
+  if not scouting: OS.delay_msec(12)
+  await process_frame
  Report.disable_native_input(game)
  game.retro_filter.set_effects([])
  game.hud.hide()
@@ -476,7 +532,7 @@ func tour() -> void:
   route_driver.live = game
   player = Driver.new()
   player.start_attempt(int(request.play),game.run_seed)
-  game.scorecraft.score_awarded.connect(awarded)
+  observe_play()
  for i in int(request.frames):
   tick = i
   game.tour_speed = float(request.get("speed",295))
@@ -488,7 +544,7 @@ func tour() -> void:
   if not scouting and i >= int(request.get("first",0)): save_frame()
   if request.has("play") and a.plan.zone >= 1:
    if first_crossing < 0: first_crossing = tick
-   if tick > first_crossing + 75: break
+   if tick > first_crossing + int(request.get("tail",75)): break
  if is_instance_valid(route_driver):
   route_driver.free()
   var logbook := FileAccess.open(out.path_join("events.json"),FileAccess.WRITE)
@@ -542,6 +598,7 @@ func roster() -> void:
   var label = heading.get_meta("cover")
   label.position = heading.position
   label.size = heading.size
+ var masks := []
  for i in reveals.size() + 1:
   if i:
    var id: String = reveals[i-1]
@@ -550,11 +607,16 @@ func roster() -> void:
    card.text = ""
    card.button_pressed = true
    var team = guide.teams[card.get_index() % guide.roster.columns]
-   team.visible = true
-   team.get_meta("cover").hide()
+   # A portrait may be public while its team and remaining slots stay secret.
+   if team.caption in request.headings:
+    team.get_meta("cover").text = "TEAM " + team.caption.to_upper()
+  masks.append(guide.teams.map(func(t): return t.get_meta("cover").text))
   for j in 3: await process_frame
   await RenderingServer.frame_post_draw
   root.get_texture().get_image().save_png(out.path_join("%02d.png" % i))
+ var proof := FileAccess.open(out.path_join("mask.json"),FileAccess.WRITE)
+ proof.store_string(JSON.stringify({"reveal":reveals,"headers":masks,"slots":ids.size()}))
+ proof.close()
  print("TAKE roster ",ids.size()," tiles, ",reveals.size()," revealed")
  bg.free()
 
