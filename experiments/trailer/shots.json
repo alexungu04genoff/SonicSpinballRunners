@@ -120,10 +120,10 @@
       {"name": "green_loop", "stream": 1, "theme": "green_hill", "attempt": 0, "zoom": 1.04, "first": 18, "frames": 400}
     ],
     [
-      {"name": "roofloop", "stream": 1, "theme": "rooftop_run", "attempt": 0, "zoom": 1.04, "first": 28, "frames": 352}
+      {"name": "ice_loop", "stream": 1, "theme": "ice_cap", "attempt": 0, "zoom": 1.04, "first": 49, "frames": 202}
     ],
     [
-      {"name": "froggy_run", "theme": "green_hill", "next_theme": "casino_night", "board": 4, "attempt": 1, "frames": 649, "draft": "froggy", "seed": 93, "hud": true, "zoom": 0.92, "first": 59, "second_board": 9}
+      {"name": "froggy_run", "theme": "green_hill", "next_theme": "casino_night", "board": 4, "attempt": 1, "frames": 649, "draft": "froggy", "hide_exit_marker": true, "seed": 93, "hud": true, "zoom": 0.92, "first": 59, "second_board": 9}
     ],
     [
       {"name": "silver_flight", "actor": "silver", "board": 1, "theme": "stardust_speedway", "attempt": 4, "first": 695, "frames": 818, "zoom": 1.88, "special": true, "steer": [655,681,-1]}

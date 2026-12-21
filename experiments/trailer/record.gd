@@ -355,6 +355,11 @@ func film() -> bool:
  var saw_visitor := false
  while tick < last:
   await process_frame
+  # Only the striped mesh is omitted for the trailer. The scored run keeps
+  # its backstop collisions. The edit cuts away before either impact.
+  if request.get("hide_exit_marker",false) and game.active.runtime.has("goal_backstop"):
+   var backstop = game.active.runtime.goal_backstop
+   if is_instance_valid(backstop.marker): backstop.marker.hide()
   # Observe the real Froggy interaction. The game places the visitor.
   if request.has("draft") and not saw_visitor and game.active_sequence == 1 and not game.drafting:
    var visitor = game.fishing_spot.visitor

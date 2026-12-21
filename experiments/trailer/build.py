@@ -63,19 +63,30 @@ def verify_takes(folder):
               any(t==tick and (d[0] if k=='score' else k)==kind
                   for t,k,d in cut.meta(key)['events']),f'{key}: missing {kind} on beat {beat}')
 
-    for take,left,right in [('roofloop',edit.b(3.5),edit.b(8)),('green_loop',edit.b(177),edit.LOGO)]:
+    # The opening switches looks at the crown of the Loop. Verify both
+    # sides describe the same moving Ball, controls and connected layout.
+    green=cut.meta('green_loop')
+    ice=cut.meta('ice_loop')
+    check((green['theme'],ice['theme'])==('green_hill','ice_cap') and
+          all(green[k]==ice[k] for k in ('board','next','seed')) and
+          np.allclose(green['trace'][:202],ice['trace'][:202],rtol=0,atol=.01),
+          'The Green Hill and Ice Cap loop takes must match')
+    for take,left,right in [('ice_loop',edit.b(3.5),edit.b(12)),('green_loop',edit.b(177),edit.LOGO)]:
         shot=cut.meta(take)
         times=[edit.source(f)[1] for f in range(left,right)]
         check([70,'loop',True] in shot['events'] and [130,'loop',False] in shot['events']
               and times[0]<70<130<times[-1] and np.all(np.diff(times)<=3)
               and np.all(np.diff(times)>=0) and shot['trace'][-1][8]==2,
               f'{take}: preserve the full Loop and its exit')
-    at_event(0,'roofloop',237,'flipper')
-    at_event(1.5,'roofloop',261,'lane')
-    at_event(2,'roofloop',266,'bumper')
-    at_event(3,'roofloop',285,'bumper')
+    at_event(0,'green_loop',237,'flipper')
+    at_event(1.5,'green_loop',261,'lane')
+    at_event(2,'green_loop',266,'bumper')
+    at_event(3,'green_loop',285,'bumper')
+    at_event(4.5,'green_loop',70,'loop')
+    at_event(7.5,'ice_loop',130,'loop')
+    at_event(10,'ice_loop',169,'enemy')
     for channel in (12,13):
-        axis=[cut.meta('roofloop')['trace'][edit.source(f)[1]][channel]
+        axis=[green['trace'][edit.source(f)[1]][channel]
               for f in range(edit.b(0),edit.b(3.5))]
         check(min(axis)<0<max(axis),'Missing recorded steering or response')
     for beat,tick,kind in [(170,165,'flipper'),(172.5,363,'bumper'),(175,564,'enemy'),(176,580,'ring')]:
@@ -91,14 +102,24 @@ def verify_takes(folder):
     check(draft['request']['hud'] and
           [134,'draft',['chocola','omochao','froggy']] in events and
           [189,'pick','froggy'] in events and [190,'visitor',['BigTheCat','Board 9']] in events and
-          any(k=='offer' and d.startswith('Earn 20% more on lanes.') for _,k,d in events),
+          any(k=='offer' and d.startswith('Earn 20% more on lanes. Find Big fishing each Act.') for _,k,d in events),
           'Check the Common hand, Froggy choice and fishing visitor')
+    used={edit.source(f)[1] for f in range(edit.b(12),edit.b(40))}
+    check(draft['request']['hide_exit_marker'],'Unexpected striped exit marker')
+    # Each approach reaches its smallest world Y at the backstop. Verify
+    # clearance from the measured contacts, even if the edit is retimed.
+    for approach in (range(59,134),range(282,500)):
+        y={n:draft['trace'][n][2] for n in approach}
+        check(min(y[n] for n in used.intersection(approach))-min(y.values())>48,
+              'Cut away before the Ball meets the backstop')
+    check(edit.FISHING_FRAME+len(edit.FISHING_ZOOM)==edit.b(31.5),
+          'Return to the wide shot on the second lane approach')
     check(draft['trace'][122][3]==1114 and draft['trace'][188][8]==0 and
           draft['trace'][189][8]==1 and all(r[3]==1114 for r in draft['trace'][189:229]),
           'Keep the Act 1 score through the transfer')
     frames=[edit.source(f)[1] for f in range(edit.b(24),edit.b(27.5)+1)]
     check(set(range(189,229))<=set(frames),'Show the complete handoff to Act 2')
-    for beat,tick,kind in [(10,80,'ring'),(14.5,122,'bumper'),(35,418,'lane'),
+    for beat,tick,kind in [(14,80,'ring'),(16.5,122,'bumper'),(35,418,'lane'),
                            (35.5,426,'lane'),(36,430,'bumper'),(38.5,477,'flipper')]:
         at_event(beat,edit.DRAFT,tick,kind)
     check([(t,d[3]['froggy']) for t,k,d in events if k=='score' and 'froggy' in d[3]]

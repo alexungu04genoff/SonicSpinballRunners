@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import subprocess
 import json
+import math
 from bisect import bisect_right
 
 import cut as c
@@ -13,6 +14,7 @@ WORLDS = ['green_hill','casino_night','rooftop_run','aquarium_park',
           'egg_fleet','stardust_speedway','tapestry_heights','ice_cap']
 WORLD_ORDER = (0,1,3,5,4,2,7,6)
 GATE = 616
+ICE_WIPE = b(6)
 SWAPS = [b(i) for i in range(40,48)]
 LOOKS = {
     'green_hill': ('default','GH1','hill_top','GH2','GH3','moonlit'),
@@ -36,12 +38,16 @@ CROSS = {}
 # Anchors are (quarter note, recorded frame). Each note is measured from
 # the first downbeat, including the count-in. Keep the remix at native speed.
 OPEN = [(-4,180),(-1,221),(0,237),(1.5,261),(2,266),(3,285),(3.5,301)]
-FIRST_LOOP = [(3.5,49),(4.5,70),(7.5,130),(8,138)]
-SCORE = [(8,59),(10,80),(14.5,122),(16,134)]
+FIRST_LOOP = [(3.5,49),(4.5,70),(7.5,130),(8,138),(10,169),(12,196)]
+# Keep the switch bank, Rings and the bumper that lights the Goal. Cut
+# across the turnaround at the backstop on the downbeat.
+SCORE = [(12,59),(14,80),(15,86)]
+GOAL = [(15,111),(16.5,122),(18,134)]
 # The real handoff takes 38 frames. Skip the wait in the launcher, never
 # the transfer. The two lane bonuses follow the same pick and the same Ball.
 PICK = [(24,189),(27.5,228),(28,234)]
-LANES = [(28,269),(29,282),(31,316),(32.5,343),(34,399),(35,418),
+LAUNCH = [(28,269),(29,282),(30,298),(31.5,311)]
+LANES = [(31.5,346),(32.5,367),(34,399),(35,418),
          (35.5,426),(36,430),(38.5,477),(39.5,492),(40,499)]
 # Flipper, bumper, then the speed pad and the entire Loop at the next cut.
 RALLY = [(168,134),(170,165),(171,187)]
@@ -51,7 +57,7 @@ RETURN = [(177,57),(178,70),(182,130),(183,145),(185,169),
 
 
 def showing_hand(f):
-    return b(16)<=f<b(24)
+    return b(18)<=f<b(24)
 
 
 def retime(f, anchors):
@@ -72,11 +78,13 @@ def source(f):
         if f<b(177): return 'openhill',retime(f,PAD)
         return 'green_loop',retime(f,RETURN)
     if f<48 or f>=b(143): return None
-    if f<b(8): return 'roofloop',retime(f,OPEN if f<b(3.5) else FIRST_LOOP)
-    if f<b(16): return DRAFT,retime(f,SCORE)
-    if f<b(24): return DRAFT,at(f,16,24,139,189)
+    if f<b(12):
+        take='green_loop' if f<ICE_WIPE else 'ice_loop'
+        return take,retime(f,OPEN if f<b(3.5) else FIRST_LOOP)
+    if f<b(18): return DRAFT,retime(f,SCORE if f<b(15) else GOAL)
+    if f<b(24): return DRAFT,at(f,18,24,139,189)
     if f<b(28): return DRAFT,retime(f,PICK)
-    if f<b(40): return DRAFT,retime(f,LANES)
+    if f<b(40): return DRAFT,retime(f,LAUNCH if f<b(31.5) else LANES)
     if f<b(48):
         zone=WORLD_ORDER[bisect_right(SWAPS,f)-1]
         return ('heights' if zone==6 else 'icegate' if zone==7 else 'world'+str(zone)),GATE
@@ -99,10 +107,10 @@ def source(f):
 def tracking(f,take,n):
     """Keep the CRT raster stationary by moving the camera before the shader."""
     scale,cx,cy=1.,800,450
-    if take in ('roofloop','green_loop'):
+    if take in ('green_loop','ice_loop'):
         # The game's loop camera already frames the crown. Move in for the
         # flipper strike and release as the lanes come into view.
-        strike=b(0) if take=='roofloop' else b(189)
+        strike=b(0) if f<b(12) else b(189)
         amount=max(0,1-abs(f-strike)/36) if n>165 else 0
         scale=1+.44*c.ease(amount)+.11*c.ease((n-143)/34)
         cy=375
@@ -126,6 +134,8 @@ def tracking(f,take,n):
 
 def neighbour(f):
     """Second exposure of the same instant, for a wipe without a double Ball."""
+    if -4<=f-ICE_WIPE<=3:
+        return ('ice_loop' if f<ICE_WIPE else 'green_loop'),ICE_WIPE
     for i,cue in enumerate(BEATS[1:],1):
         if -4<=f-cue<=3:
             return 'dash'+str(i if f<cue else i-1),cue
@@ -159,19 +169,22 @@ def palette_curve(gain,black):
 
 
 FISHING_FRAME = b(30)
-FISHING_ZOOM = (2.7,4.9,6.6,6.6,6.6,6.6,6.6)
+FISHING_ZOOM = (1.45,2.4,4.2,6.6,7.8,7.6,7.1,6.7,6.4,6.4,6.55,6.8,7.2,7.4,7.5,7.6,7.7)
 
 
 def fishing_cut(im,f,n):
-    """Seven frames on the visitor. Crop the live CRT image, scanlines and all."""
+    """One slightly overzealous phone zoom, then straight back to the run."""
     age=f-FISHING_FRAME
     if not 0<=age<len(FISHING_ZOOM): return im
     x,y=c.meta(DRAFT)['trace'][n][10:12]
     punch=FISHING_ZOOM[age]
-    # Keep the fishing pole in frame. Integer sampling is deliberate here.
+    # Overshoot Big's face and correct to include his fishing pole.
     w,h=im.size
-    cx,cy=round((x+69)*w/1600),round((y-52)*h/900)
+    miss=1-c.ease((age-4)/5)
+    cx=round((x+59-32*miss+4*math.sin(age*.8))*w/1600)
+    cy=round((y-54-16*miss+3*math.cos(age*.9))*h/900)
     dx,dy=round(w/(2*punch)),round(h/(2*punch))
+    cx,cy=c.clamp(cx,dx,w-dx),c.clamp(cy,dy,h-dy)
     return im.crop((cx-dx,cy-dy,cx+dx,cy+dy)).resize((w,h),c.Image.Resampling.NEAREST)
 
 
@@ -260,23 +273,23 @@ def variant_tag(im,f):
         c.label(im,(left+21,y+21),name,px,ink)
 
 
-def buddy_feedback(im,f,n):
-    events=c.meta(DRAFT)['events']
+def buddy_feedback(im,f):
     if showing_hand(f):
-        return c.draft(im,f-b(16),events)
-    if f<b(16):
-        c.strap(im,63,643,'HIT THE SCORE TARGET.' if f<b(12) else 'SHOOT THE GOAL RING.',c.GOLD,43)
+        return c.draft(im,f-b(18),c.meta(DRAFT)['events'])
+    if f<b(18):
+        c.strap(im,63,643,'HIT THE SCORE TARGET.' if f<b(15) else 'SHOOT THE GOAL RING.',c.GOLD,43)
     elif b(24)<=f<b(29):
         # The handoff happens in the game. Keep both playfields unobstructed.
         c.strap(im,67,644,'ACT 1  →  ACT 2',c.ICE,42)
-    elif b(31)<=f<b(37.5):
-        awards=[v[3]['froggy'] for tick,k,v in events
-                if tick<=n and k=='score' and 'froggy' in v[3]]
-        c.lane_bonus(im,DRAFT,awards)
-    if f>=b(34):
-        dx=-1050*(1-c.ease((f-b(34))/6)+c.ease((f-b(40)+4)/4))
-        c.strap(im,78+dx,182,'ANOTHER GREEN HILL LEVEL?',c.GOLD,48)
     return im
+
+
+def green_hill_joke(im,f):
+    # Carry the question across the first wipe. Let the new scenery answer first.
+    x=85-920*(1-c.ease((f-b(34))/6)+c.ease((f-b(48)+6)/6))
+    c.strap(im,x,640,'ANOTHER GREEN HILL LEVEL?',c.ICE,40)
+    if f>=b(41):
+        c.strap(im,x-900*(1-c.ease((f-b(41))/6)),723,'DEPENDS ON THE RUN.',c.GOLD,55)
 
 
 def entrance(im,f,take,n):
@@ -284,9 +297,13 @@ def entrance(im,f,take,n):
         hits=(b(-4),b(-3),b(-2),b(-1)-1)
         i=bisect_right(hits,f)-1
         c.count_in(im,('1','2','3','GO!')[i],f-hits[i])
-        c.small_tag(im,'ROOFTOP RUN','ENDLESS')
+        c.small_tag(im,'GREEN HILL','ENDLESS')
         return
-    c.strap(im,76,71,'YOU’RE THE PINBALL.',c.GOLD,55)
+    if f<b(3.5):
+        c.strap(im,76,71,'YOU’RE THE PINBALL.',c.GOLD,55)
+    elif f<b(9):
+        c.strap(im,85,756,'ANOTHER GREEN HILL LEVEL?',c.ICE,43)
+    if f>=ICE_WIPE: c.small_tag(im,'ICE CAP','ENDLESS')
     if f>=b(3.5): return
     x=c.meta(take)['trace'][n][12]
     y=round(754+214*(1-c.ease((f-b(0))/5)+c.ease((f-b(3.5)+5)/5)))
@@ -309,23 +326,33 @@ def route_caption(im,f,take,n):
         c.strap(im,67+dx,663,'TAPESTRY HEIGHTS',c.ICE,66)
         act=c.flight[n-GATE][1]+1
         c.small_tag(im,'ACT '+str(act)+' / 3')
+        # A one-second aside, only on the first flight over the Zone.
+        if b(50)<=f<b(50)+c.FPS:
+            text='Romania mentioned'
+            x=1522-round(c.font(25).getlength(text))-77
+            c.slab(im,x,57,1522-x,53,c.INK,.16)
+            d=c.ImageDraw.Draw(im)
+            for i,colour in enumerate(('#164bb0','#fcd116','#ce2338')):
+                left=x+19+i*13
+                d.rectangle((left,71,left+12,96),colour)
+            c.label(im,(x+69,81),text,25,c.WHITE)
         return
     # Hold the first route as a reference while the second one plays.
     # Neither destination is shown ahead of the actual camera.
     for i,key in enumerate(ROUTES):
         mid=62+i*12
         if f<b(mid-6): break
-        y=630+i*95
+        y=764-i*90
         active=key==take
         col=(c.ICE,c.GOLD)[i]
-        c.slab(im,77,y,1036,85,c.INK)
-        c.slab(im,77,y,172,85,col if active else '#163b67')
-        c.label(im,(173,y+38),f'RUN {i+1}',36,c.INK if active else c.WHITE,'mm')
+        c.slab(im,77,y,992,78,c.INK)
+        c.slab(im,77,y,163,78,col if active else '#163b67')
+        c.label(im,(168,y+35),f'RUN {i+1}',36,c.INK if active else c.WHITE,'mm')
         text='ICE CAP  3'
         if f>=b(mid)-9:
             zone=c.route_data[key][CROSS[key]][3].replace('_',' ').upper()
             text+='   →   '+zone+'  1'
-        c.label(im,(291,y+38),text,40,c.WHITE if active else '#b0cee9')
+        c.label(im,(275,y+35),text,39,c.WHITE if active else '#b0cee9')
     if f<b(62):
         c.strap(im,71,71,'3 ACTS MAKE A ZONE.',c.ICE,46)
     if f>=b(70):
@@ -344,7 +371,7 @@ def layer(f, full):
             else: bg=raw('green_loop',285+t)
         im=c.end_card(t,bg)
     elif b(143)<=f<b(168):
-        im=c.backdrop_grid(f-b(143),bisect_right(CALLS,f),f-CALLS[-1],f-b(164))
+        im=c.backdrop_grid(f-b(143),bisect_right(CALLS,f),f-b(160))
     else:
         take,n=source(f)
         if showing_hand(f):
@@ -354,13 +381,10 @@ def layer(f, full):
             im=c.Image.new('RGBA',(1600,900))
         else:
             im=sweep(f,False)
-        if take=='roofloop': entrance(im,f,take,n)
-        elif take==DRAFT: im=buddy_feedback(im,f,n)
+        if f<b(12): entrance(im,f,take,n)
+        elif take==DRAFT: im=buddy_feedback(im,f)
         elif f<b(48):
             idx=bisect_right(SWAPS,f)-1
-            if 0<idx<7:
-                dx=-810*(1-c.ease((f-b(41))/6))
-                c.strap(im,78+dx,705,'DEPENDS ON THE RUN.',c.GOLD,55)
             if idx<7: c.small_tag(im,WORLDS[WORLD_ORDER[idx]].replace('_',' ').upper())
         elif take=='heights' or take in c.route_data: route_caption(im,f,take,n)
         elif f<b(104): variant_tag(im,f)
@@ -378,6 +402,7 @@ def layer(f, full):
                 c.strap(im,70,688,'HOW FAR CAN YOU GO?',c.GOLD,57)
                 c.slab(im,91,627,231,61,c.ICE)
                 c.label(im,(215,655),'ENDLESS',36,c.INK,'mm')
+    if b(34)<=f<b(48): green_hill_joke(im,f)
     if f>=END-72:
         t=(f-END+72)/71
         im=c.Image.blend(im,c.Image.new('RGB',im.size,'black'),t*t*(3-2*t))
@@ -393,7 +418,7 @@ def layer(f, full):
     return im
 
 
-JOINS = (48,b(3.5),b(8),b(16),b(24),b(40),b(56),b(68),b(80),
+JOINS = (48,b(3.5),b(12),b(15),b(18),b(24),b(40),b(56),b(68),b(80),
          *(b(row[0]) for row in SHOTS),b(130),b(143),b(168),b(171),b(174),b(177),LOGO)
 
 
@@ -408,7 +433,7 @@ def frame(f,full=False):
         if abs(f-cue)>4: continue
         before=im if f<cue else side(cue-1,full)
         after=im if f>=cue else side(cue,full)
-        return c.Image.composite(after,before,soft_edge(im.size,f-cue,cue in (48,b(3.5),b(171),b(174),b(177))))
+        return c.Image.composite(after,before,soft_edge(im.size,f-cue,cue in (48,b(3.5),b(15),b(171),b(174),b(177))))
     return im
 
 

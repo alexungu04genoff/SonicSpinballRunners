@@ -96,13 +96,60 @@ def meta(take):
 
 
 @lru_cache(1)
-def hill_portrait(folder):
-    # A callback in the caption area only. The real grid stays at 21 tiles.
-    with Image.open(folder/'openhill'/'00058.jpg') as frame:
-        return frame.crop((974,0,1374,400)).resize((149,149),HD)
+def barrel_badge():
+    """Small original drum icon for the caption strip, independent of the picker."""
+    tile=Image.new('RGB',(40,40),'#152a64')
+    d=ImageDraw.Draw(tile)
+    for x in range(0,40,5):
+        for y in range(x%10,40,10):
+            d.rectangle((x,y,x+4,y+4),'#193881')
+    d.ellipse((4,31,36,37),INK)
+    d.rectangle((6,7,33,32),INK)
+    for x in range(7,33):
+        rim=int(3*math.sin(math.pi*(x-6)/27))
+        shade=0 if x<10 or x>=29 else 1 if x<13 or x>=25 else 2
+        for y in range(8,28):
+            stripe=(x+(y-8)//2)%9<4
+            colors=('#902344','#df1c45','#ff4052') if stripe else ('#9b6822','#ffa51f','#ffde4f')
+            d.point((x,y+rim),colors[shade])
+        for y in [7,27]:
+            d.line((x,y+rim,x,y+rim+3),('#8491bb','#c1ccf6',WHITE)[shade])
+            d.point((x,y+rim+3),'#566997')
+            d.point((x,y+rim+4),INK)
+    d.ellipse((6,4,33,11),INK)
+    d.ellipse((7,5,32,10),WHITE)
+    d.ellipse((9,6,30,9),'#bc2445')
+    d.line((13,7,25,7),'#ff685c')
+    return tile.resize((160,160),Image.Resampling.NEAREST)
 
 
-def backdrop_grid(t, count, last, gag=-1):
+JOKE_TEAM = "This is never going to happen it's just a joke"
+
+
+def guest_card(im,age,name,icon):
+    # This extra panel sits entirely below the real 21-slot grid.
+    slab(im,183,665,1255,166,INK,.13)
+    slab(im,183,665,14,166,GOLD,.13)
+    label(im,(441,706),"WHO'S NEXT?",38,ICE)
+    label(im,(747,701),name,54,WHITE)
+    slab(im,411,757,128,56,GOLD)
+    label(im,(482,783),'TEAM',32,INK,'mm')
+    label(im,(566,783),JOKE_TEAM,37,WHITE,kind='wide')
+    d=ImageDraw.Draw(im)
+    x=217+round(15*(1-pop((age+1)/7)))
+    y=667
+    d.rounded_rectangle((x-6,y-6,x+165,y+165),8,fill=GOLD)
+    put(im,icon,x,y)
+    # A quiet hint for anyone who remembers how to get past it.
+    for i,sign in enumerate((-1,1)):
+        cx=1293+63*i
+        color=GOLD if i==int(age/11.25)%2 else ICE
+        d.rounded_rectangle((cx-26,681,cx+26,733),7,fill=color)
+        d.polygon([(cx,707+sign*17),(cx+15,707),(cx+6,707),(cx+6,707-sign*15),
+                   (cx-6,707-sign*15),(cx-6,707),(cx-15,707)],INK)
+
+
+def backdrop_grid(t, count, gag):
     im=speedfield(t)
     slot=Image.open(BASE/'grid'/f'{count:02}.png').convert('RGB')
     # The same control positions and exact portraits as the game's 7x3 picker.
@@ -112,7 +159,7 @@ def backdrop_grid(t, count, last, gag=-1):
     d.rectangle((0,287,1599,292),ICE)
     d.rectangle((0,620,1599,625),GOLD)
     label(im,(800,172),'CHOOSE YOUR SPINBALLER',81,WHITE,'mm',6)
-    if count and last<28:
+    if count and gag<0:
         name=REVEAL[count-1]
         text={'amy':'AMY ROSE'}.get(name,name.upper())
         w=font(54).getlength(text)+164
@@ -120,25 +167,8 @@ def backdrop_grid(t, count, last, gag=-1):
         slab(im,800-w/2-15,697,18,92,TINT[name])
         slab(im,800+w/2-10,697,18,92,TINT[name])
         label(im,(800,736),text,54,WHITE,'mm')
-    elif last>=28:
-        # Keep the actual eight portraits in place for the whole final hold.
-        slab(im,446,699,702,88,INK)
-        label(im,(799,737),"WHO'S NEXT?",51,GOLD,'mm')
-        if 0<=gag<45:
-            alt=im.copy()
-            slab(alt,329,689,1004,111,INK)
-            slab(alt,329,689,14,111,GOLD)
-            label(alt,(940,737),'WHO INVITED GREEN HILL?',51,WHITE,'mm')
-            tile_x=381+round(22*(1-pop((gag+1)/7)))
-            tile_y=665
-            draw=ImageDraw.Draw(alt)
-            draw.rounded_rectangle((tile_x-8,tile_y-8,tile_x+156,tile_y+156),10,fill=GOLD)
-            put(alt,hill_portrait(BASE),tile_x,tile_y)
-            cursor=tile_x-12-round(6*math.cos(gag*math.tau/11.25))
-            draw.polygon([(cursor,740),(cursor-39,715),(cursor-39,765)],GOLD)
-            slab(alt,cursor-113,715,81,50,GOLD)
-            label(alt,(cursor-64,736),'P1',31,INK,'mm')
-            im=Image.blend(im,alt,min(1,(gag+1)/4))
+    elif gag>=0:
+        guest_card(im,gag,'BARREL OF DOOM',barrel_badge())
     return im
 
 
@@ -222,28 +252,14 @@ def draft(im,t,events):
     ImageDraw.Draw(screen).polygon([(center-21,501),(center,520),(center+21,501)],GOLD)
     slab(screen,120,536,1325,210,INK,.12)
     slab(screen,120,536,13,210,ICE,.12)
-    label(screen,(800,582),choice.upper(),43,GOLD,'mm')
-    text=next(d for _,kind,d in events if kind=='offer').split('. ')[0]+'.'
-    label(screen,(800,667),text,50,WHITE,'mm',kind='wide')
+    label(screen,(800,577),choice.upper(),42,GOLD,'mm')
+    # Only the scoring benefit and scenery hint are public at reveal time.
+    offer=next(d for _,kind,d in events if kind=='offer').split('. ')
+    benefit=offer[0].replace('Earn ','+').replace(' more on lanes',' lane score')
+    label(screen,(800,640),benefit,46,WHITE,'mm',kind='wide')
+    label(screen,(800,700),offer[1]+'.',42,ICE,'mm',kind='wide')
     label(screen,(800,807),'PICK A BUDDY   /   5 OPEN SLOTS',38,WHITE,'mm',4)
     return screen
-
-
-@lru_cache(1)
-def froggy_icon(folder):
-    with Image.open(folder/'00165.jpg') as frame:
-        return frame.crop((1056,392,1162,498)).resize((100,100),HD)
-
-
-def lane_bonus(im,take,awards):
-    """Show only the incremental Buddy points already in the score."""
-    tint=GOLD if awards else ICE
-    slab(im,64,565,493,136,INK,.12)
-    slab(im,64,565,11,136,tint,.12)
-    put(im,froggy_icon(BASE/take),101,582)
-    label(im,(228,600),'FROGGY',32,WHITE)
-    line=f'+{sum(awards)} LANE BONUS' if awards else '+20% ON LANES'
-    label(im,(228,657),line,36,tint)
 
 
 def speedfield(f):
