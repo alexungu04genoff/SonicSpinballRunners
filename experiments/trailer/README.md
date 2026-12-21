@@ -31,7 +31,7 @@ python -B experiments/trailer/big.py "$work\reveal.mp4" "$work\mix.wav" $song $v
 python -B experiments/trailer/review.py "$work\endless.mp4"
 ```
 
-Set `$sadx` to the game installation folder first. Run this step after a full build. The helper checks the clean movie and lossless mix against the song. It drops the pitch, saturates the call and ducks the backing for 11 frames. The first four frames lead the seven-frame zoom. The voice ends on the cut back to the full playfield. The helper encodes audio from the WAV, checks the final mix in 100 ms windows and verifies the video stream by SHA-256. Use `build.py --check` with the song-only movie.
+Set `$sadx` to the game installation folder first. Run this step after a full build. The helper checks the clean movie and lossless mix against the song. The call starts four frames before the seven-frame zoom. A small pitch drop and saturation give the voice its character. Both syllables fit into 21 frames (0.7 seconds), with the ending audible over the wide shot. A 95 ms attack and 65 ms release soften the voice and the brief dip in the music. The backing retains at least 70% of its amplitude. The helper encodes audio from the WAV, checks the final mix in 100 ms windows and verifies the video stream by SHA-256. Use `build.py --check` with the song-only movie.
 
 ## Captures and edit
 

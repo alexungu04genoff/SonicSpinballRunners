@@ -11,28 +11,35 @@ import remix
 
 
 def add_call(music, voice):
-    # The initial consonant leads the zoom. Cut the vowel on the first wide frame.
+    # Let the second syllable carry briefly past the cut back to the playfield.
     frame = remix.RATE // cut.FPS
     zoom = remix.LEAD + edit.FISHING_FRAME
     start = (zoom - 4) * frame
-    end = (zoom + len(edit.FISHING_ZOOM)) * frame
+    end = start + 21 * frame
     raw = subprocess.check_output([
-        'ffmpeg', '-v', 'error', '-t', '0.6', '-i', str(voice), '-ac', '1',
+        'ffmpeg', '-v', 'error', '-t', '0.8', '-i', str(voice), '-ac', '1',
         '-ar', str(remix.RATE), '-f', 'f32le', '-'])
     take = np.frombuffer(raw, '<f4')
-    positions = np.arange(end - start) * .83
-    if len(take) <= positions[-1] or not np.max(np.abs(take)) > 0:
-        raise ValueError('Expected the start of the English fishing call')
+    positions = np.arange(end - start) * .92
+    if len(take) <= positions[-1]:
+        raise ValueError('Expected both syllables of the English fishing call')
     y = np.interp(positions, np.arange(len(take)), take)
-    y = np.tanh(3 * y / np.max(np.abs(y)))
+    peak = np.max(np.abs(y))
+    if not peak > 0:
+        raise ValueError('Missing fishing call')
+    y = np.tanh(2 * y / peak)
     # Tame the top end after saturation and leave room for the guitar.
     y = .38*y + .62*np.convolve(y, np.ones(10)/10, mode='same')
-    y *= .56 / np.max(np.abs(y))
+    y *= .19 / np.max(np.abs(y))
+    # The shout starts about 55 ms into the source. Ease across that attack
+    # and keep the backing audible, even under the loudest vowel.
+    attack = round(.095 * remix.RATE)
+    release = round(.065 * remix.RATE)
     envelope = np.ones(len(y))
-    envelope[:144] = np.linspace(0, 1, 144)
-    envelope[-96:] = np.linspace(1, 0, 96)
+    envelope[:attack] = np.sin(np.linspace(0, np.pi/2, attack))**2
+    envelope[-release:] = np.cos(np.linspace(0, np.pi/2, release))**2
     mixed = music.copy()
-    mixed[start:end] += (y[:, None] - .84 * music[start:end]) * envelope[:, None]
+    mixed[start:end] += (y[:, None] - .30 * music[start:end]) * envelope[:, None]
     if not np.max(np.abs(mixed)) < 1:
         raise ValueError('Check mix headroom')
     print(f'Call on frames {zoom-4} through {end//frame-1}, zoom at {zoom}.')
