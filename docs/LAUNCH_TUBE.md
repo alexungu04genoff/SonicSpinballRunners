@@ -12,7 +12,9 @@ Undo/Redo, shared snapping, exact transforms, H/V mirrors, copy/paste, duplicate
 
 Use **Play Act** for source authoring, then **Bake Prototype → Play Prototype** for the supported gameplay run. **Bake Endless → Play Endless** remains the separate streaming stress workflow. The experiment can be selected explicitly in Prototype; it is not silently added to production pools.
 
-Hold the existing Launch input, then release to fire: **X** on the keyboard or **X** on the gamepad. The Workshop's design note gives three examples: roughly **0.18 s / 15%** rolls back, **0.6 s / 50%** exits moderately, and **1.2 s / 100%** exits strongly. Holding Launch draws the real ball and plunger head back against the coil. Release to shoot. After a successful shot, a ball that rolls back to the plunger can be launched again with the same control. This keeps the current Ball, score and objectives. The open bottom provides drain access. Activate the switch or progress the spinner before draining to inspect retained objective state.
+Hold **Launch** (default **X** on keyboard and gamepad). The plunger cycles between 0% and 100% until you release. The HUD shows the power and direction. In the Workshop, **0.18 s / 15%** rolls back, **0.6 s / 50%** exits moderately, and **1.2 s / 100%** reaches the first peak. At **1.8 s** the shot is back to half power. At **2.4 s** the next cycle begins.
+
+After a successful shot, a ball that rolls back to the plunger can be launched again with the same control. This keeps the current Ball, score and objectives. The open bottom provides drain access. Activate the switch or progress the spinner before draining to inspect retained objective state.
 
 ## Runtime contract
 

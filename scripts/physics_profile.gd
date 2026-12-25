@@ -16,6 +16,8 @@ extends Resource
 @export var rolling_acceleration: float = 20.0
 @export var rolling_drag: float = 0.20
 @export var max_rolling_speed: float = 450.0
+@export var table_roll_scale: float = 1.0
+@export var loop_speed_multiplier: float = 1.0
 @export_group("Collisions")
 @export var flipper_launch_strength: float = 450.0
 @export var flipper_upward_speed_limit: float = 525.0
@@ -40,6 +42,8 @@ const FIELDS: Dictionary = {
  "rolling_acceleration": [0.0, 500.0, 10.0, "Contact rolling acceleration", "px/s²"],
  "rolling_drag": [0.0, 3.0, 0.05, "Contact rolling drag", "1/s"],
  "max_rolling_speed": [100.0, 2000.0, 50.0, "Rolling assistance cutoff", "px/s"],
+ "table_roll_scale": [0.5, 4.0, 0.05, "Table roll speed", "×"],
+ "loop_speed_multiplier": [0.5, 4.0, 0.05, "Loop travel speed", "×"],
  "flipper_launch_strength": [200.0, 2200.0, 25.0, "Flipper tip assist speed", "px/s"],
  "flipper_upward_speed_limit": [100.0, 2200.0, 25.0, "Flipper upward speed limit", "px/s"],
  "bumper_launch_speed": [100.0, 1200.0, 20.0, "Bumper base rebound speed", "px/s"],

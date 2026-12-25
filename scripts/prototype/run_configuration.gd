@@ -1,6 +1,7 @@
 extends RefCounted
 ## Stable, run-local input. Preferences store exclusions so new Acts opt in.
 const Registry = preload("res://scripts/themes/theme_registry.gd")
+const Physics = preload("res://scripts/prototype/run_physics.gd")
 const Profile = preload("res://scripts/prototype/build_profile.gd")
 const Variants = preload("res://scripts/atmosphere/variants.gd")
 const ACTS_PER_ZONE := 3
@@ -21,6 +22,7 @@ const PREVIOUS_BOARD_NAMES := [
 # An absent key uses rotation weights. Preserve existing single-ID saves and
 # fingerprints, and store a sorted list only when the player chooses a pool.
 var atmosphere_overrides := {}
+var physics := Physics.preferences()
 var zone_count := 2
 var endless := false
 var selected_theme_ids: Array = []
@@ -88,7 +90,7 @@ static func _unique(values: Array) -> Array:
 
 func snapshot() -> Dictionary:
  var result := {"atmosphere_overrides": atmosphere_overrides.duplicate(true), "zone_count": zone_count, "acts_per_zone": ACTS_PER_ZONE,
-  "selected_themes": _unique(selected_theme_ids), "selected_acts": _unique(selected_act_paths)}
+  "selected_themes": _unique(selected_theme_ids), "selected_acts": _unique(selected_act_paths), "physics": physics.duplicate()}
  if endless:
   result.endless = true
   result.zone_count = 0
@@ -102,6 +104,7 @@ func fingerprint() -> String:
  return JSON.stringify(snapshot()).sha256_text()
 
 func read_preferences(settings: ConfigFile, available: Array) -> void:
+ physics = Physics.preferences(settings.get_value("run_setup", "physics", {}))
  endless = bool(settings.get_value("run_setup", "endless", endless))
  zone_count = clampi(int(settings.get_value("run_setup", "zone_count", 2)), 1, 7)
  var themes := Profile.theme_ids()
@@ -138,6 +141,7 @@ func read_preferences(settings: ConfigFile, available: Array) -> void:
  apply_cli_override()
 
 func write_preferences(settings: ConfigFile, available: Array) -> void:
+ settings.set_value("run_setup", "physics", physics.duplicate())
  if settings.has_section_key("run_setup", "all_authored_variants"):
   settings.erase_section_key("run_setup", "all_authored_variants")
  settings.set_value("run_setup", "endless", endless)

@@ -12,6 +12,7 @@ var ball: PlaygroundBall
 var phase := Phase.IDLE
 var contained := false
 var charge := 0.0
+var _charge_falling := false
 var distance := 0.0
 var speed := 0.0
 var require_release := true
@@ -161,12 +162,18 @@ func advance(delta: float, held: bool, input_blocked := false) -> void:
   if require_release:
    if not held:
     require_release = false
-    feedback = "Hold Launch to charge; release to fire"
+    feedback = "Hold Launch · Release at peak power"
    return
   if held:
+   if phase == Phase.DOCKED: _charge_falling = false
    phase = Phase.CHARGING
-   charge = minf(1.0, charge + delta / float(properties.charge_seconds))
-   feedback = "Launch Tube charge %d%%" % roundi(charge * 100.0)
+   # Hit both endpoints even when the authored stroke spans a fractional tick.
+   var target := 0.0 if _charge_falling else 1.0
+   charge = move_toward(charge, target, delta / float(properties.charge_seconds))
+   if is_equal_approx(charge, target):
+    charge = target
+    _charge_falling = not _charge_falling
+   feedback = "Power %d%% %s · Release Launch to fire" % [roundi(charge * 100.0), "▼" if _charge_falling else "▲"]
   elif phase == Phase.CHARGING:
    speed = lerpf(float(properties.min_speed), float(properties.max_speed), charge)
    phase = Phase.OUTBOUND

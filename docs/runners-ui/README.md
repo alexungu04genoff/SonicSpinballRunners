@@ -20,7 +20,9 @@ Three slanted swatches show colors from the playfield, trim and scenery. The sym
 
 In **Acts**, hover over a board or move focus to it to see its layout, difficulty and playing notes. The list sorts board numbers in order. Browsing leaves the selection and seeded course order unchanged. Select at least three Acts.
 
-**Options** contains scoring sounds and video settings. **Controls** edits keyboard and Xbox bindings. Use the controller bumpers to change tabs. Changes save automatically. Choose **Done**, press Escape or press **B** to return to the shortcut that opened settings.
+**Options** contains scoring sounds and video settings. **Physics** adjusts the fall limit, gravity, table roll, bumper and flipper boosts, and Loop speed. Turn on **Scale speed with combo** to choose an extra percentage for each tier above ×1. **Pause → Physics** changes the current run too. **Reset physics** restores just these controls.
+
+**Controls** edits keyboard and Xbox bindings. Use the controller bumpers to change tabs. Changes save automatically. Choose **Done**, press Escape or press **B** to return to the shortcut that opened settings.
 
 ## Keywords
 

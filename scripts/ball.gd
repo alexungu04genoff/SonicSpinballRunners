@@ -268,9 +268,12 @@ func _integrate_forces(state: PhysicsDirectBodyState2D) -> void:
    var tangent := Vector2(-normal.y, normal.x)
    var tangent_speed: float = state.linear_velocity.dot(tangent)
    var slope: float = Vector2.DOWN.dot(tangent)
-   if absf(tangent_speed) < float(stats.max_rolling_speed):
-    state.apply_central_impulse(tangent * slope * float(stats.rolling_acceleration) * mass * dt)
-   state.apply_central_impulse(-tangent * tangent_speed * (1.0 - exp(-float(stats.rolling_drag) * dt)) * mass)
+   var roll := float(stats.table_roll_scale)
+   if absf(tangent_speed) < float(stats.max_rolling_speed) * roll:
+    # Godot already applied gravity once. Adjust only its component along the table.
+    var assist := slope * float(stats.rolling_acceleration) * roll + state.total_gravity.dot(tangent) * (roll - 1.0)
+    state.apply_central_impulse(tangent * assist * mass * dt)
+   state.apply_central_impulse(-tangent * tangent_speed * (1.0 - exp(-float(stats.rolling_drag) * dt / roll)) * mass)
  _apply_flipper_strike(state, stats)
  if is_instance_valid(mechanics):
   mechanics.apply_fields(state)

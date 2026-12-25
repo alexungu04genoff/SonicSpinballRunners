@@ -23,6 +23,7 @@ var variant_buttons := {}
 var selected_theme := ""
 var random_description := ""
 var options := VBoxContainer.new()
+var physics := VBoxContainer.new()
 var controls := VBoxContainer.new()
 var controls_tab: Button
 var content := VBoxContainer.new()
@@ -71,14 +72,15 @@ func configure(config: RefCounted, paths: Array) -> void:
  content.add_child(tabs)
  var group := ButtonGroup.new()
  var options_page := VBoxContainer.new()
+ var physics_page := VBoxContainer.new()
  var controls_page := VBoxContainer.new()
- var pages := [themes, acts, options_page, controls_page]
+ var pages := [themes, acts, options_page, physics_page, controls_page]
  for i in pages.size():
   var page: Container = pages[i]
   content.add_child(page)
   page.size_flags_vertical = SIZE_EXPAND_FILL
   page.visible = i == 0
-  var tab := _button(tabs, ["Themes", "Acts", "Options", "Controls"][i], func():
+  var tab := _button(tabs, ["Themes", "Acts", "Options", "Physics", "Controls"][i], func():
    active_tab = i
    for item: Container in pages: item.visible = item == page
    reset.visible = page == themes or page == acts
@@ -89,6 +91,7 @@ func configure(config: RefCounted, paths: Array) -> void:
   tab.button_pressed = i == 0
   if page == controls_page: controls_tab = tab
  scroll_page(options_page, options)
+ scroll_page(physics_page, physics)
  scroll_page(controls_page, controls)
  _build_themes()
  _build_acts(paths)

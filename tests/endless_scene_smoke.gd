@@ -191,8 +191,10 @@ func run() -> void:
    return
   game.controls.virtual_enabled = true
   game.controls.virtual_launch = true
-  for i in 180: await physics_frame
-  check(tube.charge >= 0.99, "Held launch charges the plunger")
+  for i in ceili(tube.properties.charge_seconds * Engine.physics_ticks_per_second) + 2:
+   await physics_frame
+   if tube.charge == 1.0: break
+  check(tube.charge == 1.0, "Held launch reaches peak power")
   game.controls.virtual_launch = false
   for i in 240:
    if not game.ball.serve_pending: break

@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Tuning a run
+
+Open **Settings → Physics** before Play or **Pause → Physics** to try another shot on the same board. The sliders stack with Type and Buddy tuning. Prototype Loops start at double speed. Set Loop boost to zero for the old two-second ride. Combo speed is optional and follows the visible tier back down. Hold Launch past the peak and the plunger starts losing power again. [Run physics and timing](GAME_DESIGN.md#run-physics-and-timed-launches)
+
 ## Buddy Pilot — 2026-12-20
 
 Open `Play Buddy Pilot.cmd` for the [isolated 100-Buddy experiment](BUDDY_PILOT.md). It uses Boards 1–30, 48 extra local Rumble Party portraits and three alternate triggers. Progress lives in a separate user directory. The regular game still has 52. Alex wants to consider 151 later.

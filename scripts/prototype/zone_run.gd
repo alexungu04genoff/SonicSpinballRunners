@@ -29,6 +29,7 @@ var _planned := false
 var source_paths: Array = []
 var run_plan: Array[Dictionary] = []
 var run_configuration: RefCounted
+var _physics_tier := 1
 var replay_seed: Variant = null
 
 var hint: Label
@@ -69,6 +70,9 @@ func _ready() -> void:
  scorecraft_config.tiered_decay = true
  super._ready()
  if not last_source_error.is_empty(): return
+ apply_run_physics()
+ scorecraft.combo_changed.connect(func(_chain: int, tier: int):
+  if config.physics.scale_with_combo and tier != _physics_tier: apply_run_physics())
  scorecraft.combo_advanced.connect(func(kind: StringName, id: String, tier: int, began: bool): telemetry.combo_advanced(kind, id, tier, began, elapsed))
  scorecraft.combo_advanced.connect(buddies.combo_advanced.bind(scorecraft))
  scorecraft.resolve_buddy_award = _resolve_buddy_award
@@ -250,6 +254,10 @@ func draft_targets() -> Dictionary:
 
 func _froggy_equipped() -> bool:
  return buddies.levels.has("froggy")
+
+func apply_run_physics() -> void:
+ _physics_tier = scorecraft.multiplier
+ tuning.set_temporary("run_physics", RunPlan.Configuration.Physics.modifier(run_configuration.physics, _physics_tier))
 
 func _apply_buddies() -> void:
  scorecraft.award_bonuses = buddies.modifiers()

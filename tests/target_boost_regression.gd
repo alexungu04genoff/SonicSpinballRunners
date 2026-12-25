@@ -87,7 +87,7 @@ func review_panel_and_loop(id: String, panel: Vector2) -> void:
  for i in 360:
   if not game.ball.in_loop: break
   await frames(1)
- check(absi(Engine.get_physics_frames() - entry_tick - 2 * Engine.physics_ticks_per_second) <= 1, id + " completes a Loop in two seconds")
+ check(absi(Engine.get_physics_frames() - entry_tick - Engine.physics_ticks_per_second) <= 1, id + " completes a Loop in one second")
  if pose.sage: pose._process(0.0)
  var rolling: bool = pose.sage.action == pose.sage.BALL if pose.sage else game.character.rolling_mesh.visible
  check(not game.ball.in_loop and pose.motion == &"" and rolling, id + " returns to the ball on release")

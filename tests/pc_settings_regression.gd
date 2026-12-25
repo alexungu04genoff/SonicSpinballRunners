@@ -57,6 +57,14 @@ func run() -> void:
  var opener: Button = session.setup_menu.customize
  opener.pressed.emit()
  panel.select_tab(3)
+ var physics: Control = panel.physics.get_child(0)
+ physics.sliders.bumper_boost.value = 25
+ physics.combo.button_pressed = true
+ var settings := ConfigFile.new()
+ check(physics.is_visible_in_tree() and settings.load(session.settings_path) == OK and settings.get_value("run_setup", "physics").bumper_boost == 25, "Physics tab saves the selected boost")
+ var tuned := PhysicsTuning.resolve(PhysicsTuning.BALANCED, {}, [physics.Physics.modifier(session.run_configuration.physics, 3)])
+ check(is_equal_approx(tuned.bumper_rebound_multiplier, 0.75) and is_equal_approx(tuned.loop_speed_multiplier, 2.4) and tuned.gravity_scale == PhysicsTuning.BALANCED.gravity_scale, "Combo speed scales boosts from the base profile and leaves gravity alone")
+ panel.select_tab(panel.controls_tab.get_index())
  var editor: Control = panel.controls.get_child(0)
  check(editor.is_visible_in_tree() and panel.controls_tab.button_pressed, "Settings provides keyboard controls")
  pad_button(JOY_BUTTON_RIGHT_SHOULDER)
@@ -77,7 +85,7 @@ func run() -> void:
  pad_button(JOY_BUTTON_B)
  check(not panel.visible and opener.has_focus(), "Cancel returns focus to Settings")
  opener.pressed.emit()
- panel.select_tab(3)
+ panel.select_tab(panel.controls_tab.get_index())
  editor.scheme.item_selected.emit(1)
  check(editor.bindings.keys.steer_left == KEY_A, "Split keyboard installs its preset")
  editor.buttons.launch.pressed.emit()

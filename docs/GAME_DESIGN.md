@@ -1,5 +1,13 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Run physics and timed launches
+
+**Settings → Physics** and **Pause → Physics** share the same controls. Fall speed limits downward motion. Gravity changes acceleration. Table roll adjusts acceleration along slopes, the rolling assistance cutoff and coasting drag. Separate boosts change bumper rebound, flipper launch and Loop travel. Each setting scales the runner's shared Type profile and stacks with Buddy and Special modifiers. Loop boost starts at +100%, making the normal two-second ride take one second. The exit retains its captured velocity.
+
+Optional combo speed uses the visible multiplier. With the initial +10% setting, ×1 adds nothing, ×2 adds 10%, ×3 adds 20% and ×4 adds 30%. This scales the fall limit, roll and three boosts as the tier rises or decays. Gravity and scoring keep their own rules. The toggle starts off. Slider ranges and the initial combo percentage are playtest values.
+
+Hold Launch to cycle between zero and full power. Release on either stroke to fire at the displayed strength. Each stroke uses the tube's authored charge time.
+
 ## Buddy design rule
 
 > Every Buddy should either create, reward, or meaningfully improve a gameplay decision.

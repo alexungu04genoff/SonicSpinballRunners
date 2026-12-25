@@ -14,6 +14,7 @@ const Help = preload("res://scripts/prototype/keyword_help.gd")
 const Terms = Help.Terms
 const Bindings = preload("res://scripts/prototype/pc_bindings.gd")
 const KeyboardControls = preload("res://scripts/prototype/keyboard_controls.gd")
+const PhysicsControls = preload("res://scripts/prototype/physics_controls.gd")
 const Settings = preload("res://scripts/prototype/run_settings.gd")
 const Profile = Run.RunPlan.Configuration.Profile
 const SETTINGS_PATH := "user://prototype_settings.cfg"
@@ -390,6 +391,7 @@ func _show_menu() -> void:
   setup_menu.advanced.reparent(overlay_root, false)
   setup_menu.advanced.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
   options = setup_menu.advanced.options
+  setup_menu.advanced.physics.add_child(_physics_controls(run_configuration))
   setup_menu.advanced.controls.add_child(_keyboard_controls())
   footer = setup_menu.footer
   start_button.reparent(setup_menu, false)
@@ -407,6 +409,7 @@ func _show_menu() -> void:
  sound.button_pressed = sound_enabled
  sound.toggled.connect(func(value: bool): sound_enabled = value; _save_settings())
  options.add_child(sound)
+ if testing: options.add_child(_physics_controls(run_configuration))
  var graphics := preload("res://scripts/prototype/graphics_controls.gd").new()
  graphics.crt_on_ui.button_pressed = crt_layer.include_ui
  graphics.crt_on_ui.toggled.connect(func(enabled: bool):
@@ -436,6 +439,16 @@ func _settings_visibility_changed(menu: Control) -> void:
  if panel_scroll.visible:
   var opener: Button = menu.settings_opener if is_instance_valid(menu.settings_opener) else menu.customize
   opener.grab_focus()
+
+func _physics_controls(config: RefCounted) -> VBoxContainer:
+ var editor := PhysicsControls.new()
+ editor.configure(config)
+ editor.changed.connect(func():
+  if state == "paused":
+   game.apply_run_physics()
+   run_configuration.physics = config.physics.duplicate()
+  _save_settings())
+ return editor
 
 func _keyboard_controls() -> VBoxContainer:
  var editor := KeyboardControls.new()
@@ -599,6 +612,7 @@ func _start_configured_run(configuration: RefCounted, character_id: String, prac
  game.play_camera_changed.connect(_save_play_camera)
  game.run_configuration = Run.RunPlan.Configuration.new(configuration.selected_act_paths)
  game.run_configuration.atmosphere_overrides = configuration.atmosphere_overrides.duplicate(true)
+ game.run_configuration.physics = configuration.physics.duplicate()
  game.run_configuration.zone_count = configuration.zone_count
  game.run_configuration.endless = configuration.endless
  game.run_configuration.selected_theme_ids = configuration.selected_theme_ids.duplicate()
@@ -660,7 +674,7 @@ func _show_pause() -> void:
  var tools := BoxContainer.new()
  tools.add_theme_constant_override("separation", 10)
  stack.add_child(tools)
- tools.resized.connect(func(): tools.vertical = tools.size.x < 520)
+ tools.resized.connect(func(): tools.vertical = tools.size.x < 630)
  pause_camera_picker = OptionButton.new()
  pause_camera_picker.accessibility_name = "Camera view"
  pause_camera_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -672,6 +686,7 @@ func _show_pause() -> void:
  pause_camera_picker.item_selected.connect(func(index: int):
   game.select_play_camera(pause_camera_picker.get_item_id(index)))
  tools.add_child(pause_camera_picker)
+ _add_page(tools, "Physics", "PHYSICS", _physics_controls(game.run_configuration))
  _add_page(tools, "Controls", "CONTROLS", _keyboard_controls())
  if not run_configuration.single_act_test: _add_compendium(tools)
  else: _add_keywords(tools)
