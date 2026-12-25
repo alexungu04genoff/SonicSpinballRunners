@@ -236,7 +236,7 @@ func _begin_act(act: RefCounted, initial: bool) -> void:
  balls_remaining = starting_balls
  _apply_buddies()
  act_started_at = elapsed
- telemetry.begin_act(elapsed, act.document, character_id)
+ telemetry.begin_act(elapsed, act.document, character_id, run_configuration.physics)
  if exit_unlocked: telemetry.target_ready(elapsed, act_score, 0)
  act_start_ball = ball_number
  active.runtime.goal_ring.set_unlocked(exit_unlocked)
@@ -258,6 +258,7 @@ func _froggy_equipped() -> bool:
 func apply_run_physics() -> void:
  _physics_tier = scorecraft.multiplier
  tuning.set_temporary("run_physics", RunPlan.Configuration.Physics.modifier(run_configuration.physics, _physics_tier))
+ telemetry.record_physics_settings(elapsed, run_configuration.physics)
 
 func _apply_buddies() -> void:
  scorecraft.award_bonuses = buddies.modifiers()

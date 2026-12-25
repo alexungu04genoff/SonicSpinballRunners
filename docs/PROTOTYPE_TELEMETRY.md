@@ -20,6 +20,12 @@ Each new Act row retains source path, title, theme, full document fingerprint an
 
 The original `time_to_target_seconds` and `time_target_to_goal_seconds` remain first-event measurements on the existing gameplay clock. Pause, serve waits and protected transfers do not advance that clock. Unreached targets/Goals and zero-denominator rates remain `null`; Goal touch is latched before streaming waits. No automatic label calls a long Goal delay bad.
 
+## Physics settings
+
+`run_configuration.physics` holds the final menu settings. Each Act stores its own `physics_at_start` and an ordered `physics_changes` list. Each change includes the full `settings` and `time_seconds` on the same run clock as `act_start_time_seconds`. Edits at the same gameplay time collapse into one selection. Returning to the previous settings before play resumes leaves no change. An empty list means the settings stayed constant. Missing or null fields mean the settings were unavailable.
+
+`fall_speed`, `gravity` and `roll_speed` are percentages of the runner's Type profile. The standard value is 100. `bumper_boost`, `flipper_boost` and `loop_boost` are additional percentages. A Loop boost of 100 doubles travel speed. When `scale_with_combo` is true, `combo_boost` adds that percentage per visible tier above ×1. Changes in combo tier, Buddy effects and Specials leave the menu settings intact.
+
 ## Buddy drafts
 
 The optional V6 field `buddy_drafts` appears once per run in the archive and copied JSON. A fresh run has an empty list. Older reports can omit the field, and exporting an older summary yields `null`. The report stays local.

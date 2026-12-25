@@ -3,6 +3,8 @@ extends RefCounted
 const FORMAT_VERSION := 6
 const SpeedSamples = preload("res://scripts/prototype/ball_speed_telemetry.gd")
 var ball_speed := SpeedSamples.new()
+var _physics_at_start := {}
+var _physics_changes: Array[Dictionary] = []
 var slingshots := {}
 var drop_targets := {}
 var teleporters := {}
@@ -49,8 +51,10 @@ func record_team_combo_window(extra_seconds: float) -> void:
   ledger.combo_window_seconds += extra_seconds
   ledger.combo_windows += 1
 
-func begin_act(at: float, document: Resource = null, character := "") -> void:
+func begin_act(at: float, document: Resource = null, character := "", physics: Dictionary = {}) -> void:
  started_at = at
+ _physics_at_start = physics.duplicate()
+ _physics_changes.clear()
  target_at = null
  goal_at = null
  score_at_target = null
@@ -98,6 +102,15 @@ func begin_act(at: float, document: Resource = null, character := "") -> void:
    if item.type == "drop_target_bank":
     var properties := preload("res://scripts/act_editor/gameplay_objects.gd").properties(item)
     _add_bank(str(item.object_id), int(properties.target_count))
+
+func record_physics_settings(at: float, settings: Dictionary) -> void:
+ if _physics_at_start.is_empty(): return
+ # The gameplay clock stops in Pause. Keep only the final selection at that time.
+ if not _physics_changes.is_empty() and _physics_changes[-1].time_seconds == at:
+  _physics_changes.pop_back()
+ var previous: Dictionary = _physics_at_start if _physics_changes.is_empty() else _physics_changes[-1].settings
+ if settings != previous:
+  _physics_changes.append({"time_seconds": at, "settings": settings.duplicate()})
 
 func _add_bank(id: String, targets: int) -> void:
  if not drop_targets.banks.has(id):
@@ -269,6 +282,8 @@ func finish_act(row: Dictionary, ended_at: float) -> Dictionary:
   "authored_difficulty": row.get("authored_difficulty"),
   "authored_difficulty_label": row.get("authored_difficulty_label"),
   "act_fingerprint": row.get("act_fingerprint"),
+  "physics_at_start": _physics_at_start.duplicate() if not _physics_at_start.is_empty() else null,
+  "physics_changes": _physics_changes.duplicate(true) if not _physics_at_start.is_empty() else null,
   "character": row.get("character"), "character_type": row.get("character_type"),
   "team": team_definition.duplicate(true), "team_contributions": team_contributions.duplicate(true),
   "design_thesis": row.get("design_thesis", ""),

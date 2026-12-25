@@ -8,7 +8,13 @@ func check(value: bool, message: String) -> void:
 func _initialize() -> void:
  var telemetry := Telemetry.new()
  var row := {"zone": 2, "zone_act": 1, "act": 4, "title": "Fixture", "source": "fixture.tres", "cleared": true, "target": 1000, "score": 1800, "drains": 2, "buddy_contributions": {"feature_fox": 500}}
- telemetry.begin_act(10.0)
+ var physics := preload("res://scripts/prototype/run_physics.gd").preferences()
+ telemetry.begin_act(10.0, null, "sonic", physics)
+ physics.gravity = 120
+ telemetry.record_physics_settings(12.0, physics)
+ physics.scale_with_combo = true
+ telemetry.record_physics_settings(12.0, physics)
+ telemetry.record_physics_settings(13.0, physics)
  telemetry.action_used("power")
  telemetry.area_completed("table_smash", 3, 4)
  telemetry.target_ready(15.0, 1100, 250)
@@ -22,7 +28,12 @@ func _initialize() -> void:
  check(result.type_actions == {"uses": 1, "successful_target_hits": 0, "affected_targets": 3, "affected_rings": 4}, "Per-Act action totals distinguish affected targets and Rings")
  check(result.balls_lost == 2 and result.act == 1 and result.run_act == 4, "Act identity and lost balls preserved")
  check(is_equal_approx(result.score_per_second_until_target, 220.0) and is_equal_approx(result.final_score_over_target, 1.8), "Derived ratios retain raw inputs")
- telemetry.begin_act(40.0)
+ var first_act := result
+ telemetry.begin_act(40.0, null, "sonic", physics)
+ physics.loop_boost = 50
+ telemetry.record_physics_settings(42.0, physics)
+ physics.loop_boost = 100
+ telemetry.record_physics_settings(42.0, physics)
  row.cleared = false
  row.score = 0
  row.buddy_contributions = {}
@@ -37,6 +48,14 @@ func _initialize() -> void:
  check(Telemetry.ratio(10, 0) == null, "Zero-duration rates do not produce infinity")
  var summary := {"won": false, "seed": 18, "practice": true, "character": "sonic", "score": 1800, "normal_score": 1300, "buddy_contributions": {"feature_fox": 500}, "buddies": {"feature_fox": 2}, "seconds": 45.0, "drains": 2, "acts": [{"telemetry": result}]}
  var exported := Telemetry.export_run(summary)
+ check(result.physics_at_start == physics and result.physics_changes.is_empty(), "A new Act inherits the settings and discards edits undone during Pause")
+ var tuned_run := summary.duplicate(true)
+ tuned_run.run_configuration = {"physics": physics}
+ tuned_run.acts = [{"telemetry": first_act}]
+ var data: Dictionary = JSON.parse_string(JSON.stringify(Telemetry.export_run(tuned_run)))
+ check(data.acts[0].physics_at_start.gravity == 100 and not data.acts[0].physics_at_start.scale_with_combo, "Opening physics survives later edits and Act changes")
+ var changes: Array = data.acts[0].physics_changes
+ check(changes.size() == 1 and changes[0].time_seconds == 12.0 and changes[0].settings == data.run_configuration.physics and changes[0].settings.gravity == 120 and changes[0].settings.scale_with_combo, "JSON retains one snapshot per gameplay time and ignores unchanged settings")
  check(exported.buddy_drafts == null, "Earlier summaries have no inferred draft history")
  summary.buddy_drafts = [{"after_act":1, "outcome":"open", "hands":[{"reroll":0, "price":0, "balance":20}]}]
  exported = Telemetry.export_run(summary)
