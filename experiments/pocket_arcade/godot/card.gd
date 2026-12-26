@@ -237,13 +237,13 @@ func render():
 	stamp("NO. %03d"%c.number,36,32,175,59,32)
 	rarity_marks(app,stock,c.rarity,273,61,24)
 	stamp(c.rarity.to_upper(),337,32,246,59,30,Color(TIER[c.rarity]))
-	app.box(stock,29,553,572,250,Color("0b153edb") if full else PAPER,15)
+	app.box(stock,29,553,572,250,Color("0b153edb"),15)
 	app.box(stock,44,509,542,102,INK,20).rotation_degrees=-2
 	stamp(c.name.to_upper(),53,496,524,109,66,GOLD).rotation_degrees=-2
 	var stats=c.stats
 	for i in 3:
 		app.stat(stock,["energy","attack","health"][i],[stats.cost,stats.atk,stats.hp][i],112+i*174,649,80)
-		app.txt(stock,["EN","ATK","HP"][i],155+i*174,620,85,58,30,GOLD if full else INK,false)
-	var ability=app.txt(stock,stats.ability+"   /   "+stats.text,55,690,520,96,30,PAPER if full else INK)
+		app.txt(stock,["EN","ATK","HP"][i],155+i*174,620,85,58,30,GOLD,false)
+	var ability=app.txt(stock,stats.ability+"   /   "+stats.text,55,690,520,96,30,PAPER)
 	ability.add_theme_font_override("font",app.regular)
 	stamp(app.finish_name(copy).to_upper(),35,800,560,55,28)
