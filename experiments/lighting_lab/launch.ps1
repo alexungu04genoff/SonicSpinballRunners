@@ -50,7 +50,7 @@ New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
 $arguments = @('--path', $repoRoot, '--screen', [string]$Screen, '--rendering-method', $method, '--rendering-driver', $driver,
     '--log-file', (Join-Path $logDirectory "lighting-lab-$Renderer.log"),
     'res://experiments/lighting_lab/lighting_lab.tscn', '--', "--theme=$Theme", '--act', $Act)
-Write-Host "Lighting Lab - Atmosphere: $Renderer / $driver / $Theme. Wheel zoom; middle-drag pan; F6 controls."
+Write-Host "Lighting Lab - Atmosphere: $Renderer / $driver / $Theme. Left drag rotates. Right or middle drag pans. Wheel zooms. F6 toggles controls."
 # Keep the Lab window independent of any console window.
 $start = New-Object System.Diagnostics.ProcessStartInfo
 $start.FileName = $GodotPath

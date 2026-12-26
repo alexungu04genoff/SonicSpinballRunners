@@ -11,6 +11,26 @@ func check(condition: bool, description: String) -> void:
   failures += 1
   push_error(description)
 
+func drag_table(at: Vector2, delta: Vector2, button: MouseButton) -> void:
+ var hover := InputEventMouseMotion.new()
+ hover.position = at
+ root.push_input(hover, true)
+ var press := InputEventMouseButton.new()
+ press.button_index = button
+ press.position = at
+ press.pressed = true
+ press.button_mask = 1 << (button - 1)
+ root.push_input(press, true)
+ var motion := InputEventMouseMotion.new()
+ motion.relative = delta
+ motion.position = at + delta
+ motion.button_mask = press.button_mask
+ root.push_input(motion, true)
+ press.position = motion.position
+ press.pressed = false
+ press.button_mask = 0
+ root.push_input(press, true)
+
 func run() -> void:
  var game = load("res://experiments/lighting_lab/lighting_lab.tscn").instantiate()
  root.add_child(game)
@@ -32,6 +52,9 @@ func run() -> void:
  menu_wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
  menu_wheel.pressed = true
  menu_wheel.position = exposure_slider.get_global_rect().get_center()
+ root.push_input(menu_wheel, true)
+ # Finish the wheel gesture so the ScrollContainer releases mouse capture.
+ menu_wheel.pressed = false
  root.push_input(menu_wheel, true)
  for frame in 3: await process_frame
  check(exposure_slider.value == exposure_before and game.presentation.overview_zoom == zoom_before, "Wheel over a slider changes neither its value nor the camera")
@@ -87,10 +110,40 @@ func run() -> void:
  drag.button_mask = MOUSE_BUTTON_MASK_MIDDLE
  game._unhandled_input(drag)
  check(game.presentation.camera_focus.distance_to(focus) > 0.1, "Middle drag pans the camera")
+ var table: TablePresentation = game.presentation
+ var original_basis := table.camera.basis
+ var number: SpinBox = panel.widgets["env/tonemap_exposure"]
+ number.get_line_edit().grab_focus()
+ for frame in 2: await process_frame
+ check(game.controls.input_blocked, "Editing a lighting value blocks gameplay shortcuts")
+ focus = table.camera_focus
+ drag_table(wheel.position, Vector2(32, 20), MOUSE_BUTTON_RIGHT)
+ check(table.camera_focus.distance_to(focus) > 0.1, "Right drag pans immediately after editing a field")
+ check(not number.get_line_edit().has_focus(), "The table releases the inspector field")
+ focus = table.camera_focus
+ drag_table(wheel.position, Vector2(60, 75), MOUSE_BUTTON_LEFT)
+ var rotated := table.camera.basis
+ check(not rotated.is_equal_approx(original_basis) and table.camera_focus.is_equal_approx(focus), "Left drag orbits the current focus")
+ var prior_zoom := table.overview_zoom
+ root.push_input(wheel, true)
+ wheel.pressed = false
+ root.push_input(wheel, true)
+ check(table.overview_zoom > prior_zoom and table.camera.basis.is_equal_approx(rotated), "Zoom retains orbit")
+ var before_pan := table.camera.position
+ drag_table(wheel.position, Vector2(40, -36), MOUSE_BUTTON_MIDDLE)
+ check(not table.camera.position.is_equal_approx(before_pan) and table.camera.basis.is_equal_approx(rotated), "Pan retains orbit")
+ var before_ui := table.camera.transform
+ drag_table(panel.panel.get_global_rect().get_center(), Vector2(10, 5), MOUSE_BUTTON_RIGHT)
+ check(table.camera.transform.is_equal_approx(before_ui), "Inspector drag leaves camera alone")
  panel.toggle_panel()
+ for frame in 3: await process_frame
+ check(table.camera.basis.is_equal_approx(rotated), "Changing viewport width retains orbit")
  check(not panel.panel.visible and panel.reopen.visible, "Panel hides with a reopen button")
  panel.toggle_panel()
  check(panel.panel.visible, "Panel reopens")
+ table.set_camera_follow(true)
+ table.set_camera_follow(false)
+ check(table.camera.basis.is_equal_approx(original_basis) and table.overview_zoom == 1.0, "Frame Act restores the preset")
  var directory := "res://test-results/lighting-lab/" + RenderingServer.get_current_rendering_method()
  DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
  for theme: String in game.ThemeRegistry.IDS:

@@ -4,7 +4,7 @@ The default Act is `data/acts/Experiments/atmosphere_review.tres`: four familiar
 First Try Smooth Decor courts with all 22 mechanic types and all Green Hill and
 Casino Night decor variants. It includes two starting plungers (left closed
 tunnel, right exposed), a raised rail clear of the loop, and a terrain ramp.
-The Lab opens framed on the lower court; middle-drag pans and the wheel zooms through the other sections.
+The Lab opens framed on the lower court. Drag with the left mouse button to rotate the view, drag with the right or middle button to pan, and use the wheel to zoom.
 Use Load Act or the launcher's `-Act` argument to inspect another level. This
 review Act is excluded from the normal authored run pool. See
 [review setup](../experiments/atmosphere_showcase/README.md).
@@ -77,9 +77,10 @@ Choose **Character & animation** or press **F8** to inspect a character on the t
 
 The table and inspector use the same character art as Prototype. The animation list follows the installed art for each character, including Tails's Flight and Shadow's Boost with the local Runners assets. The painted spin ball remains available when optional art is missing.
 
-- **Mouse wheel:** zoom around the cursor. **Middle-drag:** pan. Either enters inspection mode from Follow.
+- Over the Act, **left-drag** to orbit, **right-drag or middle-drag** to pan, and **scroll** to zoom around the cursor. Each gesture leaves Follow, including while paused. After editing a number, start the next gesture over the Act to return focus to the camera.
+- **Frame Act** resets the angle, pan and zoom. Hiding the inspector preserves the angle.
 - Wheel events over the lighting panel stay in the panel, including at either scroll limit and when it overlaps fullscreen Play View.
-- **O / Overview / Follow:** switch between inspecting the Act and following the ball. **Frame Act** restores the full overview.
+- Press **O** to switch between inspecting the Act and following the ball.
 - **F6 / Hide:** collapse or reopen lighting controls. The world expands into the freed space.
 - **Pause preview / Resume preview:** hold the inspection ball while tuning; lighting and camera controls remain live. Time-driven scenery shaders may continue animating.
 - Use the bottom **Theme**, **Load Act** and **Reload Act** controls to choose the inspection context. **Play Prototype** opens that context for gameplay testing; the Lab stays open for editing.

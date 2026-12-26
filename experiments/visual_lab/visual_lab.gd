@@ -224,8 +224,11 @@ func _build_view() -> void:
  _build_presentation()
  add_child(terrain_shadows)
 
+func _create_presentation() -> ThemedPresentation:
+ return ThemedPresentation.new()
+
 func _build_presentation() -> void:
- presentation = ThemedPresentation.new()
+ presentation = _create_presentation()
  presentation.set_theme_definition(ThemeRegistry.create(theme_id))
  presentation.name = "ThemedPresentation"
  presentation.camera_preset = TablePresentation.CameraPreset.DRAMATIC_PINBALL

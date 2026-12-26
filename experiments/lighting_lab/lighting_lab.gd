@@ -15,6 +15,9 @@ var _theme_switch_pending := false
 func _init() -> void:
  authored_act_path = "res://data/acts/Experiments/atmosphere_review.tres"
 
+func _create_presentation() -> ThemedPresentation:
+ return preload("res://experiments/lighting_lab/inspection_table.gd").new()
+
 func _ready() -> void:
  # Exported authoring tools edit external Acts so scenery sidecars remain writable.
  authored_act_path = preload("res://scripts/portable_workspace.gd").external_act_path(authored_act_path)
@@ -44,7 +47,7 @@ func _ready() -> void:
   presentation.overview_zoom = maxf(1.0, bounds.size.y / bounds.size.x)
   presentation.overview_focus = Vector2(bounds.get_center().x, bounds.end.y - bounds.size.x * 0.5)
   presentation.reset_camera()
- print("LIGHTING_LAB_READY | ", RenderingServer.get_current_rendering_method(), " | ", theme_id, " | VSync ", DisplayServer.window_get_vsync_mode(), " | FPS cap ", Engine.max_fps, " | F6 controls | wheel zoom | middle-drag pan | O follow/overview")
+ print("LIGHTING_LAB_READY | ", RenderingServer.get_current_rendering_method(), " | ", theme_id, " | VSync ", DisplayServer.window_get_vsync_mode(), " | FPS cap ", Engine.max_fps, " | F6 controls | left-drag orbit | right/middle-drag pan | wheel zoom | O follow/overview")
 
 func _select_theme(index: int) -> void:
  var requested := str(theme_selector.get_item_metadata(index))
@@ -214,13 +217,19 @@ func _input(event: InputEvent) -> void:
  super._input(event)
 
 func _unhandled_input(event: InputEvent) -> void:
- # In Play View the inspector overlaps the world. A wheel event at a scroll
- # limit must never fall through to the camera, nor should a UI middle-drag.
- if event is InputEventMouse and is_instance_valid(lighting_controls) and lighting_controls.blocks_camera_at(event.position):
+ if not event is InputEventMouse or not is_instance_valid(lighting_controls): return
+ if loading_act or is_source_picker_open() or is_instance_valid(preview): return
+ if lighting_controls.blocks_camera_at(event.position):
   get_viewport().set_input_as_handled()
   return
- # Wheel/pan immediately enter inspection mode, including from Follow camera.
- if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-  if view_container.get_global_rect().has_point(event.position) and not is_source_picker_open():
-   presentation.set_camera_follow(false)
- super._unhandled_input(event)
+ var local := view_container.make_input_local(event) as InputEventMouse
+ if not Rect2(Vector2.ZERO, view_container.size).has_point(local.position): return
+ # A numeric field blocks gameplay keys until the debug panel's next frame.
+ # A gesture on the table commits that edit and works on the very first event.
+ if event is InputEventMouseButton and event.pressed and event.button_index in [
+  MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+  get_viewport().gui_release_focus()
+  if presentation.camera_follow_enabled: _toggle_overview()
+ var scale_to_view := Vector2(view.size) / view_container.size
+ if presentation.handle_overview_input(local.xformed_by(Transform2D.IDENTITY.scaled(scale_to_view))):
+  get_viewport().set_input_as_handled()

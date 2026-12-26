@@ -120,7 +120,7 @@ func _build_ui() -> void:
  heading.add_child(caption)
  _button(heading, "Hide · F6", toggle_panel)
  var hint := Label.new()
- hint.text = "Wheel: zoom · Middle-drag: pan · O: follow"
+ hint.text = "Left drag to rotate · Right or middle drag to pan\nWheel to zoom · O to follow · Frame Act to reset"
  hint.add_theme_font_size_override("font_size", 13)
  column.add_child(hint)
  var row := HBoxContainer.new()
