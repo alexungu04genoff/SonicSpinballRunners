@@ -365,15 +365,14 @@ func home():
 	sub.add_theme_constant_override("shadow_offset_y",6)
 	sub.rotation_degrees=-3
 	txt(view,"★     B A N K    S H O T     ★",115,397,530,48,25,MINT)
-	btn(view,"PLAY NOW",101,461,558,79,go.bind("battle"),GOLD,33)
+	btn(view,"PLAY BANK SHOT",101,461,558,79,go.bind("battle"),GOLD,33)
 	txt(view,"Deck",103,559,230,30,17,MINT,false)
 	txt(view,"Rival",388,559,245,30,17,MINT,false)
 	choose(view,decks().map(func(d):return d.name),int(data.selected),101,591,267,47,func(i):data.selected=i;persist())
 	var rivals=["casual","aggressive","defensive","trickster"]
 	choose(view,["Moss / Casual","Poppy / Aggressive","Pip / Defensive","Felix / Trickster"],rivals.find(data.rival),388,591,271,47,func(i):data.rival=rivals[i];persist())
-	btn(view,"How to play",100,660,264,53,how,PAPER,20)
-	btn(view,"Bank shot demo",384,660,275,53,go.bind("battle","banks"),MINT,20)
-	btn(view,"Leave feedback" if felix else "Options & saves",100,735,559,50,feedback if felix else options,BLUE)
+	btn(view,"How to play",100,692,264,53,how,PAPER,20)
+	btn(view,"Leave feedback" if felix else "Options & saves",384,692,275,53,feedback if felix else options,BLUE)
 	for i in 3:
 		var id=["froggy","chao","cheese"][i]
 		var print_copy=resolve("loan-"+id)
@@ -381,8 +380,8 @@ func home():
 		print_copy.family=["coast","lunar","circuit"][i]
 		var face=card(view,print_copy,810+i*126,196+abs(i-1)*29,292)
 		face.rotation_degrees=(i-1)*15
-	btn(view,"OPEN TEST PACK",795,696,536,74,test_pack,MINT,30)
-	btn(view,"Booster sandbox   /   Cheats",835,786,456,51,go.bind("lab"),INK,20)
+	btn(view,"OPEN A PACK",795,696,536,74,test_pack,MINT,30)
+	txt(view,"Unlimited packs    •    Change odds in Cheats",797,781,532,46,19,PAPER)
 	if not data.resume.is_empty():
 		btn(view,"Resume pack "+data.resume.to_upper(),858,124,410,50,resume_opening,GOLD,21)
 
@@ -415,7 +414,7 @@ func how():
 	txt(panel,"BANK SHOT",42,22,754,68,42,GOLD,false)
 	for i in help.size():
 		txt(panel,str(i+1)+".   "+help[i],48,112+i*80,776,74,21,PAPER,false)
-	txt(panel,"Drag or click to aim. The lit lanes show your exact damage.",40,583,795,60,21,MINT)
+	btn(panel,"Try the bank shot demo",190,583,495,60,go.bind("battle","banks"),MINT,22)
 
 func inspect(uid):
 	var c=resolve(uid)

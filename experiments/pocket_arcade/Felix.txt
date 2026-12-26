@@ -6,18 +6,18 @@ Keep Pocket Arcade.pck next to it. Godot is included. No account or install need
 
 Your first three minutes
 
-1. Open Test Pack
+1. Open a Pack
    Drag the foil or click Tear seal. Choose any card to flip it.
    Click again to see the certificate. Right-click a pull to favorite it.
    Space advances. S reveals all.
    N deals another free pack. Try a few before changing the odds.
 
 2. Bank shot demo
-   Choose Play, then Bank shot demo. Drag Orbot from the lower left
+   Choose Play, then How to play, then Try the bank shot demo. Drag Orbot from the lower left
    to the empty middle lane above Cheese. The preview should show 5.
    The orange number is attack. Red is health. Blue is energy cost.
 
-3. Play Now
+3. Play Bank Shot
    Choose a starter deck and rival. Drag a lit card onto your half.
    Most Buddies can fire next turn. Fire straight up or use a neighbor
    to bank into that Buddy's lane. Defenders intercept the whole shot.

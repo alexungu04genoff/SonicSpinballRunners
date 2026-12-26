@@ -42,6 +42,10 @@ var copy: Dictionary
 var back=false
 var film: ShaderMaterial
 var hover=false
+var tilt=Vector2.ZERO
+var shadow: Control
+var portrait: Control
+var art_origin: Vector2
 var base_scale: Vector2
 var start_angle=0.0
 
@@ -55,15 +59,22 @@ func setup(host,c):
 	render()
 	set_process(not app.data.reduced and size.x>140)
 
-func _process(_delta):
+func _process(delta):
 	if not is_visible_in_tree() or not get_window().has_focus(): return
 	var pos=get_local_mouse_position()/size
 	var over=pos.x>0 and pos.y>0 and pos.x<1 and pos.y<1
-	if not over and not hover: return
+	if not over and not hover and tilt==Vector2.ZERO: return
 	hover=over
-	if is_instance_valid(film): film.set_shader_parameter("angle",(pos.x-.5)*.8+(pos.y-.5)*.32 if over else 0.0)
-	stock.skew=(pos.x-.5)*.08 if over else 0.0
-	stock.rotation=(pos.y-.5)*.054 if over else 0.0
+	tilt=tilt.lerp(pos*2-Vector2.ONE if over else Vector2.ZERO,1.0-exp(-15.0*delta))
+	if not over and tilt.length_squared()<.00001: tilt=Vector2.ZERO
+	var yaw=tilt.x*.36
+	var pitch=-tilt.y*.28
+	var scale_factor=size.x/630.0
+	stock.scale=Vector2(cos(yaw),cos(pitch))*scale_factor
+	stock.skew=-atan2(sin(yaw)*sin(pitch),cos(pitch))
+	shadow.position=Vector2(3,14)-tilt*24
+	if is_instance_valid(portrait): portrait.position=art_origin+tilt*21
+	if is_instance_valid(film): film.set_shader_parameter("angle",tilt.dot(Vector2(.4,.16)))
 
 func flip_side():
 	back=not back
@@ -83,7 +94,10 @@ func render():
 	film=null
 	stock=app.place(self,Control.new(),0,0,630,880)
 	stock.scale=Vector2.ONE*size.x/630
-	app.box(stock,3,14,630,880,Color("06102ca8"),33)
+	stock.pivot_offset=stock.size*.5
+	stock.position=size*.5-stock.pivot_offset
+	shadow=app.box(stock,3,14,630,880,Color("06102ca8"),33)
+	app.box(stock,0,6,630,880,Color("b1aac3"),30)
 	app.box(stock,0,0,630,880,Color("fff7dc"),30)
 	app.box(stock,6,6,618,868,INK,26)
 	if back:
@@ -124,7 +138,8 @@ func render():
 		var sheen=app.place(bg,ColorRect.new(),0,0,572,bg.size.y)
 		sheen.material=film
 	var art_size=503 if full else 412
-	app.portrait(stock,c.id,(630-art_size)*.5,72 if full else 104,art_size)
+	portrait=app.portrait(stock,c.id,(630-art_size)*.5,72 if full else 104,art_size)
+	art_origin=portrait.position
 	stamp("NO. %03d"%c.number,36,32,175,59,32)
 	stamp(c.rarity.to_upper(),337,32,246,59,30,Color(TIER[c.rarity]))
 	app.box(stock,29,553,572,250,Color("0b153edb") if full else PAPER,15)
