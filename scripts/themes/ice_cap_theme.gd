@@ -309,6 +309,9 @@ func terrain_track_style() -> Dictionary:
 func ramp_materials() -> Dictionary:
  # Alex replaced the patterned crystal guards with the existing matte snow.
  var guard: StandardMaterial3D = _library.materials.snow.duplicate()
+ # Scenery snow carries frost detail. Keep the narrow rail edges plain.
+ guard.albedo_texture = null
+ guard.uv1_triplanar = false
  guard.resource_name = "Ice Cap snow railguard"
  guard.set_meta("ice_cap_snow_railguard", true)
  return {"deck": Selected.surface("7B", 3, Vector2(1, 1.8)), "edge": guard, "border": guard, "fascia": guard, "support": _library.materials.ice, "accent": _library.materials.glow}
