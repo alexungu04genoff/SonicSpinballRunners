@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>Printed texture sheets</title>
+<style>body{display:grid;grid-template-columns:repeat(4,256px);gap:5px;background:#1a2535}</style><body>
+<script src="paint.js"></script><script>
+for(const id in products)for(const style in styles){
+ const bitmap=paintAtlas(id,style)
+ bitmap.id=id+'-'+style
+ document.body.append(bitmap)
+}
+</script>

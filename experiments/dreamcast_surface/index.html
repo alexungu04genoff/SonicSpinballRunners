@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surface · Spinball Runners</title>
+<link rel="stylesheet" href="surface.css">
+</head>
+<body>
+<header>
+ <div class="brand">
+  <svg width="48" height="46" viewBox="0 0 52 50" fill="none" aria-hidden="true">
+   <path d="M1 30L15 10L47 10L33 30Z" fill="#fd5326"/>
+   <path d="M6 38L9 34H36L50 14L51 22L39 38Z" fill="#1e55eb"/>
+   <path d="M17 45L21 41H40L48 31L49 37L43 45Z" fill="#132449"/>
+   <path d="M28 0L30 12L43 14L30 16L26 27L24 16L13 14L25 12Z" fill="#fffae7"/>
+  </svg>
+  <div><small>SPINBALL RUNNERS</small><strong>SURFACE</strong></div>
+ </div>
+ <div class="collection"><span>MECHANICAL ART STUDIES</span><b> / </b> VOLUME 02</div>
+ <div class="actions">
+  <button id="review">Favorites <span id="counter"></span></button>
+  <button id="download" class="strong">Export JSON ↓</button>
+ </div>
+</header>
+<div id="frame">
+ <aside>
+  <h2 class="eyebrow">01 &nbsp; / &nbsp; Select hardware</h2>
+  <nav id="hardware" aria-label="Select hardware"></nav>
+  <section class="spec">
+   <h2 class="eyebrow">Construction</h2>
+   <div id="construction"></div>
+  </section>
+  <section id="provenance"></section>
+  <div class="bottom"><button id="import">Import decisions ↑</button><input id="upload" type="file" accept=".json" hidden><div id="saved">Stored in this browser</div></div>
+ </aside>
+ <main>
+  <div class="toolbar">
+   <div><div class="eyebrow" id="object"></div><h1 id="title"></h1></div>
+   <div id="views" class="seg" role="group" aria-label="Comparison mode"></div>
+  </div>
+  <div class="guidance"><span id="explain"></span><div class="zoom">
+   <button id="minus" aria-label="Zoom out">−</button><button id="fit" title="Reset zoom and orientation">100%</button><button id="plus" aria-label="Zoom in">+</button>
+  </div></div>
+  <div id="rig" hidden>
+   <label>Turn <input id="turn" type="range" min="-180" max="180" aria-label="Turn angle"></label>
+   <label>Tilt <input id="tilt" type="range" min="-25" max="86" aria-label="Tilt angle"></label>
+   <select id="light" aria-label="Matched lighting"><option value="day">Studio key</option><option value="ice">Ice fill</option><option value="amber">Amber rim</option></select>
+   <button id="spin">Rotate</button>
+  </div>
+  <div id="panels"></div>
+  <footer><span id="credit"></span><span>STUDY 04 × 04</span></footer>
+ </main>
+</div>
+<dialog id="modal"><div id="detail"></div></dialog>
+<div id="message" role="status"></div>
+<script src="assets/geometry.js"></script>
+<script src="paint.js"></script>
+<script src="viewer.js"></script>
+<script src="surface.js"></script>
+</body>
+</html>

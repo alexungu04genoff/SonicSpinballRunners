@@ -1,0 +1,15 @@
+{
+  "format": "spinball.surface.v1",
+  "picks": {
+    "sunburst": "lagoon",
+    "jump": "rally",
+    "relay": "lagoon",
+    "ticker": "royal"
+  },
+  "assets": [
+    { "model": "Sunburst", "surface": "High Tide", "texture": "assets/sunburst-lagoon.png", "mesh": "assets/sunburst.bin" },
+    { "model": "Jump Jet", "surface": "Pit Lane", "texture": "assets/jump-rally.png", "mesh": "assets/jump.bin" },
+    { "model": "Jet Relay", "surface": "High Tide", "texture": "assets/relay-lagoon.png", "mesh": "assets/relay.bin" },
+    { "model": "Ticker Tape", "surface": "Crown Club", "texture": "assets/ticker-royal.png", "mesh": "assets/ticker.bin" }
+  ]
+}
