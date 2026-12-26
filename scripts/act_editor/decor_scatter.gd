@@ -70,7 +70,7 @@ static func generate(document: Resource, frequency: float, seed_value: int, smal
   for i in points.size(): points[i] = (points[i] + Shapes.placement_position(placement)) * cell_size
   terrain.append({"points": points, "closed": Shapes.definition_for_placement(placement).closed})
  var occupied: Array = []
- if document.big_spot is Vector2: occupied.append(Slots.big_slot(document.big_spot))
+ if document.big_spot is Vector2: occupied.append(Slots.big_slot(document.big_spot, document.big_spot_rotation_degrees))
  var used_ids: Dictionary = {}
  for slot: Dictionary in document.decor_slots:
   if not is_scattered(slot):

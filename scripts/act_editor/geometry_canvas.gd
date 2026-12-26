@@ -488,7 +488,7 @@ func _draw_decor() -> void:
   if selected_decor_indices.has(index): slot.position += _group_offset
   _draw_decor_slot(slot, selected_decor_indices.has(index), false, document.decor_identity())
  if document.big_spot is Vector2:
-  _draw_decor_slot(Decor.big_slot(document.big_spot), false, false, document.decor_identity())
+  _draw_decor_slot(Decor.big_slot(document.big_spot, document.big_spot_rotation_degrees), false, false, document.decor_identity())
  if not decor_brush.is_empty() and _hovering and _inside_grid(_cursor_position):
   var slot := decor_brush.duplicate(true)
   slot.position = placement_position(screen_to_local_pixels(_cursor_position), _alt_held)

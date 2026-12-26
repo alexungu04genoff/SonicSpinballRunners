@@ -19,9 +19,11 @@ static func make_slot(slot_type: String) -> Dictionary:
  return {"slot_id": new_id(), "slot_type": slot_type, "placement_hint": "either",
   "position": Vector2.ZERO, "rotation_degrees": 0.0, "variant_mode": "auto", "scale": 1.0}
 
-static func big_slot(position: Vector2) -> Dictionary:
+static func big_slot(position: Vector2, fishing_angle: Variant = null) -> Dictionary:
+ # When Big faces out over the ledge, his replacement prop faces inland.
+ var angle := 0.0 if fishing_angle == null else fposmod(float(fishing_angle) + 180.0, 360.0)
  return {"slot_id": BIG_SPOT_ID, "slot_type": "medium", "placement_hint": "either",
-  "position": position, "rotation_degrees": 0.0, "variant_mode": "auto", "scale": 1.0}
+  "position": position, "rotation_degrees": angle, "variant_mode": "auto", "scale": 1.0}
 
 static func validation_error(slot: Variant) -> String:
  if not slot is Dictionary: return "slot must be a dictionary."

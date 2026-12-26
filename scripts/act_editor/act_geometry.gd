@@ -55,6 +55,8 @@ const OPTIONAL_TRANSFORM_FIELDS := ["offset", "terrain_scale", "fine_rotation_de
 ## One live decor position. The active Buddy and runner decide its appearance.
 ## This does not belong to the immutable terrain baked for each theme.
 @export var big_spot = null
+## Fixed clockwise facing for the fishing visitor. Unset Acts keep their original pose.
+@export_storage var big_spot_rotation_degrees = null
 ## Optional authoring metadata; excluded from the gameplay/bake fingerprint.
 @export var editor_groups = []
 @export var editor_locks = {}
@@ -160,6 +162,8 @@ func validation_errors() -> PackedStringArray:
  errors.append_array(_decor_validation_errors())
  if big_spot != null and (not big_spot is Vector2 or not big_spot.is_finite()):
   errors.append("Big the Cat needs a finite local position.")
+ if big_spot_rotation_degrees != null and (typeof(big_spot_rotation_degrees) != TYPE_INT or big_spot_rotation_degrees < 0 or big_spot_rotation_degrees >= 360):
+  errors.append("Big's fishing angle must be a whole number from 0 to 359 degrees.")
  errors.append_array(_lifecycle_validation_errors())
  if goal_position is Vector2 and valid_grid_type and typeof(cell_size) in [TYPE_FLOAT, TYPE_INT] and cell_size > 0.0 and not terrain_bounds().has_point(goal_position):
   errors.append("Goal center must stay inside the Act bounds.")
@@ -414,7 +418,9 @@ func difficulty_label() -> String:
 func editing_fingerprint() -> String:
  var histories: Array = []
  for piece: Dictionary in placements: histories.append(piece.get("editor_sources", {}))
- return fingerprint() + var_to_bytes([EditorSelectionData.fingerprint_records(self), histories, big_spot]).hex_encode().sha256_text()
+ var edits := [EditorSelectionData.fingerprint_records(self), histories, big_spot]
+ if big_spot_rotation_degrees != null: edits.append(big_spot_rotation_degrees)
+ return fingerprint() + var_to_bytes(edits).hex_encode().sha256_text()
 
 func copy_document() -> Resource:
  var result: Resource = get_script().new()
@@ -432,6 +438,7 @@ func copy_document() -> Resource:
  result.decor_seed = decor_seed
  result.decor_slots = decor_slots.duplicate(true) if typeof(decor_slots) == TYPE_ARRAY else decor_slots
  result.big_spot = big_spot
+ result.big_spot_rotation_degrees = big_spot_rotation_degrees
  result.editor_groups = editor_groups.duplicate(true) if editor_groups is Array else editor_groups
  result.editor_locks = editor_locks.duplicate(true) if editor_locks is Dictionary else editor_locks
  result.editor_hidden = editor_hidden.duplicate(true) if editor_hidden is Dictionary else editor_hidden

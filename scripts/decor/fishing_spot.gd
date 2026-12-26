@@ -22,6 +22,7 @@ func enter(document: Resource, runtime: Dictionary, offset: Vector2, theme: RefC
   visitor.set_process(false)
  if document.big_spot == null and document.placements.is_empty(): return
  var local: Vector2 = document.big_spot if document.big_spot is Vector2 else Scatter.suggest_big_spot(document)
+ var slot := Slots.big_slot(local, document.big_spot_rotation_degrees)
  var cell := float(document.cell_size)
  var world := local + offset
  var raised := Slots.supported_by_terrain(world, runtime.terrain, cell)
@@ -42,7 +43,10 @@ func enter(document: Resource, runtime: Dictionary, offset: Vector2, theme: RefC
    add_child(visitor)
    visitor.setup(big_player)
    visitor.scale = Vector3.ONE * (0.25 if big_player else 0.40)
-  visitor.rotation.y = -0.46 if local.x > document.terrain_bounds().get_center().x else 0.08
+  if document.big_spot_rotation_degrees != null:
+   visitor.rotation.y = -deg_to_rad(float(slot.rotation_degrees if big_player else document.big_spot_rotation_degrees))
+  else:
+   visitor.rotation.y = -0.46 if local.x > document.terrain_bounds().get_center().x else 0.08
   visitor.show()
   visitor.set_process(true)
   return
@@ -50,6 +54,8 @@ func enter(document: Resource, runtime: Dictionary, offset: Vector2, theme: RefC
  # A streamed Act supplies a cached theme. Skip creating Green Hill in that case.
  var factory := StreamPresenter.new() if theme != null else Themed.new()
  factory.set_theme_definition(theme if theme != null else factory.theme_definition)
- medium = factory.decor_skin.instantiate_slot(document.decor_identity(), Slots.big_slot(local))
+ medium = factory.decor_skin.instantiate_slot(document.decor_identity(), slot)
  factory.free()
- if medium != null: add_child(medium)
+ if medium != null:
+  if document.big_spot_rotation_degrees != null: medium.rotation.y = -deg_to_rad(slot.rotation_degrees)
+  add_child(medium)

@@ -882,7 +882,7 @@ func _build_decor_palette(parent: Node) -> void:
 	decor_list.add_child(decor_info)
 
 func choose_big_spot() -> void:
-	canvas.set_decor_brush(Decor.big_slot(Vector2.ZERO))
+	canvas.set_decor_brush(Decor.big_slot(Vector2.ZERO, document.big_spot_rotation_degrees))
 	canvas.grab_focus()
 	_set_status("Click to place Big the Cat. Click again to move the same spot. Esc finishes.")
 	_refresh()

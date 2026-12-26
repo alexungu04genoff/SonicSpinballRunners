@@ -25,6 +25,7 @@ func run() -> void:
   check(loaded.document != null, "Fresh process loads decor")
   if loaded.document != null:
    check(loaded.document.fingerprint() == OS.get_cmdline_user_args()[-2], "Fresh process retains exact data")
+   check(loaded.document.big_spot_rotation_degrees == 115, "Fresh process preserves the fixed fishing angle")
    check(skin.resolve(loaded.document.decor_identity(), loaded.document.decor_slots[0]) == OS.get_cmdline_user_args()[-1], "Fresh process chooses the same variant")
    var fixed_loaded := Act.load_document("res://test-results/decor-fixed.tres")
    check(fixed_loaded.document != null and fixed_loaded.document.decor_slots[0].variant_mode == "fixed" and fixed_loaded.document.decor_slots[0].variant_index == 9, "Fresh process preserves the fixed generic index")
@@ -41,6 +42,11 @@ func run() -> void:
  act.decor_slots.append(slot)
  check(act.validation_errors().is_empty(), "Generic slot schema accepts exact transforms")
  var before := act.fingerprint()
+ var editor_before := act.editing_fingerprint()
+ act.big_spot_rotation_degrees = 360
+ check(not act.validation_errors().is_empty(), "Reject an invalid fishing angle")
+ act.big_spot_rotation_degrees = 115
+ check(act.editing_fingerprint() != editor_before and act.fingerprint() == before, "Fishing angle is editable without invalidating the terrain bake")
  var manual := Slots.make_slot("small")
  manual.placement_hint = "surface"
  manual.variant_mode = "fixed"
@@ -128,7 +134,7 @@ func run() -> void:
  check_fishing_spots()
  var output: Array = []
  var result := OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tests/decor_regression.gd", "--", "--reload-decor", before, choice], output, true)
- check(result == 0 and str(output).contains("4 checks | 0 failures"), "Fresh-process serialization and variation verified")
+ check(result == 0 and str(output).contains("5 checks | 0 failures"), "Fresh-process serialization and variation verified")
  finish()
 
 func check_fishing_spots() -> void:
@@ -186,6 +192,17 @@ func check_fishing_spots() -> void:
    held = held and finger.z > .05 and finger.z < .103 and absf(finger.y) < .03 and opposite.z < 0 and absf(finger.x) < .4
   check(held, "Big keeps the rod between thumb and fingers throughout the cast " + side)
   check(aligned, "Big's cuff follows his forearm through wrist flexion " + side)
+ var original_yaw := spot.visitor.rotation.y
+ var facing: Resource = fixture.copy_document()
+ facing.big_spot_rotation_degrees = 115
+ spot.enter(facing, runtime, offset, null, true, false)
+ spot.visitor._process(.5)
+ check(is_equal_approx(spot.visitor.rotation.y, deg_to_rad(-115.0)), "Big keeps his authored facing while fishing")
+ spot.enter(facing, runtime, offset, Themes.create("rooftop_run"), false, false)
+ var preview := Slots.big_slot(facing.big_spot, facing.big_spot_rotation_degrees)
+ check(preview.rotation_degrees == 295.0 and is_equal_approx(spot.medium.rotation.y, deg_to_rad(-295.0)), "Replacement prop faces inland and matches the editor footprint")
+ spot.enter(fixture, runtime, offset, null, true, false)
+ check(is_equal_approx(spot.visitor.rotation.y, original_yaw), "Returning to a regular Act restores the original fishing pose")
  spot.free()
 
 func finish() -> void:
