@@ -7,7 +7,27 @@ const GOLD = Color("ffda3b")
 const AQUA = Color("55efd5")
 const TEAL = Color("08726f")
 const RIVALS = {"casual":"Moss","aggressive":"Poppy","defensive":"Pip","trickster":"Felix"}
-const SPEEDS = [1150,650,280,0]
+const LESSON = [
+	{"kind":"play","hand":0,"lane":0},
+	{"kind":"shot","from":2,"lane":2},
+	{"kind":"end"},
+	{"kind":"play","hand":0,"lane":0},
+	{"kind":"end"},
+	{"kind":"play","hand":0,"lane":1},
+	{"kind":"shot","from":0,"lane":1}
+]
+const STEPS = [
+	["Pick Orbot","Click the red robot at the bottom.","The bottom row is yours. The blue 2 means Orbot costs 2 energy."],
+	["Place Orbot","Click the glowing + on the left.","Orbot will rest until your next turn. He can still block shots."],
+	["Pick Froggy","Click Froggy on the right. He’s ready to shoot.","READY means a Buddy can fire once this turn. Froggy is already on the table."],
+	["Shoot straight","Click the Ring above Froggy.","No defender is in the way. Froggy’s 1 attack plus 1 for the edge lane takes 2 Rings."],
+	["Recharge","Click End turn.","Moss has 5 Rings left. It’s his turn to play. Your energy refills next turn."],
+	["Pick Cheese","Click Cheese, the blue Buddy at the bottom.","Cubot blocks Orbot’s lane. Let’s find a way around him."],
+	["Place Cheese","Click the middle + next to Orbot.","Even while resting, Cheese can bounce a shot into the open lane above."],
+	["Pick Orbot","Click Orbot on the left.","A bank shot bounces off a neighbor and goes up their lane. It adds 1 damage."],
+	["Bank to win!","Click the Ring above Cheese. Follow the gold line.","2 attack + 1 for banking + 1 from Orbot’s Boost + 1 from Cheese’s Relay = 5 Rings!"]
+]
+const STEP_START = [0,2,4,4,4,5,7]
 
 var app
 var game: Dictionary
@@ -20,6 +40,13 @@ var input_zone: Control
 var ghost: Control
 var scout: Label
 var hint: Label
+var instruction: Label
+var step_label: Label
+var center_badge: Control
+var lesson_index := 0
+var hand_cards := []
+var suggestion := {}
+var guided := false
 var chosen := {}
 var hovered := {}
 var busy := false
@@ -41,9 +68,12 @@ func setup(host):
 	start()
 
 func start():
+	app.nav.show()
+	lesson_index = 0
 	rng.randomize()
 	var style = app.data.rival
 	rival = RIVALS.get(style,"Moss")
+	if scenario=="tutorial": rival="Moss"
 	var deck = {"aggressive":0,"defensive":1,"trickster":2}.get(style,rng.randi_range(0,2))
 	game = rules.create(app.deck_ids(),app.starters[deck].ids,rng.randi(),scenario)
 	if game.is_empty():
@@ -62,10 +92,12 @@ func start():
 				refs.erase(ref)
 				break
 		hand_refs.append(uid)
-	last = "Drop a Buddy in your row." if scenario.is_empty() else "Practice table · Round 5"
+	last = "Take your rival’s 12 Rings before they take yours." if scenario.is_empty() else "Practice table · Round 5"
+	if scenario=="tutorial": last="You need just 7 Rings to win this practice game."
 	chosen.clear()
 	hovered.clear()
 	busy = false
+	dragging = false
 	render()
 
 func lane_rect(side: int, index: int) -> Rect2:
@@ -96,7 +128,7 @@ func score(side: int):
 	panel(field,x-3,y-3,292,h+6,AQUA if game.active == side else Color("678eb1"))
 	panel(field,x,y,286,h,INK)
 	txt(field,rival if side else "You",x+5,y+10,138,33,26)
-	txt(field,app.data.rival.to_upper() if side else "PLAYER 1",x+138,y+10,135,33,16,AQUA)
+	txt(field,("RIVAL" if side else "PLAYER") if scenario=="tutorial" else app.data.rival.to_upper() if side else "PLAYER 1",x+138,y+10,135,33,16,AQUA)
 	app.picture(field,"ui_ring",x+31,y+54,52,52)
 	txt(field,p.rings,x+87,y+40,85,78,50,GOLD)
 	txt(field,"RINGS",x+173,y+60,85,40,17,GOLD)
@@ -117,6 +149,11 @@ func card(parent, id, rect: Rect2, member = null, glowing = false):
 	var d = c.stats
 	var frame = panel(parent,rect.position.x,rect.position.y,146,204,AQUA if glowing else INK,14)
 	frame.pivot_offset = Vector2(73,102)
+	if glowing:
+		var edge=app.style(AQUA,14)
+		edge.shadow_color=Color(AQUA,.64)
+		edge.shadow_size=12
+		frame.add_theme_stylebox_override("panel",edge)
 	panel(frame,4,4,138,196,PAPER,11)
 	panel(frame,7,7,132,142,Color(c.accent).lightened(0.18),10)
 	panel(frame,15,12,116,116,Color(1,1,1,0.22),58)
@@ -139,6 +176,9 @@ func card(parent, id, rect: Rect2, member = null, glowing = false):
 
 func render():
 	on_table.clear()
+	hand_cards.clear()
+	guided = false
+	suggestion = recommend()
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
@@ -151,6 +191,8 @@ func render():
 	input_zone.size = Vector2(1440,820)
 	add_child(input_zone)
 	input_zone.gui_input.connect(pointer)
+	app.picture(field,"ui_title_scene",0,80,1440,820,true)
+	panel(field,0,80,1440,820,Color("061332d8"),0)
 	panel(field,363,93,714,561,INK,84)
 	panel(field,368,98,704,546,Color("98ceea"),80)
 	panel(field,376,106,688,530,INK,74)
@@ -158,40 +200,71 @@ func render():
 	panel(field,392,369,656,257,Color("126c70"),62)
 	for i in 40:
 		panel(field,400+i*16,353+(i%2)*16,16,16,Color("56a09f"),0)
-	panel(field,607,347,226,43,INK)
-	txt(field,"BANK SHOT",607,347,226,43,24,GOLD)
+	center_badge=panel(field,607,347,226,43,INK)
+	txt(center_badge,"BANK SHOT",0,0,226,43,24,GOLD)
+	for x in [393,1047]:
+		for i in 7:
+			panel(field,x,179+i*61,10,26,GOLD if i<3 else AQUA if i>3 else PAPER,5)
 	for side in 2:
 		score(side)
 		for i in 3:
 			var rect = lane_rect(side,i)
 			var member = game.players[side].board[i]
 			if member:
-				on_table[side*3+i] = card(field,member.id,rect,member,member.ready and side == game.active)
+				var lit = member.ready and side == game.active
+				var frame = card(field,member.id,rect,member,lit)
+				if scenario=="tutorial" and not side and suggestion.get("from")!=i: frame.modulate=Color(.74,.8,.86)
+				on_table[side*3+i] = frame
 			else:
 				var slot = panel(field,rect.position.x,rect.position.y,146,204,Color("123c51"))
-				txt(slot,("QWE" if side else "ASD")[i],0,46,146,80,40,Color("80bacb"))
-				txt(slot,"OPEN" if side else "PLACE",0,120,146,40,16,Color("91dcde"))
+				if side:
+					app.picture(slot,"ui_ring",47,50,52,52).modulate.a=.78
+				else:
+					txt(slot,"+",0,25,146,97,64,AQUA)
+				txt(slot,"HIT RINGS" if side else "PLACE HERE",0,110,146,40,16,GOLD if side else AQUA)
+				if scenario=="tutorial":
+					if suggestion.get("lane")!=i or side!=int(suggestion.has("from")): slot.modulate.a=.4
+				else:
+					txt(slot,("QWE" if side else "ASD")[i],0,159,146,26,14,Color("7eacbb"))
 	var p = game.players[0]
 	for i in p.hand.size():
 		var id = p.hand[i]
 		var ok = not game.active and app.catalog[id].stats.cost <= p.energy and p.board.has(null)
+		if scenario=="tutorial": ok=suggestion.get("hand")==i
 		var print_card = card(field,id,hand_rect(i),null,ok)
+		hand_cards.append(print_card)
 		print_card.rotation = (i - (p.hand.size()-1)*0.5)*0.04
-		if not ok:
-			print_card.modulate = Color(0.78,0.81,0.87)
+		if ok and scenario!="tutorial":
+			panel(print_card,41,-10,89,29,INK,12)
+			txt(print_card,"PLAY",41,-10,89,29,17,AQUA)
+		elif not ok:
+			print_card.modulate = Color(0.62,0.67,0.79)
 	panel(field,1107,96,287,86,GOLD if not game.active else Color("ff987c"))
-	txt(field,"ROUND %d / 12" % ceili(game.turn*0.5),1107,102,287,28,16,INK)
+	step_label=txt(field,"ROUND %d / 12" % ceili(game.turn*0.5),1107,102,287,28,16,INK)
 	txt(field,rival+"’s turn" if game.active else "Your turn",1107,121,287,55,31,INK)
-	panel(field,1107,200,287,335,PAPER)
-	scout = txt(field,"",1122,211,257,175,20,INK)
-	hint = txt(field,"",1122,390,257,135,18,TEAL)
-	panel(field,1107,550,287,94,INK)
-	txt(field,last,1117,552,267,90,17)
-	var speed = SPEEDS.find(int(app.data.speed))
-	app.btn(self,"Speed · " + ["Relaxed","Normal","Quick","Instant"][speed],64,710,248,53,cycle_speed)
-	app.btn(self,"How to play",64,780,248,53,app.how)
-	var button = app.btn(self,"End turn  ›",1127,720,248,86,pass_turn,GOLD,26)
-	button.disabled = game.active == 1 or game.winner != null
+	panel(field,1107,200,287,216,PAPER)
+	instruction = txt(field,"",1115,213,271,48,24,INK)
+	hint = txt(field,"",1123,267,255,133,19,TEAL)
+	panel(field,1107,433,287,203,INK)
+	scout = txt(field,"",1121,440,259,188,18,PAPER)
+	panel(field,45,683,287,166,INK)
+	var opening = game.turn==1 and (lesson_index==0 if scenario=="tutorial" else p.board.count(null)==3)
+	txt(field,"YOUR GOAL" if opening else "LAST MOVE",56,694,265,36,17,AQUA)
+	txt(field,last,60,732,257,108,17)
+	if not suggestion.is_empty() and scenario!="tutorial":
+		app.btn(self,"Show me",1110,662,280,56,show_move,Color("19467c"),20).focus_mode=FOCUS_NONE
+	if scenario=="tutorial":
+		app.btn(self,"Keywords",1110,662,280,56,app.keywords,Color("19467c"),20)
+	var done = suggestion.is_empty() and not game.active
+	var button = app.btn(self,"Waiting…" if game.active else "End turn  ›",1110,741,280,78,pass_turn,GOLD if done else PAPER,26)
+	button.disabled = game.active == 1 or game.winner != null or (scenario=="tutorial" and not done)
+	button.visible = scenario!="tutorial" or done
+	if done and not button.disabled and not app.data.reduced:
+		button.pivot_offset=button.size*.5
+		var pulse=button.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(button,"scale",Vector2.ONE*1.045,.56)
+		pulse.tween_property(button,"scale",Vector2.ONE,.56)
+	if not game.active and button.visible: txt(field,"SPACE    /    End turn",1110,832,280,38,16,AQUA)
 	overlay = Control.new()
 	overlay.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(overlay)
@@ -200,24 +273,56 @@ func render():
 	if game.winner != null:
 		result()
 
-func cycle_speed():
-	if busy:
-		return
-	app.data.speed = SPEEDS[(SPEEDS.find(int(app.data.speed))+1)%4]
-	app.persist()
-	render()
+func recommend() -> Dictionary:
+	if game.active or game.winner!=null: return {}
+	if scenario=="tutorial": return {} if LESSON[lesson_index].kind=="end" else LESSON[lesson_index]
+	var best = {}
+	var high = -INF
+	# Hints use public information only. Prefer a live shot to placing another Buddy.
+	var state = rules.view(game)
+	for move in rules.moves(state):
+		if move.kind=="end": continue
+		var value = rules.rate(state,move,"trickster")
+		if move.kind=="shot": value+=20
+		elif move.lane==1 and app.catalog[state.players[0].hand[move.hand]].stats.ability=="Center":
+			value+=1
+		if value>high:
+			best = move
+			high = value
+	return best
+
+func show_move():
+	if busy or suggestion.is_empty(): return
+	choose({})
+	var shot = suggestion.kind=="shot"
+	choose({"side":0,"lane":suggestion.from} if shot else {"hand":suggestion.hand})
+	hovered={"side":int(shot),"lane":suggestion.lane}
+	guided=true
+	update_hint()
 
 func pass_turn():
 	if not game.active and not busy:
 		commit({"kind":"end"})
 
 func hit(pos: Vector2) -> Dictionary:
+	# The prompts themselves are clickable, just like their cards and slots.
+	if scenario=="tutorial" and chosen.is_empty() and not suggestion.is_empty():
+		var focus=hand_rect(suggestion.hand) if suggestion.has("hand") else lane_rect(0,suggestion.from)
+		if Rect2(focus.position-Vector2(12,46),Vector2(170,50)).has_point(pos):
+			return {"hand":suggestion.hand} if suggestion.has("hand") else {"side":0,"lane":suggestion.from}
+	if not chosen.is_empty():
+		var side=int(chosen.has("lane"))
+		for i in 3:
+			var rect=lane_rect(side,i)
+			var target={"side":side,"lane":i}
+			if Rect2(rect.position.x-11,rect.position.y-38,168,41).has_point(pos) and not rules.preview(game,action(target)).is_empty():
+				return target
 	for side in 2:
 		for i in 3:
 			if lane_rect(side,i).has_point(pos):
 				return {"side":side,"lane":i}
 	for i in range(game.players[0].hand.size()-1,-1,-1):
-		if hand_rect(i).has_point(pos):
+		if hand_rect(i).has_point(pos) or Rect2(hand_cards[i].position-Vector2(0,10),Vector2(146,214)).has_point(pos):
 			return {"hand":i}
 	return {}
 
@@ -233,6 +338,7 @@ func id_at(place: Dictionary) -> String:
 func action(target: Dictionary) -> Dictionary:
 	if chosen.is_empty() or not target.has("side"):
 		return {}
+	if scenario=="tutorial" and suggestion.get("lane")!=target.lane: return {}
 	if chosen.has("hand") and target.side == 0:
 		return {"kind":"play","hand":chosen.hand,"lane":target.lane}
 	if chosen.has("lane") and target.side == 1:
@@ -242,6 +348,7 @@ func action(target: Dictionary) -> Dictionary:
 func choose(place: Dictionary):
 	if busy or game.active or game.winner != null:
 		return
+	guided=false
 	var m = action(place)
 	if not rules.preview(game,m).is_empty():
 		commit(m)
@@ -252,6 +359,9 @@ func choose(place: Dictionary):
 		chosen = place
 	elif place.get("side") == 0 and p.board[place.lane] and p.board[place.lane].ready:
 		chosen = place
+	if scenario=="tutorial" and not chosen.is_empty():
+		if chosen.has("hand") and chosen.hand!=suggestion.get("hand"): chosen={}
+		elif chosen.has("lane") and chosen.lane!=suggestion.get("from"): chosen={}
 	hovered = place
 	update_hint()
 
@@ -264,6 +374,9 @@ func pointer(event):
 	var next = hit(pos)
 	if event is InputEventMouseMotion and hovered == next and not dragging:
 		return
+	if guided and event is InputEventMouseMotion:
+		if rules.preview(game,action(next)).is_empty(): return
+		guided=false
 	hovered = next
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
@@ -322,32 +435,69 @@ func _unhandled_key_input(event):
 	get_viewport().set_input_as_handled()
 
 func update_hint():
+	center_badge.visible=chosen.is_empty() and flight.is_empty()
 	var id = id_at(chosen if not chosen.is_empty() else hovered)
-	scout.text = "Line it up!\n\nBlue is energy.\nOrange is attack.\nRed is health."
+	var p = game.players[0]
+	var board = p.board
+	scout.text = "READ A CARD\n\nBlue   ·   Energy cost\nOrange   ·   Attack\nRed   ·   Health"
 	if not id.is_empty():
 		var d = app.catalog[id].stats
-		scout.text = "%s\n%d energy · %d ATK · %d HP\n\n%s · %s" % [app.catalog[id].name,d.cost,d.atk,d.hp,d.ability,d.text]
+		var src=chosen if not chosen.is_empty() else hovered
+		var hp=game.players[src.side].board[src.lane].hp if src.has("side") else d.hp
+		scout.text = "%s\n%d energy · %d ATK · %d HP\n\n%s · %s" % [app.catalog[id].name,d.cost,d.atk,hp,d.ability,d.text]
+	for i in hand_cards.size():
+		var raised=chosen.get("hand")==i or (scenario!="tutorial" and chosen.is_empty() and hovered.get("hand")==i)
+		hand_cards[i].z_index=1 if raised else 0
+		hand_cards[i].position.y=hand_rect(i).position.y-(15 if raised and not app.data.reduced else 0)
 	var info = rules.preview(game,action(hovered))
-	var board = game.players[0].board
+	var lanes=["left","middle","right"]
+	input_zone.mouse_default_cursor_shape=CURSOR_POINTING_HAND if not id.is_empty() or not info.is_empty() else CURSOR_ARROW
 	if game.active:
-		hint.text = rival + " is lining up a move…"
+		instruction.text = "Rival’s turn"
+		hint.text = rival + " is lining up a move. Your Buddies recharge next turn."
+	elif suggestion.is_empty():
+		instruction.text="Turn complete"
+		hint.text="Press End turn to recharge. Your Buddies can shoot again next turn."
 	elif not info.is_empty() and chosen.has("hand"):
+		instruction.text="Place here"
 		var d = app.catalog[id].stats
 		var hp = int(d.hp) + int(d.ability=="Center" and hovered.lane==1)
 		var ready = "Ready now" if d.ability=="Quickshot" else "Ready next turn"
-		hint.text = "%d HP · %s\n%d energy left" % [hp,ready,game.players[0].energy-d.cost]
+		hint.text = "%s the %s + slot.\n%d HP · %s\n%d energy left" % ["Release on" if dragging else "Click",lanes[hovered.lane],hp,ready,p.energy-d.cost]
 	elif not info.is_empty():
-		hint.text = info.text
+		instruction.text="Bank shot!" if info.bank else "Straight shot"
+		hint.text = "%s the top %s lane.\n%s" % ["Release on" if dragging else "Click",lanes[hovered.lane],info.text]
 	elif (scenario == "banks" and game.turn == 9 and board[0] and board[0].ready
 			and board[0].id == "orbot" and board[1] and board[1].id == "cheese"
 			and (chosen.is_empty() or chosen.get("lane") == 0)):
-		hint.text = "Drag Orbot through Cheese to the top middle lane. Release to hit 5 Rings!"
-	elif not chosen.is_empty():
-		hint.text = "Choose a gold lane. Bank through an adjacent ally for +1."
-	elif rules.moves(game).size() == 1:
-		hint.text = "No moves left. End your turn to recharge."
+		instruction.text="Try a bank"
+		hint.text = "Click Orbot, then the top middle lane. The shot bounces off Cheese for 5 Rings!"
+	elif chosen.has("hand"):
+		instruction.text="Place a Buddy"
+		hint.text="Click a gold + slot in your bottom row." if not dragging else "Drop your Buddy on a gold + slot in your bottom row."
+	elif chosen.has("lane"):
+		instruction.text="Aim your shot"
+		hint.text="Pick a lit target above. A gold path bounces off a neighbor for extra damage."
+	elif hovered.has("hand") and app.catalog[id].stats.cost>p.energy:
+		instruction.text="Low energy"
+		hint.text="This Buddy costs %d energy. You have %d. Pick a lit card instead." % [app.catalog[id].stats.cost,p.energy]
+	elif suggestion.kind=="shot":
+		instruction.text="Take a shot"
+		hint.text="Click a READY Buddy in your row, then a target above. An open lane hits Rings."
 	else:
-		hint.text = "Drag a lit card to your row. Drag a ready Buddy to the rival row to shoot."
+		instruction.text="Pick a card"
+		hint.text="Click a card marked PLAY at the bottom, then click a + slot above it."
+	if scenario=="tutorial" and game.winner==null:
+		var step=STEP_START[lesson_index]+int(not chosen.is_empty())
+		step_label.text="STEP %d OF 9" % (step+1)
+		if game.active:
+			instruction.text="Watch Moss"
+			hint.text="Moss puts Cubot in front of Orbot to block your next shot."
+			scout.text="A defender takes the hit instead of the player’s Rings."
+		else:
+			instruction.text=STEPS[step][0]
+			hint.text=STEPS[step][1]
+			scout.text=STEPS[step][2]
 	overlay.queue_redraw()
 
 func path_for(m: Dictionary) -> PackedVector2Array:
@@ -359,56 +509,105 @@ func path_for(m: Dictionary) -> PackedVector2Array:
 
 func draw_aim():
 	var points = flight
+	if scenario=="tutorial" and not suggestion.is_empty() and chosen.is_empty() and not busy and game.winner==null:
+		var focus=hand_rect(suggestion.hand) if suggestion.has("hand") else lane_rect(0,suggestion.from)
+		glow_frame(focus,GOLD,true)
+		aim_tag(Vector2(focus.get_center().x,focus.position.y-24),"CLICK HERE",GOLD)
 	if not chosen.is_empty():
 		var side = int(chosen.has("lane"))
 		var origin = lane_rect(0,chosen.lane) if side else hand_rect(chosen.hand)
-		overlay.draw_rect(origin.grow(6),PAPER,false,3)
+		if chosen.has("hand"): origin.position=hand_cards[chosen.hand].position
+		glow_frame(origin,PAPER,true)
 		for i in 3:
 			var info = rules.preview(game,action({"side":side,"lane":i}))
 			if info.is_empty():
 				continue
 			var rect = lane_rect(side,i)
-			overlay.draw_rect(rect.grow(4),GOLD,false,5)
-			var msg = "DROP"
+			var hot = scenario=="tutorial" or (hovered.get("side") == side and hovered.get("lane") == i)
+			var color = GOLD if not side or info.bank else AQUA
+			glow_frame(rect,color,hot)
+			var msg = ""
 			if side:
-				msg = "BREAK" if info.damage == 0 else ("BANK " if info.bank else "") + "−%d" % info.damage
-			var top = rect.position + Vector2(17,-14)
-			overlay.draw_rect(Rect2(top,Vector2(112,29)),GOLD)
-			overlay.draw_string(ThemeDB.fallback_font,top+Vector2(0,21),msg,HORIZONTAL_ALIGNMENT_CENTER,112,17,INK)
-		var m = action(hovered)
+				var verb = "BANK" if info.bank else "SHOT"
+				var goal = "HP"
+				if info.direct:
+					goal = "RING" if info.damage==1 else "RINGS"
+				if not info.damage: msg="BREAK SHIELD"
+				elif info.ko and info.direct: msg="WIN  ·  −%d RINGS"%info.damage
+				else: msg="%s  −%d %s" % [verb,info.damage,"KO" if info.ko else goal]
+			else:
+				msg = placement_hint(i)
+				if scenario=="tutorial": msg="PLACE HERE"
+			var top = Vector2(rect.get_center().x,rect.position.y-14 if side else 368)
+			aim_tag(top,msg,PAPER if hot else color)
+		var m = suggestion if scenario=="tutorial" else action(hovered)
 		if m.get("kind") == "shot" and not rules.preview(game,m).is_empty():
 			points = path_for(m)
 	if points.is_empty():
 		return
-	var pos = points[-1]
+	var hue = GOLD if points.size()==3 else AQUA
 	for i in range(1,points.size()):
-		overlay.draw_line(points[i-1],points[i],INK,10,true)
-		overlay.draw_dashed_line(points[i-1],points[i],GOLD,5,11)
-		var segment = progress*(points.size()-1) - (i-1)
-		if segment >= 0 and segment <= 1:
-			pos = points[i-1].lerp(points[i],segment)
-	overlay.draw_circle(pos,18,INK)
-	overlay.draw_circle(pos,15,Color("4fc6ee"))
-	overlay.draw_circle(pos-Vector2(5,6),6,Color.WHITE)
+		var a = points[i-1]
+		var b = points[i]
+		var dir = a.direction_to(b)
+		var wing = dir.orthogonal()
+		overlay.draw_line(a,b,Color(hue,0.2),23,true)
+		overlay.draw_line(a,b,INK,12,true)
+		overlay.draw_dashed_line(a,b,hue,6,12)
+		var tip = a.lerp(b,0.57)
+		overlay.draw_colored_polygon(PackedVector2Array([tip+dir*11,tip-dir*13+wing*15,tip-dir*13-wing*15]),INK)
+		overlay.draw_colored_polygon(PackedVector2Array([tip+dir*5,tip-dir*10+wing*10,tip-dir*10-wing*10]),hue)
+	if points.size()==3:
+		var relay = points[1]
+		overlay.draw_circle(relay,24,INK,false,9,true)
+		overlay.draw_circle(relay,24,hue,false,4,true)
+		if not flight.is_empty() and progress >= 0.5:
+			var pulse = (progress-0.5)*2
+			overlay.draw_circle(relay,26+pulse*76,Color(PAPER,1-pulse),false,7,true)
+			overlay.draw_circle(relay,23+pulse*56,Color(GOLD,1-pulse),false,4,true)
+	if flight.is_empty():
+		# A stationary reticle keeps the intended endpoint clear until release.
+		var end = points[-1]
+		overlay.draw_circle(end,25,INK,false,10,true)
+		overlay.draw_circle(end,25,hue,false,5,true)
+		for i in 4:
+			var axis = Vector2.RIGHT.rotated(i*PI*0.5)
+			overlay.draw_line(end+axis*16,end+axis*36,PAPER,4,true)
+		return
+	var pos = shot_point(progress)
+	for i in range(12,0,-1):
+		var tail = shot_point(maxf(0,progress-i*0.018))
+		overlay.draw_circle(tail,17-i,Color(hue,0.66-i*0.05),true,-1,true)
+	overlay.draw_circle(pos,34,Color(hue,0.22))
+	overlay.draw_circle(pos,26,Color(PAPER,0.48))
+	overlay.draw_circle(pos,19,INK)
+	overlay.draw_circle(pos,16,Color("2689cd"))
+	overlay.draw_circle(pos-Vector2(2,3),13,AQUA)
+	overlay.draw_circle(pos-Vector2(5,6),8,Color.WHITE)
 
 func commit(m: Dictionary):
 	var info = rules.preview(game,m)
 	if info.is_empty() or busy:
 		return
+	if scenario=="tutorial" and m!=LESSON[lesson_index]: return
 	busy = true
 	dragging = false
 	chosen = {}
 	hovered = {}
 	var side = game.active
 	if m.kind == "shot" and not app.data.reduced and (not side or app.data.speed > 0):
+		center_badge.visible=false
 		flight = path_for(m)
+		progress = 0.0
+		bump(side,m.from)
 		var tween = create_tween()
-		tween.tween_method(fly,0.0,1.0,0.38 if info.bank else 0.25)
+		tween.tween_method(fly,0.0,1.0,0.42 if info.bank else 0.25)
 		await tween.finished
 		flight.clear()
 	if not side and m.kind == "play":
 		board_refs[m.lane] = hand_refs.pop_at(m.hand)
 	rules.apply(game,m)
+	if scenario=="tutorial": lesson_index+=1
 	if not side or app.data.speed>0:
 		if m.kind=="shot": app.sound("ring_a" if info.direct else "enemy" if info.ko else "bumper")
 		elif m.kind=="play": app.sound("score")
@@ -419,6 +618,10 @@ func commit(m: Dictionary):
 	if not app.data.reduced and m.kind != "end" and (side == 0 or app.data.speed > 0):
 		impact(side,m,info)
 	if game.winner != null:
+		if scenario=="tutorial":
+			app.data.tutorial_done=true
+			app.persist()
+			return
 		app.data.played += 1
 		if game.winner == 0:
 			app.data.wins += 1
@@ -429,9 +632,15 @@ func commit(m: Dictionary):
 		while is_inside_tree() and is_instance_valid(app.overlay):
 			await get_tree().create_timer(0.2).timeout
 		if is_inside_tree() and game.active and game.winner == null:
-			commit(rules.bot(rules.view(game),app.data.rival,rng))
+			commit(LESSON[lesson_index] if scenario=="tutorial" else rules.bot(rules.view(game),app.data.rival,rng))
 
 func fly(amount: float):
+	if flight.size()==3 and progress < 0.5 and amount >= 0.5:
+		for i in 3:
+			if lane_rect(game.active,i).has_point(flight[1]):
+				bump(game.active,i)
+				break
+		app.sound("bumper")
 	progress = amount
 	overlay.queue_redraw()
 
@@ -442,9 +651,20 @@ func impact(side: int, m: Dictionary, info: Dictionary):
 	if frame:
 		frame.scale = Vector2.ONE * (1.19 if placement else 0.86)
 		frame.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(frame,"scale",Vector2.ONE,0.28)
+	var center = lane_rect(target,m.lane).get_center()
 	if placement:
 		return
-	var center = lane_rect(target,m.lane).get_center()
+	if info.direct:
+		for i in mini(5,info.damage):
+			var ring = app.picture(field,"ui_ring",center.x-17,center.y-17,34,34)
+			ring.pivot_offset = Vector2(17,17)
+			var arc = ring.create_tween().set_parallel(true)
+			var offset = (i - (mini(5,info.damage)-1)*0.5)*41
+			arc.tween_property(ring,"position:x",ring.position.x+offset,0.46)
+			arc.tween_property(ring,"position:y",ring.position.y-81+absf(offset)*0.25,0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			arc.tween_property(ring,"position:y",ring.position.y+7,0.22).set_delay(0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			arc.tween_property(ring,"modulate:a",0.0,0.18).set_delay(0.32)
+			arc.chain().tween_callback(ring.queue_free)
 	if info.bank or info.ko:
 		var count = 12 if info.ko else 8
 		for i in count:
@@ -456,18 +676,91 @@ func impact(side: int, m: Dictionary, info: Dictionary):
 			burst.tween_property(spark,"position",center+ray*(91 if info.ko else 70),0.29).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			burst.tween_property(spark,"modulate:a",0.0,0.2).set_delay(0.09)
 			burst.chain().tween_callback(spark.queue_free)
-	var message = "BREAK!" if info.damage==0 else ("BANK " if info.bank else "") + "−%d" % info.damage
-	var pop = txt(field,message,center.x-118,center.y-44,236,66,34,GOLD)
+	var message = "SHIELD BREAK!" if info.damage==0 else "−%d %s" % [info.damage,"RINGS" if info.direct else "HP"]
+	if info.ko:
+		message = "FINISH!" if info.direct else "KO!   −%d" % info.damage
+	if info.bank:
+		message = "BANK!  " + message
+	var pop = txt(field,message,center.x-160,center.y-22,320,58,32,GOLD if info.bank or info.direct else AQUA)
 	pop.add_theme_constant_override("outline_size",9)
 	pop.add_theme_color_override("font_outline_color",INK)
 	var tween = pop.create_tween().set_parallel(true)
-	tween.tween_property(pop,"position:y",pop.position.y-63,0.62)
-	tween.tween_property(pop,"modulate:a",0.0,0.24).set_delay(0.38)
+	tween.tween_property(pop,"position:y",pop.position.y-39,0.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(pop,"modulate:a",0.0,0.19).set_delay(0.44)
 	tween.chain().tween_callback(pop.queue_free)
 
+func shot_point(t: float) -> Vector2:
+	var distance = t*(flight.size()-1)
+	var index = mini(floori(distance),flight.size()-2)
+	return flight[index].lerp(flight[index+1],distance-index)
+
+func bump(side: int, lane: int):
+	var frame = on_table.get(side*3+lane)
+	if frame:
+		var spring = frame.create_tween()
+		spring.tween_property(frame,"scale",Vector2(1.09,0.92),0.055)
+		spring.tween_property(frame,"scale",Vector2.ONE,0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func glow_frame(rect: Rect2, color: Color, hot: bool):
+	for width in [13,8]:
+		var aura=app.style(Color.TRANSPARENT,18+width)
+		aura.set_border_width_all(width)
+		aura.border_color=Color(color,.20 if hot else .11)
+		overlay.draw_style_box(aura,rect.grow(6+width))
+	var style = app.style(Color(color,0.08 if hot else 0.02),18)
+	style.set_border_width_all(5 if hot else 3)
+	style.border_color = PAPER if hot else color
+	overlay.draw_style_box(style,rect.grow(7))
+
+func aim_tag(center: Vector2, text: String, color: Color):
+	var box = Rect2(center-Vector2(81,17),Vector2(162,34))
+	overlay.draw_style_box(app.style(INK,16),box.grow(3))
+	overlay.draw_style_box(app.style(color,14),box)
+	var font = app.heavy
+	var px = 16
+	while px>11 and font.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>150:
+		px -= 1
+	overlay.draw_string(font,box.position+Vector2(0,22),text,HORIZONTAL_ALIGNMENT_CENTER,162,px,INK)
+
+func placement_hint(lane: int) -> String:
+	var p = game.players[0]
+	var ability = app.catalog[p.hand[chosen.hand]].stats.ability
+	match ability:
+		"Center":
+			if lane==1: return "CENTER +1 HP"
+		"Rail":
+			if lane!=1: return "EDGE +1 ATK"
+		"Cover":
+			var count = 0
+			for i in 3:
+				if absi(lane-i)==1 and p.board[i] and not p.board[i].shield:
+					count += 1
+			if count: return "SHIELD +%d" % count
+		"Quickshot": return "FIRE NOW"
+		"Shield": return "SHIELD UP"
+		"Rescue":
+			if p.rings < 12: return "+%d RINGS" % mini(2,12-p.rings)
+		"Scout":
+			if not p.deck.is_empty(): return "DRAW 1"
+	return "DROP HERE"
+
 func result():
-	var shade = panel(self,0,80,1440,820,Color(0,0.05,0.13,0.7))
+	app.nav.hide()
+	var shade = panel(self,0,0,1440,900,Color(0,0.05,0.13,0.7),0)
 	shade.mouse_filter = MOUSE_FILTER_STOP
+	if scenario=="tutorial":
+		var trophy=panel(self,388,238,664,427,INK,33)
+		app.picture(trophy,"ui_trophy",268,-58,129,130)
+		txt(trophy,"ACT CLEAR!",26,79,612,78,52,GOLD)
+		txt(trophy,"You bounced a shot off Cheese and took all 5 Rings.",38,163,588,75,22,PAPER)
+		txt(trophy,"In a full game you both start with 12 Rings.",32,249,600,48,20,AQUA)
+		app.btn(trophy,"Home",45,317,167,71,app.go.bind("home"),PAPER,21)
+		app.btn(trophy,"Play a full match",228,317,389,71,app.go.bind("battle"),GOLD,25)
+		if not app.data.reduced:
+			trophy.pivot_offset=trophy.size*.5
+			trophy.scale=Vector2.ONE*.68
+			trophy.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(trophy,"scale",Vector2.ONE,.32)
+		return
 	panel(self,435,310,570,290,PAPER,26)
 	txt(self,"BANK SHOT",435,327,570,36,22,TEAL)
 	txt(self,["Victory!","Defeat","Draw!"][game.winner],435,365,570,80,56,INK)

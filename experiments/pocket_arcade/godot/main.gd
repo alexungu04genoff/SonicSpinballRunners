@@ -27,6 +27,7 @@ var sounds = {}
 var heavy = SystemFont.new()
 var regular = SystemFont.new()
 var active_pack = ""
+var one_shot := {}
 var profile_path = ""
 var last_snapshot = ""
 
@@ -330,15 +331,24 @@ func go(next,practice=""):
 	scenario=practice
 	if page=="lab" and not data.lab: load_profile(true)
 	nav=box(self,0,0,1440,77,INK,0)
+	nav.z_index=10
 	picture(nav,"ui_ring",24,18,40,40)
 	txt(nav,"POCKET ARCADE",72,0,215,76,21,GOLD,false)
-	var tabs={"home":"Play","binder":"My Binder","decks":"My Decks","packs":"Booster Packs","history":"Memories","lab":"Cheats"}
-	var index=0
-	for key in tabs:
-		btn(nav,tabs[key],278+index*139,16,131,44,go.bind(key),MINT if page==key else BLUE,17)
-		index+=1
-	btn(nav,"Exit sandbox" if data.lab else "Sandbox",1120,16,155,44,swap_profile,LAB if data.lab else PAPER)
-	btn(nav,"Options",1285,16,130,44,options)
+	if page=="battle":
+		if scenario=="tutorial":
+			txt(nav,"TUTORIAL ACT     ★     Take Moss’s last 7 Rings",288,0,753,77,22,MINT)
+			btn(nav,"Skip tutorial",1068,14,164,48,finish_lesson,BLUE)
+		else:
+			txt(nav,"Shoot through gaps to take Rings.",286,0,562,77,21,PAPER)
+			btn(nav,"Keywords",878,14,177,48,keywords,BLUE)
+			btn(nav,"How to play",1068,14,164,48,how,BLUE)
+		btn(nav,"Leave match",1244,14,165,48,leave_match,BLUE)
+	else:
+		txt(nav,"★   SANDBOX" if data.lab else "MY COLLECTION",290,0,208,76,17,MINT,false)
+		if page!="home": btn(nav,"‹   Home",691,14,156,48,go.bind("home"),PAPER)
+		btn(nav,"My cards",862,14,165,48,go.bind("binder"),MINT if page=="binder" else BLUE)
+		btn(nav,"Cheats",1042,14,173,48,quick_cheats,BLUE)
+		btn(nav,"More   •••",1230,14,179,48,more,BLUE)
 	if FILES.has(page):
 		view=load("res://"+FILES[page]+".gd").new()
 		place(self,view,0,0,1440,900)
@@ -350,6 +360,58 @@ func go(next,practice=""):
 func swap_profile():
 	load_profile(not data.lab)
 	go("home")
+
+func leave_match():
+	if view.game.winner!=null or scenario=="tutorial": go("home")
+	else: confirm("Leave this match? Your cards are safe.",go.bind("home"))
+
+func play_match():
+	go("battle","tutorial" if felix and not data.get("tutorial_done",false) else "")
+
+func finish_lesson():
+	data.tutorial_done=true
+	persist()
+	go("battle")
+
+func more():
+	var p=popup(730,540)
+	txt(p,"My arcade",43,26,561,62,36,GOLD,false)
+	btn(p,"Deck & rival",45,117,302,66,match_setup,MINT,20)
+	btn(p,"Build a deck",369,117,315,66,go.bind("decks"),PAPER,20)
+	btn(p,"Pack history",45,202,302,66,go.bind("history"),PAPER,20)
+	btn(p,"Best pulls",369,202,315,66,go.bind("history","best"),PAPER,20)
+	btn(p,"Options & saves",45,287,302,66,options,PAPER,20)
+	btn(p,"Leave feedback",369,287,315,66,feedback,PAPER,20)
+	btn(p,"Exit sandbox" if data.lab else "Enter sandbox",45,387,639,58,swap_profile,BLUE,20)
+	txt(p,"Sandbox and personal cards are saved separately.",39,453,652,54,18,MINT)
+
+func quick_cheats():
+	var p=popup(784,505)
+	txt(p,"Pack cheats",44,29,612,66,38,GOLD,false)
+	txt(p,"Try one special pack. Your usual odds stay the same.",47,101,684,48,21,PAPER,false)
+	btn(p,"5 HOLOGRAPHICS",47,174,335,81,bonus_pack.bind(false),MINT,23)
+	btn(p,"JACKPOT PACK",401,174,335,81,bonus_pack.bind(true),GOLD,23)
+	txt(p,"Five surprise Buddies",47,259,335,49,18,PAPER)
+	txt(p,"Four Rainbows + one Secret",401,259,335,49,18,PAPER)
+	btn(p,"All cheats & pack settings   ›",47,334,689,68,go.bind("lab"),BLUE,22)
+	txt(p,"Sandbox only    •    Choose a Buddy, change odds or unlock all 100.",35,418,713,52,17,MINT)
+
+func bonus_pack(jackpot: bool):
+	one_shot={"controlled":true,"rarity":"All","roster":[],"special":"Exceptional" if jackpot else "Mixed",
+		"layout":"auto","finish":"auto" if jackpot else "holographic","family":"auto"}
+	test_pack()
+	one_shot.clear()
+
+func match_setup():
+	var panel=popup(680,441)
+	txt(panel,"Match setup",42,20,525,65,35,GOLD,false)
+	txt(panel,"Your deck",45,110,174,52,21,PAPER,false)
+	choose(panel,decks().map(func(d):return d.name),int(data.selected),224,110,408,52,func(i):data.selected=i;persist())
+	var rivals=["casual","aggressive","defensive","trickster"]
+	txt(panel,"Rival",45,190,174,52,21,PAPER,false)
+	choose(panel,["Moss / Casual","Poppy / Aggressive","Pip / Defensive","Felix / Trickster"],rivals.find(data.rival),224,190,408,52,func(i):data.rival=rivals[i];persist())
+	btn(panel,"Build a deck",45,295,212,80,go.bind("decks"),BLUE,20)
+	btn(panel,"PLAY BANK SHOT",272,295,361,80,play_match,GOLD,24)
 
 func home():
 	picture(view,"ui_title_scene",0,80,1440,820,true)
@@ -364,15 +426,19 @@ func home():
 	sub.add_theme_color_override("font_shadow_color",Color("126897"))
 	sub.add_theme_constant_override("shadow_offset_y",6)
 	sub.rotation_degrees=-3
-	txt(view,"★     B A N K    S H O T     ★",115,397,530,48,25,MINT)
-	btn(view,"PLAY BANK SHOT",101,461,558,79,go.bind("battle"),GOLD,33)
-	txt(view,"Deck",103,559,230,30,17,MINT,false)
-	txt(view,"Rival",388,559,245,30,17,MINT,false)
-	choose(view,decks().map(func(d):return d.name),int(data.selected),101,591,267,47,func(i):data.selected=i;persist())
-	var rivals=["casual","aggressive","defensive","trickster"]
-	choose(view,["Moss / Casual","Poppy / Aggressive","Pip / Defensive","Felix / Trickster"],rivals.find(data.rival),388,591,271,47,func(i):data.rival=rivals[i];persist())
-	btn(view,"How to play",100,692,264,53,how,PAPER,20)
-	btn(view,"Leave feedback" if felix else "Options & saves",384,692,275,53,feedback if felix else options,BLUE)
+	txt(view,"★    B U D D Y    C A R D S    ★",115,397,530,48,24,MINT)
+	txt(view,"Play a Buddy. Line up a shot.\nTake all 12 of your rival’s Rings to win.",92,466,577,103,23,PAPER)
+	btn(view,"PLAY BANK SHOT",101,598,558,83,play_match,GOLD,33)
+	btn(view,"How to play",101,708,272,60,how,BLUE,20)
+	btn(view,"Deck & rival",387,708,272,60,match_setup,BLUE,20)
+	var halo=place(view,Control.new(),1065,414,0,0)
+	halo.draw.connect(func():
+		for i in 28:
+			var angle=i*TAU/28
+			var length=338 if i%2 else 365
+			halo.draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2.from_angle(angle)*length,Vector2.from_angle(angle+.095)*length]),PackedColorArray([Color("ffef97ad"),Color.TRANSPARENT,Color.TRANSPARENT])))
+	if not data.reduced:
+		halo.create_tween().set_loops().tween_property(halo,"rotation",TAU,92.0).from(0.0)
 	for i in 3:
 		var id=["froggy","chao","cheese"][i]
 		var print_copy=resolve("loan-"+id)
@@ -380,10 +446,10 @@ func home():
 		print_copy.family=["coast","lunar","circuit"][i]
 		var face=card(view,print_copy,810+i*126,196+abs(i-1)*29,292)
 		face.rotation_degrees=(i-1)*15
-	btn(view,"OPEN A PACK",795,696,536,74,test_pack,MINT,30)
-	txt(view,"Unlimited packs    •    Change odds in Cheats",797,781,532,46,19,PAPER)
-	if not data.resume.is_empty():
-		btn(view,"Resume pack "+data.resume.to_upper(),858,124,410,50,resume_opening,GOLD,21)
+	var resume=not data.resume.is_empty()
+	btn(view,"RESUME PACK" if resume else "OPEN A PACK" if data.lab else "MY PACKS",795,696,536,74,resume_opening if resume else test_pack if data.lab else go.bind("packs"),MINT,30)
+	box(view,845,787,436,45,INK,22)
+	txt(view,"5 cards    •    Unlimited free packs" if data.lab else "Welcome pack & earned rewards",845,787,436,45,19,PAPER)
 
 func resume_opening():
 	active_pack=data.resume
@@ -409,12 +475,33 @@ func close_popup():
 		overlay.queue_free()
 		overlay=null
 
+func keywords(back=Callable()):
+	preload("res://keywords.gd").show(self,back)
+
 func how():
-	var panel=popup(875,676)
+	var panel=popup(881,615)
+	txt(panel,"BANK SHOT",49,28,720,61,40,GOLD,false)
+	txt(panel,"Take all your rival’s Rings, or lead after 12 rounds.",50,96,760,51,23,PAPER,false)
+	var tips=[
+		["orbot","Play a Buddy","Click a lit card, then a + slot. The blue number is its energy cost."],
+		["froggy","Take a shot","Pick a READY Buddy and aim up. Defenders block shots. Open lanes hit Rings."],
+		["cheese","Bank for more","Aim above a neighbor to bounce off them. A bank adds at least 1 damage."]]
+	for i in tips.size():
+		var line=box(panel,48,163+i*103,782,91,BLUE,18)
+		portrait(line,tips[i][0],10,5,80)
+		txt(line,tips[i][1],103,0,211,91,22,MINT,false)
+		txt(line,tips[i][2],323,0,442,91,18,PAPER,false)
+	btn(panel,"Full rules",48,496,182,75,full_rules,BLUE,21)
+	btn(panel,"Keywords",246,496,183,75,keywords.bind(how),BLUE,21)
+	if page=="battle": btn(panel,"Back to match",445,496,385,75,close_popup,MINT,24)
+	else: btn(panel,"Replay tutorial" if data.get("tutorial_done",false) else "Play tutorial",445,496,385,75,go.bind("battle","tutorial"),GOLD,25)
+
+func full_rules():
+	var panel=popup(875,690)
 	txt(panel,"BANK SHOT",42,22,754,68,42,GOLD,false)
 	for i in help.size():
 		txt(panel,str(i+1)+".   "+help[i],48,112+i*80,776,74,21,PAPER,false)
-	btn(panel,"Try the bank shot demo",190,583,495,60,go.bind("battle","banks"),MINT,22)
+	btn(panel,"Back",190,605,495,59,how,MINT,22)
 
 func inspect(uid):
 	var c=resolve(uid)
@@ -442,7 +529,8 @@ func inspect(uid):
 					lines+="Recruited after Act %s   /   Lv. %s\nBuddy points   %s\n"%[pick.act,pick.level,pick.score]
 		lines+="Original   /   "+finish_name(c)+"   •   "+c.uid.to_upper()
 	txt(panel,lines,575,382,509,200,18,INK,false)
-	btn(panel,"Flip",174,692,211,45,func():face.flip_side();sound("score"),MINT)
+	btn(panel,"Flip",50,692,202,45,func():face.flip_side();sound("score"),MINT)
+	btn(panel,"Keywords",267,692,243,45,keywords.bind(inspect.bind(uid)),BLUE)
 	if not uid.begins_with("loan-"):
 		btn(panel,"★ Favorite" if c.get("favorite",false) else "Favorite",552,625,243,59,mark.bind(uid,"favorite"),GOLD if c.get("favorite",false) else PAPER)
 		btn(panel,"On display" if c.get("preferred",false) else "Display in binder",807,625,297,59,mark.bind(uid,"preferred"),MINT if c.get("preferred",false) else PAPER)
@@ -539,7 +627,7 @@ func confirm(message,action):
 func feedback():
 	var p=popup(840,571)
 	txt(p,"FELIX   /   PLAYTEST NOTES",40,24,730,62,32,GOLD,false)
-	txt(p,"Try a pack, bank through Cheese in the demo, then play a match. What surprised you? Which part would you play again?",48,95,740,84,21,PAPER,false)
+	txt(p,"Try a pack and the tutorial. When did you know where to aim? Which card made you want another pack?",48,95,740,84,21,PAPER,false)
 	var notes=place(p,TextEdit.new(),48,193,743,249)
 	notes.mouse_filter=Control.MOUSE_FILTER_STOP
 	notes.wrap_mode=TextEdit.LINE_WRAPPING_BOUNDARY
@@ -557,6 +645,7 @@ func _unhandled_key_input(event):
 	if is_instance_valid(overlay):
 		if event.keycode==KEY_ESCAPE: close_popup()
 		return
-	if event.keycode==KEY_ESCAPE and page!="home": go("home")
+	if event.keycode==KEY_ESCAPE and page=="battle": leave_match()
+	elif event.keycode==KEY_ESCAPE and page!="home": go("home")
 	elif event.keycode==KEY_F1: how()
 	elif view.has_method("shortcut"): view.shortcut(event.keycode)

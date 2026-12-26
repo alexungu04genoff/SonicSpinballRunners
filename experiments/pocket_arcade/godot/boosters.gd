@@ -21,6 +21,10 @@ var cards=[]
 var wrap: Control
 var actions: Control
 var drag_start: Vector2
+var tearing=false
+var tear_fill: Control
+var seal: Control
+var skip_queued=false
 var busy=false
 var pile_page=0
 var history_page=0
@@ -49,6 +53,8 @@ func reset_stage():
 	if is_instance_valid(stage): stage.queue_free()
 	stage=app.place(self,Control.new(),0,0,1440,900)
 	busy=false
+	tearing=false
+	skip_queued=false
 
 func pace():
 	return 0.0 if app.data.reduced or app.data.mode=="instant" else .4 if app.data.mode=="quick" else 1.0
@@ -57,11 +63,12 @@ func create(upgrade_key=""):
 	if not app.data.lab: return ""
 	var options=cfg.duplicate(true)
 	var old=app.pack_by_key(upgrade_key)
+	if old.is_empty() and not app.one_shot.is_empty(): options.merge(app.one_shot,true)
 	var roster=[]
-	if cfg.controlled and old.is_empty():
+	if options.controlled and old.is_empty():
 		for c in app.catalog.values():
-			if cfg.rarity!="All" and cfg.rarity!=c.rarity: continue
-			if not cfg.roster.is_empty() and not cfg.roster.has(c.id): continue
+			if options.rarity!="All" and options.rarity!=c.rarity: continue
+			if not options.roster.is_empty() and not options.roster.has(c.id): continue
 			roster.append(c.id)
 		if roster.is_empty():
 			app.toast("No recruits match this rarity. Clear the roster or change the tier.")
@@ -103,11 +110,13 @@ func choose(key,title,values,x,y,w,titles=[]):
 		app.persist()
 		desk())
 
-func opening_mode(x,y,w):
-	app.choose(stage,["Normal","Quick","Instant"],MODES.find(app.data.mode),x,y,w,46,func(i):
+func opening_mode(x,y,w,parent=stage):
+	app.choose(parent,["Normal","Quick","Instant"],MODES.find(app.data.mode),x,y,w,46,func(i):
 		app.data.mode=MODES[i]
 		app.persist()
-		if app.page=="open" and i==2 and not busy: reveal_all())
+		if app.page=="open" and i==2:
+			if parent!=stage: app.close_popup()
+			reveal_all())
 
 func desk():
 	reset_stage()
@@ -298,29 +307,54 @@ func wrapper(parent,pack,x,y,w):
 	app.box(base,0,0,360,600,Color(FOIL[tier]),5)
 	app.box(base,14,53,332,495,INK,12)
 	app.box(base,20,59,320,483,Color(FOIL[tier]),10)
+	app.picture(base,"ui_result_pattern",20,182,320,260,true).modulate.a=.45
 	app.picture(base,"ui_star_medallion",30,180,300,300)
 	app.portrait(base,ART[tier],71,223,218)
-	app.txt(base,"POCKET",26,60,308,90,64,GOLD).rotation_degrees=-4
-	app.txt(base,"ARCADE",30,123,303,85,62,PAPER).rotation_degrees=-4
-	app.txt(base,PRINTS[tier].to_upper(),11,448,338,59,30,GOLD)
+	for line in 2:
+		var title=app.txt(base,["POCKET","ARCADE"][line],26,60+line*63,308,90,64,GOLD if line==0 else PAPER)
+		title.rotation_degrees=-4
+		title.add_theme_color_override("font_outline_color",INK)
+		title.add_theme_constant_override("outline_size",7)
+	app.box(base,20,454,320,48,INK,2)
+	app.txt(base,PRINTS[tier].to_upper(),27,449,306,57,29,GOLD)
 	app.txt(base,"%d ZONES   /   5 CARDS"%zone,23,501,315,40,18,PAPER)
 	for i in range(18):
 		var fold=app.box(base,i*20,42,7+i%3,513,Color(1,1,1,.025+i%4*.014),0)
 		fold.rotation_degrees=1.0
-	var gloss=app.box(base,43,54,23,481,Color(1,1,1,.15),3)
-	gloss.rotation_degrees=4
-	if not app.data.reduced:
+	var film=app.place(base,Control.new(),0,45,360,510)
+	film.clip_contents=true
+	var gloss=app.place(film,Control.new(),45,-79,83,700)
+	gloss.rotation_degrees=18
+	for i in 6:
+		app.box(gloss,14*i,0,14,700,Color.from_hsv(.53+.092*i,.52,1,.12),0)
+	app.box(gloss,38,0,22,700,Color(1,1,1,.18),0)
+	app.box(gloss,73,0,4,700,Color(1,1,1,.25),0)
+	if pace():
 		var shine=gloss.create_tween().set_loops()
-		shine.tween_property(gloss,"position:x",321.0,2.4).set_trans(Tween.TRANS_SINE)
-		shine.tween_interval(1.0)
-		shine.tween_property(gloss,"position:x",42.0,.95)
+		shine.tween_property(gloss,"position:x",540.0,2.0).set_trans(Tween.TRANS_SINE)
+		shine.tween_interval(.65)
+		shine.tween_property(gloss,"position:x",45.0,1.3)
 	for yy in [0,555]:
 		var crimp=app.box(base,0,yy,360,45,Color(FOIL[tier]).lightened(.28),1)
 		for j in 36: app.box(crimp,j*10,0,4,43,Color(1,1,1,.33),0)
-		if yy==0: crimp.name="Seal"
-	app.box(base,60,9,240,28,INK,6)
-	app.txt(base,("RESUME" if pack.opened!="" else pack.run.get("runner",pack.source))+"   •   "+pack.key.to_upper(),62,6,236,35,17,PAPER)
+		if yy==0:
+			crimp.name="Seal"
+			app.box(crimp,60,9,240,28,INK,6)
+			app.txt(crimp,("RESUME" if pack.opened!="" else pack.run.get("runner",pack.source))+"   •   "+pack.key.to_upper(),62,6,236,35,17,PAPER)
 	return node
+
+# Rays and wrapper colors depend only on the visible milestone. No print is
+# consulted until the corresponding card has been turned over.
+func rays(parent,center,radius,tint):
+	var burst=app.place(parent,Control.new(),center.x,center.y,1,1)
+	burst.draw.connect(func():
+		var fade=Color(tint,0)
+		for i in 24:
+			var a=i*TAU/24
+			var left=Vector2.from_angle(a)*radius
+			var right=left.rotated(.108)
+			burst.draw_polygon(PackedVector2Array([Vector2.ZERO,left,right]),PackedColorArray([tint,fade,fade])))
+	return burst
 
 func lift(key):
 	app.sound("feature")
@@ -331,48 +365,92 @@ func open_screen():
 	reset_stage()
 	app.data.resume=p.key if p.revealed.size()<5 else ""
 	app.persist()
-	app.btn(stage,"‹  Desk",53,117,152,52,app.go.bind("packs"))
+	var sealed=p.opened==""
+	if sealed and app.data.mode!="instant":
+		rays(stage,Vector2(720,499),410,Color(.4,1,.92,.59))
+	else:
+		app.box(stage,26,220,1388,494,Color("082b52a0"),34)
+	if not app.felix: app.btn(stage,"‹  Desk",53,117,152,52,app.go.bind("packs"))
 	app.txt(stage,("SANDBOX" if app.data.lab else "COLLECTION")+"    /    "+p.key.to_upper(),230,104,980,32,18,GOLD)
 	app.txt(stage,p.run.get("runner",p.source)+"   •   "+str(int(p.run.get("zones",7)))+" Zones   /   "+p.run.get("team","Series 01"),220,142,1000,53,32,PAPER)
-	opening_mode(1199,118,184)
-	if p.opened!="":
-		deal(false)
-		return
-	if app.data.mode=="instant":
+	if not app.felix or not sealed: opening_mode(1199,118,184)
+	else: app.btn(stage,"Inspect wrapper",1173,118,215,48,inspect_wrapper,BLUE)
+	if app.data.mode=="instant" and p.revealed.size()<5:
 		reveal_all()
+		return
+	if not sealed:
+		deal(false)
 		return
 	wrap=wrapper(stage,p,558,222,320)
 	wrap.rotation_degrees=-3
 	wrap.mouse_filter=Control.MOUSE_FILTER_STOP
 	wrap.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	wrap.gui_input.connect(wrapper_input)
+	seal=wrap.get_child(0).get_node("Seal")
+	seal.pivot_offset=Vector2(180,45)
+	app.box(seal,0,43,360,7,INK,0)
+	for j in 20:
+		app.box(seal,j*18+2,45,11,3,PAPER,0)
+	tear_fill=app.box(seal,0,42,1,9,GOLD,2)
+	var tab=app.box(seal,354,-4,150,52,GOLD,9)
+	app.txt(tab,"TEAR  ››",0,1,150,50,24,INK)
+	tab.mouse_filter=Control.MOUSE_FILTER_STOP
+	tab.mouse_default_cursor_shape=Control.CURSOR_DRAG
+	tab.gui_input.connect(wrapper_input)
+	wrap.mouse_exited.connect(func():
+		if not tearing and not busy: wrap.rotation_degrees=-3)
 	if pace():
 		var t=wrap.create_tween()
 		wrap.scale=Vector2.ONE*.62
 		t.tween_property(wrap,"scale",Vector2.ONE,.34*pace()).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	app.txt(stage,"TEAR  ››",874,205,158,51,23,GOLD)
-	app.txt(stage,"5  BUDDY  CARDS",100,331,356,61,26,MINT)
-	app.txt(stage,"Drag the seal or click the foil.\nFlip one card at a time.",92,406,370,104,21,PAPER)
-	app.btn(stage,"Inspect wrapper",140,562,272,54,inspect_wrapper,BLUE)
-	if p.source=="Endless" and not p.run.get("controlled",false) and int(p.run.zones)<30 and not p.run.get("lost",false):
-		var next=ZONES[ZONES.find(int(p.run.zones))+1]
-		app.txt(stage,"Endless   /   Secured",962,316,403,51,24,MINT)
-		app.btn(stage,"Continue to %d Zones"%next,985,394,349,59,func():
-			create(p.key)
-			app.persist()
-			open_screen(),GOLD)
-		app.btn(stage,"Simulate loss",985,475,349,59,func():
-			p.run.lost=true
-			app.data.resume=""
-			app.persist()
-			app.go("packs")
-			app.toast("Pack secured at %d Zones."%p.run.zones))
+	if app.felix:
+		app.txt(stage,"Click the foil",64,413,420,65,41,GOLD)
+		app.txt(stage,"or drag across the seal",64,483,420,45,22,PAPER)
+		app.picture(stage,"ui_gift",1055,326,212,190)
+		app.txt(stage,"5 Buddy cards",966,534,394,55,26,MINT)
+	else:
+		open_guide()
 	app.btn(stage,"Tear seal",468,781,303,61,tear,GOLD,24)
-	app.btn(stage,"Skip",789,781,179,61,reveal_all,PAPER,21)
-	app.txt(stage,"Space   Tear     /     S   Reveal all     /     1–5   Flip or inspect",240,848,960,40,17,MINT)
+	app.btn(stage,"Reveal all",789,781,179,61,reveal_all,PAPER,21)
+	if not app.felix: app.txt(stage,"Space   Tear     /     S   Reveal all     /     Choose Quick or Instant above",240,848,960,40,17,MINT)
+
+func can_continue():
+	return p.opened=="" and p.source=="Endless" and not p.run.get("controlled",false) and int(p.run.zones)<30 and not p.run.get("lost",false)
+
+func open_guide():
+	var guide=app.box(stage,66,300,388,333,Color("0c2047e8"),23)
+	app.txt(guide,"5  BUDDY  CARDS",16,24,356,38,18,MINT)
+	app.txt(guide,"Rip it open!",16,65,356,64,39,GOLD)
+	app.txt(guide,"Drag across the seal or click the foil. Flip the cards in any order.",31,127,326,105,20,PAPER)
+	app.btn(guide,"Inspect wrapper",58,243,272,54,inspect_wrapper,BLUE)
+	if can_continue():
+		app.box(stage,962,300,403,333,Color("0c2047e8"),23)
+		app.txt(stage,"PACK SECURED",975,323,377,38,18,MINT)
+		app.txt(stage,FLOORS[ZONES.find(int(p.run.zones))],978,362,371,66,21,PAPER)
+		milestone_controls(stage,985,451,349)
+	else:
+		app.picture(stage,"ui_gift",1055,326,212,190)
+		app.txt(stage,"Ready to open",966,534,394,55,26,MINT)
+
+func milestone_controls(parent,x,y,w):
+	var next=ZONES[ZONES.find(int(p.run.zones))+1]
+	app.btn(parent,"Continue to %d Zones"%next,x,y,w,55,func():
+		if busy: return
+		app.close_popup()
+		create(p.key)
+		app.persist()
+		open_screen(),MINT)
+	app.btn(parent,"Simulate loss",x,y+69,w,55,func():
+		if busy: return
+		p.run.lost=true
+		app.data.resume=""
+		app.persist()
+		app.go("packs")
+		app.toast("Pack secured at %d Zones."%p.run.zones),BLUE)
 
 func inspect_wrapper():
-	var panel=app.popup(660,601)
+	if busy: return
+	var panel=app.popup(660,660 if app.felix else 601)
 	var zone=int(p.run.get("zones",7))
 	app.picture(panel,"ui_star_medallion",255,34,150,150)
 	app.txt(panel,"POCKET ARCADE",50,176,560,71,44,GOLD)
@@ -380,6 +458,14 @@ func inspect_wrapper():
 	var reward="Five cards. Recruits from this run only." if p.source=="Challenge" else "5 cards, 63 × 88 mm each."
 	if p.source=="Endless" and not p.run.get("controlled",false): reward+="\n"+FLOORS[ZONES.find(zone)]
 	app.txt(panel,reward,45,315,570,85,21,PAPER)
+	if app.felix:
+		app.txt(panel,"Opening speed",82,411,229,50,20,PAPER)
+		opening_mode(332,414,228,panel)
+		if can_continue():
+			milestone_controls(panel,102,489,456)
+			return
+		app.btn(panel,"Back to pack",108,520,444,62,app.close_popup,GOLD)
+		return
 	app.box(panel,175,438,310,82,PAPER,5)
 	for j in 59:
 		app.box(panel,188+j*5,445,2+j*13%3,67,INK,0)
@@ -388,15 +474,22 @@ func inspect_wrapper():
 func wrapper_input(e):
 	if busy: return
 	if e is InputEventMouseButton and e.button_index==1:
-		if e.pressed: drag_start=e.position
-		else: tear()
-	if e is InputEventMouseMotion and pace():
-		wrap.rotation_degrees=clampf((e.position.x-160)/21.0,-7,7)
-		wrap.skew=clampf((e.position.y-260)/3700.0,-.06,.06)
-		if e.button_mask & MOUSE_BUTTON_MASK_LEFT:
-			var dist=e.position.distance_to(drag_start)
-			wrap.get_child(0).get_node("Seal").rotation_degrees=dist*.06
-			if dist>141: tear()
+		if e.pressed:
+			drag_start=get_global_mouse_position()
+			tearing=true
+			tear_fill.size.x=18
+		elif tearing: tear()
+	if e is InputEventMouseMotion:
+		if tearing:
+			var amount=clampf(get_global_mouse_position().distance_to(drag_start)/145.0,0,1)
+			tear_fill.size.x=maxf(18,360*amount)
+			if pace():
+				seal.rotation_degrees=-amount*7
+				seal.position.y=-amount*23
+			if amount>=1: tear()
+		elif pace():
+			var pos=wrap.get_local_mouse_position()
+			wrap.rotation_degrees=clampf((pos.x-160)/21.0,-7,7)
 
 func secure():
 	if p.opened=="":
@@ -407,14 +500,27 @@ func secure():
 func tear():
 	if busy or p.opened!="" or not secure(): return
 	app.sound("bumper")
+	tearing=false
 	busy=true
 	if pace():
-		var t=create_tween().set_parallel(true)
-		t.tween_property(wrap.get_child(0).get_node("Seal"),"position",Vector2(365,-95),.27*pace())
-		t.tween_property(wrap,"position:y",1010,.34*pace()).set_delay(.14*pace()).set_trans(Tween.TRANS_QUAD)
-		t.tween_property(wrap,"rotation_degrees",26,.32*pace()).set_delay(.14*pace())
+		var t=stage.create_tween().set_parallel(true)
+		t.tween_property(tear_fill,"size:x",360,.07*pace())
+		t.tween_property(seal,"position",Vector2(392,-84),.27*pace())
+		t.tween_property(seal,"rotation_degrees",-25,.27*pace())
+		t.tween_property(seal,"modulate:a",0,.17*pace()).set_delay(.1*pace())
+		for i in 12:
+			var shard=app.box(stage,567+25*i,259,8,19,GOLD if i%2 else MINT,2)
+			t.tween_property(shard,"position",shard.position+Vector2(18*i-86,-38-i%4*22),.29*pace())
+			t.tween_property(shard,"rotation_degrees",245+i*35,.29*pace())
+			t.tween_property(shard,"modulate:a",0,.25*pace()).set_delay(.07*pace())
+		t.tween_property(wrap,"position:y",1010,.28*pace()).set_delay(.1*pace()).set_trans(Tween.TRANS_QUAD)
+		t.tween_property(wrap,"rotation_degrees",26,.27*pace()).set_delay(.1*pace())
 		await t.finished
 		if not is_inside_tree(): return
+		if skip_queued:
+			busy=false
+			reveal_all()
+			return
 	open_screen()
 
 func deal(_fresh):
@@ -451,18 +557,21 @@ func draw_card(i):
 	for child in node.get_children(): child.queue_free()
 	if not p.revealed.has(i):
 		app.card(node,{"back":true},0,0,245)
-		app.txt(node,str(i+1),0,363,245,40,23,PAPER)
+		app.box(node,38,367,169,45,BLUE,20)
+		app.txt(node,"Flip   "+str(i+1),38,366,169,45,21,PAPER)
 	else:
 		var c=app.resolve(p.key+"-"+str(i))
 		var premium=c.finish in ["secret","rainbow"] or c.layout=="full_art"
-		if premium:
-			app.box(node,-5,-5,255,353,GOLD,15)
+		var tint=GOLD if premium else MINT if c.finish=="holographic" else PAPER
+		if premium or c.finish=="holographic":
+			app.box(node,-6,-6,257,355,tint,16)
 		app.card(node,c,0,0,245)
 		if c.get("favorite",false):
 			app.box(node,202,-7,50,50,INK,25)
 			app.txt(node,"★",202,-8,50,50,30,GOLD)
-		app.txt(node,app.finish_name(c),-3,358,251,48,17,GOLD if premium else PAPER)
-		app.txt(node,"NEW" if c.get("isNew",false) else "DUPLICATE",0,402,245,30,17,MINT)
+		app.box(node,2,363,241,39,tint,12)
+		app.txt(node,app.finish_name(c),8,363,229,39,18,INK)
+		app.txt(node,"NEW" if c.get("isNew",false) else "DUPLICATE",0,405,245,29,16,MINT if c.get("isNew",false) else PAPER)
 
 func show_actions():
 	if is_instance_valid(actions): actions.queue_free()
@@ -470,6 +579,10 @@ func show_actions():
 	if p.revealed.size()==5:
 		var fresh=p.revealed.filter(func(i):return app.resolve(p.key+"-"+str(i)).get("isNew",false)).size()
 		app.txt(actions,"%d new    /    %d duplicates    /    %d of 100 collected"%[fresh,5-fresh,owned().size()],232,699,976,38,19,PAPER)
+		if app.felix:
+			app.btn(actions,"OPEN ANOTHER PACK" if app.data.lab else "MY CARDS",475,753,490,68,app.test_pack if app.data.lab else app.go.bind("binder"),GOLD,26)
+			app.txt(actions,"Click a card to inspect it. Right-click to favorite.",230,832,980,43,19,MINT)
+			return
 		app.btn(actions,"Binder",170,753,197,64,app.go.bind("binder"))
 		app.btn(actions,"Open another pack" if app.data.lab else "Booster packs",386,753,430,64,app.test_pack if app.data.lab else app.go.bind("packs"),GOLD,24)
 		app.btn(actions,"History",835,753,192,64,app.go.bind("history"))
@@ -478,7 +591,7 @@ func show_actions():
 	else:
 		app.btn(actions,"Reveal next    %d / 5"%p.revealed.size(),370,744,375,65,reveal_next,GOLD,23)
 		app.btn(actions,"Reveal all",766,744,304,65,reveal_all)
-		app.txt(actions,"1–5   Flip or inspect    /    Space   Next card    /    S   Skip",250,829,940,43,19,MINT)
+		app.txt(actions,"Pick any card or press Space to flip the next one." if app.felix else "1–5   Flip or inspect    /    Space   Next card    /    S   Skip",250,829,940,43,19,MINT)
 
 func grant(i):
 	if i in p.revealed: return
@@ -491,7 +604,7 @@ func grant(i):
 	if p.revealed.size()==5: app.data.resume=""
 
 func reveal(i):
-	if busy or not p.opened: return
+	if busy or not p.opened or i<0 or i>=5: return
 	if i in p.revealed:
 		app.inspect(p.key+"-"+str(i))
 		return
@@ -507,14 +620,16 @@ func reveal(i):
 		await t.finished
 		if not is_inside_tree(): return
 		busy=false
+		if skip_queued:
+			reveal_all()
+			return
 		var turn=node.create_tween()
 		turn.tween_property(node,"scale",Vector2.ONE*(1.12 if rare else 1.035),(.34 if rare else .16)*pace()).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		turn.tween_property(node,"scale",Vector2.ONE,.18*pace())
 	draw_card(i)
 	app.sound("ring_a" if rare else "feature" if c.finish=="holographic" else "score")
-	if rare and pace():
-		spotlight(node,c)
 	if pace() and (rare or c.finish=="holographic"):
+		spotlight(node,c)
 		for j in range(12):
 			var angle=j*TAU/12
 			var spark=app.txt(node,"✦",94,142,55,52,36,GOLD if j%2 else MINT)
@@ -525,9 +640,17 @@ func reveal(i):
 	show_actions()
 
 func spotlight(node,c):
+	var tint=MINT if c.finish=="holographic" else GOLD
+	var star=rays(node,Vector2(122,171),347,Color(tint,.85))
+	node.move_child(star,0)
+	star.scale=Vector2.ONE*.62
+	var flash=star.create_tween().set_parallel(true)
+	flash.tween_property(star,"scale",Vector2.ONE*1.35,.65*pace()).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	flash.tween_property(star,"modulate:a",0,.45*pace()).set_delay(.28*pace())
+	flash.chain().tween_callback(star.queue_free)
 	var badge=app.box(node,-5,-63,255,51,INK,12)
 	var heading="FULL ART" if c.layout=="full_art" and c.finish not in ["rainbow","secret"] else app.FINISHES[c.finish].to_upper()
-	app.txt(badge,"★  "+heading+"  ★",6,1,243,48,20,GOLD)
+	app.txt(badge,"★  "+heading+"  ★",6,1,243,48,20,tint)
 	badge.pivot_offset=Vector2(127,26)
 	badge.scale=Vector2(.2,.2)
 	var pop=badge.create_tween()
@@ -555,17 +678,22 @@ func reveal_next():
 	if app.data.lab: app.test_pack()
 
 func reveal_all():
-	if busy or not secure(): return
+	if busy:
+		skip_queued=true
+		return
+	if not secure(): return
 	app.sound("feature")
 	for i in 5: grant(i)
 	if app.persist(): open_screen()
 
 func shortcut(code):
+	if code==KEY_S and app.page=="open":
+		reveal_all()
+		return
 	if busy: return
 	if code==KEY_N and app.data.lab: app.test_pack()
 	elif app.page=="open":
 		if code==KEY_SPACE: reveal_next()
-		elif code==KEY_S: reveal_all()
 		elif code>=KEY_1 and code<=KEY_5: reveal(code-KEY_1)
 
 func history(best=false):

@@ -93,11 +93,38 @@ func ui_test():
 			table.commit(move)
 	check(table.game.winner!=null and app.data.played==1,"Native match completed")
 	check(FileAccess.file_exists(app.profile_path),"UI record persisted")
-	if FileAccess.file_exists(app.profile_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(app.profile_path))
 	table.start()
 	check(table.game.turn==1 and table.game.winner==null,"Native rematch")
-	print("Native UI checks ", "FAILED" if failed else "passed", " · placement, drag bank, illegal drop, match and rematch")
+	app.go("battle","tutorial")
+	await process_frame
+	table = app.view
+	p = table.game.players[0]
+	var rival = table.game.players[1]
+	var before = table.game.duplicate(true)
+	drag(table.hand_rect(0).get_center(),table.lane_rect(0,1).get_center())
+	check(table.game==before,"Tutorial blocks placing Orbot in the wrong lane")
+	drag(table.lane_rect(0,2).get_center(),table.lane_rect(1,2).get_center())
+	check(table.game==before,"Tutorial blocks firing before placement")
+	table.pass_turn()
+	check(table.game==before,"Tutorial blocks an early pass")
+	drag(table.hand_rect(0).get_center(),table.lane_rect(0,0).get_center())
+	check(p.board[0]!=null and p.board[0].id=="orbot" and rival.rings==7,"Tutorial Orbot placement")
+	drag(table.lane_rect(0,2).get_center(),table.lane_rect(1,2).get_center())
+	check(rival.rings==5,"Tutorial Froggy straight shot removes two Rings")
+	table.pass_turn()
+	for i in 12:
+		if table.game.turn==3 and not table.busy:
+			break
+		await process_frame
+	check(table.game.turn==3 and not table.game.active and rival.board[0]!=null and rival.board[0].id=="cubot","Tutorial rival plays Cubot opposite Orbot and passes")
+	drag(table.hand_rect(0).get_center(),table.lane_rect(0,1).get_center())
+	check(p.board[1]!=null and p.board[1].id=="cheese","Tutorial Cheese placement")
+	drag(table.lane_rect(0,0).get_center(),table.lane_rect(1,1).get_center())
+	check(table.game.winner==0 and rival.rings==0,"Tutorial winning bank through Cheese")
+	check(app.data.played==1 and app.data.get("tutorial_done",false),"Tutorial completion leaves match count unchanged")
+	if FileAccess.file_exists(app.profile_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(app.profile_path))
+	print("Native UI checks ", "FAILED" if failed else "passed", " · placement, drag bank, illegal drop, match, rematch and tutorial")
 	quit(1 if failed else 0)
 
 func drag(a: Vector2,b: Vector2):

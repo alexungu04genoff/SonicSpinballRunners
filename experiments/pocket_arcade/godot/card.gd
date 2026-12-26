@@ -1,5 +1,5 @@
 extends Control
-## Artwork is a separate, unshaded layer. Foil only affects the printed field.
+## Artwork is a separate, unshaded layer. Foil only affects the printed field and rim.
 const INK=Color("0c1842")
 const GOLD=Color("ffcf34")
 const PAPER=Color("fff7df")
@@ -7,32 +7,71 @@ const FAMILIES={"circuit":"1354b7","shift":"eb4551","coast":"079fac","wave":"493
 const TIER={"Common":"72f6b6","Rare":"59d8ff","Epic":"e29cff","Legendary":"ffda4e"}
 const FILM = """
 shader_type canvas_item;
-uniform float angle = 0.0;
-uniform float power = 0.45;
-uniform float spectral = 1.0;
-uniform float grade = 0.0;
+uniform vec3 lamp = vec3(0.0);
+uniform int grade = 0;
+uniform float field_end = 550.0;
+
+vec3 spectrum(float phase) {
+	return 0.54 + 0.46 * cos(6.283185 * (phase + vec3(0.0,0.6667,0.3333)));
+}
+
 void fragment() {
-	vec2 cell=floor(UV*vec2(11.,13.));
-	float facet=fract(sin(dot(cell,vec2(21.3,17.4)))*4571.3);
-	float d=UV.x+.43*UV.y+.05*facet+angle;
-	vec3 prism=.53+.47*cos(6.283*(d*1.52+vec3(0.,.666,.333)));
-	float light=pow(abs(cos(3.14*(d-.44))),12.);
-	vec3 material=mix(vec3(1.,.86,.51),prism,spectral);
-	if (grade == 1.) {
-		float bands=.5+.5*cos(24.*(UV.x+.7*UV.y+angle*.4));
-		material=mix(vec3(.58,.8,1.),prism,.15+.42*bands);
+	// Match the V1 die-cut corners. Two separate masks leave a dark keyline.
+	vec2 xy = UV * vec2(630.0,880.0);
+	vec2 q = abs(xy - vec2(315.0,440.0)) - vec2(285.0,410.0);
+	float inset = 30.0 - length(max(q,vec2(0.0))) - min(max(q.x,q.y),0.0);
+	float rim = smoothstep(1.0,4.0,inset) * (1.0 - smoothstep(16.0,19.0,inset));
+	float field = smoothstep(26.0,31.0,inset) * (1.0 - smoothstep(field_end-4.0,field_end,xy.y));
+	if (rim + field < 0.001) { discard; }
+
+	float phase = lamp.z;
+	float angle = dot(lamp.xy,vec2(0.37,0.19));
+	float travel = sin(phase);
+	float axis = UV.x + (0.42 + lamp.y*0.15)*UV.y;
+	float offset = axis - 0.67 + angle - 0.79*travel;
+	float beam = 1.0 - smoothstep(0.0,0.15,abs(offset));
+	float glint = 1.0 - smoothstep(0.0,0.024,abs(offset+0.12));
+	vec2 grid = xy / 62.0;
+	vec2 tile = fract(grid);
+	float seed = fract(sin(dot(floor(grid),vec2(21.3,17.4))) * 4571.3);
+	float facet = fract(seed + step(tile.y,tile.x)*0.43);
+	float shift = angle + 0.13*travel;
+	float shine = 0.68*beam + 0.46*glint;
+	vec3 pigment;
+	float opacity;
+	if (grade == 0) {
+		// Brushed brass with a narrow polished ribbon.
+		float roll = 0.5 + 0.5*cos(16.0*(axis+shift));
+		pigment = mix(vec3(0.43,0.20,0.05),vec3(1.0,0.89,0.48),roll);
+		pigment += vec3(0.10*sin(xy.y*0.56));
+		opacity = 0.48;
+	} else if (grade == 1) {
+		// Holographic foil breaks the same lamp across neighboring facets.
+		vec3 shard = spectrum(axis*1.05 + facet*0.48 + shift);
+		pigment = mix(vec3(0.63,0.91,1.0),shard,0.64);
+		shine += 0.42 * pow(abs(cos(facet*8.2 + shift*12.0)),10.0);
+		opacity = 0.54 + 0.23*facet;
+	} else if (grade == 2) {
+		// Continuous diffraction bands, with a second diagonal groove.
+		pigment = spectrum(axis*1.74 + 1.5*shift + 0.04*facet);
+		shine += 0.22 * pow(abs(sin((UV.x-UV.y)*53.0+shift*12.0)),12.0);
+		opacity = 0.88;
+	} else {
+		// Secret prints have a gilded eclipse behind the portrait.
+		float radius = length((xy - vec2(315.0,302.0))/630.0 + lamp.xy*0.035);
+		float etch = pow(abs(cos(84.0*radius + 4.0*shift)),12.0);
+		vec3 night = mix(vec3(0.065,0.015,0.24),vec3(0.64,0.13,0.86),facet*0.64);
+		pigment = mix(night,vec3(1.0,0.78,0.29),max(etch,rim));
+		opacity = 0.92;
+		shine *= 0.78;
 	}
-	if (grade == 2.) {
-		material=.54+.5*cos(6.283*(d*1.82+vec3(0.,.666,.333)));
-		light+=.2*pow(abs(sin((UV.x-UV.y)*80.)),24.);
+	if (grade > 0) {
+		vec2 star = abs(tile - vec2(0.5));
+		float spark = (1.0 - smoothstep(0.0,0.018,star.x*star.y)) * (1.0-smoothstep(0.03,0.36,length(star)));
+		shine += spark * pow(max(0.0,cos(seed*35.0+phase*2.7+angle*8.0)),6.0);
 	}
-	if (grade == 3.) {
-		float orbit=length((UV-vec2(.5,.4))*vec2(1.,1.4));
-		float engraving=pow(abs(cos(74.*orbit+angle*3.)),14.);
-		material=mix(vec3(.1,.04,.3),vec3(.99,.74,.24),engraving);
-		light*=.65;
-	}
-	COLOR=vec4(material+light*.64,power*(.54+.23*facet+light*.42));
+	float bevel = rim * (0.20 + 0.45*cos(inset*0.5+0.7));
+	COLOR = vec4(pigment + vec3(shine+bevel),COLOR.a * min(1.0,rim+field*(opacity+shine*0.42)));
 }
 """
 static var foil_shader: Shader
@@ -46,8 +85,8 @@ var tilt=Vector2.ZERO
 var shadow: Control
 var portrait: Control
 var art_origin: Vector2
-var base_scale: Vector2
-var start_angle=0.0
+var phase := 0.0
+var lamp_elapsed := 0.0
 
 func setup(host,c):
 	app=host
@@ -57,24 +96,44 @@ func setup(host,c):
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	render()
-	set_process(not app.data.reduced and size.x>140)
+	# Sleeve thumbnails keep a static light. Only larger cards track the lamp.
+	set_process(size.x > 140)
 
 func _process(delta):
 	if not is_visible_in_tree() or not get_window().has_focus(): return
+	if app.data.reduced:
+		if not hover and tilt == Vector2.ZERO: return
+		hover = false
+		tilt = Vector2.ZERO
+		_apply_tilt()
+		return
 	var pos=get_local_mouse_position()/size
 	var over=pos.x>0 and pos.y>0 and pos.x<1 and pos.y<1
+	if film:
+		lamp_elapsed += delta
+		if lamp_elapsed >= 1.0/30.0:
+			phase = fmod(phase + minf(lamp_elapsed,0.1)*0.87,TAU*10)
+			lamp_elapsed = 0.0
+			_update_lamp()
 	if not over and not hover and tilt==Vector2.ZERO: return
 	hover=over
 	tilt=tilt.lerp(pos*2-Vector2.ONE if over else Vector2.ZERO,1.0-exp(-15.0*delta))
 	if not over and tilt.length_squared()<.00001: tilt=Vector2.ZERO
+	_apply_tilt()
+
+func _update_lamp():
+	if film:
+		film.set_shader_parameter("lamp",Vector3(tilt.x,tilt.y,phase))
+
+func _apply_tilt():
 	var yaw=tilt.x*.36
 	var pitch=-tilt.y*.28
 	var scale_factor=size.x/630.0
 	stock.scale=Vector2(cos(yaw),cos(pitch))*scale_factor
-	stock.skew=-atan2(sin(yaw)*sin(pitch),cos(pitch))
+	stock.rotation=sin(yaw)*sin(pitch)*0.32
 	shadow.position=Vector2(3,14)-tilt*24
 	if is_instance_valid(portrait): portrait.position=art_origin+tilt*21
-	if is_instance_valid(film): film.set_shader_parameter("angle",tilt.dot(Vector2(.4,.16)))
+	_update_lamp()
 
 func flip_side():
 	back=not back
@@ -92,6 +151,9 @@ func stamp(text,x,y,w,h,sz,tint=Color.WHITE):
 func render():
 	if is_instance_valid(stock): stock.queue_free()
 	film=null
+	portrait=null
+	tilt=Vector2.ZERO
+	hover=false
 	stock=app.place(self,Control.new(),0,0,630,880)
 	stock.scale=Vector2.ONE*size.x/630
 	stock.pivot_offset=stock.size*.5
@@ -132,10 +194,11 @@ func render():
 			foil_shader.code=FILM
 		film=ShaderMaterial.new()
 		film.shader=foil_shader
-		film.set_shader_parameter("power",.86 if special in ["rainbow","secret"] else .42 if special=="metallic" else .65)
-		film.set_shader_parameter("grade",float(["metallic","holographic","rainbow","secret"].find(special)))
-		film.set_shader_parameter("spectral",0.0 if special=="metallic" else 1.0)
-		var sheen=app.place(bg,ColorRect.new(),0,0,572,bg.size.y)
+		film.set_shader_parameter("grade",["metallic","holographic","rainbow","secret"].find(special))
+		film.set_shader_parameter("field_end",803.0 if full else 550.0)
+		phase = sin(float(c.number)*1.6)*0.56
+		_update_lamp()
+		var sheen=app.place(stock,ColorRect.new(),0,0,630,880)
 		sheen.material=film
 	var art_size=503 if full else 412
 	portrait=app.portrait(stock,c.id,(630-art_size)*.5,72 if full else 104,art_size)

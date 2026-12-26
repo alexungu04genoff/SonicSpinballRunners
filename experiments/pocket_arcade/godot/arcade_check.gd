@@ -34,11 +34,60 @@ func expect(condition,detail):
 		failed=true
 		push_error(detail)
 
+func tap(at: Vector2):
+	for pressed in [true,false]:
+		var event=InputEventMouseButton.new()
+		event.button_index=MOUSE_BUTTON_LEFT
+		event.position=at
+		event.global_position=at
+		event.pressed=pressed
+		root.push_input(event,true)
+	await process_frame
+	await process_frame
+
+func lesson():
+	await tap(Vector2(369,640))
+	expect(app.scenario=="tutorial","First play loads the tutorial")
+	if app.scenario!="tutorial": return
+	var table=app.view
+	await shot("tutorial")
+	await tap(Vector2(640,641))
+	await shot("tutorial-place")
+	await tap(Vector2(522,368))
+	await tap(Vector2(918,500))
+	await tap(Vector2(918,234))
+	await create_timer(.48).timeout
+	expect(table.game.players[1].rings==5 and table.lesson_index==2,"Straight shot")
+	app.data.speed=0
+	await tap(Vector2(1240,779))
+	for i in 12:
+		if table.game.turn==3:break
+		await process_frame
+	app.data.speed=650
+	await tap(Vector2(720,762))
+	await tap(Vector2(720,503))
+	await tap(Vector2(521,501))
+	expect(table.lesson_index==6 and table.chosen.has("lane"),"Ready for final bank")
+	await shot("tutorial-bank")
+	await tap(Vector2(1236,687))
+	await shot("keywords")
+	await tap(Vector2(1096,108))
+	await shot("terms")
+	await tap(Vector2(1209,783))
+	await tap(Vector2(720,235))
+	await create_timer(.55).timeout
+	await shot("tutorial-clear")
+	expect(table.game.winner==0 and app.data.played==0 and app.data.get("tutorial_done",false),"Tutorial clears separately")
+	app.load_profile(true)
+	app.play_match()
+	expect(app.scenario=="" and app.page=="battle","Next play starts a real match")
+
 func check():
 	app=load("res://main.tscn").instantiate()
 	root.add_child(app)
 	expect(app.data.lab and app.felix and app.catalog.size()==100,"Felix profile")
 	await shot("home")
+	await lesson()
 	app.go("lab")
 	app.view.stock()
 	expect(app.data.packs.size()==5,"Waiting pile")
@@ -98,11 +147,36 @@ func check():
 	app.go("decks")
 	await shot("decks")
 	app.go("battle","banks")
-	app.view.chosen={"side":0,"lane":0}
-	app.view.hovered={"side":1,"lane":1}
-	app.view.update_hint()
-	app.view.overlay.queue_redraw()
+	app.view.show_move()
+	expect(app.view.chosen.get("lane")==0 and app.view.hovered.get("lane")==1 and app.view.game.players[1].rings==12,"Guided bank without firing")
 	await shot("battle")
+	app.go("battle")
+	await shot("first-turn")
+	app.view.show_move()
+	expect(app.view.chosen.has("hand") and app.view.game.players[0].hand.size()==4,"Guided first turn")
+	await shot("placement")
+	app.view.choose(app.view.hovered)
+	expect(app.view.game.players[0].hand.size()==3,"Guided placement")
+	await shot("after-play")
+	var prior_settings=app.data.settings.duplicate(true)
+	app.go("home")
+	app.quick_cheats()
+	await shot("quick-cheats")
+	app.bonus_pack(false)
+	expect(app.view.p.prints.all(func(c):return c.finish=="holographic") and app.view.p.revealed.is_empty(),"Sealed holographic pack")
+	await app.view.tear()
+	await app.view.reveal(2)
+	await shot("holo")
+	app.view.reveal_all()
+	await shot("five-holos")
+	app.bonus_pack(true)
+	var prints=app.view.p.prints
+	expect(prints.filter(func(c):return c.finish=="rainbow").size()==4 and prints.filter(func(c):return c.finish=="secret").size()==1,"Jackpot pack")
+	expect(app.data.settings==prior_settings and app.one_shot.is_empty(),"Single-pack overrides cleared")
+	app.view.reveal_all()
+	app.test_pack()
+	expect(app.view.p.prints.all(func(c):return c.id=="cheese"),"Custom roster restored")
+	app.view.reveal_all()
 	app.go("history")
 	await shot("history")
 	app.load_profile(false)

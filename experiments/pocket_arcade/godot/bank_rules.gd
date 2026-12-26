@@ -41,6 +41,16 @@ func create(a: Array, b: Array, deal_seed: int, scenario := "") -> Dictionary:
 	var game = {"players":[p,q], "active":0, "winner":null, "turn":1}
 	if scenario.is_empty():
 		return game
+	if scenario=="tutorial":
+		# A short scripted endgame. The regular rules resolve every play and shot.
+		p.hand=["orbot","cheese"]
+		p.energy=2
+		p.board[2]=unit("froggy")
+		q.hand=["cubot"]
+		q.rings=7
+		p.deck.clear()
+		q.deck.clear()
+		return game
 	game.turn = 9
 	p.energy = 5
 	if scenario == "banks":
