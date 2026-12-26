@@ -50,7 +50,7 @@ Rooftop Run uses neutral Default reds, repeating masonry, grass cut around launc
 
 ## One shared project — 2026-12-19
 
-Run Setup, the 30-board player rotation and the 39-Act development pool share the same `main` checkout. The 16 Zones have 135 saved appearances across the editor catalogs. Run Settings shows six authored variants per Zone including Default, for 96 choices in total. Older saves drop retired Zone and variant IDs while retaining valid selections.
+Run Setup, the 30-board player rotation and the 39-Act development pool share the same `main` checkout. The editor catalogs and Run Settings share 96 authored appearances, six per Zone including Default. Older saves drop retired Zone and variant IDs while retaining valid selections.
 
 The [loader follow-up](LIFECYCLE_AUDIT.md) moves disk reads onto ordinary workers. Prefetch and collection share a job, and closing the library joins unused reads. During headless baking the renderer finishes mesh creation before advancing the scene. The bake fingerprint ignores empty asset folders and normalizes line endings in text resources. Rebuild derived files when the pipeline changes.
 
@@ -129,6 +129,8 @@ The five original motion comparisons still have their own roster. Emerald Coast 
 The [hardware roster](../experiments/dreamcast_surface/review/roster/index.html) is the design reference. The game uses its own Godot builders. Look for Crown Mint’s reel strips, the Thunderwing spinner, matching Checkmate switches, Bell Buoys with one light per lane and Jump Jet’s raised blue cap. Both tube styles share the Grid Start spring and charge lights. The Zone still supplies the track and its edges.
 
 The bumper palette also paints the mechanisms. Use the same rubber, face, trim, base and marking swatches for the spinner, springs, plunger, dash panels, reels, gates and smaller fittings. Older atmosphere files can keep their individual spinner, dash and body values. Only the shared controls drive that paint now.
+
+Each authored look picks its own six hardware colors, including the flipper paddle. Check the casing against the playfield at gameplay scale, borrow a trim color from the scenery and keep the face dark enough for the gold star. Ice Cap uses coral shells with ice-blue trim. Where hue ranges are active, leave stacking off for these hand-picked colors so the atmosphere doesn’t tint them a second time.
 
 The [multicolor prints](../assets/textures/hardware/) use [ink masks](../scripts/authored_act/hardware_ink.gdshader). Red selects rubber, green selects trim, blue selects face, black selects base and white selects markings. Jump Jet and the round bumper share their own yellow star. Jump Jet keeps its authored color on two small keys. Leave switch colors, bank IDs and entry/exit signals tied to gameplay. The power icon stays visible when a switch lights up and sinks.
 
