@@ -206,10 +206,32 @@
     })
   }
 
+  // Isolate the signed force in PinballMechanics.magnetic_acceleration. These
+  // two tabletop shots omit gravity. Slightly different entry speeds align
+  // their crossings with the same cue sheet without changing the force.
+  function fieldTrial(repel) {
+    let x = -48, y = -Math.sqrt(100**2-48**2), dx = 0, dy = repel ? 145 : 166
+    const poses=[[x,y]]
+    for (let i=0;i<132;i++) {
+      const d = hypot(x,y)
+      const signed = (repel ? 260 : -260) * clamp(1-d/100) / Math.max(20,d)
+      dx += signed*x/120
+      dy += signed*y/120
+      x += dx/120
+      y += dy/120
+      poses.push([x,y])
+    }
+    return t => {
+      const k=(t-.26)*120, i=clamp(Math.floor(k),0,poses.length-2)
+      return poses[i].map((p,j) => mix(p,poses[i+1][j],k-i))
+    }
+  }
+  const pullPath=fieldTrial(false), pushPath=fieldTrial(true)
+
   register({
     id:'magnetic_field', name:'Magnetic field', group:'Travel', size:200, duration:2.1,
-    stages:{Idle:0, Entry:.26, Influence:.58, Closest:.8, Exit:1.36, Recovery:1.6},
-    audit:'Continuous bounded force pulls or pushes. The thin production perimeter preserves floor detail but its tiny hub vanishes. Keep the floor open around a signed, moving source.',
+    stages:{Idle:0, Entry:.26, Influence:.58, Closest:.81, Exit:1.36, Recovery:1.6},
+    audit:'The thin perimeter preserves floor detail but its tiny hub vanishes. Watch the signed source bend the shot. Gravity is off for this isolated 260 px/s² field trial.',
     variants:[
       ['horseshoe','Horsepower','An enamel horseshoe with sliding pole shoes. Purple marks funnel inward. Orange marks run outward.'],
       ['cyclone','Cyclone Six','Six curved fan blades scoop or expel air. Watch the flywheel coast after a close pass.'],
@@ -222,10 +244,10 @@
       if (v === 1) cyclone(g,c.repel,charge,phase)
       if (v === 2) needle(g,c.repel,charge,phase*.69)
       field(g,t,c,charge,v)
-      const y = (t-.81)*159, x = -48 + (c.repel ? -17 : 14) * Math.max(0,1-(y/88)**2)
+      const path = c.repel ? pushPath : pullPath
       const event = c.repel ? 'push' : 'pull'
-      return {ball:[x,y,c.radius+5,1-smooth(125,155,y)],
-        hits:[[.26,-48,-87,4,event,PI/2],[.8,0,0,10,event,PI],[1.36,-48,87,4,'recover',PI/2]]}
+      return {ball:[...path(t),c.radius+5,1-smooth(1.57,1.85,t)],
+        hits:[[.26,...path(.26),4,event,PI/2],[.81,0,0,18,event,PI],[1.36,...path(1.36),4,'recover',PI/2]]}
     }
   })
 
@@ -504,6 +526,25 @@
     turn(g, 12, victory*PI/6, () => g.box(0,42,10,3,8,2,'white'))
   }
 
+  function trophy(g,t) {
+    // The prize stamp is reserved for a physical clear, never the target cue.
+    const k=smooth(1.96,2.18,t)
+    if (!k) return
+    const size=k+.13*pulse(t,2.12,.21)
+    g.group(0,-6,9+k*7,.39,0,-.52*(1-k),() => {
+      for (const s of sides) {
+        g.poly(0,0,0,[[10*s,15],[22*s,15],[21*s,6],[9*s,-1],[9*s,3],
+          [17*s,8],[17*s,12],[10*s,12]],2,'#ee800e')
+      }
+      g.poly(0,0,1,[[-15,17],[-12,2],[-4,-5],[-4,-11],[4,-11],[4,-5],[12,2],[15,17]],4,'#ffc422')
+      g.box(0,17,1,33,3,6,'lamp')
+      g.box(0,-11,1,18,4,5,'#ef8417')
+      g.box(0,-15,1,25,6,6,'ink')
+      g.box(0,-15,4.2,15,2,0,'#ffb32f')
+      g.poly(0,0,3.2,[[-5,9],[0,13],[3,13],[3,0],[-1,0],[-1,8],[-4,6]],0,'ink')
+    },size,size,size)
+  }
+
   register({
     id:'goal', name:'Goal Ring', group:'Objectives', size:100, duration:2.94,
     stages:{Locked:0, Target:.62, Unlock:.81, Ready:1.29, Approach:1.63, Touch:1.8, Clear:2.09, Finish:2.58},
@@ -526,10 +567,11 @@
         if (v === 2) vault(g,unlock,victory)
         padlock(g,unlock)
       })
+      trophy(g,t)
       const scale = smooth(1.26,1.43,t)*(1-smooth(1.92,2.15,t))
       const y = Math.min(0,-57+(t-1.8)*245)
       return {ball:[0,y,c.radius+5,scale],
-        hits:[[.62,0,0,16,'charge',PI/2],[1.8,0,-46,10,'jackpot',PI/2]]}
+        hits:[[.62,0,0,24,'charge',PI/2],[1.8,0,-44,16,'score',PI/2],[1.98,0,0,22,'jackpot',PI/2]]}
     }
   })
   // Match the three default control points, 20 samples per span and true

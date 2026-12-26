@@ -79,8 +79,8 @@
       // The unbroken band is the capsule. The upper assemblies sit inside that outline.
       if(v!==1) {
         g.poly(0,0,.68,capsule(length,2.14),1.25,'ink')
-        g.poly(0,0,2.14,capsule(length,2.5),1.96,v===0?'red':'blue')
-        g.poly(0,0,3.25,capsule(length,2.26),.45,v===0?'gold':'mint')
+        g.poly(0,0,2.14,capsule(length,2.5),1.96,v===0?'ink':'blue')
+        g.poly(0,0,3.25,capsule(length,2.4),.45,v===0?'red':'mint')
       }
       if (v===0) {
         g.poly(0,0,4.56,capsule(length,2.43,2.02),2.27,'white')
@@ -156,8 +156,8 @@
     const normal = PI/2 + angle*side
     const px = side*(x+cos(angle)*length*fraction) + cos(normal)*2.5
     const py = sin(angle)*length*fraction + sin(normal)*2.5
-    const shot = bounce(c,t,px,py,normal,short?62:86)
-    shot.hits.push([touch+.028,px,py,4.3,'speed',normal])
+    const shot = bounce(c,t,px,py,normal,short?75:107)
+    if(c.power>=.66) shot.hits.push([touch+.028,px,py,4.3,'speed',normal])
     return shot
   }
 
@@ -523,9 +523,10 @@
   function runway(g,traffic,charge,shot,ready) {
     g.box(0,0,0,40,194,1.42,'blue',3.3)
     for(const s of sides) {
-      g.box(s*17.4,0,2.83,5.28,192,5.29,'red')
+      g.box(s*17.4,0,2.83,5.28,192,5.29,'ink')
       g.box(s*16.36,0,5.63,2.31,192,.65,'white')
-      g.poly(0,0,6.25,[[s*9,-96],[s*20,-96],[s*20,-36],[s*12,-51]],6,'red')
+      g.poly(0,0,6.25,[[s*9,-96],[s*20,-96],[s*20,-36],[s*12,-51]],6,'ink')
+      g.poly(0,0,9.42,[[s*9.31,-96],[s*18.72,-96],[s*18.72,-41],[s*12,-51]],.67,'red')
       g.box(s*14.63,-73,9.42,7.88,38,1.6,'ink',2.4)
       for(let n=0;n<4;n++){
         const active=ready && charge>n*.25

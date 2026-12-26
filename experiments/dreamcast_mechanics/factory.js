@@ -140,7 +140,10 @@ class Press{
   const col=this.color(override||mesh.rgb),pos=mesh.xyz,ix=mesh.indices
   for(let k=0;k<(ix?.length||pos.length/3);k++){
    const i=ix?.length?ix[k]:k,j=i*3
-   this.vertex(point(this.m,pos[j],pos[j+1],pos[j+2]),!override&&mesh.colors?.[i]?this.color(mesh.colors[i]):col)
+   const surface=!override&&mesh.uv&&window.ORIGINAL_ART?
+    [mesh.uv[i*2],mesh.uv[i*2+1],mesh.mode,5+mesh.layer]:
+    !override&&mesh.colors?.[i]?this.color(mesh.colors[i]):col
+   this.vertex(point(this.m,pos[j],pos[j+1],pos[j+2]),surface)
   }
  }
  poly(x,y,z,pts,d,key){

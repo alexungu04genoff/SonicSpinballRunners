@@ -1,1 +1,17 @@
 review/
+# Keep only the roster source visible beside its local images and scratch files.
+!/review/
+/review/*
+!/review/roster/
+/review/roster/*
+!/review/roster/album.css
+!/review/roster/album.js
+!/review/roster/bench.gdshader
+!/review/roster/index.html
+!/review/roster/paint.gdshader
+!/review/roster/poses.mjs
+!/review/roster/render.ps1
+!/review/roster/smoke.mjs
+!/review/roster/studio.gd
+!/review/roster/verify.mjs
+!/review/roster/workshop.css

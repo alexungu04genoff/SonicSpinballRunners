@@ -1,3 +1,23 @@
+// The three fixture palettes share one mipmapped array of the project's route artwork.
+// Keep the shadow map on unit 0. No image loading or extra draw is needed.
+const originalTextures = new WeakMap()
+function bindOriginalArt(gl, program) {
+  if (originalTextures.has(program)) return
+  const {pixels, side} = window.ORIGINAL_ART || {pixels:'/////w==', side:1}
+  const bytes = Uint8Array.from(atob(pixels), c => c.charCodeAt(0))
+  const layers = bytes.length / (4*side*side)
+  const target = gl.TEXTURE_2D_ARRAY
+  const tex = gl.createTexture()
+  gl.activeTexture(gl.TEXTURE1)
+  gl.bindTexture(target,tex)
+  gl.texImage3D(target,0,gl.RGBA8,side,side,layers,0,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
+  gl.generateMipmap(target)
+  gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)
+  gl.uniform1i(gl.getUniformLocation(program,'originalArt'),1)
+  gl.activeTexture(gl.TEXTURE0)
+  originalTextures.set(program,tex)
+}
+
 // Presentation-only playback of extracted parts, using the design bench's staged event clock.
 // The rig is already in playfield pixels. Preserve each machine's own hinge and stroke.
 function drawOriginal(g, id, t, c, event) {
@@ -49,12 +69,12 @@ function drawOriginal(g, id, t, c, event) {
         const press = down && part ? -5.3 : 0
         const wall = id === 'wall_switch'
         const color = down && name === 'ColoredButton' ? '#2689ff' : mesh.rgb
-        g.group(0, wall ? .4*press : 0, wall ? 0 : press, 0, 0, 0, () => g.mesh(mesh, color))
+        g.group(0, wall ? -.4*press : 0, wall ? 0 : press, 0, 0, 0, () => g.mesh(mesh, color))
         break
       }
       case 'drop_target_bank': {
         const hit = event.hits[i]?.[0]
-        const retraction = part && i < event.lit ? clamp((t - hit)*8) : 0
+        const retraction = part ? clamp((t - hit)*8) * (1-clamp((t-2.78)*8)) : 0
         g.group(0, 0, 0, 0, 0, 0, draw, 1, 1, Math.max(.08, 1 - retraction))
         break
       }
@@ -68,6 +88,7 @@ function drawOriginal(g, id, t, c, event) {
         break
       case 'diverter':
         if (part === 'arm') g.group(0, 0, 0, 0, 0, event.angle, draw)
+        else if (name === 'PendingStateIndicator' && t >= .23 && t < .73) g.mesh(mesh, '#ffc84c')
         else draw()
         break
       case 'dash_panel':

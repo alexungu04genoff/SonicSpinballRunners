@@ -23,6 +23,7 @@ void main(){
 const fragmentSource=`#version 300 es
 precision highp float;
 uniform highp sampler2DShadow depthMap;
+uniform highp sampler2DArray originalArt;
 uniform mat3 camera;
 uniform float finish;
 uniform vec3 tint;
@@ -47,6 +48,20 @@ void main(){
  }
  float gloss=pigment.a;
  vec3 base=pigment.rgb;
+ if(gloss>4.5){
+  vec2 uv=base.rg;
+  float tag=base.b;
+  float mask=1.;
+  if(tag<-.5)uv.y=.375+.5*fract(uv.y*2.);
+  if(tag>.5){
+   float k=floor(uv.y);
+   mask=step(0.,k)*(1.-step(tag,k));
+   uv=vec2((mod(k,4.)+clamp(uv.x,.01,.99))*.25,clamp(1.-fract(uv.y),.01,.99));
+  }
+  vec4 texel=texture(originalArt,vec3(uv,round(gloss)-5.));
+  base=mix(vec3(.095,.145,.265),texel.rgb,texel.a*mask);
+  gloss=.45;
+ }
  if(gloss>=2.9){
   frag=vec4(mix(base,vec3(1.),.14+.12*abs(n.y)),1.);
   return;
@@ -128,6 +143,7 @@ function render(width,height,size,opt,solid,ballStart){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null)
  gl.viewport(0,0,w,h)
  gl.useProgram(colorProgram)
+ bindOriginalArt(gl,colorProgram)
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  for(const [key,value] of Object.entries({width:size,span,aspect,distanceToEye:dist,focusHeight:field?(loop?79:0):opt.focus??size*.12,finish:opt.finish==='pearl'?.94:opt.finish==='circuit'?.5:0}))
   gl.uniform1f(loc(colorProgram,key),value)
