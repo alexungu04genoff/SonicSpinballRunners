@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Arcade Juice · Spinball Runners VFX Lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 69 60" width="62" height="54" aria-hidden="true">
+        <path fill="#40d5ff" d="M37 9 23 24 1 24 5 19 20 19 25 14H12l4-5zM30 46H8l-5 5h24z"/>
+        <path fill="#d2ff43" d="m46 0-3 17 20-9-13 16 19 6-22 4 3 19-14-13-15 20 3-20-20 1 17-11-7-3h14z"/>
+        <path fill="#0c1020" d="m40 14-16 17 10 1-5 13 17-19h-9z"/>
+        <path fill="white" d="m59 37 2 6 6 1-6 2-2 7-2-7-6-2 6-1z"/>
+      </svg>
+      <div><b>ARCADE <em>JUICE</em></b><small>SPINBALL RUNNERS &nbsp;/&nbsp; VFX LAB</small></div>
+    </div>
+    <nav id="events" aria-label="Gameplay event"></nav>
+    <div class="actions">
+      <button id="book" class="outline" aria-label="View favorites" title="View favorites"><i data-icon="star"></i><span id="saved">0</span></button>
+      <button id="export" class="outline"><i data-icon="download"></i>Export JSON</button>
+    </div>
+  </header>
+  <main>
+    <div class="desk">
+      <section id="player" aria-label="Staged animation">
+        <div id="view">
+          <div id="panes"></div>
+          <div class="upper">
+            <div class="staged"><span></span>Staged demo<small id="scale"></small></div>
+            <div class="tools">
+              <button id="game" title="1:1 Prototype camera crop. Small panes use the internal Retro resolution." aria-pressed="false"><i data-icon="focus"></i>Game scale</button>
+              <button id="compare" aria-pressed="false"><i data-icon="compare"></i>Compare</button>
+              <button id="full" title="Expand preview" aria-label="Expand preview"><i data-icon="expand"></i></button>
+            </div>
+          </div>
+          <div class="lower">
+            <div class="scene-name">
+              <div id="letter"></div><h1 id="current"></h1>
+            </div>
+            <label class="surface">
+              <i data-icon="grid"></i>
+              <select id="floor" aria-label="Stage floor">
+                <option value="studio">Studio</option>
+                <option value="turf">Green Hill</option>
+                <option value="tile">Casino Night</option>
+              </select>
+              <i data-icon="down"></i>
+            </label>
+          </div>
+        </div>
+        <div id="bar">
+          <div class="readout"><div class="clock"><b id="frame"></b><span id="frames"></span></div>
+            <div class="ruler">
+              <div id="marks"></div>
+              <input id="scrub" aria-label="Frame" type="range" min="0" max="71" value="21">
+            </div>
+            <div id="phase" title="Animation phase"></div>
+          </div>
+          <div id="playback">
+            <div class="transport">
+              <button id="play" aria-label="Play" title="Play or pause (Space)"></button>
+              <button id="prev" title="Previous frame (←)" aria-label="Previous frame"><i data-icon="prev"></i></button>
+              <button id="next" title="Next frame (→)" aria-label="Next frame"><i data-icon="next"></i></button>
+              <button id="replay" title="Replay (R)" aria-label="Replay"><i data-icon="replay"></i></button>
+              <button id="loop" title="Loop" aria-label="Loop" aria-pressed="false"><i data-icon="loop"></i></button>
+              <label class="speed"><select id="speed" aria-label="Playback speed">
+                <option value="0.125">⅛×</option><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option>
+              </select><i data-icon="down"></i></label>
+            </div>
+            <div class="strike">
+              <button id="rapid" class="outline" title="Five contacts, 12 frames apart (F)"><i data-icon="rapid"></i>Rapid ×5</button>
+              <button id="trigger" class="primary" title="Trigger one impact (T)"><i data-icon="bolt"></i>Trigger<kbd>T</kbd></button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="gallery" aria-labelledby="gallery-title">
+        <div class="section-title">
+          <h2 id="gallery-title">Candidates</h2>
+          <span id="hint">A – D to switch</span>
+        </div>
+        <div id="candidates"></div>
+      </section>
+    </div>
+    <aside aria-label="Effect controls">
+      <section id="tuning">
+        <div class="section-title">
+          <h2><i data-icon="tune"></i>Tuning</h2>
+          <button id="reset" title="Reset tuning and layers"><i data-icon="reset"></i>Reset</button>
+        </div>
+        <div class="group"><div class="label">Intensity</div><div class="segments" id="level" role="group" aria-label="Intensity"></div></div>
+        <div class="group"><div class="label">Combo<label class="build" title="Play Rapid ×5 at ×1, ×2, ×3, ×4, ×4"><input type="checkbox" id="build">Build on rapid</label></div><div class="segments" id="combo" role="group" aria-label="Combo level"></div></div>
+        <div class="group">
+          <div class="label"><label for="angle">Direction</label><output id="heading" for="angle"></output></div>
+          <input id="angle" type="range" min="0" max="359" aria-label="Direction in degrees">
+        </div>
+        <div class="group">
+          <div class="label"><label for="strength">Strength</label><output id="power" for="strength"></output></div>
+          <input id="strength" type="range" min="10" max="100">
+        </div>
+      </section>
+      <section id="layers">
+        <div class="section-title">
+          <h2><i data-icon="layers"></i>Layers</h2>
+          <button id="all"></button>
+        </div>
+        <div id="switches"></div>
+      </section>
+      <div class="foot"><span>60 fps timeline</span><button id="help"><i data-icon="keyboard"></i>Shortcuts</button></div>
+    </aside>
+  </main>
+  <dialog id="modal">
+    <div class="section-title"><h2 id="title"></h2><button id="close" aria-label="Close dialog"><i data-icon="close"></i></button></div>
+    <div id="contents"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="meshes.js"></script>
+  <script src="hardware.js"></script>
+  <script src="effects.js"></script>
+  <script src="stage.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>
