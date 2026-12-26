@@ -32,12 +32,12 @@ void fragment() {
 	float offset = axis - 0.67 + angle - 0.79*travel;
 	float beam = 1.0 - smoothstep(0.0,0.15,abs(offset));
 	float glint = 1.0 - smoothstep(0.0,0.024,abs(offset+0.12));
-	vec2 grid = xy / 62.0;
+	vec2 grid = xy / 84.0;
 	vec2 tile = fract(grid);
 	float seed = fract(sin(dot(floor(grid),vec2(21.3,17.4))) * 4571.3);
 	float facet = fract(seed + step(tile.y,tile.x)*0.43);
 	float shift = angle + 0.13*travel;
-	float shine = 0.68*beam + 0.46*glint;
+	float shine = 0.43*beam + 0.38*glint;
 	vec3 pigment;
 	float opacity;
 	if (grade == 0) {
@@ -45,25 +45,25 @@ void fragment() {
 		float roll = 0.5 + 0.5*cos(16.0*(axis+shift));
 		pigment = mix(vec3(0.43,0.20,0.05),vec3(1.0,0.89,0.48),roll);
 		pigment += vec3(0.10*sin(xy.y*0.56));
-		opacity = 0.48;
+		opacity = 0.32;
 	} else if (grade == 1) {
 		// Holographic foil breaks the same lamp across neighboring facets.
 		vec3 shard = spectrum(axis*1.05 + facet*0.48 + shift);
 		pigment = mix(vec3(0.63,0.91,1.0),shard,0.64);
-		shine += 0.42 * pow(abs(cos(facet*8.2 + shift*12.0)),10.0);
-		opacity = 0.54 + 0.23*facet;
+		shine += 0.23 * pow(abs(cos(facet*8.2 + shift*12.0)),10.0);
+		opacity = 0.20 + 0.18*facet;
 	} else if (grade == 2) {
 		// Continuous diffraction bands, with a second diagonal groove.
 		pigment = spectrum(axis*1.74 + 1.5*shift + 0.04*facet);
 		shine += 0.22 * pow(abs(sin((UV.x-UV.y)*53.0+shift*12.0)),12.0);
-		opacity = 0.88;
+		opacity = 0.51;
 	} else {
 		// Secret prints have a gilded eclipse behind the portrait.
 		float radius = length((xy - vec2(315.0,302.0))/630.0 + lamp.xy*0.035);
 		float etch = pow(abs(cos(84.0*radius + 4.0*shift)),12.0);
 		vec3 night = mix(vec3(0.065,0.015,0.24),vec3(0.64,0.13,0.86),facet*0.64);
 		pigment = mix(night,vec3(1.0,0.78,0.29),max(etch,rim));
-		opacity = 0.92;
+		opacity = 0.54;
 		shine *= 0.78;
 	}
 	if (grade > 0) {
@@ -72,7 +72,10 @@ void fragment() {
 		shine += spark * pow(max(0.0,cos(seed*35.0+phase*2.7+angle*8.0)),6.0);
 	}
 	float bevel = rim * (0.20 + 0.45*cos(inset*0.5+0.7));
-	COLOR = vec4(pigment + vec3(shine+bevel),COLOR.a * min(1.0,rim+field*(opacity+shine*0.42)));
+	// Glints follow the edges. Keep the sky and foreground legible at rest.
+	float border = smoothstep(0.20,0.49,abs(UV.x-0.5));
+	float print_mask = mix(0.45,1.0,border) * smoothstep(58.0,126.0,xy.y);
+	COLOR = vec4(pigment + vec3(shine+bevel),COLOR.a * min(1.0,rim+field*print_mask*(opacity+shine*0.36)));
 }
 """
 static var foil_shader: Shader
@@ -113,6 +116,7 @@ var lift := 0.0
 var shadow: Control
 var portrait: Control
 var border: Control
+var scenery: Control
 var art_origin: Vector2
 var phase := 0.0
 var lamp_elapsed := 0.0
@@ -166,7 +170,9 @@ func _apply_tilt():
 	stock.scale=Vector2(cos(yaw),cos(pitch))*scale_factor
 	stock.rotation=sin(yaw)*sin(pitch)*0.32
 	shadow.position=Vector2(3,14+lift*16)-tilt*24
-	if is_instance_valid(portrait): portrait.position=art_origin+tilt*21
+	if is_instance_valid(portrait):
+		var margin=maxf(0,art_origin.y-87)
+		portrait.position=art_origin+tilt*Vector2(18,minf(18,margin))
 	_update_lamp()
 
 func flip_side():
@@ -182,11 +188,61 @@ func stamp(text,x,y,w,h,sz,tint=Color.WHITE):
 	label.add_theme_constant_override("outline_size",6)
 	return label
 
+# Draw only decorative ink here. Portraits and type stay above the foil.
+func _frame(plate,rank,ink,base,full):
+	var high=rank>=2
+	var gold=rank==3
+	var edge=ink.lightened(.5)
+	var shade=ink.darkened(.56)
+	if rank>0:
+		for side in [0,1]:
+			var x=12 if side==0 else 618
+			plate.draw_line(Vector2(x,61),Vector2(x,818),edge if side==0 else shade,3,true)
+			for y in [124,403]:
+				var step=1 if side==0 else -1
+				var p=Vector2(x+step*17,y)
+				var a=Vector2(0,53 if high else 23)
+				var b=Vector2(step*(25 if gold else 15),0)
+				plate.draw_colored_polygon([p-a,p+b,p+a],ink)
+				plate.draw_colored_polygon([p-a,p+b,p],edge)
+				if high:
+					plate.draw_colored_polygon([p-a*.48,p+b*.56,p+a*.48],base)
+	if high:
+		for x in [16,614]:
+			for y in [17,863]:
+				var a=Vector2(92 if x<315 else -92,0)
+				var b=Vector2(0,92 if y<440 else -92)
+				var p=Vector2(x,y)
+				plate.draw_colored_polygon([p,p+a,p+a*.45+b*.19,p+a*.19+b*.45,p+b],ink)
+				plate.draw_colored_polygon([p,p+a,p+a*.28+b*.09,p+b],edge)
+				plate.draw_colored_polygon([p+a*.05+b*.05,p+a*.47+b*.05,p+a*.05+b*.47],shade)
+		plate.draw_line(Vector2(82,792),Vector2(548,792),Color(ink,.55),2)
+	# Bevels, inset rules and a gilded title panel distinguish the tiers in silhouette.
+	if full: plate.draw_set_transform(Vector2(0,143),0,Vector2(1,.8))
+	var shape=PackedVector2Array([Vector2(20,532),Vector2(50,507),Vector2(610,507),Vector2(610,582),Vector2(580,607),Vector2(20,607)])
+	plate.draw_colored_polygon(shape,ink if gold else base)
+	plate.draw_polyline(shape+PackedVector2Array([shape[0]]),ink if rank else Color("476183"),6 if high else 3,true)
+	if gold:
+		plate.draw_colored_polygon([Vector2(50,507),Vector2(610,507),Vector2(610,544),Vector2(24,566),Vector2(24,532)],Color("fff1a6"))
+		plate.draw_line(Vector2(24,603),Vector2(576,603),shade,5,true)
+	elif high:
+		plate.draw_line(Vector2(59,515),Vector2(602,515),edge,2,true)
+		plate.draw_line(Vector2(27,599),Vector2(574,599),edge,2,true)
+	plate.draw_set_transform(Vector2.ZERO)
+	var length=39 if full else 81
+	for x in [53,577]:
+		var dx=1 if x==53 else -1
+		plate.draw_line(Vector2(x,824),Vector2(x+dx*length,824),Color(ink,.68),3)
+		if high:
+			var p=Vector2(x+dx*(length+13),824)
+			plate.draw_colored_polygon([p+Vector2.UP*8,p+Vector2.RIGHT*8,p+Vector2.DOWN*8,p+Vector2.LEFT*8],edge)
+
 func render():
 	if is_instance_valid(stock): stock.queue_free()
 	film=null
 	portrait=null
 	border=null
+	scenery=null
 	tilt=Vector2.ZERO
 	lift=0.0
 	hover=false
@@ -210,20 +266,25 @@ func render():
 		stamp("B U D D Y    C A R D S",34,746,562,68,31)
 		return
 	var c=app.catalog[copy.id]
-	var family=copy.get("family","circuit")
+	# Old saves keep their edition ink. The subject always supplies the landscape.
+	var family=copy.get("family",c.design.family)
 	var special=copy.get("finish","standard")
 	var full=copy.get("layout")=="full_art"
-	var tint=Color(FAMILIES.get(family,"1252b2"))
-	if special=="secret": tint=Color("240e49")
+	var tint=Color(c.design.sky).lerp(Color(FAMILIES[family]),.22)
+	if special=="secret": tint=tint.lerp(Color("350861"),.56)
 	var rarity_color=Color(TIER[c.rarity])
+	var rank=TIER.keys().find(c.rarity)
+	var base=INK.lerp(tint,.25)
+	var panel=INK.lerp(tint,.36)
 	app.box(stock,0,6,630,880,rarity_color.darkened(.5),30)
 	app.box(stock,0,0,630,880,INK,30)
 	border=app.box(stock,4,4,622,872,rarity_color,27)
-	app.box(stock,20,20,590,840,INK,17)
-	app.box(stock,28,28,574,824,tint,11)
-	var window=app.box(stock,29,30,572,535,tint,10)
+	var inset=[14,17,20,22][rank]
+	app.box(stock,inset,inset,630-inset*2,880-inset*2,base,17)
+	app.box(stock,28,28,574,824,panel,11)
+	var window=app.box(stock,19 if full else 29,23 if full else 30,592 if full else 572,592 if full else 535,tint,10)
 	window.clip_children=CanvasItem.CLIP_CHILDREN_AND_DRAW
-	app.place(window,Scenery.new(family),0,0,572,535)
+	scenery=app.place(window,Scenery.new(c),0,0,window.size.x,window.size.y)
 	film=foil_material(special,full)
 	if film:
 		phase = sin(float(c.number)*1.6)*0.56
@@ -231,19 +292,26 @@ func render():
 		var sheen=app.place(stock,ColorRect.new(),0,0,630,880)
 		sheen.material=film
 		sheen.modulate.a=.84
-	var art_size=503 if full else 412
-	portrait=app.portrait(stock,c.id,(630-art_size)*.5,72 if full else 104,art_size)
+	# Fit the actual crop between the serial and title even on tall Full Art prints.
+	var width=526 if full else [380,404,420,444][rank]
+	var height=456 if full else [369,389,402,409][rank]
+	var ratio=float(c.crop[2])/c.crop[3]
+	var art_size=Vector2(minf(width,height*ratio),minf(height,width/ratio))
+	portrait=app.picture(stock,c.id,(630-art_size.x)*.5,(316 if full else 297)-art_size.y*.5,art_size.x,art_size.y)
 	art_origin=portrait.position
 	stamp("NO. %03d"%c.number,36,32,175,59,32)
 	rarity_marks(app,stock,c.rarity,273,61,24)
 	stamp(c.rarity.to_upper(),337,32,246,59,30,Color(TIER[c.rarity]))
-	app.box(stock,29,553,572,250,Color("0b153edb"),15)
-	app.box(stock,44,509,542,102,INK,20).rotation_degrees=-2
-	stamp(c.name.to_upper(),53,496,524,109,66,GOLD).rotation_degrees=-2
+	app.box(stock,29,567,572,236,Color(panel,.74 if full else 1.0),15)
+	var plate=app.place(stock,Control.new(),0,0,630,880)
+	plate.draw.connect(_frame.bind(plate,rank,rarity_color,base,full))
+	var title=stamp(c.name.to_upper(),46,532 if full else 499,538,111,56 if full else 66,[PAPER,Color("c3f6ff"),Color("fae3ff"),INK][rank])
+	if rank==3: title.add_theme_constant_override("outline_size",0)
 	var stats=c.stats
+	var baseline=673 if full else 655
 	for i in 3:
-		app.stat(stock,["energy","attack","health"][i],[stats.cost,stats.atk,stats.hp][i],112+i*174,649,80)
-		app.txt(stock,["EN","ATK","HP"][i],155+i*174,620,85,58,30,GOLD,false)
-	var ability=app.txt(stock,stats.ability+"   /   "+stats.text,55,690,520,96,30,PAPER)
+		app.stat(stock,["energy","attack","health"][i],[stats.cost,stats.atk,stats.hp][i],112+i*174,baseline,72 if full else 80)
+		app.txt(stock,["EN","ATK","HP"][i],155+i*174,baseline-29,85,58,30,GOLD,false)
+	var ability=app.txt(stock,stats.ability+"   /   "+stats.text,49,705 if full else 692,532,83 if full else 96,29 if full else 30,PAPER)
 	ability.add_theme_font_override("font",app.regular)
-	stamp(app.finish_name(copy).to_upper(),35,800,560,55,28)
+	stamp(app.finish_name(copy).to_upper(),122,794,386,59,28,rarity_color)

@@ -19,7 +19,7 @@ globalThis.Packs = (() => {
   const config=()=>({...defaultSettings,...state().settings})
   const getPack=id=>state().packs.find(p=>p.key===id)
   const tier=p=>p.source==='Endless'?Rewards.milestone(p.run.zones):0
-  const best=c=>grade(c)>=6 || c.layout==='full_art'
+  const best=c=>['Epic','Legendary'].includes(Catalog[c.id].rarity) || grade(c)>=6 || c.layout==='full_art'
   let active='', busy=false, face='front', deskPage=0
   function wrapper(zone,id='',caption='') {
     const [name,buddy,a,b]=designs[zone]
@@ -134,7 +134,7 @@ globalThis.Packs = (() => {
         <label>Pack<select id="special">${opt({ordinary:'Mixed',duplicate:'Duplicates',exceptional:'Exceptional'},c.special)}</select></label>
         <label>Surface<select id="finish">${opt({auto:'Random',...surfaces},c.finish)}</select></label>
         <label>Layout<select id="layout">${opt({auto:'Random',regular:'Regular',full_art:'Full Art'},c.layout)}</select></label>
-        <label>Edition<select id="family">${opt({auto:'Random',...families},c.family)}</select></label>
+        <label>Edition<select id="family">${opt({auto:'Buddy default',...families},c.family)}</select></label>
         <button id="roster">Buddies · ${c.roster.length||'All'}</button>
       </div>`:''}
       <div class="row"><button id="odds">Drop rates</button><button id="stock">+5 sealed</button>${c.controlled?'':'<button id="endless">Endless run</button>'}<button id="trial">Test battle</button></div>
@@ -182,7 +182,7 @@ globalThis.Packs = (() => {
     save(s=>{
       const owned=new Set(s.cards.map(c=>c.id))
       for(const c of BuddyCatalog) if(!owned.has(c.id)&&(!almost||c.id!=='froggy')) {
-        s.cards.push({uid:'test-'+c.id,id:c.id,family:'circuit',finish:'standard',layout:'regular'})
+        s.cards.push({uid:'test-'+c.id,id:c.id,family:BuddyPrints[c.id].family,finish:'standard',layout:'regular'})
       }
       if(almost) s.settings={...defaultSettings,controlled:true,roster:['froggy','chao','cheese','cubot','chip']}
     })
@@ -383,7 +383,10 @@ globalThis.Packs = (() => {
     v.setTilt(.23,-.27)
     b.setAttribute('aria-label','Inspect '+Catalog[c.id].name)
     b.classList.add('up',c.finish)
-    if(rare) slot.classList.add('pullStar')
+    if(rare) {
+      slot.classList.add('pullStar')
+      slot.style.setProperty('--tier', BuddyCardsV1.tiers[Catalog[c.id].rarity])
+    }
     b.onclick=()=>Collection.inspect(c.uid)
     b.onpointermove=e=>tilt(v,b,e)
     b.onpointerleave=()=>v.setTilt(.23,-.27)
@@ -420,7 +423,7 @@ globalThis.Packs = (() => {
       return
     }
     const news=state().cards.filter(c=>c.pack===active&&c.isNew).length
-    $('#openActions').innerHTML=`<div class="pullSummary"><b>${news} new · ${5-news} duplicates</b>${Math.max(...p.prints.map(grade))>=6?' ★':''}</div>
+    $('#openActions').innerHTML=`<div class="pullSummary"><b>${news} new · ${5-news} duplicate${news===4?'':'s'}</b>${p.prints.some(best)?' ★':''}</div>
       <button id="fileCards">${p.filed?'My Binder':'File in binder'}</button>
       ${state().lab?'<button id="another" class="gold">Open another pack</button>':''}
       <button id="recent">History</button><button id="best">Best pulls</button>`

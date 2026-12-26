@@ -62,7 +62,9 @@ Choose **Open a Pack** in the native sandbox or **Open Test Pack** in HTML. Clic
 
 Move the pointer across an inspected native card to see brushed Metallic, faceted Holographic, Rainbow Foil bands or the engraved gold eclipse on a Secret. Full Art is a separate layout. The reflective rim and field leave the supplied portrait intact. Use **More** and **Options & saves** for reduced motion.
 
-Each Godot print family has its own illustration. The outer border and diamonds show the Buddy’s rarity across all finishes. Common has one mint diamond, Rare has two blue diamonds, Epic has three violet diamonds and Legendary has four gold diamonds. Card backs hide these cues until the reveal. At the table, the illustration takes on the Buddy’s color and the diamonds run down the right edge.
+Each Buddy has a setting, motif, palette and default edition in [artwork.js](artwork.js). Godot draws the same scene in packs, the binder, inspection and matches. Existing copies keep their saved edition ink, layout and surface. For example, Merlina always gets a moonlit castle, even on a Standard copy with the old Star Circuit edition. The HTML workshop keeps its five original frame designs and uses the same default editions.
+
+Mint, blue, violet and gold frames carry one to four diamonds. Epic and Legendary prints have embellished corners, a halo and their own reveal spotlight even on Standard copies. Legendary titles use a gold plate. Full Art enlarges the illustration, and reflective finishes light the field and rim independently. Card backs hide these cues until the reveal. Reduced motion keeps the artwork still.
 
 - **My cards** opens the native binder. Choose **All copies** to compare duplicates and pick a display copy. Standard and Pilot progress count distinct identities. Each print has its own serial, favorite, history and deck membership. The native binder has six cover colors and a draggable sticker. The HTML **My Binder** embeds Memory Lane's original desk, sleeves, covers, custom order and sticker studio.
 - **More** includes **Pack history**, **Best pulls**, **Build a deck** and **Leave feedback**. Notes stay local. **Export notes** creates a JSON file for voluntary sharing.
@@ -94,7 +96,7 @@ A sealed pack contains five fixed prints. A reveal persists before its animation
 
 ## Implementation and checks
 
-The HTML page loads the existing Buddy Cards V1 catalogue and kit, Memory Lane components and Buddy Clash starter records and seeded random stream. The print adapter preserves the 630 × 880 master and separates layout, face family, surface and game values. Native Godot reads `godot/catalog.json` from `native-catalog.mjs`. Run the latter with `--write` after changing the JS catalogue or table definitions.
+The HTML page loads the existing Buddy Cards V1 catalogue and kit, Memory Lane components and Buddy Clash starter records and seeded random stream. The print adapter preserves the 630 × 880 master and separates layout, face family, surface and game values. Run `node native-catalog.mjs --write` after changing the JS catalogue, artwork or table definitions. This refreshes `godot/catalog.json` for both Godot builds. The pack generator still consumes the original edition roll so later upgrades in a seeded pack stay unchanged.
 
 The Godot build shares the current main menu’s self-contained theme, including its RaceHeading and SetupPlay type styles, Segoe UI body text and system font fallbacks. The playtest draws its own backgrounds, icons, frames and foil in Godot and synthesizes short effects locally. The only packaged images are the 100 supplied Buddy portraits. Pilot portraits may only exist locally. Missing images receive a placeholder in development. Packaging requires the full art set.
 

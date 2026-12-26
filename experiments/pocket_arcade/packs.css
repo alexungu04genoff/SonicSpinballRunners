@@ -104,7 +104,8 @@
 .sparks i:nth-child(even){color:#fff}
 .tag{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;text-align:center;min-height:35px;font-weight:900;color:var(--paper);margin-top:18px;font-size:clamp(12px,1.1vw,18px);text-shadow:0 1px 3px #102041}
 .tag b{color:var(--ink);background:var(--aqua);padding:3px 7px;font-size:11px;letter-spacing:.6px;border-radius:5px;text-shadow:none}
-.pullStar .tag b{background:var(--gold)}
+.pullStar .tag b{background:var(--tier,var(--gold))}
+.pullStar .sparks{color:var(--tier,var(--gold))}
 #openActions{justify-content:center;gap:13px}
 #openActions button{padding:12px 19px}
 #openActions .gold{font-size:19px;font-style:italic}

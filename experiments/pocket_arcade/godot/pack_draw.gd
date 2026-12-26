@@ -21,7 +21,8 @@ class Stream:
 		x = (x ^ (x << 5)) & 0xffffffff
 		return x / 4294967296.0
 
-static func draw(pool: Array, key: String, tier := 7, odds := {}) -> Array:
+static func draw(catalog: Dictionary, key: String, tier := 7, odds := {}, roster := []) -> Array:
+	var pool: Array = catalog.keys() if roster.is_empty() else roster
 	var deal := Stream.new("pocket-deal-v1/" + key)
 	var ink := Stream.new("pocket-print-v1/" + key)
 	var holos := 3 if tier >= 14 else 2 if tier >= 10 else 1 if tier >= 7 else 0
@@ -41,11 +42,12 @@ static func draw(pool: Array, key: String, tier := 7, odds := {}) -> Array:
 		var grade := 4 if secret else 3 if rainbow else 2 if i < holos else shiny if extra else 0
 		if i == 4 and tier >= 30:
 			grade = 3
-		var design: String = FAMILIES[int(ink.roll() * FAMILIES.size())]
+		# Preserve the v1 stream position for the next print's upgrades.
+		ink.roll()
 		prints.append({
 			"id": id,
 			"finish": FINISHES[grade],
 			"layout": "full_art" if full else "regular",
-			"family": design
+			"family": catalog[id].design.family
 		})
 	return prints

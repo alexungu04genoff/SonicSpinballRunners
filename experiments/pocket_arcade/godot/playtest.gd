@@ -34,6 +34,9 @@ func _ready():
 	print("Bumper Shot ready / %d Buddies / %d decks" % [catalog.size(),starters.size()])
 
 func go(next,practice=""):
+	# Resuming a pack can replace Home before its board has emitted board_ready.
+	# The cover is a sibling of the old view, so it must leave with that view.
+	clear_loading()
 	if not data.tutorial_done and next in ["battle","build","open"]:
 		next="battle"
 		practice="tutorial"
@@ -115,10 +118,15 @@ func toggle_audio():
 	persist()
 	sound("score")
 
+func clear_loading():
+	var old=get_node_or_null("BoardLoading")
+	if old:
+		remove_child(old)
+		old.queue_free()
+
 func loading(sky):
 	if DisplayServer.get_name()=="headless": return
-	var old=get_node_or_null("BoardLoading")
-	if old: old.free()
+	clear_loading()
 	var cover=place(self,preload("res://board_loading.gd").new(),0,0,1440,900)
 	cover.setup(self,sky)
 
@@ -234,7 +242,7 @@ func open_pack():
 		var prize=not data.gifts.is_empty()
 		var tier=int(data.gifts.pop_front()) if prize else data.packs.size()%5
 		var wrapper=Packs.ZONES[tier]
-		var prints=preload("res://pack_draw.gd").draw(catalog.keys(),str(randi())+"-"+str(data.packs.size()),wrapper)
+		var prints=preload("res://pack_draw.gd").draw(catalog,str(randi())+"-"+str(data.packs.size()),wrapper)
 		prints.shuffle()
 		var stamp=["1 HOLO OR BETTER","2 HOLOS OR BETTER","3 HOLOS OR BETTER","FULL ART","RAINBOW + FULL ART"][tier]
 		active_pack=enqueue("Prize pack" if prize else "Buddy Booster",prints,{"zones":wrapper,"label":"LEVEL %d   /   %s" % [tier+1,stamp]})

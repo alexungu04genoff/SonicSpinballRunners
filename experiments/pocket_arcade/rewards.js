@@ -141,10 +141,10 @@ globalThis.Rewards = (() => {
         grade = i === 4 ? 4 : 3
         full = true
       }
-      const design = Clash.pick(families, ink)
+      ink() // Consume the retired edition roll to preserve subsequent v1 upgrades.
       prints.push({ id, finish: finishes.includes(finish) ? finish : finishes[grade],
         layout: ['regular', 'full_art'].includes(layout) ? layout : full ? 'full_art' : 'regular',
-        family: families.includes(family) ? family : design })
+        family: families.includes(family) ? family : BuddyPrints[id].family })
     }
     return prints
   }

@@ -43,12 +43,17 @@ func open_screen():
 		app.txt(stage,"PACK  %02d" % app.data.packs.size(),220,94,1000,57,34,GOLD)
 		deal(false)
 
+func pack_summary():
+	var fresh=p.revealed.filter(func(i):return app.resolve(p.key+"-"+str(i)).get("isNew",false)).size()
+	var repeats=p.revealed.size()-fresh
+	var copies="1 duplicate" if repeats==1 else "%d duplicates"%repeats
+	return "%d new    /    %s    /    %d of 100 collected"%[fresh,copies,owned().size()]
+
 func show_actions():
 	if is_instance_valid(actions): actions.queue_free()
 	actions=app.place(stage,Control.new(),0,0,1440,900)
 	if p.revealed.size()==5:
-		var fresh=p.revealed.filter(func(i):return app.resolve(p.key+"-"+str(i)).get("isNew",false)).size()
-		app.txt(actions,"%d new    /    %d duplicates    /    %d of 100 collected"%[fresh,5-fresh,owned().size()],232,706,976,38,21,PAPER)
+		app.txt(actions,pack_summary(),232,706,976,38,21,PAPER)
 		app.btn(actions,"Open another pack",355,766,435,71,next_pack,GOLD,26)
 		app.btn(actions,"Build my deck",806,766,279,71,app.go.bind("build"),MINT,22)
 		app.txt(actions,"Click a card to inspect it. Press Space for another pack.",250,847,940,38,18,MINT)
@@ -299,9 +304,10 @@ func reveal(i):
 	if pace() and highlight:
 		spotlight(node,c)
 		var count=18 if top else 12 if special else 7
+		var ink=reveal_ink(c)
 		for j in count:
 			var angle=j*TAU/count
-			var spark=app.txt(node,"✦",94,142,55,52,36,reveal_ink(c) if j%2 else PAPER)
+			var spark=app.txt(node,"✦",94,142,55,52,36,ink if j%2 else PAPER)
 			var tween=spark.create_tween().set_parallel(true)
 			tween.tween_property(spark,"position",spark.position+Vector2.from_angle(angle)*230,.68*pace())
 			tween.tween_property(spark,"modulate:a",0,.66*pace())

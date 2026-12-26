@@ -70,7 +70,7 @@ globalThis.Collection = (() => {
   function inspect(uid, back=false) {
     if (typeof uid !== 'string') return
     const loaned = uid.startsWith('loan-')
-    const c = loaned ? {uid, id:uid.slice(5), finish:'standard', layout:'regular', family:'circuit'} : Profile.resolve(uid)
+    const c = loaned ? {uid, id:uid.slice(5), finish:'standard', layout:'regular', family:BuddyPrints[uid.slice(5)]?.family} : Profile.resolve(uid)
     if (!c || !Object.hasOwn(Catalog,c.id)) return
     const buddy = Catalog[c.id], d = Bank.defs[c.id]
     const copies = state().cards.filter(card => card.id === c.id)

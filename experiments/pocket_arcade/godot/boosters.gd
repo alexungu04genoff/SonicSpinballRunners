@@ -115,7 +115,7 @@ func desk():
 			choose("finish","Surface",["auto"]+app.FINISHES.keys(),263,400,201,["Random"]+app.FINISHES.values())
 			choose("layout","Layout",["auto","regular","full_art"],478,400,180,["Random","Regular","Full Art"])
 			choose("special","Pack",["Mixed","Exceptional","Duplicates"],73,485,177)
-			choose("family","Edition",["auto"]+app.FAMILIES.keys(),263,485,201,["Random"]+app.FAMILIES.values())
+			choose("family","Edition",["auto"]+app.FAMILIES.keys(),263,485,201,["Buddy default"]+app.FAMILIES.values())
 			app.btn(stage,"Roster / "+(str(cfg.roster.size()) if cfg.roster else "All"),479,515,180,46,roster_popup,MINT)
 		else:
 			app.txt(stage,"★  "+FLOORS[ZONES.find(cfg.zones)],75,410,578,61,22,GOLD,false)
@@ -368,8 +368,7 @@ func show_actions():
 	if is_instance_valid(actions): actions.queue_free()
 	actions=app.place(stage,Control.new(),0,0,1440,900)
 	if p.revealed.size()==5:
-		var fresh=p.revealed.filter(func(i):return app.resolve(p.key+"-"+str(i)).get("isNew",false)).size()
-		app.txt(actions,"%d new    /    %d duplicates    /    %d of 100 collected"%[fresh,5-fresh,owned().size()],232,699,976,38,19,PAPER)
+		app.txt(actions,pack_summary(),232,699,976,38,19,PAPER)
 		if app.guest:
 			app.btn(actions,"OPEN ANOTHER PACK" if app.data.lab else "MY CARDS",475,753,490,68,app.test_pack if app.data.lab else app.go.bind("binder"),GOLD,26)
 			app.txt(actions,"Click a card to inspect it. Right-click to favorite.",230,832,980,43,19,MINT)

@@ -74,13 +74,22 @@ function print(host,c,interactive=false,back=false) {
     return view
   }
   const full=c.layout==='full_art', finish=full?'full_art':c.finish==='rainbow'?'holographic':c.finish||'standard'
+  const design=BuddyPrints[c.id]
+  const rarity=Catalog[c.id].rarity
   const view=BuddyCardsV1.mount(host,{...Catalog[c.id],finish},{
-    family:c.family,view:'collection',interactive,reducedMotion:state().reduced,
+    family:c.family || design.family,view:'collection',interactive,reducedMotion:state().reduced,
     pattern:c.finish==='rainbow'?'prism':c.finish==='secret'?'ripple':'stars',
-    intensity:c.finish==='rainbow'?1:.83
+    intensity:c.finish==='rainbow' ? .81 : .61
   })
   mounts.set(host,view)
   const svg=host.firstChild.shadowRoot
+  // Keep the five workshop frames and print each Buddy's own sky through them.
+  const sky=svg.querySelector('#rush,#day,#nebula,#dome')
+  if(sky) {
+    const stops=sky.querySelectorAll('stop')
+    stops[0].setAttribute('stop-color','#'+design.sky)
+    stops[Math.floor(stops.length/2)].setAttribute('stop-color','#'+design.horizon)
+  }
   if(c.finish==='rainbow' || full) {
     const printed=BuddyCardsV1.finishes[finish].toUpperCase()
     const surface={standard:'FA',metallic:'FA · METAL',holographic:'FA · HOLO',rainbow:full?'FA · PRISM':'RAINBOW',secret:'FA · SECRET'}[c.finish]
@@ -98,6 +107,11 @@ function print(host,c,interactive=false,back=false) {
     for(const [k,v] of Object.entries({x:7,y:7,width:616,height:866,rx:25,fill:'none',stroke:c.finish==='secret'?'url(#gilt)':'url(#light0)','stroke-width':13})) edge.setAttribute(k,v)
     svg.querySelector('svg').append(edge)
   }
+  const frame=document.createElementNS('http://www.w3.org/2000/svg','rect')
+  const width={Common:5,Rare:9,Epic:13,Legendary:17}[rarity]
+  for(const [key,value] of Object.entries({x:10,y:10,width:610,height:860,rx:23,
+      fill:'none',stroke:BuddyCardsV1.tiers[rarity],'stroke-width':width})) frame.setAttribute(key,value)
+  svg.querySelector('svg').append(frame)
   return view
 }
 function nav() {
@@ -160,7 +174,7 @@ function home() {
   $('#how').onclick=how
   $('#test').onclick=()=>go('lab','open')
   $('.featured button').onclick=()=>go('packs')
-  ;['froggy','chao','cheese'].forEach((id,i)=>print($$('.fan>div')[i],{id,family:['coast','circuit','lunar'][i],finish:i===2?'secret':'holographic'}).setTilt(i/3-.4,.2))
+  ;['froggy','sonic_omochao','merlina'].forEach((id,i)=>print($$('.fan>div')[i],{id,finish:i===2?'secret':'holographic'}).setTilt(i/3-.4,.2))
 }
 function how() {
   dialog(`<div class="kicker">Pocket Arcade</div><h2>Bumper Shot</h2><ol>${Bank.help.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>

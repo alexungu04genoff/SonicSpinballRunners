@@ -60,8 +60,8 @@ func _check_runs() -> void:
 	check(run.picks[1].removed and run.picks[1].score == 0 and run.picks[2].score == null, "Removed picks and unknown scores")
 	# Expected deal from rewards.js, including surfaces and frame families.
 	check(_print_order(rewards.pack({"run": run, "duplicate": true, "exceptional": true})) == [
-		"orange_wisp/metallic/regular/wave", "cubot/holographic/regular/lunar",
-		"chip/holographic/regular/circuit", "steampunk_chao/standard/regular/circuit",
+		"orange_wisp/metallic/regular/wave", "cubot/holographic/regular/shift",
+		"chip/holographic/regular/wave", "steampunk_chao/standard/regular/shift",
 		"cheese/standard/regular/coast"], "Challenge print parity independent of sandbox overrides")
 	var edited := sample.merged({"run_feel": "Revised feedback"}, true)
 	check(rewards.parse({"runs": [sample, edited]})[1].key == run.key, "Feedback edits preserve the claim key")
@@ -82,6 +82,13 @@ func _check_runs() -> void:
 		check(rewards.parse(bad).is_empty() and not rewards.error.is_empty(), "Reject invalid archives atomically")
 
 func _check_packs() -> void:
+	var subjects=["merlina","rc_helicopter","pirate_koco","sonic_omochao","birdie"]
+	var expected=["lunar","shift","coast","circuit","wave"]
+	for key in ["one","two","three"]:
+		for print_copy in rewards.pack({"roster":subjects, "key":key}):
+			check(print_copy.family==expected[subjects.find(print_copy.id)],"A new seed must preserve the Buddy's edition")
+		var duplicates=rewards.pack({"key":key,"roster":subjects,"duplicate":true})
+		check(duplicates.all(func(c):return c.id==duplicates[0].id and c.family==duplicates[0].family),"Duplicate prints keep the original edition")
 	var guarantees := {0: 0, 7: 1, 10: 2, 14: 3, 20: 3, 30: 3}
 	for zones in guarantees:
 		check(rewards.milestone(zones + 2) == zones, "Keep highest milestone on a later loss")

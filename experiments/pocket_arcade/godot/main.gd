@@ -246,10 +246,9 @@ func match_setup():
 func home():
 	txt(view,"BUDDY CARDS",58,117,549,78,50,Color.WHITE)
 	for i in [0,2,1]:
-		var id=["froggy","cheese","chao"][i]
+		var id=["froggy","merlina","sonic_omochao"][i]
 		var print_copy=resolve("loan-"+id)
 		print_copy.finish=["holographic","rainbow","secret"][i]
-		print_copy.family=["coast","circuit","lunar"][i]
 		var face=card(view,print_copy,74+i*131,275+abs(i-1)*42,255)
 		face.rotation_degrees=(i-1)*17
 	var ids={}

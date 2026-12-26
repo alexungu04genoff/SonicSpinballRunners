@@ -59,10 +59,25 @@ func point_at(at: Vector2):
 func check_prints():
 	var stage=app.box(app,0,0,1440,900,app.INK,0)
 	stage.z_index=52
+	var scenes={}
+	for buddy in app.catalog.values():
+		var loan=app.resolve("loan-"+buddy.id)
+		var key=buddy.design.setting+"/"+buddy.design.motif
+		expect(not scenes.has(key),"Duplicate Buddy illustration: "+key)
+		scenes[key]=true
+		expect(loan.family==buddy.design.family and app.FAMILIES.has(loan.family),"Loan edition for "+buddy.id)
+	expect(scenes.size()==100,"Every Buddy needs art direction")
+	# Pre-update copies can share an edition. The scenery must follow the subject.
+	for id in ["rc_helicopter","birdie","merlina"]:
+		var saved={"id":id,"family":"coast","layout":"regular","finish":"standard"}
+		var face=app.card(stage,saved,0,0,245)
+		var setting={"rc_helicopter":"airfield","birdie":"meadow","merlina":"castle"}[id]
+		expect(face.scenery.design.setting==setting and face.film==null and saved.family=="coast","Original print and Buddy scenery for "+id)
+		face.free()
 	var colors=["72f6b6","59d8ff","e29cff","ffda4e","ffda4e"]
 	for i in 5:
 		var stock=app.resolve("loan-"+["cheese","wizard_chao","chip","king_arthur","merlina"][i])
-		stock.family=["circuit","shift","coast","wave","lunar"][i]
+		var regular_height=0.0
 		for row in 2:
 			if row:
 				stock=stock.duplicate()
@@ -70,10 +85,16 @@ func check_prints():
 				stock.layout="full_art"
 			var card=app.card(stage,stock,28+i*280,44+435*row,260)
 			card.set_process(false)
+			expect(card.scenery.design==app.catalog[stock.id].design,"Finish preserves scenery")
+			if row:
+				expect(card.film!=null and card.portrait.size.y>regular_height,"Full Art framing and foil")
+			else:
+				regular_height=card.portrait.size.y
+				expect(card.film==null,"Standard rarity treatment must leave foil off")
 			expect(card.border.get_theme_stylebox("panel").bg_color==Color(colors[i]),"Rarity stays visible across finishes")
 	await shot("card-art")
 	var hidden=app.card(stage,{"back":true},0,0,245)
-	expect(hidden.border==null and hidden.portrait==null and hidden.film==null,"Unrevealed cards give no rarity or finish hints")
+	expect(hidden.border==null and hidden.portrait==null and hidden.scenery==null and hidden.film==null,"Unrevealed cards give no rarity or finish hints")
 	stage.queue_free()
 
 func check_battle_print(preferred,uid):

@@ -150,6 +150,7 @@ func run():
 	root.add_child(app)
 	app.open_pack()
 	check(app.data.cards[0].uid==id and app.view.p.revealed.size()==1,"Partial pack did not resume")
+	check(not app.has_node("BoardLoading"),"A previous board's loading cover obscures the resumed pack")
 	await tap(874,782)
 	for i in 2:
 		await tap(550,795)
@@ -195,6 +196,7 @@ func run():
 	check(app.data.gifts.is_empty() and app.data.packs[10].source=="Buddy Booster","Unlimited packs after prizes")
 	for i in 10:
 		var pack=app.data.packs[i]
+		check(pack.prints.all(func(c):return c.family==app.catalog[c.id].design.family),"Prize pack artwork")
 		var tier=i%5
 		check(pack.source=="Prize pack" and pack.run.zones==app.view.ZONES[tier],"Prize level")
 		var foil=pack.prints.filter(func(c):return c.finish in ["holographic","rainbow","secret"])

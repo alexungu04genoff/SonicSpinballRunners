@@ -236,7 +236,9 @@ func pack_by_key(key):
 
 func resolve(uid):
 	if uid.begins_with("loan-"):
-		return {"id":uid.trim_prefix("loan-"),"uid":uid,"finish":"standard","layout":"regular","family":"circuit"}
+		var id=uid.trim_prefix("loan-")
+		if not catalog.has(id): return {}
+		return {"id":id,"uid":uid,"finish":"standard","layout":"regular","family":catalog[id].design.family}
 	for c in data.cards:
 		if c.uid==uid: return c
 	return {}

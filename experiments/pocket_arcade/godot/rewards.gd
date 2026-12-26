@@ -50,12 +50,13 @@ func pack(options: Dictionary) -> Array:
 		error = "Select at least one Buddy in the catalogue."
 		return []
 	var key := str(options.get("key", "undefined"))
-	var prints := draw(pool, key, milestone(int(options.get("zones", 0))), options)
+	var prints := draw(_cards, key, milestone(int(options.get("zones", 0))), options, pool)
 	# Workshop-only print overrides never enter the standalone playtest.
 	for i in prints.size():
 		var card: Dictionary = prints[i]
 		if options.get("duplicate", false):
 			card.id = prints[0].id
+			card.family = _cards[card.id].design.family
 		if options.get("exceptional", false):
 			card.finish = "secret" if i == 4 else "rainbow"
 			card.layout = "full_art"

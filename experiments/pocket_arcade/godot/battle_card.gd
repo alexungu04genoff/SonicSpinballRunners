@@ -4,17 +4,6 @@ const PrintFace = preload("res://card.gd")
 const INK := Color("0a162b")
 const PAPER := Color("e6f1ff")
 const AQUA := Color("70e1ff")
-## Print the small illustration in the Buddy's own ink. Keeping the color
-## mapping on vertices avoids a per-card viewport or a second set of images.
-const TINT = """
-shader_type canvas_item;
-uniform vec3 ink;
-void vertex() {
-	float value = dot(COLOR.rgb, vec3(.26,.64,.10));
-	COLOR.rgb = mix(ink*.73, mix(ink,vec3(1.),.36),value);
-}
-"""
-static var ink_shader: Shader
 
 var app
 var face: Control
@@ -50,24 +39,21 @@ func setup(host, copy: Dictionary, member, lit: bool):
 	app.box(face,4,4,138,196,INK,10)
 	backdrop=app.box(face,6,6,134,132,tint,8)
 	backdrop.clip_children=CanvasItem.CLIP_CHILDREN_AND_DRAW
-	var scene=app.place(backdrop,PrintFace.Scenery.new(copy.family),0,0,134,132)
-	if not ink_shader:
-		ink_shader=Shader.new()
-		ink_shader.code=TINT
-	var ink=ShaderMaterial.new()
-	ink.shader=ink_shader
-	ink.set_shader_parameter("ink",Vector3(tint.r,tint.g,tint.b))
-	scene.material=ink
+	app.place(backdrop,PrintFace.Scenery.new(buddy),0,0,134,132)
 	film=PrintFace.foil_material(copy.finish)
 	if film:
 		var sheen=app.place(face,ColorRect.new(),0,0,146,204)
 		sheen.material=film
 		phase=sin(float(buddy.number)*1.6)*.56
 		film.set_shader_parameter("lamp",Vector3(0,0,phase))
-	portrait=app.portrait(face,copy.id,12,9,122)
-	app.box(face,4,131,138,69,INK,9)
+	var rank=PrintFace.TIER.keys().find(buddy.rarity)
+	var side=122 if copy.layout=="full_art" else [105,110,115,119][rank]
+	portrait=app.portrait(face,copy.id,(146-side)*.5,71-side*.5,side)
+	var panel=INK.lerp(tint,.16)
+	app.box(face,4,131,138,69,panel,9)
+	if rank>=2: app.box(face,12,130,122,3,Color(PrintFace.TIER[buddy.rarity]),1)
 	PrintFace.rarity_marks(app,face,buddy.rarity,132,27,10,true)
-	app.txt(face,buddy.name,7,132,132,30,17,Color.WHITE)
+	app.txt(face,buddy.name,7,132,132,30,17,Color(PrintFace.TIER[buddy.rarity]) if rank>=2 else Color.WHITE)
 	var status=stats.ability if in_hand else "READY" if lit else "SHIELD" if member.shield else "REST"
 	app.txt(face,status,39,168,68,28,14,AQUA if lit else PAPER)
 	if in_hand:

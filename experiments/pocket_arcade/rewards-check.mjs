@@ -5,6 +5,7 @@ globalThis.document = { currentScript: { src: new URL('../buddy_cards/catalog.js
 await import('../buddy_cards/catalog.js')
 await import('../buddy_clash/cards.js')
 await import('../buddy_clash/rules.js')
+await import('./artwork.js')
 await import('./rewards.js')
 
 const { parse, pack, simulate, milestone } = Rewards
@@ -55,6 +56,14 @@ assert.deepEqual(parse([sample, failed]), parse({ runs: [sample, failed] }))
 // Exercise all 20 between-Act choices, including the last pick before Act 21.
 // The Pilot exports the same schema with additional identity keys.
 assert.equal(BuddyCatalog.length, 100)
+assert.equal(new Set(Object.values(BuddyPrints).map(p=>p.setting+'/'+p.motif)).size,100)
+for(const {id} of BuddyCatalog) {
+  const design=BuddyPrints[id]
+  assert.match(design.sky+design.horizon,/^[a-f0-9]{12}$/)
+  for(const key of ['first','second']) {
+    assert(pack({key,roster:[id]}).every(p=>p.family===design.family),id)
+  }
+}
 for (let start = 0; start < 100; start += 20) {
   const recruits = BuddyCatalog.slice(start, start + 20)
   const buddy_drafts = recruits.map(({ id, rarity }, i) => ({
