@@ -148,16 +148,25 @@ func _turf_loop(root: Node3D, apron_reach := 1.52) -> void:
  var inner := PackedVector3Array()
  var outer := PackedVector3Array()
  var distances := PackedFloat32Array([0.0])
- var steps := 16
+ # Mirror a faceted cliff profile around the circular, 16-step opening.
+ # The four upper spans form a broad ledge for the grass cap.
+ var profile := PackedVector2Array([
+  Vector2(0, 0), Vector2(.41, .001), Vector2(.92, .08),
+  Vector2(1.05, .56), Vector2(1.05, 1), Vector2(1.05, 1.44),
+  Vector2(1.05, 1.96), Vector2(.48, 1.93), Vector2(0, 1.97),
+ ])
+ var half_steps := profile.size() - 1
+ var steps := 2 * half_steps
+ var crown_start := half_steps - 2
+ var crown_end := half_steps + 2
  for i in steps + 1:
   var t := float(i) / steps
   var angle := -PI * 0.5 + TAU * t
   var radial := Vector3(cos(angle), sin(angle), 0)
   var center := Vector3(0, 1.0, lerpf(0.29, -0.29, smoothstep(0, 1, t)))
-  # A rounded rectangular exterior, not a circular torus silhouette.
-  var radius := pow(pow(absf(radial.x) / 1.07, 6) + pow(absf(radial.y), 6), -1.0 / 6.0)
+  var edge := profile[mini(i, steps - i)]
   inner.append(center + radial * 0.84)
-  outer.append(center + radial * radius)
+  outer.append(Vector3(edge.x if i <= half_steps else -edge.x, edge.y, center.z))
   if i > 0: distances.append(distances[-1] + inner[i - 1].distance_to(inner[i]))
  var across := Vector3(0, 0, 0.23)
  for i in steps:
@@ -175,12 +184,10 @@ func _turf_loop(root: Node3D, apron_reach := 1.52) -> void:
     _quad(soil, a + offset, b + offset, c + offset, d + offset)
    else:
     _quad(soil, d + offset, c + offset, b + offset, a + offset)
-  # Classify the actual superellipse face, not its circular sample direction.
-  # Coarse upper chords can be almost horizontal even at a 45-degree radial
-  # sample; the vertical cliff projection is undefined on those faces.
-  var exterior_normal := Vector3(0, 0, -1).cross(c - d).normalized()
-  var top: SurfaceTool = crown if exterior_normal.y > 0.72 else soil
-  _quad(top, d + across, c + across, c - across, d - across)
+  if i >= crown_start and i < crown_end:
+   _loop_grass_cap(crown, d, c, across, i == crown_start, i + 1 == crown_end)
+  else:
+   _quad(soil, d + across, c + across, c - across, d - across)
  # Tangent entry and exit aprons taper into the ground, without a raised end
  # cap or a vertical grass sliver at the island surface.
  for end: int in [0, steps]:
@@ -205,6 +212,27 @@ func _turf_loop(root: Node3D, apron_reach := 1.52) -> void:
  presentation.mesh_node(turf.commit(), skin.track, Vector3.ZERO, root).name = "ContinuousTurfTrack"
  if crown != turf:
   presentation.mesh_node(crown.commit(), skin.upper_crown, Vector3.ZERO, root).name = "LoopCrown"
+
+func _loop_grass_cap(surface: SurfaceTool, a: Vector3, b: Vector3, across: Vector3, first: bool, last: bool) -> void:
+ # A single bevel catches the light at low camera angles. Follow the twist
+ # of the cliff and keep the upper edge level across the full opening.
+ var top_a := Vector3(a.x, 2.14, a.z)
+ var top_b := Vector3(b.x, 2.14, b.z)
+ var lip_a := Vector3(a.x + (.05 if first else 0.0), 2.08, a.z)
+ var lip_b := Vector3(b.x - (.05 if last else 0.0), 2.08, b.z)
+ var rim := across + Vector3(0, 0, .05)
+ _quad(surface, top_a + across, top_b + across, top_b - across, top_a - across)
+ for side: int in [-1, 1]:
+  var edge := across * side
+  var lip := rim * side
+  _quad(surface, a + edge, b + edge, lip_b + lip, lip_a + lip, side < 0)
+  _quad(surface, lip_a + lip, lip_b + lip, top_b + edge, top_a + edge, side < 0)
+ if first or last:
+  var end := a if first else b
+  var lip := lip_a if first else lip_b
+  var top := top_a if first else top_b
+  _quad(surface, end - across, end + across, lip + rim, lip - rim, last)
+  _quad(surface, lip - rim, lip + rim, top + across, top - across, last)
 
 func loop_materials() -> Dictionary:
  if _loop_soil == null:

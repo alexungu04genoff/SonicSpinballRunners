@@ -68,6 +68,15 @@ func _initialize() -> void:
  for normal: Vector3 in soil.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]:
   valid_cliff = valid_cliff and normal.y <= 0.721
  check(valid_cliff, "Horizontal loop faces use turf, never the vertical facade projection")
+ var crown_mesh: Mesh = loop.get_node("ContinuousTurfTrack").mesh
+ var crown_height := crown_mesh.get_aabb().end.y
+ var crown_left := INF
+ var crown_right := -INF
+ for point: Vector3 in crown_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+  if is_equal_approx(point.y, crown_height):
+   crown_left = minf(crown_left, point.x)
+   crown_right = maxf(crown_right, point.x)
+ check(crown_right - crown_left >= 2.0 and crown_height - soil.get_aabb().end.y >= 0.12, "Scenery loop has a broad flat top and a visible grass cap")
  var valid_uv := true
  for node: MeshInstance3D in loop.get_children():
   var arrays := node.mesh.surface_get_arrays(0)
