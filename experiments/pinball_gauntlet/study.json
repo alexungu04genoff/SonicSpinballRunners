@@ -1,0 +1,131 @@
+{
+  "evidence": "f938fb78777dd5bcbd21e14ce8b101c62b678e9824e471150daaa8a0b0db5d66",
+  "zones": [
+    {
+      "title": "Learn the return",
+      "boards": [
+        13,
+        14,
+        1
+      ],
+      "reason": "Start with a forgiving flipper shot. Follow a Loop, then choose a spring or a dash around an island."
+    },
+    {
+      "title": "Change the angle",
+      "boards": [
+        24,
+        5,
+        18
+      ],
+      "reason": "Feel the magnetic pull, find a suspended rail, then use the short flippers to clear a bank."
+    },
+    {
+      "title": "Pick a line",
+      "boards": [
+        28,
+        11,
+        15
+      ],
+      "reason": "Cross the court on a dash. Choose the ramp or a gated reward. Finish with two flippers on one control."
+    },
+    {
+      "title": "Trade height for score",
+      "boards": [
+        20,
+        25,
+        17
+      ],
+      "reason": "Skip or visit an alcove, choose a target bank around the Loop, then weigh a chute against opening the gallery."
+    },
+    {
+      "title": "Time the opening",
+      "boards": [
+        10,
+        3,
+        26
+      ],
+      "reason": "Read a moving bumper and a downward chute. Save time for the climb on Board 26."
+    },
+    {
+      "title": "Build the chain",
+      "boards": [
+        29,
+        9,
+        6
+      ],
+      "reason": "Use the spinner for a scoring break before timing a lane set. Carry speed past the magnet."
+    },
+    {
+      "title": "Open the summit",
+      "boards": [
+        22,
+        12,
+        4
+      ],
+      "reason": "Start with two moving bumpers, recover above a repelling field, then open the summit gate and finish."
+    }
+  ],
+  "plan": "A playtest order covering all 12 featured mechanics. Ease into flipper returns, add choices about detours, then alternate demanding climbs with scoring breaks. Each card compares 24 early attempts across styles and six late Bro attempts. Slot checks start each Act independently with three Balls and no Buddies. The live game still shuffles its pool.",
+  "review": [
+    5,
+    15,
+    17,
+    10,
+    3,
+    26,
+    29,
+    9,
+    6,
+    12,
+    4
+  ],
+  "reserves": "Board 17 took the Act 12 slot after clearing 8/9 additional checks at 6,500 points against 1/9 for Board 21. Keep 8 as an accessible alternate. Revisit 16 with Sonic and Tails, and 7, 23 and 27 with a human steering out of the lanes. Boards 2, 19 and 30 offer alternative Loop or dash routes if the mix needs a change.",
+  "findings": [
+    {
+      "board": 27,
+      "title": "The controller spent its own Balls",
+      "body": "Lowest early clear count at 16/24. There were 14 controller retries and only two physical drains. Both runs that ran out of Balls spent all three on retries. Try reversing the stick near the lanes."
+    },
+    {
+      "board": 16,
+      "title": "Tails found the exit without flying",
+      "body": "All eight early attempts lit the Goal for each runner. Tails cleared eight with a median 2.6 s from light to Goal. Sonic cleared five with a median 22.4 s. Neither used a Special. Compare the rail return with both Types."
+    },
+    {
+      "board": 28,
+      "title": "A tie hides 14 drains",
+      "body": "At 11,000 points Bro cleared 0/6 with steering and 0/6 without it. Turning off the stick raised physical drains from zero to 14. Test the return after the lower chute at a more reachable target."
+    },
+    {
+      "board": 4,
+      "title": "One more clear, four more drains",
+      "body": "Late combo scaling moved this Board from 5/6 clears to 6/6, but physical drains rose from one to five. Check whether a high-speed rebound leaves enough time to read the summit switches."
+    },
+    {
+      "board": 25,
+      "title": "All three early gains went to Sonic",
+      "body": "With combo speed, Bro cleared 72/72 early panel trials against 69/72 on default settings. The three extra clears were Sonic on Boards 4, 16 and 25. Check the Loop return and how often the faster route skips the flippers."
+    },
+    {
+      "board": 29,
+      "title": "The spinner paid half the bill",
+      "body": "Spinner ticks and completions earned 36,572 of 70,097 points across six late default trials. All six cleared even with steering disabled in a separate test. Try skipping the spinner to see what the other routes offer."
+    },
+    {
+      "board": 11,
+      "title": "Gravity traded winners",
+      "body": "At 90% gravity the late panel still cleared 16/72. Board 11 went from 0/6 to 3/6 while Board 9 went from 2/6 to 0/6. Compare access to the side pocket and the ramp with both settings."
+    },
+    {
+      "board": 8,
+      "title": "A perfect record can skip the lesson",
+      "body": "All 24 early attempts cleared. Fourteen cleared without a single successful flipper shot. A spring bypass may suit a warm-up, but watch what a new player learns."
+    },
+    {
+      "board": 13,
+      "title": "Start with a return",
+      "body": "The same 24/24 early clears as Board 8, with no drains or retries. This time 23 runs included a successful flipper shot. Ask a first-time player to aim the stronger spring after dropping through a chute."
+    }
+  ],
+  "rescue": "Bro stalled in 10 eligible early trials. Nine were on lane-barrier Boards. Left for 0.6 s then right for 0.6 s freed the same Ball in 9/9 of those cases against 0/9 for unchanged controls. On Board 2 both escaped. Escape means moving over three Ball radii in 1.5 s. Across all ten repeats, retries fell from ten to four but clears fell from eight to seven. This identifies recoverable positions and leaves the best follow-up shot open."
+}

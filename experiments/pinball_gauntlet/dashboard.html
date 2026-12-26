@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinball Darwinism · Playtest Bro</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d31;--border:#243851;--text:#eff6ff;--quiet:#a3b8d2;--cyan:#5eecdf;--gold:#ffcd64;--pink:#ff8f9c;--blue:#77b7ff;--purple:#bca5ff;--mono:Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.48 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1512px;margin:auto;padding:0 clamp(14px,3.8vw,60px)}
+header{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:19px}
+small,.quiet,footer{color:var(--quiet)} small{font-size:12px}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(34px,4vw,65px);font-weight:900;font-style:italic;letter-spacing:-.055em;line-height:1.04}
+h2{font-size:23px;letter-spacing:-.035em} h3{font-size:17px;letter-spacing:-.015em}
+p+p{margin-top:8px} strong{font-weight:700}
+.kicker,th,label,.tag,.mono{font:600 11px/1.45 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+.mono{font-size:12px;letter-spacing:.03em}
+.brand,.row,.toolbar,.stats,nav,.legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:15px;letter-spacing:.035em;font-weight:800;gap:9px}
+.between{justify-content:space-between}
+.hero{position:relative;overflow:hidden;padding:clamp(22px,3.5vw,47px);border:1px solid #335178;border-radius:20px;background:linear-gradient(108deg,#172e51 0%,#132646 60%,#203b5a)}
+.hero .kicker{color:var(--gold);margin-bottom:13px;font-size:12px}
+.hero p{margin-top:15px;max-width:61%;color:#c6d6ec;font-size:15px}
+.hero svg{width:37%;height:100%;position:absolute;right:0;top:0}
+.cyan{color:var(--cyan)}.gold{color:var(--gold)}.pink{color:var(--pink)}.sky{color:var(--blue)}.lilac{color:var(--purple)}
+button,select{font:600 13px "Segoe UI",system-ui,sans-serif;color:var(--text);background:#14253b;border:1px solid #324761;border-radius:8px;cursor:pointer;padding:9px 13px}
+button:hover,select:hover{border-color:var(--cyan);color:var(--cyan)}
+button:focus-visible,select:focus-visible{outline:2px solid white;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.primary{color:#08172a;background:var(--cyan);border-color:var(--cyan)}
+.primary:hover{background:#a5fff2;color:#08172a}
+nav{margin:18px 0 22px;gap:18px;border-bottom:1px solid var(--border)}
+nav button{padding:10px 0 15px;border:none;background:none;border-radius:0;color:var(--quiet);font-size:15px;border-bottom:3px solid transparent}
+nav button.active{border-color:var(--cyan);color:var(--cyan)}
+nav span{flex:1}
+.panel,.card{border:1px solid var(--border);background:var(--panel);border-radius:14px}
+.card{padding:18px}
+.panel{padding:18px;margin-top:18px;min-width:0}
+.panel>.row:first-child{margin-bottom:12px}
+.toolbar{align-items:end;gap:10px}
+label{color:var(--quiet);display:grid;gap:5px}
+select{text-transform:none;letter-spacing:normal;padding-right:25px;min-width:118px}
+.stats{align-items:stretch;gap:10px;margin:17px 0}
+.stat{flex:1;min-width:140px;padding:13px 15px}
+.stat b{display:block;font-weight:750;font-size:28px;letter-spacing:-.04em;margin:2px 0}
+.stat small{display:block}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr))}
+.split{display:grid;gap:16px;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);align-items:start}
+.rail{position:sticky;top:10px}
+.legend{gap:7px;font-size:12px;color:var(--quiet);margin:9px 0}
+.swatch{width:13px;height:10px;display:inline-block;border-radius:3px}
+.scroll{overflow:auto;max-height:73vh;scrollbar-color:#385471 #0a1626}
+table{width:100%;border-spacing:3px;white-space:nowrap;font-size:13px;text-align:right}
+td,th{padding:5px 7px}
+th{padding:7px 3px;color:var(--quiet);text-align:center;background:var(--panel)}
+thead{position:sticky;top:0;z-index:3}
+tbody tr:hover{background:#21344e}
+td:first-child,th:first-child{text-align:left}
+.matrix{min-width:580px;table-layout:fixed;border-spacing:3px 4px}
+.matrix td,.matrix th{padding:0;text-align:center}
+.matrix th{padding:3px 0}
+.matrix tr>:first-child{width:72px;position:sticky;left:0;background:var(--panel);z-index:2}
+.matrix tr>:last-child{width:50px}
+.matrix td:nth-child(3n+2),.matrix .group{border-left:4px solid var(--panel)}
+.matrix button{width:100%;min-height:33px;padding:4px 1px;border-radius:5px;line-height:1.1;border:1px solid transparent;font:600 12px var(--mono)}
+.matrix button:hover,.matrix button.chosen{border-color:#fff;box-shadow:0 0 0 1px white}
+.matrix .picked button.name{color:var(--cyan);background:#1b454e}
+.matrix .group{color:#eaf1ff;background:#1a2c46;padding:7px 4px}
+.name{background:transparent;color:#d9e8fc}
+.empty{font-size:12px;color:#778ba7}
+.pill{display:inline-block;border-radius:5px;font:600 12px "Segoe UI",sans-serif;background:#203753;padding:3px 8px;color:#d1e6ff;margin:3px 4px 2px 0}
+.note{font-size:13px;color:var(--quiet);margin-top:9px}
+.sep{border-top:1px solid var(--border);padding-top:14px;margin-top:15px}
+.bar{display:flex;height:9px;overflow:hidden;border-radius:4px;background:#21334c;margin:5px 0}
+.bar i{display:block}
+.hist{height:81px;display:flex;align-items:end;gap:5px;margin:5px 0}
+.bin{flex:1;border-radius:4px 4px 1px 1px;text-align:center;min-height:21px;padding:2px;font:600 12px var(--mono)}
+.hist-label{display:flex;justify-content:space-between;color:var(--quiet);font:11px var(--mono)}
+.track{margin:10px 0}
+.track small{font-size:12px}
+.pair{display:grid;grid-template-columns:1fr minmax(74px,160px) 1fr;gap:7px;align-items:center}
+.pair .bar{height:14px}
+.cards{margin:15px 0}
+.cards h3{margin:5px 0}
+.cards button{text-align:left;white-space:normal}
+.route{display:grid;grid-template-columns:172px repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.route .card{padding:15px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:7px}
+.route .zone{border-left:3px solid var(--cyan);padding:10px 15px}
+.route .zone p{color:var(--quiet);font-size:13px;margin-top:7px}
+.zone h3{margin-top:4px}
+dialog.info{background:var(--panel);border:1px solid #3b587a;border-radius:17px;color:var(--text);width:min(1200px,96vw);max-height:94dvh;padding:22px}
+dialog::backdrop{background:#020914d9}
+.info td{text-align:center;background:#14253b;border-radius:4px}
+.info button{padding:6px 9px}
+.info .scroll{max-height:52vh}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto;background:var(--bg);font:12px/1.5 var(--mono);padding:12px}
+.link{padding:4px 8px;color:var(--cyan);border:0;background:none}
+footer{padding-top:22px;padding-bottom:40px;font-size:12px}
+@media(min-width:1350px){.matrix button{font-size:13px}.split{grid-template-columns:minmax(0,2.4fr) minmax(350px,1fr)}}
+@media(max-width:1070px){.split{display:block}.rail{position:static}.route{grid-template-columns:repeat(3,minmax(0,1fr))}.zone{grid-column:1/-1}.hero svg{width:32%}}
+@media(max-width:720px){.hero svg,header .kicker{display:none}.hero p{max-width:none}.stats{display:grid;grid-template-columns:1fr 1fr}.stat{min-width:0;padding:10px}.stat b{font-size:23px}nav{gap:6px 15px}nav button{font-size:14px;padding:7px 0}.route{grid-template-columns:1fr}.panel{padding:11px}.matrix{min-width:570px}label,select{flex:1;min-width:115px}select{max-width:100%}.toolbar{display:grid;grid-template-columns:1fr 1fr}h2{font-size:20px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 40 36" width="38" aria-hidden="true"><path d="M1 21L19 32 37 21" fill="none" stroke="#5eecdf" stroke-width="6"/><circle cx="19" cy="12" r="9" stroke="#ffcd64" fill="none" stroke-width="5"/></svg>PLAYTEST BRO <span class="quiet">/</span> <span class="cyan">LAB</span></div>
+ <div id="stamp" class="kicker quiet"></div>
+ <button id="export">Export trials ↓</button>
+</header>
+<main>
+ <div class="hero">
+  <div class="kicker">Operation &nbsp; / &nbsp; Sonic Spinball Runners</div>
+  <h1>PINBALL <span class="cyan">DARWINISM</span></h1>
+  <p id="subtitle"></p>
+  <svg aria-hidden="true" viewBox="0 0 470 224" preserveAspectRatio="xMaxYMid slice">
+   <defs>
+    <pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" fill="#5482a5"/></pattern>
+    <radialGradient id="ball" cx="30%" cy="20%" r="80%"><stop stop-color="#fff"/><stop offset=".46" stop-color="#a8e7ff"/><stop offset=".78" stop-color="#639bce"/><stop offset="1" stop-color="#233876"/></radialGradient>
+    <linearGradient id="route"><stop stop-color="#5eecdf" stop-opacity="0"/><stop offset="1" stop-color="#5eecdf"/></linearGradient>
+   </defs>
+   <path d="M70 0H470V224H0Z" fill="url(#grid)" opacity=".55"/>
+   <g fill="none" stroke-linecap="round">
+    <path d="M112 244L194 159Q217 135 183 97L140 62Q113 27 166 -10M443 -15Q492 123 387 184L314 239" stroke="#48729e" stroke-width="4"/>
+    <path d="M276 -27L403 55Q450 94 396 125L342 154" stroke="#335386" stroke-width="17"/>
+    <path d="M276 -27L403 55Q450 94 396 125L342 154" stroke="#96b9f4" stroke-width="2"/>
+    <path d="M30 90Q109 177 184 114T321 81" stroke="url(#route)" stroke-width="5" stroke-dasharray="2 13"/>
+    <g stroke="#ffcd64" stroke-width="7"><circle cx="233" cy="31" r="19"/><circle cx="393" cy="147" r="18"/></g>
+    <path d="M178 169L251 202" stroke="#58ddd8" stroke-width="19"/><path d="M178 166L251 199" stroke="#bbfff7" stroke-width="4"/>
+    <path d="M302 197L365 169" stroke="#9e8bef" stroke-width="18"/><path d="M302 194L365 166" stroke="#d7ccff" stroke-width="4"/>
+    <circle cx="323" cy="84" r="28" fill="url(#ball)" stroke="#d2f3ff" stroke-width="2"/>
+    <path d="M306 75Q311 65 321 65" stroke="#fff" stroke-width="5"/>
+   </g>
+  </svg>
+ </div>
+ <nav id="tabs" aria-label="Views"></nav>
+ <section id="view"></section>
+ <dialog id="detail" class="info" aria-label="Trial evidence"></dialog>
+</main>
+<footer>Offline field report &nbsp; / &nbsp; Real controller inputs · Godot 4 · 120 Hz &nbsp; / &nbsp; Automated strategies cannot measure fun.</footer>
+<script>
+/* replay viewer */
+const data = /* evidence */;
+"use strict";
+const $=s=>document.querySelector(s), view=$("#view"), detail=$("#detail");
+const {rows,boards,clips,study,meta}=data, N=n=>n.toLocaleString("en-US");
+const styles={bro:"Playtest Bro",guard:"Cautious",chase:"Aggressive",rush:"Speedrun"};
+const chars={sonic:"Sonic",tails:"Tails",knuckles:"Knuckles"}, types={sonic:"Speed",tails:"Fly",knuckles:"Power"};
+const modes={stock:"Default",combo:"Combo +10%",gravity:"Gravity 90%",coast:"Steering off"};
+const win=r=>r.outcome==="cleared", lit=r=>r.target_at!=null, gap=r=>win(r)?r.goal_at-r.target_at:null;
+const sum=(a,f)=>a.reduce((s,r)=>s+Number(f(r)),0), ratio=(a,b)=>b?a/b:null;
+const mean=(a,f)=>ratio(sum(a,f),a.length);
+function median(a,f){
+ const v=a.map(f).filter(n=>n!=null).sort((a,b)=>a-b), i=v.length>>1;
+ return v.length?(v[i]+v[(v.length-1)>>1])/2:null;
+}
+const unique=a=>[...new Set(a)], sec=n=>n==null?"—":n.toFixed(1)+"s", num=n=>n==null?"—":n.toFixed(1);
+const pct=n=>n==null?"—":Number((n*100).toFixed(n>0&&n<1&&(n<.01||n>.99)?1:0))+"%";
+const pp=n=>(n>0?"+":"")+(100*n).toFixed(1)+" pp";
+const color={a:"#5eecdf",b:"#77b7ff",c:"#ffcd64",d:"#bca5ff",e:"#ff8f9c"};
+const hit=r=>r.peak===4, stalled=r=>!!r.stalls.length;
+const steer=a=>ratio(sum(a,r=>r.steering),sum(a,r=>r.free));
+const metrics={
+ clear:["Clear rate",a=>mean(a,win),pct,1,"Accepted Goal touches ÷ all attempts."],
+ lit:["Target reached",a=>mean(a,lit),pct,1,"Includes unfinished runs that earned the target."],
+ time:["Time to target",a=>median(a,r=>r.target_at),sec,meta.seconds,"Median among runs that lit the Goal."],
+ wait:["Target to Goal",a=>median(a,gap),sec,meta.seconds,"Median among clears only. Unfinished runs have no Goal time."],
+ miss:["Lit but unfinished",a=>mean(a,r=>lit(r)&&!win(r)),pct,1,"Share of attempts with a lit Goal and no clear."],
+ lost:["Drains",a=>mean(a,r=>r.drains),num,3,"Mean physical drains per run. Manual retries excluded."],
+ still:["Stalls",a=>mean(a,stalled),pct,1,"At least four seconds near one point without scoring. Review cue only."],
+ shots:["Flipper shots",a=>mean(a,r=>r.shots),num,16,"Mean successful strikes per attempt. Longer runs get more opportunities."],
+ side:["Upper shots",a=>mean(a,r=>r.side_shots),num,6,"Mean strikes above the lowest pair of flippers."],
+ steer:["Steering",steer,pct,1,"Ticks with a steering impulse ÷ on-table ticks."],
+ counter:["Countersteering",a=>ratio(sum(a,r=>r.counter),sum(a,r=>r.steering)),pct,1,"Countersteering ticks ÷ impulse ticks."],
+ combo:["Reached ×4",a=>mean(a,hit),pct,1,"Runs reaching the highest multiplier."],
+ tier:["Time at ×4",a=>ratio(sum(a,r=>r.tiers[3]),sum(a,r=>r.free)),pct,1,"Share of on-table ticks at ×4."],
+ score:["Final score",a=>median(a,r=>r.score),x=>N(Math.round(x)),18000,"Median score. Late exits can inflate this."],
+ rings:["Rings",a=>mean(a,r=>r.rings),num,50,"Mean Rings collected per attempt."],
+ special:["Specials",a=>mean(a,r=>r.specials),num,3,"Mean committed activations per attempt."],
+ speed:["Ball speed",a=>median(a,r=>r.speed),x=>Math.round(x)+"",380,"Median of per-run average speeds in px/s. Prototype free-motion sample."]
+};
+const tags=b=>b.motifs.map(m=>`<span class="pill">${m}</span>`).join("");
+const board=id=>boards.find(b=>b.id===id);
+const stat=(title,value,foot,tint="")=>`<div class="card stat"><div class="kicker quiet">${title}</div><b class="${tint}">${value}</b><small>${foot}</small></div>`;
+const legend=(c,name)=>`<span class="swatch" style="background:${c}"></span>${name}`;
+const bar=(parts,total)=>`<div class="bar">${parts.map(([v,c])=>`<i style="background:${c};width:${total?v*100/total:0}%"></i>`).join("")}</div>`;
+const statLine=a=>`<div class="stats">
+ ${stat("Cleared",pct(mean(a,win)),`${sum(a,win)} of ${N(a.length)} trials`,"cyan")}
+ ${stat("Target reached",pct(mean(a,lit)),`${sum(a,lit)-sum(a,win)} lit, unfinished`,"sky")}
+ ${stat("To target",sec(median(a,r=>r.target_at)),`Median · ${sum(a,lit)} reached`)}
+ ${stat("Lit to Goal",sec(median(a,gap)),`Median · ${sum(a,win)} clears`,"gold")}
+ ${stat("Physical drains",sum(a,r=>r.drains),`+ ${sum(a,r=>r.retries)} manual retries`)}
+ ${stat("Reached ×4",pct(mean(a,hit)),`${N(sum(a,r=>r.shots))} flipper shots`,"lilac")}
+ </div>`;
+const choices=(id,title,options,value)=>`<label>${title}<select id="${id}">${Object.entries(options).map(([v,s])=>`<option value="${v}" ${v==value?"selected":""}>${s}</option>`).join("")}</select></label>`;
+const state={slot:Math.min(...rows.map(r=>r.slot)),mode:"stock",style:"all",char:"all",metric:"clear",sort:"board",focus:rows[0].board,cell:"",compare:"tails",pairSlot:1};
+const slots=Object.fromEntries(unique(rows.map(r=>r.slot)).sort((a,b)=>a-b).map(s=>[s,`Act ${s} · ${N(rows.find(r=>r.slot===s).target)}`]));
+function subset(){return rows.filter(r=>r.slot==state.slot&&r.mode===state.mode&&(state.style==="all"||state.style===r.style)&&(state.char==="all"||state.char===r.character))}
+const content={matrix:"Board matrix",...study&&{notes:"Findings"},pairs:"Matched tests",...study&&{demo:"Demo route"},...clips.length&&{film:"Replay room"},rules:"Method"};
+const bind=(ids,redraw)=>ids.forEach(id=>$("#"+id).onchange=e=>{state[id]=e.target.value;state.cell="";redraw()});
+function go(tab){
+ $("#tabs").innerHTML=Object.entries(content).map(([id,name])=>`<button data-tab="${id}" class="${id===tab?"active":""}" aria-pressed="${id===tab}">${name}</button>`).join("");
+ ({matrix,pairs,notes,demo,film,rules})[tab]();
+}
+$("#stamp").textContent=`${N(rows.length)} trials  /  ${unique(rows.map(r=>r.board)).length} Boards  /  ${meta.seconds}s cap`;
+$("#subtitle").textContent="Which Boards let you score, recover and finish? Follow the Ball from launch to the lit Goal, one recorded attempt at a time.";
+$("#export").onclick=()=>{
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([rows.map(r=>JSON.stringify(r)).join("\n")+"\n"],{type:"application/x-ndjson"}));
+ link.download="gauntlet-trials.jsonl";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+function matrix(){
+ const available=unique(rows.filter(r=>r.slot==state.slot).map(r=>r.mode));
+ if(!available.includes(state.mode))state.mode=available[0];
+ const pool=rows.filter(r=>r.slot==state.slot&&r.mode===state.mode);
+ const ss=Object.keys(styles).filter(s=>pool.some(r=>r.style===s)),cc=Object.keys(chars).filter(c=>pool.some(r=>r.character===c));
+ if(!ss.includes(state.style))state.style="all";
+ if(!cc.includes(state.char))state.char="all";
+ const options=(keys,labels)=>Object.fromEntries(keys.map(k=>[k,labels[k]]));
+ const a=subset(), [name,calc,fmt,max,info]=metrics[state.metric];
+ let groups=boards.map(b=>({b,a:a.filter(r=>r.board===b.id)}));
+ if(state.sort!=="board")groups.sort((x,y)=>{
+  const left=x.a.length?calc(x.a):null,right=y.a.length?calc(y.a):null;
+  if(left==null||right==null)return (left==null)-(right==null);
+  return (left-right)*(state.sort==="high"?-1:1);
+ });
+ if(a.length&&!a.some(r=>r.board===state.focus)){state.focus=a[0].board;state.cell=""}
+ const visibleS=ss.filter(s=>state.style==="all"||s===state.style);
+ const visibleC=cc.filter(c=>state.char==="all"||c===state.char);
+ const cell=(group,list,key)=>{
+  if(!list.length)return '<td class="empty">·</td>';
+  const v=calc(list), text=v==null?"—":fmt(v), scale=Math.min(1,(v??0)/max);
+  const title=`Board ${group.b.id} · ${key?key.split("/").map(x=>styles[x]||chars[x]).join(" · "):"All selected"} · ${name} ${text} · ${sum(list,win)}/${list.length} clears`;
+  const bg=v==null?"#17283d":`hsl(${224-51*scale} ${35+27*scale}% ${19+45*scale}%)`;
+  return `<td><button data-focus="${group.b.id}" data-cell="${key}" aria-label="${title}" title="${title}" style="background:${bg};color:${scale>.52?"#071625":"#eff6ff"}" class="${state.focus===group.b.id&&state.cell===key?"chosen":""}">${text}</button></td>`;
+ };
+ view.innerHTML=`<div class="toolbar">
+ ${choices("slot","Score target",slots,state.slot)}
+ ${choices("mode","Conditions",options(available,modes),state.mode)}
+ ${choices("style","Playstyle",{all:"All tested",...options(ss,styles)},state.style)}
+ ${choices("char","Runner",{all:"All tested",...options(cc,chars)},state.char)}
+ ${choices("metric","Measure",Object.fromEntries(Object.entries(metrics).map(([k,v])=>[k,v[0]])),state.metric)}
+ ${choices("sort","Order",{board:"Board number",high:"Highest first",low:"Lowest first"},state.sort)}
+ </div>${statLine(a)}
+ <div class="split"><div class="panel" style="margin-top:0">
+ <div class="row between"><h2>${name}</h2><span class="mono quiet">${unique(a.map(r=>r.seed)).length} seeds in selection</span></div>
+ <p class="quiet">${info} Choose a cell to inspect its trials.</p>
+ <div class="legend">Low ${[0,.25,.5,.75,1].map(s=>legend("hsl("+(224-51*s)+" "+(35+27*s)+"% "+(19+45*s)+"%)","")).join("")} High &nbsp; · &nbsp; — unavailable &nbsp; · &nbsp; Dots mark untested combinations</div>
+ <div class="scroll" id="board-scroll"><table class="matrix">
+ <thead><tr><th>Board</th>${visibleS.map(s=>`<th class="group" colspan="${visibleC.length}">${styles[s]}</th>`).join("")}<th>All</th></tr>
+ <tr><th></th>${visibleS.map(()=>visibleC.map(c=>`<th class="${({sonic:"sky",tails:"gold",knuckles:"pink"})[c]}" title="${chars[c]}">${types[c]}</th>`).join("")).join("")}<th></th></tr></thead>
+ <tbody>${groups.map(g=>`<tr data-row="${g.b.id}" class="${g.b.id===state.focus?"picked":""}"><td><button class="name" data-focus="${g.b.id}" data-cell="">${String(g.b.id).padStart(2,"0")}</button></td>${visibleS.map(s=>visibleC.map(c=>cell(g,g.a.filter(r=>r.style===s&&r.character===c),s+"/"+c)).join("")).join("")}${cell(g,g.a,"")}</tr>`).join("")}</tbody>
+ </table></div><div class="legend">Speed · Sonic &nbsp; / &nbsp; Fly · Tails &nbsp; / &nbsp; Power · Knuckles</div>
+ </div><aside class="rail" id="rail"></aside></div>
+ `;
+ bind(["slot","mode","style","char","metric","sort"],matrix);
+ inspect();
+}
+function histogram(list,f,tint){
+ const bins=Array(6).fill(0);
+ list.map(f).filter(v=>v!=null).forEach(n=>bins[Math.min(5,Math.floor(6*n/meta.seconds))]++);
+ const top=Math.max(...bins,1),step=meta.seconds/6;
+ return `<div class="hist">${bins.map((n,i)=>`<div class="bin" title="${num(i*step)}–${sec((i+1)*step)} · ${n} runs" style="height:${20+77*n/top}%;color:${n?"#08111f":"#8ca2bc"};background:${n?tint:"#22334c"}">${n}</div>`).join("")}</div><div class="hist-label"><span>0s</span><span>${num(step)}s bins</span><span>${meta.seconds}s</span></div>`;
+}
+function inspect(){
+ const b=board(state.focus), a=subset().filter(r=>r.board===b.id&&(!state.cell||r.style+"/"+r.character===state.cell));
+ const low=a.filter(r=>!lit(r)).length,late=a.filter(r=>lit(r)&&!win(r)&&r.elapsed-r.target_at<10).length;
+ const count=sum(a,win),stall=sum(a,stalled),tier=[0,1,2,3].map(i=>sum(a,r=>r.tiers[i]));
+ $("#rail").innerHTML=`<div class="panel" style="margin-top:0"><div class="row between"><h2>${b.name}</h2><span class="mono cyan">${a.length} trials</span></div>
+ ${tags(b)}<p class="note">${b.note}</p>
+ ${a.length?`<div class="sep row between"><span>${state.cell?state.cell.split("/").map(k=>styles[k]||chars[k]).join(" · "):"Selected runs"}</span><b class="cyan">${count}/${a.length} clears</b></div>
+ ${bar([[count,color.a],[a.length-count-low,color.c],[low,color.e]],a.length)}
+ <div class="legend">${legend(color.a,"Goal "+count)}${legend(color.c,"Lit only "+(a.length-count-low))}${legend(color.e,"Below "+low)}</div>
+ <div class="sep row between"><b>Time to target</b><span class="sky">${sec(median(a,r=>r.target_at))} median</span></div>
+ ${histogram(a,r=>r.target_at,color.b)}
+ <div class="sep row between"><b>Target to Goal</b><span class="gold">${sec(median(a,gap))} median</span></div>
+ ${histogram(a,gap,color.c)}
+ <p class="note">${late} unfinished with less than 10s of lit play. Histograms count observed events only.</p>
+ <div class="sep row between"><b>Time by combo tier</b><span>${pct(steer(a))} steered</span></div>
+ ${bar(tier.map((t,i)=>[t,Object.values(color)[i]]),sum(a,r=>r.free))}
+ <div class="legend">${tier.map((t,i)=>legend(Object.values(color)[i],`×${i+1} ${pct(ratio(t,sum(a,r=>r.free)))}`)).join("")}</div>
+ <p class="note">${sum(a,r=>r.shots)} shots · ${sum(a,r=>r.side_shots)} upper · ${sum(a,r=>r.specials)} Specials<br>${sum(a,r=>r.drains)} drains · ${sum(a,r=>r.retries)} retries · ${stall} trials with stalls</p>
+ <div class="row sep"><button class="primary" data-open="selection">Inspect runs ↗</button><button class="link" data-all="${b.id}">All conditions</button></div>`:`<p class="sep quiet">No trials in this selection.</p>`}
+ </div>`;
+}
+function notes(){
+ view.innerHTML=`<h2>What changed when the target moved?</h2>
+ <p class="note">Matched default runs · Playtest Bro only · three Types and two seeds on each Board</p>
+ ${[1,21].map(slot=>`<div class="kicker cyan sep">${slots[slot]}</div>${statLine(rows.filter(r=>r.style==="bro"&&r.mode==="stock"&&r.slot===slot))}`).join("")}
+ <div class="panel"><h3>Bro hit ×4 and still missed the target 125 times</h3>
+ <p class="note">At 1,000 points Bro lit every Goal. At 11,000 points, 125 of the 164 attempts that hit ×4 never earned enough points. Among the 11 lit misses, nine had less than ten seconds of gameplay after unlock. Compare sustained scoring and the time cap before adjusting how easy it is to reach the Goal.</p></div>
+ <div class="row between"><h2>What to play next</h2><span class="mono quiet">Full study · open a Board for evidence</span></div>
+ <div class="grid cards">${study.findings.map(f=>`<button class="card" data-all="${f.board}"><div class="kicker gold">Board ${f.board} ↗</div><h3>${f.title}</h3><p class="quiet">${f.body}</p></button>`).join("")}</div>
+ <div class="panel"><h2>The steering rescue test</h2><p class="note">${study.rescue}</p>
+ <div class="row">${clips.map((c,i)=>c.board===27&&c.matched?`<button data-clip="${i}">▶ Watch Board 27 · ${chars[c.character]} · ${styles[c.style]}</button>`:"").join("")}</div>
+ ${data.rescue.length?`<div class="scroll"><table><thead><tr><th>First stall</th><th>Runner</th><th>Seed</th><th>Time</th><th>Bro · max px</th><th>Left / right · max px</th><th>Original finish</th><th>New finish</th></tr></thead><tbody>
+ ${data.rescue.map(p=>`<tr><td><button class="link" data-all="${p.board}">Board ${p.board} ↗</button></td><td>${chars[p.character]}</td><td>${p.seed}</td><td>${sec(p.flag[0]/120)}</td>
+ ${[p.control,p.pulse].map(a=>`<td class="${a.escaped?"cyan":"gold"}">${num(a.max_px)} ${a.escaped?"· escaped":"· stayed"}</td>`).join("")}
+ <td>${p.control.outcome}</td><td>${p.pulse.outcome}</td></tr>`).join("")}</tbody></table></div>`:""}</div>`;
+}
+function showEvidence(id,selection,paired=false){
+ const b=board(id),a=selection||rows.filter(r=>r.board===id);
+ if(!a.length)return;
+ detail.innerHTML=`<div class="row between"><h2>${b.name} · Trial evidence · ${a[0].seconds}s cap</h2><button id="close">Close ×</button></div>
+ ${tags(b)}<p class="note">${b.note} Authored difficulty · ${a[0].difficulty}. ${a[0].authored_rings} authored Rings.</p>
+ ${paired?`<p class="note">${a.length/2} matched pairs · Each consecutive pair of rows shares the same seed. Compare the first condition with the second.</p>`:
+   unique(a.map(r=>r.slot+"/"+r.mode)).length>1?'<p class="note">All tested conditions on this Board. Targets and settings vary. Use Matched tests to compare like with like.</p>':statLine(a)}
+ <div class="scroll"><table><thead><tr>${["Details","Style","Runner","Mode","Seed","Target","Score","Lit (s)","Goal Δ (s)","Outcome","Drains","Retries","Shots","Steer","Peak","Rings","Specials","Stalls"].map(t=>`<th>${t}</th>`).join("")}</tr></thead>
+ <tbody>${a.map((r,i)=>{
+  const clip=clips.findIndex(c=>c.matched&&["board","style","mode","character","slot","seed"].every(k=>c[k]===r[k]));
+  return `<tr><td><button data-raw="${i}">#${i+1}</button>${clip<0?"":` <button class="cyan" data-clip="${clip}">▶</button>`}</td><td>${styles[r.style]}</td><td>${chars[r.character]}</td><td>${modes[r.mode]}</td>
+   <td>${r.seed}</td><td>${N(r.target)}</td><td>${N(r.score)}</td><td>${num(r.target_at)}</td><td>${num(gap(r))}</td>
+   <td class="${win(r)?"cyan":lit(r)?"gold":"pink"}">${win(r)?"Cleared":r.outcome==="out"?"Out":lit(r)?"Lit · cap":"Cap"}</td>
+   <td>${r.drains}</td><td>${r.retries}</td><td>${r.shots}</td><td>${pct(steer([r]))}</td><td>×${r.peak}</td><td>${r.rings}</td><td>${r.specials}</td><td>${r.stalls.length}</td></tr>`;
+ }).join("")}</tbody></table></div>
+ <p class="note">Select a row number for the original counters and timestamps. Goal Δ runs from first unlock to accepted contact. Cap means ${a[0].seconds}s elapsed on the trial clock.</p>
+ <div id="raw"></div>`;
+ detail.querySelectorAll("[data-raw]").forEach(el=>el.onclick=()=>{
+  const r=a[el.dataset.raw], raw=$("#raw");
+  raw.innerHTML=`<div class="row sep"><b>Trial ${el.textContent} · ${chars[r.character]} · ${styles[r.style]}</b><span>Launch power ${r.charges.join("% / ")}% · ${sec(r.ticks/120)} trial · ${sec(r.elapsed)} gameplay</span></div>
+  ${bar([[r.target_at??r.elapsed,color.b],[lit(r)?r.elapsed-r.target_at:0,color.c]],r.seconds)}
+  <div class="legend">${legend(color.b,"Before target")}${legend(color.c,"After target")} &nbsp; ${r.stalls.length?"4s stall anchors · "+r.stalls.map(([t,x,y])=>sec(t/120)+" at ("+x+", "+y+")").join(" / "):"No 4s stalls"}</div><pre></pre>`;
+  raw.querySelector("pre").textContent=JSON.stringify(r,null,2);raw.scrollIntoView({block:"nearest"});
+ });
+ $("#close").onclick=()=>detail.close();
+ detail.showModal();
+}
+const comparisons={
+ tails:["Sonic","Tails","character","sonic","tails"],knuckles:["Sonic","Knuckles","character","sonic","knuckles"],
+ combo:["Default","Combo +10%","mode","stock","combo"],gravity:["Default","Gravity 90%","mode","stock","gravity"],
+ coast:["Steering off","Default","mode","coast","stock"],
+ guard:["Bro","Cautious","style","bro","guard"],chase:["Bro","Aggressive","style","bro","chase"],rush:["Bro","Speedrun","style","bro","rush"]
+};
+function matches(id,slot){
+ const [,,field,x,y]=comparisons[id], keys=["board","seed","style","character","mode"].filter(k=>k!==field);
+ const key=r=>keys.map(k=>r[k]).join("_");
+ const pool=rows.filter(r=>r.slot==slot&&(field==="mode"||r.mode==="stock"));
+ const other=new Map(pool.filter(r=>r[field]===y).map(r=>[key(r),r]));
+ return pool.filter(r=>r[field]===x&&other.has(key(r))).map(r=>[r,other.get(key(r))]);
+}
+function pairs(){
+ const options=Object.fromEntries(Object.entries(comparisons).filter(([id])=>Object.keys(slots).some(s=>matches(id,s).length)).map(([id,c])=>[id,c[0]+" vs "+c[1]]));
+ if(!Object.keys(options).length){view.innerHTML='<div class="panel">No matched comparisons yet. Add the same seeds and Boards in another condition.</div>';return}
+ if(!options[state.compare])state.compare=Object.keys(options)[0];
+ const available=Object.fromEntries(Object.entries(slots).filter(([s])=>matches(state.compare,s).length));
+ if(!available[state.pairSlot])state.pairSlot=Object.keys(available)[0];
+ const [one,two,field]=comparisons[state.compare], p=matches(state.compare,state.pairSlot);
+ const a=p.map(t=>t[0]),b=p.map(t=>t[1]),only=(x,i)=>sum(x,t=>win(t[i])&&!win(t[1-i]));
+ const change=(x,f)=>mean(x,t=>Number(f(t[1]))-Number(f(t[0])));
+ const both=p.filter(t=>t.every(win)),ready=p.filter(t=>t.every(lit));
+ const diff=(x,f)=>median(x,t=>f(t[1])-f(t[0]));
+ const breakdown=boards.map(board=>({board,p:p.filter(t=>t[0].board===board.id)})).filter(d=>d.p.length).sort((a,b)=>change(b.p,win)-change(a.p,win));
+ view.innerHTML=`<div class="toolbar">${choices("compare","Change one condition",options,state.compare)}${choices("pairSlot","Target",available,state.pairSlot)}</div>
+ <p class="note">Each pair shares Board, seed, target, time limit and ${field==="mode"?"controller policy and runner":field==="style"?"runner and default physics":"controller policy and default physics"}. Differences show ${two} minus ${one}. Only matched attempts count.</p>
+ <div class="stats">
+ ${stat("Matched pairs",N(p.length),`${breakdown.length} Boards · ${unique(a.map(r=>r.seed)).length} seeds`)}
+ ${stat(one,pct(mean(a,win)),`${only(p,0)} exclusive clears`,"gold")}
+ ${stat(two,pct(mean(b,win)),`${only(p,1)} exclusive clears`,"cyan")}
+ ${stat("Clear difference",pp(change(p,win)),`${both.length} both · ${p.length-only(p,0)-only(p,1)-both.length} neither`)}
+ ${stat("Target difference",pp(change(p,lit)),`${ready.length} both lit`,"sky")}
+ </div>
+ <div class="split"><div class="panel"><div class="row between"><h2>Which Boards flipped?</h2><span class="mono quiet">Exclusive clears</span></div>
+ <div class="legend">${legend(color.c,one+" only")}${legend(color.a,two+" only")} · Ties remain gray</div>
+ <div class="scroll"><table><thead><tr><th>Board</th><th>Pairs</th><th>${one}</th><th>Only wins</th><th>${two}</th><th>Clear Δ</th><th>Target Δ</th><th>Drains Δ</th></tr></thead><tbody>
+ ${breakdown.map(({board:b,p:q})=>`<tr><td><button data-pair="${b.id}" class="link">${b.name} ↗</button></td><td>${q.length}</td><td>${sum(q,t=>win(t[0]))}</td>
+ <td><div class="pair"><span class="gold">${only(q,0)}</span>${bar([[only(q,0),color.c],[q.length-only(q,0)-only(q,1),"transparent"],[only(q,1),color.a]],q.length)}<span class="cyan">${only(q,1)}</span></div></td>
+ <td>${sum(q,t=>win(t[1]))}</td><td class="${change(q,win)>0?"cyan":change(q,win)<0?"gold":"quiet"}">${pp(change(q,win))}</td><td>${pp(change(q,lit))}</td><td>${num(change(q,r=>r.drains))}</td></tr>`).join("")}
+ </tbody></table></div></div>
+ <div class="panel"><h2>Where runs diverged</h2>
+ <p class="note">Matched timing uses the median of within-pair differences. Negative values mean ${two} took less time.</p>
+ ${[["Time to target",sec(diff(ready,r=>r.target_at)),ready.length],["Lit to Goal",sec(diff(both,gap)),both.length],["Time to clear",sec(diff(both,r=>r.goal_at)),both.length],["Reached ×4",pp(change(p,hit)),p.length],["Mean shots",num(change(p,r=>r.shots)),p.length],["Mean drains",num(change(p,r=>r.drains)),p.length],["Mean retries",num(change(p,r=>r.retries)),p.length],["Stall rate",pp(change(p,stalled)),p.length],["Ball speed",num(diff(p.filter(t=>t.every(r=>r.speed!=null)),r=>r.speed))+" px/s",p.filter(t=>t.every(r=>r.speed!=null)).length]].map(([label,v,n])=>`<div class="row between sep"><span>${label} <small>n=${n}</small></span><b>${v}</b></div>`).join("")}
+ <p class="note">pp = percentage points. A small subset cleared by both can hide many failed attempts. Read timing alongside exclusive clears.</p>
+ <p class="note">${({coast:"Only virtual steering is suppressed. Bro still recalculates launches, Specials and flipper strokes from the resulting path.",combo:"The visible multiplier adds 10% per tier above ×1. Gravity stays unchanged.",gravity:"Only gravity changes to 90% of the Type profile.",rush:"Speedrun holds Specials for the Goal. Bro’s finish logic has no post-unlock Smash, so this also disables Knuckles’ Special."})[state.compare]||"Each runner represents a whole Type kit. Style comparisons change multiple input rules together."}</p>
+ </div></div>`;
+ bind(["compare","pairSlot"],pairs);
+}
+function demo(){
+ const route=study.zones.flatMap(z=>z.boards);
+ view.innerHTML=`<h2>Seven Zones · 21 demo candidates</h2>
+ <p class="note">${study.plan}</p>
+ ${data.route.length?`<div class="sep row between"><h3>Proposed slot check · seed 42</h3><span class="mono quiet">Bro · 1 run per Type at each proposed target</span></div>${statLine(data.route)}`:""}
+ ${data.checks.length?`<div class="panel"><h3>What earned Board 17 a spot?</h3>
+ <p class="note">Two candidates for Act 12 and two difficult late slots got extra checks. Bro ran each Type on seeds 106, 409 and 808. Open a result to inspect all nine attempts.</p>
+ <div class="row">${[21,17,6,12].map(id=>{
+  const q=data.checks.filter(r=>r.board===id);
+  return `<button data-check="${id}">Act ${q[0].slot} · Board ${id} · ${sum(q,lit)} lit · ${sum(q,win)}/9 cleared ↗</button>`;
+ }).join("")}</div></div>`:""}
+ ${data.extended.length?`<div class="panel"><h3>How much did the clock hide?</h3>
+ <p class="note">With the same three seeds, ${sum(data.extended,r=>win(r)&&r.ticks>60*meta.hz)} clears came after the original 60 s cap. These fresh 90 s starts stay separate from the tournament. The cap includes serves and transfers.</p>
+ <div class="row">${[6,12].map(id=>{
+  const q=data.extended.filter(r=>r.board===id);
+  return `<button data-extended="${id}">Board ${id} · 90 s · ${sum(q,win)}/9 cleared ↗</button>`;
+ }).join("")}</div></div>`:""}
+ <div class="legend">${legend(color.a,"Early clears")}${legend(color.c,"Late clears")} · Default physics · Click any Board to inspect all trials.</div>
+ ${study.zones.map((z,i)=>`<div class="route"><div class="zone"><div class="kicker cyan">Zone 0${i+1}</div><h3>${z.title}</h3><p>${z.reason}</p></div>
+ ${z.boards.map((id,j)=>{
+  const b=board(id),pool=rows.filter(r=>r.board===id&&r.mode==="stock"),early=pool.filter(r=>r.slot===1),late=pool.filter(r=>r.slot===21);
+  const check=data.route.filter(r=>r.board===id);
+  return `<div class="card"><div class="row between"><span class="mono quiet">Act ${3*i+j+1}</span><span class="gold">${study.review.includes(id)?"Review":""}</span></div><h3><button class="link" style="padding:0;font-size:17px" data-all="${id}">${b.name} ↗</button></h3><div>${tags(b)}</div><p class="quiet">${b.note}</p>
+   <div><span class="cyan">Early ${sum(early,win)}/${early.length}</span> &nbsp; <span class="gold">Late ${sum(late,win)}/${late.length}</span></div>
+   ${check.length?`<button data-route="${id}">${N(check[0].target)} pts · ${sum(check,win)}/3 clears ↗</button>`:""}</div>`;
+ }).join("")}</div>`).join("")}
+ <div class="panel"><h2>Reserves</h2><p class="note">${study.reserves}</p><div class="row sep">${boards.filter(b=>!route.includes(b.id)).map(b=>`<button data-all="${b.id}">${b.name} ↗</button>`).join("")}</div></div>`;
+}
+function film(){
+ view.innerHTML=`<h2>Watch the measurements</h2><p class="note">These separate controller reruns share tournament settings and seeds. ${sum(clips,c=>c.matched)} of ${clips.length} reproduced every recorded counter and time. The others show how paths can diverge. None enter the matrix. The viewer plots 12 samples per second over simplified geometry.</p>
+ <div class="grid cards">${clips.map((c,i)=>{
+  const r=c.repeat, original=rows.find(r=>["board","seed","style","character","mode","slot"].every(k=>r[k]===c[k]));
+  const step=Math.max(1,Math.floor(c.frames.length/180));
+  return `<button class="card" data-clip="${i}"><div class="row between"><h3>Board ${c.board}</h3><span class="cyan">▶ ${sec(r.ticks/120)}</span></div>
+   <svg viewBox="0 0 ${c.width} ${c.height}" width="100%" height="155" style="background:#081528;border-radius:10px;margin:9px 0">
+   ${c.walls.map(w=>`<polyline points="${w.join(" ")}" fill="none" stroke="#54759a" stroke-width="7"/>`).join("")}
+   ${c.frames.filter((f,j)=>j%step===0&&!f[10]).map(f=>`<circle cx="${f[1]}" cy="${f[2]}" r="6" fill="${f[9]?color.c:color.a}"/>`).join("")}</svg>
+   <p>${chars[c.character]} · ${styles[c.style]} · ${modes[c.mode]} · Seed ${c.seed}</p>
+   <p class="quiet">${N(c.target)} pts · ${win(r)?"Clear":lit(r)?"Lit only":"Below target"} · ${r.shots} shots · ${r.drains} drains · ${r.retries} retries</p>
+   <p class="gold">${r.stalls.length?"Stall flagged at "+sec(r.stalls[0][0]/120):"Target "+sec(r.target_at)+" · Goal Δ "+sec(gap(r))}</p>
+   <p class="${c.matched?"cyan":"pink"}">${c.matched?"Matched tournament trial":"Repeat differs · original "+original.outcome+" in "+sec(original.ticks/120)}</p>
+   </button>`;
+ }).join("")}</div>`;
+}
+function rules(){
+ const rules=[
+ ["Setup",`Green Hill · ${meta.hz} Hz · ${meta.seconds} simulated seconds · three Balls. Each trial starts a fresh single-Act Challenge. Team Sonic passive stays on. No Buddies, drafts or saved settings. The score comes from RunPlan for the requested slot. This does not simulate a full run.`],
+ ["Policies","Bro uses the existing seeded exploration strategy. Cautious aims at returning flippers earlier and reserves Specials for falls. Aggressive charges harder, seeks Ring trails and can chase an active combo for five seconds after unlock. Speedrun saves Specials and updates its Goal aim faster. Its finish logic cannot cast Table Smash."],
+ ["Controls","Default uses stock Type physics. Combo adds 10% per visible tier above ×1. Gravity changes only gravity to 90%. Steering off suppresses the virtual stick while the same controller reacts to the new path. All four policies share Bro’s perception and shot forecast."],
+ ["Clocks","The cap counts physics ticks including serves and protected transfers. Target and Goal times use Prototype gameplay time. Goal Δ exists only after a witnessed clear. A timeout is censored at the trial limit. It does not establish that a Goal is unreachable."],
+ ["Motion","Steering counts nonzero impulses. On-table ticks exclude serves, frozen or blocked Ball states, ramps and Loops. Guided Specials can count. Flipper shots count shot_fired events. Upper shots originate more than a Ball radius above the lowest pivot."],
+ ["Stalls","A flag means four seconds within 1.5 Ball radii of an anchor without scoring during on-table samples. Bro can request a retry at six seconds. Physical drains exclude accepted retries. Both cost a Ball. Repeated flags require manual review."],
+ ["Reading the matrix","Colors encode low to high values within a measure. Clear rates count every trial. Medians omit missing events. A cell with one or two seeds is a case study. Overlapping policies and matched seeds do not represent independent human samples."],
+ ["Evidence",`Seeds ${unique(rows.map(r=>r.seed)).sort((a,b)=>a-b).join(", ")} · attempt index 3. Source revision ${meta.revision.slice(0,10)}. The manifest also records local changes. Export trials for per-Act fingerprints and complete counters. Source SHA-256 ${meta.source_sha256}`]
+ ];
+ view.innerHTML=`<h2>How to read this experiment</h2><div class="grid cards">${rules.map(([h,p])=>`<div class="card" style="overflow-wrap:anywhere"><h3>${h}</h3><p class="quiet">${p}</p></div>`).join("")}</div>`;
+}
+document.addEventListener("click",e=>{
+ const el=e.target.closest("button");if(!el)return;
+ const d=el.dataset;
+ if(d.tab)go(d.tab);
+ if(d.all)showEvidence(+d.all);
+ if(d.pair)showEvidence(+d.pair,matches(state.compare,state.pairSlot).filter(([a])=>a.board===+d.pair).flat(),true);
+ if(d.route)showEvidence(+d.route,data.route.filter(r=>r.board===+d.route));
+ if(d.check)showEvidence(+d.check,data.checks.filter(r=>r.board===+d.check));
+ if(d.extended)showEvidence(+d.extended,data.extended.filter(r=>r.board===+d.extended));
+ if(d.clip!=null)showTrace(clips[+d.clip]);
+ if(d.open)showEvidence(state.focus,subset().filter(r=>r.board===state.focus&&(!state.cell||r.style+"/"+r.character===state.cell)));
+ if(d.focus){
+  state.focus=+d.focus;state.cell=d.cell;
+  document.querySelectorAll(".matrix .chosen,.matrix .picked").forEach(n=>n.classList.remove("chosen","picked"));
+  el.classList.add("chosen");el.closest("tr").classList.add("picked");inspect();
+  if(innerWidth<=1070)$("#rail").scrollIntoView({block:"start"});
+ }
+});
+// Direct links also work from disk, including links to one specific rerun.
+function openSection(){
+ const section=location.hash.slice(1);
+ const clip=clips.find(c=>section===["replay",c.board,c.character,c.style,c.slot,c.mode,c.seed].join("/"));
+ if(clip){go("film");showTrace(clip)}
+ else go(Object.hasOwn(content,section)?section:"matrix");
+}
+window.addEventListener("hashchange",openSection);
+openSection();
+</script>
+</body>
+</html>
