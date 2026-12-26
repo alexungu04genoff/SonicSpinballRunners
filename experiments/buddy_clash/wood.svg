@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="288" viewBox="0 0 740 288">
+ <defs>
+  <linearGradient id="oak" x2="0" y2="1">
+   <stop stop-color="#ffcc72"/><stop offset=".04" stop-color="#efae5c"/><stop offset=".45" stop-color="#edaa5b"/><stop offset=".98" stop-color="#df914c"/><stop offset="1" stop-color="#bd693a"/>
+  </linearGradient>
+  <g id="plank">
+   <path d="M0 0H740V96H0Z" fill="url(#oak)"/>
+   <g fill="#bf6634" opacity=".23">
+    <path d="M0 17Q76 15 180 26Q233 30 302 22Q392 13 446 24Q376 18 306 25Q234 36 178 29Q115 20 0 21ZM0 52Q64 53 123 61Q161 72 218 55C272 46 339 51 388 43Q338 54 220 58Q174 76 121 63Q60 57 0 54Z"/>
+    <path d="M740 17Q630 13 587 38C562 53 489 48 413 52C469 53 564 55 595 38Q638 16 740 21ZM740 52Q634 43 555 66Q632 50 740 54ZM737 73Q629 65 544 84Q614 72 737 73Z"/>
+    <path fill-rule="evenodd" d="M48 40C88 36 129 44 156 38C237 23 215 76 127 48ZM136 43C209 61 194 32 136 43ZM297 73C350 63 432 68 465 65Q416 74 297 73Z"/>
+   </g>
+   <path d="M77 81Q144 90 233 73Q141 87 77 81M229 45Q285 37 335 38Q278 41 229 45M412 34Q494 35 524 20Q498 40 412 34" fill="#ffda88"/>
+   <path d="M0 94H740" stroke="#ad5b32" stroke-width="4"/>
+  </g>
+ </defs>
+ <use href="#plank"/><use href="#plank" transform="translate(740 96) scale(-1 1)"/>
+ <use href="#plank" transform="translate(-312 192)"/><use href="#plank" transform="translate(428 192)"/>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 840 233">
+ <defs>
+  <linearGradient id="y" x2="0" y2="1"><stop stop-color="#fffba6"/><stop offset=".45" stop-color="#ffdf40"/><stop offset=".46" stop-color="#ffcf19"/><stop offset="1" stop-color="#ffac0c"/></linearGradient>
+  <linearGradient id="w" x2="0" y2="1"><stop stop-color="white"/><stop offset=".48" stop-color="#fffef2"/><stop offset=".49" stop-color="#fff5d5"/><stop offset="1" stop-color="#ffdd8a"/></linearGradient>
+  <g id="title" font-family="Arial Black,Segoe UI Black,sans-serif" font-size="108" font-weight="900" text-anchor="middle" letter-spacing="-7" stroke-linejoin="round" transform="translate(417 135) skewX(-7)">
+   <text x="-162" y="-8" textLength="359" lengthAdjust="spacingAndGlyphs" transform="rotate(-5 -162 -8)">BUDDY</text>
+   <text x="179" y="-8" textLength="326" lengthAdjust="spacingAndGlyphs" transform="rotate(5 179 -8)">CLASH</text>
+  </g>
+  <path id="star" d="M0 -30Q4 -6 22 0Q4 4 0 30Q-4 5 -22 0Q-5 -5 0 -30" fill="#ffdd38" stroke="#1b3950" stroke-width="5" stroke-linejoin="round"/>
+ </defs>
+ <g fill="#20354b" stroke="#fffcdd">
+  <use xlink:href="#title" stroke-width="30" y="9"/>
+  <use xlink:href="#title" stroke-width="30"/>
+ </g>
+ <use xlink:href="#title" fill="#132c47" stroke="#132c47" stroke-width="20" y="10"/>
+ <use xlink:href="#title" fill="#1e3d5d" stroke="#1e3d5d" stroke-width="19"/>
+ <use xlink:href="#title" fill="#ec7524" y="5"/>
+ <use xlink:href="#title" fill="url(#y)" stroke="url(#y)" stroke-width="1.5"/>
+ <svg x="431" width="409" height="160" overflow="hidden"><use xlink:href="#title" x="-431" fill="url(#w)" stroke="url(#w)" stroke-width="1.5"/></svg>
+ <use xlink:href="#star" transform="translate(51 66) rotate(-17)"/>
+ <use xlink:href="#star" transform="translate(793 126) rotate(12)"/>
+ <use xlink:href="#star" transform="translate(762 39) rotate(-9) scale(.62)"/>
+ <use xlink:href="#star" transform="translate(24 114) scale(.53)"/>
+ <g stroke="#20364a" stroke-width="5" stroke-linejoin="round">
+  <path fill="#d94739" d="M234 160L154 170L177 191L161 219L251 206L265 169M606 160L686 170L663 191L679 219L589 206L575 169"/>
+  <path fill="#902f32" d="M219 194L251 206L245 179M621 194L589 206L595 179"/>
+  <path fill="#f3513d" d="M210 148Q420 118 630 148L621 196Q420 168 219 196Z"/>
+  <path d="M215 152Q420 124 625 152" stroke="#ff9271" stroke-width="4" fill="none"/>
+ </g>
+ <path id="curve" d="M220 183Q420 155 620 183" fill="none"/>
+ <text font-family="Segoe UI Black,Arial Black,sans-serif" font-weight="900" font-size="23" letter-spacing="2.2" fill="#fffbe1"><textPath xlink:href="#curve" startOffset="50%" text-anchor="middle">CARD GAME WORKSHOP</textPath></text>
+ <path fill="#ffdc53" d="M242 163l8 9 -7 10 -8 -9zM598 163l8 10 -8 9 -7 -10z"/>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="sky" x2=".35" y2="1">
+      <stop stop-color="#206add"/><stop offset=".54" stop-color="#25cbff"/><stop offset="1" stop-color="#2574ee"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".8" y2="1">
+      <stop stop-color="#ffe339"/><stop offset=".28" stop-color="#ff9d00"/><stop offset=".38" stop-color="#df551a"/>
+      <stop offset=".65" stop-color="#ff8511"/><stop offset=".79" stop-color="#ffdf24"/><stop offset=".8" stop-color="#ff9c02"/>
+      <stop offset="1" stop-color="#d6570e"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".23" y2="1">
+      <stop stop-color="#fffca9"/><stop offset=".18" stop-color="#fff04b"/><stop offset=".44" stop-color="#ffb400"/>
+      <stop offset=".58" stop-color="#ffdc00"/><stop offset=".86" stop-color="#fff53d"/><stop offset="1" stop-color="#ffb409"/>
+    </linearGradient>
+    <path id="star" d="M0-19Q1.5-2 15 0Q1.5 2 0 19Q-1.5 2-15 0Q-1.5-2 0-19Z"/>
+    <path id="rim" fill-rule="evenodd" d="M-65 0a65 80 0 1 0 130 0a65 80 0 1 0-130 0M-40 0a40 54 0 1 0 80 0a40 54 0 1 0-80 0"/>
+    <g id="ring" stroke-linecap="round">
+      <use xlink:href="#rim" x="-11" y="6" fill="url(#edge)" stroke="#773324" stroke-width="5"/>
+      <use xlink:href="#rim" fill="url(#gold)" stroke="#a64b13" stroke-width="3"/>
+      <path d="M-62-6C-59-50-31-78 0-78C27-78 54-57 61-19C46-55 27-66 1-66S-46-50-62-6Z" fill="#ffffa6"/>
+      <path d="M-60-8C-58-34-43-56-25-65M-15-69L-8-70" stroke="white" fill="none" stroke-width="6"/>
+      <path d="M-45 0A45 59 0 0 1 1-59Q25-59 35-33C25-48 18-55 1-55Q-35-55-41 0Z" fill="#ff9200"/>
+      <path d="M-44 10C-43 50 2 81 33 43C7 69-35 56-44 10Z" fill="#ffffc2"/>
+      <path d="M58-23L42-14L42-4L62-15ZM-61 24L-43 14L-41 24L-57 34Z" fill="#fff989"/>
+      <path d="M43 32Q39 43 29 52M21 57L17 59" stroke="white" fill="none" stroke-width="5"/>
+      <path d="M7 78Q52 72 62 12Q48 62 7 78" fill="#ed7810"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H240V240H0Z"/>
+  <path fill="#94faff" opacity=".5" d="M0 76L240 3 0 101M0 125L240 36 0 194M240 116L68 240H8M240 163L150 240H111"/>
+  <path fill="#1958c7" opacity=".44" d="M0 0H179L0 56ZM0 61L140 19 0 69M240 240H165L240 171ZM240 134L127 231 240 144"/>
+  <path fill="#c6faff" d="M-8 12Q17 12 23 30Q44 21 55 38Q75 34 85 43L-8 70ZM248 166Q232 162 226 184Q208 173 190 194Q180 194 176 211Q145 205 136 247H248Z"/>
+  <path fill="white" d="M0 11Q18 6 25 25Q49 15 55 37Q64 31 76 41Q59 37 52 45Q39 26 19 41Q18 27 0 28ZM240 158Q225 158 222 181Q195 171 189 193Q174 189 172 208Q142 205 135 240H148Q150 215 183 220Q183 199 202 201Q208 185 231 196Q228 176 240 174Z"/>
+  <g fill="#eaffff">
+    <path d="M0 118L130 72 0 129ZM0 171L152 92 0 210ZM28 240L163 148 53 240ZM8 103L80 78 21 102ZM130 191L217 126 197 145Z"/>
+    <use xlink:href="#star" transform="translate(217 101) scale(.8)"/>
+    <use xlink:href="#star" transform="translate(100 30) scale(.54)"/>
+    <use xlink:href="#star" transform="translate(93 216) scale(.55)"/>
+    <circle cx="105" cy="199" r="2"/><circle cx="212" cy="120" r="2"/>
+  </g>
+  <use xlink:href="#ring" transform="translate(48 76) rotate(-32) scale(.28)"/>
+  <path fill="#ffca00" d="M-2 157L90 106 86 130ZM33 217L96 154 112 173Z"/>
+  <path fill="#ffff94" d="M16 150L86 119 86 126ZM60 196L97 161 104 168Z"/>
+  <use xlink:href="#ring" transform="translate(140 107) rotate(29)"/>
+  <use xlink:href="#ring" transform="translate(42 189) rotate(-29) scale(.4)"/>
+  <g fill="#fff24e">
+    <use xlink:href="#star" transform="translate(191 53) rotate(15) scale(1.7)"/>
+    <use xlink:href="#star" transform="translate(87 148) rotate(15) scale(1.28)"/>
+    <use xlink:href="#star" transform="translate(170 206) scale(.77)"/>
+  </g>
+  <g fill="white">
+    <use xlink:href="#star" transform="translate(191 53) rotate(15) scale(1.4)"/>
+    <use xlink:href="#star" transform="translate(87 148) rotate(15)"/>
+    <use xlink:href="#star" transform="translate(29 170) scale(.65)"/>
+    <use xlink:href="#star" transform="translate(215 26) scale(.53)"/>
+    <use xlink:href="#star" transform="translate(128 99) scale(.52)"/>
+    <circle cx="204" cy="37" r="2.5"/><circle cx="18" cy="77" r="2"/><circle cx="60" cy="103" r="3"/>
+  </g>
+</svg>
