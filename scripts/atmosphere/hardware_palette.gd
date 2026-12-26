@@ -1,12 +1,6 @@
 extends RefCounted
 ## Cosmetic materials shared by a presentation; animated materials opt out.
 const Palette := preload("res://scripts/themes/theme_atmosphere.gd")
-const DEFAULTS := {
- "spinner_frame": "b8cbd9", "spinner_crossbar": "dbe7ef",
- "spinner_paddle": "ffbf48", "spinner_accent": "244362",
- "dash_chassis": "364051", "dash_frame": "de3027", "dash_chevrons": "939fb3",
- "lane_chassis": "172435", "lane_crown": "77f9e5",
-}
 
 static func material(p: Node, key: String, color: Color, glow := 0.0, animated := false) -> StandardMaterial3D:
  var cache: Dictionary = p.get_meta("hardware_palette_materials", {})
@@ -15,15 +9,10 @@ static func material(p: Node, key: String, color: Color, glow := 0.0, animated :
  if not animated and cache.has(id): return cache[id]
  var result: StandardMaterial3D = p.call("material", color, glow)
  Palette.color(result, key)
- if theme_id != "green_hill" and not animated and glow <= 0.0:
-  preload("res://scripts/themes/dreamcast_textures.gd").detail(result, "metal" if "frame" in key or "chassis" in key or "base" in key else "enamel")
  if not animated:
   cache[id] = result
   p.set_meta("hardware_palette_materials", cache)
  return result
-
-static func fixed(p: Node, key: String, glow := 0.0, animated := false, source_key := "") -> StandardMaterial3D:
- return material(p, key, Color(DEFAULTS[key if source_key.is_empty() else source_key]), glow, animated)
 
 static func protect(material: Material) -> void:
  material.set_meta("atmosphere_protected", true)

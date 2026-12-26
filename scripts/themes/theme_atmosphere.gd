@@ -148,23 +148,25 @@ static func is_foliage(material: Material) -> bool:
  return false
 
 const HARDWARE_FIELDS := [
- ["Rubber", "hardware_rubber"],
- ["Bumper face", "hardware_face"],
- ["Metal trim", "hardware_trim"],
+ ["Rubber / casings", "hardware_rubber"],
+ ["Faces / insets", "hardware_face"],
+ ["Metal trim / stripes", "hardware_trim"],
  ["Markings / chevrons", "hardware_mark"],
  ["Bumper and spring stars", "hardware_star"],
  ["Flipper face", "hardware_paddle"],
  ["Hardware base", "hardware_base"],
+ ["Mechanism accent", "mechanism_light"],
+ ["Rail accent", "rail_accent"],
+ # Preserve older Lab values on load/save. Without material bindings these
+ # fields stay hidden and cannot override the shared hardware swatches.
  ["Mechanism body", "mechanism_body"],
  ["Mechanism trim", "mechanism_trim"],
- ["Mechanism accent", "mechanism_light"],
  ["Spinner frame", "spinner_frame"],
  ["Spinner paddle", "spinner_paddle"],
  ["Spinner accent / inset", "spinner_accent"],
  ["Dash chassis", "dash_chassis"],
  ["Dash frame", "dash_frame"],
  ["Dash chevrons", "dash_chevrons"],
- ["Rail accent", "rail_accent"],
 ]
 
 static func fields(theme: String) -> Array:

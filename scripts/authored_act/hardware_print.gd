@@ -1,6 +1,7 @@
 extends RefCounted
 ## Small screen-printed enamel graphics shared by the authored and baked presenters.
 const Hardware = preload("res://scripts/atmosphere/hardware_palette.gd")
+const INK_SHADER = preload("res://scripts/authored_act/hardware_ink.gdshader")
 const STAR = preload("res://assets/textures/hardware/star.svg")
 const TRIANGLE = preload("res://assets/textures/hardware/triangle.svg")
 const POWER = preload("res://assets/textures/hardware/power.svg")
@@ -13,12 +14,7 @@ const CREST = preload("res://assets/textures/hardware/crest.svg")
 const MARQUEE = preload("res://assets/textures/hardware/marquee.svg")
 const REELS = preload("res://assets/textures/hardware/reels.svg")
 
-const RED := Color("f33439")
-const BLUE := Color("2056d3")
-const GOLD := Color("ffbf16")
-const INK := Color("162345")
 const PEARL := Color("fff8df")
-const STEEL := Color("b4d2ec")
 const MINT := Color("1ce1bd")
 
 static func paint(p, role: String) -> Color:
@@ -56,9 +52,35 @@ static func apply_ink(material: StandardMaterial3D, texture: Texture2D) -> void:
 
 static func label(p, parent: Node3D, at: Vector3, size: Vector2, texture: Texture2D,
     color := Color.WHITE, name := "Print", slot := "") -> MeshInstance3D:
+ return _plane(p, parent, at, size, enamel(p, color, texture, slot), name)
+
+static func decal(p, parent: Node3D, at: Vector3, size: Vector2, mask: Texture2D, row := -1) -> MeshInstance3D:
+ # Keep one draw per printed face, including multi-ink artwork and reel rows.
+ var cache: Dictionary = p.get_meta("hardware_decals", {})
+ var key := mask.resource_path + "/" + str(row)
+ # A presentation can be rebuilt with new paint during a live reskin.
+ var palette: Dictionary = {}
+ for role: String in ["base", "mark", "rubber", "trim", "face"]:
+  palette[role] = paint(p, role)
+  key += "/" + palette[role].to_html()
+ if not cache.has(key):
+  var ink := ShaderMaterial.new()
+  ink.shader = INK_SHADER
+  ink.set_shader_parameter("ink_mask", mask)
+  for role: String in palette:
+   ink.set_shader_parameter(role, palette[role])
+   Hardware.Palette.tag(ink, role, "hardware_" + role, "direct", {"shader": true})
+  if row >= 0:
+   ink.set_shader_parameter("strip", Vector2(.245, .0025 + .25 * row))
+   if row == 3: ink.set_shader_parameter("emission_energy", .38)
+  cache[key] = ink
+  p.set_meta("hardware_decals", cache)
+ return _plane(p, parent, at, size, cache[key], mask.resource_path.get_file().get_basename().to_pascal_case())
+
+static func _plane(p, parent: Node3D, at: Vector3, size: Vector2, material: Material, name: String) -> MeshInstance3D:
  var plane := PlaneMesh.new()
  plane.size = size
- var mesh: MeshInstance3D = p.mesh_node(plane, enamel(p, color, texture, slot), at, parent)
+ var mesh: MeshInstance3D = p.mesh_node(plane, material, at, parent)
  mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  mesh.name = name
  return mesh

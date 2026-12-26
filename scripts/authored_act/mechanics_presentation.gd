@@ -56,10 +56,10 @@ func _spinner(item: Dictionary) -> void:
  add_child(frame)
  var width := float(item.properties.width) * table.SCALE
  var unit := minf(1.0, width / .4)
- var blue := Hardware.material(table, "spinner_frame", Print.BLUE)
- var gold := Hardware.material(table, "spinner_accent", Print.GOLD)
- var red := Hardware.material(table, "spinner_paddle", Print.RED)
- var ink := Print.enamel(table,Print.INK)
+ var blue := Print.finish(table, "face")
+ var gold := Print.finish(table, "trim")
+ var red := Print.finish(table, "rubber")
+ var ink := Print.finish(table, "base")
  for side: float in [-1, 1]:
   var x := side * width * .5
   Gimmicks._box(table,frame,Vector3(.034*unit,.17,.052),Vector3(x,-.084,0),blue,"Stanchion")
@@ -70,7 +70,7 @@ func _spinner(item: Dictionary) -> void:
   var cap := Gimmicks._disc(table,frame,.026*unit,.012*unit,Vector3(x+side*.037*unit,0,0),ink,"Nut",8)
   cap.rotation.z = PI*.5
  Gimmicks._box(table, frame, Vector3(width, .02 * unit, .02 * unit), Vector3.ZERO,
-     Hardware.fixed(table, "spinner_crossbar"), "Axle")
+     Print.finish(table, "mark"), "Axle")
  var paddle := Node3D.new()
  frame.add_child(paddle)
  var span := width - .083 * unit
@@ -85,8 +85,8 @@ func _spinner(item: Dictionary) -> void:
   var face := Node3D.new()
   paddle.add_child(face)
   if side < 0: face.rotation.x = PI
-  table.mesh_node(shell, null, Vector3.ZERO, face)
-  Print.label(table,face,Vector3.UP*.017*unit,Vector2(span*.9,depth*.83),Print.WING)
+  table.mesh_node(shell, null, Vector3.ZERO, face).name = "SpinnerPaddle"
+  Print.decal(table,face,Vector3.UP*.017*unit,Vector2(span*.9,depth*.83),Print.WING)
  Gimmicks.Shadows.combine(frame, table.has_method("stream_checkpoint"))
  spinners.append({"item": item, "paddle": paddle})
 

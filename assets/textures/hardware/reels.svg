@@ -1,21 +1,21 @@
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
 <defs>
  <g id="band">
-  <rect x="3" y="2" width="78" height="60" rx="8" fill="#fffbe7"/>
-  <rect x="89" y="2" width="78" height="60" rx="8" fill="#fffbe7"/>
-  <rect x="175" y="2" width="78" height="60" rx="8" fill="#fffbe7"/>
+  <rect x="3" y="2" width="78" height="60" rx="8" fill="#0000ff"/>
+  <rect x="89" y="2" width="78" height="60" rx="8" fill="#0000ff"/>
+  <rect x="175" y="2" width="78" height="60" rx="8" fill="#0000ff"/>
  </g>
  <path id="crown" d="M-30-20l18 13L0-24 12-7 30-20 21 20h-42z"/>
- <path id="star" fill="#f13337" d="m0-27 9 17 20 4-15 12 4 19L0 15l-18 10 4-19-15-12 20-4z"/>
- <path id="gem" fill="#1b50dd" d="M0-25 28 0 0 25-28 0Z"/>
+ <path id="star" fill="#ffffff" d="m0-27 9 17 20 4-15 12 4 19L0 15l-18 10 4-19-15-12 20-4z"/>
+ <path id="gem" fill="#ff0000" d="M0-25 28 0 0 25-28 0Z"/>
 </defs>
-<path fill="#9ab6dc" d="M0 0h256v256H0z"/>
-<g fill="#ff9b37">
+<path fill="#000000" d="M0 0h256v256H0z"/>
+<g fill="#00ff00">
  <use xlink:href="#band"/><use xlink:href="#gem" x="42" y="32"/><use xlink:href="#star" x="128" y="32"/><use xlink:href="#crown" x="214" y="32"/>
  <use xlink:href="#band" y="64"/><use xlink:href="#star" x="42" y="96"/><use xlink:href="#crown" x="128" y="96"/><use xlink:href="#gem" x="214" y="96"/>
  <use xlink:href="#band" y="128"/><use xlink:href="#crown" x="42" y="160"/><use xlink:href="#gem" x="128" y="160"/><use xlink:href="#star" x="214" y="160"/>
 </g>
-<g fill="#f33535">
+<g fill="#ffffff">
  <use xlink:href="#band" y="192"/><use xlink:href="#crown" x="42" y="224"/><use xlink:href="#crown" x="128" y="224"/><use xlink:href="#crown" x="214" y="224"/>
 </g>
 </svg>

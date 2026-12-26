@@ -5,11 +5,11 @@ const Hardware := preload("res://scripts/atmosphere/hardware_palette.gd")
 const Objects = preload("res://scripts/act_editor/gameplay_objects.gd")
 const Shadows = preload("res://scripts/authored_act/gimmick_shadows.gd")
 const STYLES := {
- "green_hill": ["705339", "f5c65c", "69e4a3", "flap"],
- "rooftop_run": ["384b55", "e0ba77", "fff0be", "ironwork"],
- "casino_night": ["302667", "ffd052", "ff55c8", "neon"],
- "aquarium_park": ["263f5b", "eacb96", "62e9fa", "lantern"],
- "ice_cap": ["658ec1", "c8eeff", "87f5ff", "crystal"],
+ "green_hill": ["69e4a3", "flap"],
+ "rooftop_run": ["fff0be", "ironwork"],
+ "casino_night": ["ff55c8", "neon"],
+ "aquarium_park": ["62e9fa", "lantern"],
+ "ice_cap": ["87f5ff", "crystal"],
 }
 
 static func build(p, parent: Node3D, item: Dictionary) -> Dictionary:
@@ -20,7 +20,8 @@ static func build(p, parent: Node3D, item: Dictionary) -> Dictionary:
  root.set_meta("object_id", item.object_id)
  parent.add_child(root)
  var palette: Array = STYLES.get(p._pinball_theme_id(), STYLES.green_hill)
- var style := {"body": Hardware.material(p, "mechanism_body", Color(palette[0])), "trim": Hardware.material(p, "mechanism_trim", Color(palette[1])), "light": Hardware.material(p, "mechanism_light", Color(palette[2]), 1.8), "kind": palette[3]}
+ var style := {"body": Print.finish(p, "base"), "trim": Print.finish(p, "trim"),
+  "light": Hardware.material(p, "mechanism_light", Color(palette[0]), 1.8), "kind": palette[1]}
  var entry := _build_parts(p, root, item, style)
  # Slingshot rubber is the one independently scaled mesh leaf. Other movement
  # belongs to a parent (gate panel, spring pad, switch pad, diverter arm).
@@ -108,7 +109,7 @@ static func _score_chute(p, root: Node3D, item: Dictionary, _style: Dictionary) 
  var height := minf(.044, width * .08)
  var red := Print.finish(p, "rubber")
  var gold := Print.finish(p, "trim")
- var steel := Print.enamel(p, Print.STEEL)
+ var steel := Print.finish(p, "mark")
  var rows := []
  var handles := []
  _box(p, root, Vector3(width, height * .42, width * .89), Vector3.UP * height * .21,
@@ -116,7 +117,7 @@ static func _score_chute(p, root: Node3D, item: Dictionary, _style: Dictionary) 
  for side: float in [-1, 1]:
   var at := Vector3(side * width * .48, .0, .0)
   _box(p, root, Vector3(.14*width, height*1.65, .94*width), at + Vector3.UP*height*.825, red, "ChuteGuide")
-  Print.label(p, root, at + Vector3.UP * (height*1.65+.001), Vector2(.12,.9)*width, Print.MARQUEE)
+  Print.decal(p, root, at + Vector3.UP * (height*1.65+.001), Vector2(.12,.9)*width, Print.MARQUEE)
   var lever := Node3D.new()
   lever.position = at + Vector3.UP * height
   root.add_child(lever)
@@ -129,19 +130,8 @@ static func _score_chute(p, root: Node3D, item: Dictionary, _style: Dictionary) 
   row.position = Vector3(0, height * .64, (i - 1) * width * .30)
   root.add_child(row)
   _box(p, row, Vector3(.8*width, height*.71, .28*width), Vector3.ZERO, steel, "Reel")
-  var face := Print.label(p, row, Vector3.UP * (height*.36+.001), Vector2(.8,.275)*width, Print.REELS)
-  var active := Print.label(p, row, face.position, Vector2(.8,.275)*width, Print.REELS)
-  for strip: MeshInstance3D in [face, active]:
-   var material: StandardMaterial3D = strip.material_override.duplicate()
-   material.uv1_scale = Vector3(1,.245,1)
-   material.uv1_offset.y = .0025 + .25 * (3 if strip == active else i)
-   if strip == active:
-    material.emission_enabled = true
-    material.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
-    material.emission = Color("fff3dc")
-    material.emission_texture = Print.REELS
-    material.emission_energy_multiplier = .38
-   strip.material_override = material
+  var face := Print.decal(p, row, Vector3.UP * (height*.36+.001), Vector2(.8,.275)*width, Print.REELS, i)
+  var active := Print.decal(p, row, face.position, Vector2(.8,.275)*width, Print.REELS, 3)
   active.visible = false
   rows.append({"root": row, "idle": face, "lit": active, "stroke": 0.0})
  return {"kind": "score_chute", "item": item, "root": root, "rows": rows, "handles": handles, "height": height}
@@ -174,7 +164,7 @@ static func _gate(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
    var band := _box(p, arm, Vector3(.087*span,.107,.063), Vector3(-side*offset,0,0), ink, "Band")
    band.rotation.y = side * .14
   _box(p, arm, Vector3(span*.24,.126,.08), Vector3(-side*span*.89,0,0), red, "EndStop")
-  _box(p, arm, Vector3(span*.16,.004,.021), Vector3(-side*span*.89,.065,0), Print.enamel(p, Print.PEARL), "Bar")
+  _box(p, arm, Vector3(span*.16,.004,.021), Vector3(-side*span*.89,.065,0), Print.finish(p, "mark"), "Bar")
   _box(p, panel, Vector3(span*.16,.022,.005), Vector3(hinge.x-side*span*.89,.105,.041), style.light, "StateLight")
  for i in 2:
   var size := minf(.24, width * .47)
@@ -206,10 +196,10 @@ static func _switch(p, root: Node3D, item: Dictionary, _style: Dictionary) -> Di
   "kind": "switch", "emitters": [button], "power": power}
 
 static func _spring(p, root: Node3D, item: Dictionary) -> Dictionary:
- var red := Print.enamel(p, Objects.COLORS[item.properties.color])
+ var rubber := Print.finish(p, "rubber")
  var blue := Print.finish(p, "face")
  var yellow := Print.finish(p, "trim")
- var steel := Print.enamel(p, Print.STEEL)
+ var steel := Print.finish(p, "mark")
  var radius: float = float(item.properties.width) * p.SCALE * .5
  var seat := Vector3.BACK * radius * .25
  _disc(p, root, radius*.65, radius*.18, seat+Vector3.UP*radius*.09, blue, "SpringFoot", 12)
@@ -228,12 +218,14 @@ static func _spring(p, root: Node3D, item: Dictionary) -> Dictionary:
  pad.rotation.x = deg_to_rad(-12.0)
  pad.scale.z = .83
  root.add_child(pad)
- _disc(p,pad,radius,radius*.24,Vector3.UP*radius*.02,red,"RoundedPad",12)
+ _disc(p,pad,radius,radius*.24,Vector3.UP*radius*.02,rubber,"RoundedPad",12)
  _disc(p,pad,radius*.89,radius*.055,Vector3.UP*radius*.164,yellow,"YellowRim",12)
  _disc(p,pad,radius*.763,radius*.108,Vector3.UP*radius*.237,blue,"BlueInset",12)
  Print.star(p, pad, radius * .30, radius * 1.21)
+ # Keep the authored spring color on the keys while the casing matches the bumper.
+ var key := Print.enamel(p, Objects.COLORS[item.properties.color])
  for side: float in [-1,1]:
-  _box(p,pad,Vector3(.1,.04,.32)*radius,Vector3(side*.865,.20,0)*radius,Print.enamel(p,Print.PEARL),"Key")
+  _box(p,pad,Vector3(.1,.04,.32)*radius,Vector3(side*.865,.20,0)*radius,key,"Key")
  Print.label(p,root,Vector3(0,.005,-radius*1.22),Vector2(.6,.335)*radius,
      Print.CHEVRON, Print.paint(p, "trim"), "LaunchDirection", "hardware_trim")
  return {"item": item, "root": root, "pad": pad, "rest": pad.position, "shaft": shaft, "kind": "spring"}
@@ -315,7 +307,7 @@ static func update(entry: Dictionary, delta := 0.0) -> void:
 
 
 static func _lanes(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dictionary:
- var dark := Hardware.fixed(p, "mechanism_body", 0.0, false, "lane_chassis")
+ var dark := Print.finish(p, "base")
  var radius: float = float(item.properties.post_radius) * p.SCALE
  var blue := Print.finish(p, "face")
  var gold := Print.finish(p, "trim")
@@ -370,7 +362,7 @@ static func _diverter(p, root: Node3D, item: Dictionary, style: Dictionary) -> D
  _box(p, arm, Vector3(length-.08,.057,.085), Vector3.UP*.181, red, "ArmCap")
  for side: float in [-1,1]:
   _disc(p,arm,.04,.196,Vector3(side*(length*.5-.04),.112,0),red,"RoundedEnd",8)
-  var direction := Print.label(p,arm,Vector3(side*length*.274,.211,0),
+  var direction := Print.decal(p,arm,Vector3(side*length*.274,.211,0),
       Vector2(length*.32,.078),Print.CROSSING)
   if side < 0: direction.rotation.y = PI
   for i in 3:
@@ -380,17 +372,17 @@ static func _diverter(p, root: Node3D, item: Dictionary, style: Dictionary) -> D
  var indicator: StandardMaterial3D = p.material(Color("5af1cb"), .24)
  Hardware.protect(indicator)
  var indicator_mesh := _disc(p,arm,radius*.77,.023,Vector3.UP*.257,indicator,"PendingStateIndicator",10)
- var route := Print.label(p,arm,Vector3.UP*.271,Vector2(1.05,.82)*radius,Print.CHEVRON,Print.INK)
+ var route := Print.label(p,arm,Vector3.UP*.271,Vector2(1.05,.82)*radius,Print.CHEVRON, Print.paint(p, "base"), "Direction", "hardware_base")
  root.set_meta("diverter_style", style.kind)
  return {"item": item, "root": root, "arm": arm, "indicator": indicator, "route": route, "kind": "diverter", "emitters": [indicator_mesh]}
 
 static func _dash_panel(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dictionary:
  # Keep the authored footprint and a single luminous print across the conveyor.
  var width: float = float(item.properties.width) * p.SCALE
- var dark := Hardware.fixed(p, "dash_chassis")
- var frame := Hardware.fixed(p, "dash_frame", .08)
- var tread := Hardware.fixed(p, "dash_chevrons", 1.5, true)
- var steel := Print.enamel(p, Print.STEEL)
+ var dark := Print.finish(p, "base")
+ var frame := Print.finish(p, "rubber")
+ var tread := Hardware.material(p, "hardware_trim", Print.paint(p, "trim"), 1.5, true)
+ var steel := Print.finish(p, "mark")
  var rail := minf(.052, width * .11)
  var belt_width := width - 2.0 * rail
  _box(p, root, Vector3(width, .035, .36), Vector3.UP * .0175, dark, "DashChassis")
@@ -404,11 +396,11 @@ static func _dash_panel(p, root: Node3D, item: Dictionary, style: Dictionary) ->
    _disc(p, root, .011, .005, Vector3(x, .064, end * .108), style.trim, "Bolt", 6)
   var edge := Vector3(0, .036, side * .154)
   _box(p, root, Vector3(belt_width, .014, .052), edge, dark, "Threshold")
-  var stripe := Print.label(p, root, edge + Vector3.UP * .008, Vector2(belt_width, .05), Print.HAZARD)
+  var stripe := Print.decal(p, root, edge + Vector3.UP * .008, Vector2(belt_width, .05), Print.HAZARD)
   if side < 0: stripe.rotation.y = PI
- # Keep the belt and its pulse on separate palette controls.
+ # Use the bright rim color for direction against the dark chassis.
  tread.albedo_color = dark.albedo_color
- Hardware.Palette.tag(tread, "albedo_color", "dash_chassis")
+ Hardware.Palette.tag(tread, "albedo_color", "hardware_base")
  tread.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
  tread.emission_texture = Print.DASH
  tread.texture_repeat = true
@@ -455,11 +447,11 @@ static func _slingshot(p, root: Node3D, item: Dictionary, _style: Dictionary) ->
   braces.append(brace)
   _box(p,brace,Vector3(width*.37,.025,.027),Vector3(-side*width*.224,.093,-.018),red,"Band")
   var rod := _box(p,brace,Vector3(width*.28,.018,.02),Vector3(-side*width*.25,.09,.013),
-      Print.enamel(p, Print.STEEL),"SpringRod")
+      Print.finish(p, "mark"),"SpringRod")
   rod.rotation.z = -side * .13
   var x := side * width * .341
   _box(p,root,Vector3(width*.115,.09,.081),Vector3(x,.073,0),blue,"Cleat")
-  Print.label(p,root,Vector3(x,.12,0),Vector2(width*.09,.059),Print.CHEVRON,Print.PEARL)
+  Print.label(p,root,Vector3(x,.12,0),Vector2(width*.09,.059),Print.CHEVRON, Print.paint(p, "mark"), "Arrow", "hardware_mark")
  var shoe := Node3D.new()
  root.add_child(shoe)
  _box(p,shoe,Vector3(width*.217,.07,.08),Vector3.UP*.09,red,"ReleaseShoe")
@@ -499,7 +491,7 @@ static func _drop_bank(p, root: Node3D, item: Dictionary, _style: Dictionary) ->
   p.mesh_node(shield,null,Vector3.DOWN*.0275,face).name = "Kite"
   _box(p,face,Vector3(width*.58,.06,.021),Vector3(0,0,-height*.48),Print.finish(p, "rubber"),"Cap")
   for side: float in [-1,1]:
-   var crest := Print.label(p,face,Vector3.UP*side*.029,Vector2(width*.82,height*.84),Print.CREST)
+   var crest := Print.decal(p,face,Vector3.UP*side*.029,Vector2(width*.82,height*.84),Print.CREST)
    if side < 0: crest.rotation.z = PI
   pads.append(pad)
  return {"kind": "drop_target_bank", "root": root, "item": item, "pads": pads, "lamps": lamps}

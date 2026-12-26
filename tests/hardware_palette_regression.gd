@@ -10,6 +10,28 @@ func check(ok: bool, label: String) -> void:
  if not ok:
   failures += 1
   push_error(label)
+
+func check_shared_paint(fixture: Node3D, colors: Dictionary, theme: String) -> void:
+ # Check visible parts by name. Testing each registered picker on its own
+ # missed spinners that still had their own independent red paddle.
+ var parts := {
+  "rubber": ["SpinnerPaddle", "Journal", "RoundedPad", "DriveRail", "GridStartBrace", "ChuteGuide", "ArmCap"],
+  "trim": ["Bearing", "CoilSeat", "Bolt", "BellRim"],
+  "face": ["Stanchion", "BlueInset", "SpringFoot", "BarrierPost"],
+  "base": ["Anchor", "DashChassis", "HingeSeat", "LaneFrame", "RoutingHub"],
+  "mark": ["Axle", "MetalCoil", "EdgePinstripe"],
+ }
+ for role: String in parts:
+  var expected: Color = colors["palette/hardware_" + role]
+  for part: String in parts[role]:
+   var mesh := fixture.find_child(part, true, false) as MeshInstance3D
+   var mat := mesh.get_active_material(0) as StandardMaterial3D if mesh else null
+   check(mat != null and mat.albedo_color.is_equal_approx(expected), theme + " " + part + " shares " + role)
+  for print_name: String in ["Thunderwing", "Hazard", "Reels", "Marquee", "Crossing"]:
+   var meshes := fixture.find_children(print_name, "MeshInstance3D", true, false)
+   var ink := meshes[0].material_override as ShaderMaterial if not meshes.is_empty() else null
+   check(ink != null and ink.get_shader_parameter(role).is_equal_approx(expected), theme + " " + print_name + " ink shares " + role)
+
 func run() -> void:
  var game = load("res://experiments/lighting_lab/lighting_lab.tscn").instantiate()
  root.add_child(game)
@@ -28,9 +50,10 @@ func run() -> void:
    mesh.material_override = pinball[slot]
    fixture.add_child(mesh)
   var entries := []
-  for type: String in ["one_way_gate", "switch_target", "wall_switch", "spring", "lane_barrier", "diverter", "dash_panel", "moving_bumper"]:
+  for type: String in ["one_way_gate", "switch_target", "wall_switch", "spring", "lane_barrier", "diverter", "dash_panel", "moving_bumper", "launch_tube", "score_chute"]:
    var item := {"type": type, "object_id": type, "position": Vector2.ZERO, "rotation_degrees": 0.0, "properties": Objects.defaults(type), "pulse": 0.0, "active": false, "open": false, "state": "a", "pending_state": "", "complete": false, "lanes": [{"lit": false}]}
    if type == "moving_bumper": item.patrol_offset = 0.0
+   if type == "score_chute": item.lit_bars = 0
    entries.append(Gimmicks.build(game.presentation, fixture, item))
   var mechanics := preload("res://scripts/authored_act/mechanics_presentation.gd").new()
   fixture.add_child(mechanics)
@@ -51,9 +74,17 @@ func run() -> void:
   check(bindings.palette_originals.get("palette/hardware_star") == Color("ffce17"),
       theme + " star starts gold independently of the Zone trim")
   var values := {}
+  check_shared_paint(fixture, bindings.palette_originals, theme)
   for key: String in bindings.palette_originals:
    values[key] = 0.75 if bindings.palette_originals[key] is float else Color("c98e30")
+  # Distinct swatches expose accidental cross-wiring. Older records can
+  # still contain spinner and dash overrides alongside the shared colors.
+  values.merge({"palette/hardware_rubber": Color("4c95ce"), "palette/hardware_trim": Color("cbe8b6"),
+      "palette/hardware_mark": Color("f5dec7"), "palette/hardware_face": Color("332397"),
+      "palette/hardware_base": Color("1e1623"), "palette/spinner_paddle": Color.RED,
+      "palette/dash_frame": Color.GREEN}, true)
   bindings.apply_palette(values, game.presentation._key_light, false)
+  check_shared_paint(fixture, values, theme)
   var color_shaders := {}
   for entry: Dictionary in bindings.palette_parameters:
    var actual: Variant = entry.target.get_shader_parameter(entry.property) if entry.shader else entry.target.get(entry.property)
@@ -136,6 +167,7 @@ func run() -> void:
     entry.item.pulse = 0.1
     Gimmicks.update(entry, .1)
     var belt := entry.emitters[0].get_active_material(0) as StandardMaterial3D
+    check(belt.albedo_color.is_equal_approx(values["palette/hardware_base"]) and belt.emission.is_equal_approx(values["palette/hardware_trim"]), "Moving belt keeps chassis and trim colors")
     check(idle_travel > 0 and belt.uv1_offset.y > idle_travel * 2, "Tread moves forward and speeds up on boost")
     check(belt != null and belt.emission_texture == Gimmicks.Print.DASH and is_equal_approx(belt.emission_energy_multiplier, 3.5), "Edited dash chevrons keep their print and pulse")
   bindings.restore()

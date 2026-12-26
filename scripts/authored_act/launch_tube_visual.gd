@@ -15,11 +15,11 @@ static func build(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
  mount.name = "Plunger"
  root.add_child(mount)
  _place(mount, path, 0.0, TablePresentation.ROUTE_DECK_HEIGHT)
- var steel := Hardware.fixed(p, "spinner_crossbar")
+ var steel := Print.finish(p, "mark")
  var red := Print.finish(p, "rubber")
  var gold := Print.finish(p, "trim")
  var blue := Print.finish(p, "face")
- var gunmetal := Hardware.fixed(p, "lane_chassis")
+ var gunmetal := Print.finish(p, "base")
  var rear := width * (DECK_REAR_WIDTHS - 0.065)
  var length := rear - width * 0.16
  var seat := Node3D.new()
@@ -49,7 +49,7 @@ static func build(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
  lens.size = Vector3(width * .098, width * .014, width * .11)
  var base := BoxMesh.new()
  base.size = Vector3(.168,.052,.75) * width
- var dim := Print.enamel(p, Color("b64532"))
+ var dim := Print.finish(p, "face")
  var lit: StandardMaterial3D = p.material(Color("ffc34a"), .72)
  Hardware.protect(lit)
  for side: float in [-1.0, 1.0]:

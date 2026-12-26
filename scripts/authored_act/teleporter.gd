@@ -51,10 +51,10 @@ const Print = preload("res://scripts/authored_act/hardware_print.gd")
 
 static func build(table: TablePresentation, parent: Node3D, item: Dictionary) -> Dictionary:
  var docks := []
- var ink := Print.enamel(table, Print.INK)
- var steel := Print.enamel(table, Print.STEEL)
- var gold := Print.enamel(table, Print.GOLD)
- var ivory := Print.enamel(table, Print.PEARL)
+ var ink := Print.finish(table, "base")
+ var steel := Print.finish(table, "face")
+ var gold := Print.finish(table, "trim")
+ var ivory := Print.finish(table, "mark")
  for endpoint in 2:
   var at: Vector2 = item.position if endpoint == 0 else Objects.teleporter_exit(item)
   var color := Color("ea65ed") if endpoint == 0 else Color("21e6d1")
