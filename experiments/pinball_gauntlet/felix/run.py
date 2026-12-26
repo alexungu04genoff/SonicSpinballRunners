@@ -86,7 +86,8 @@ def arguments():
 
 
 def key(row):
-    return tuple(row[k] for k in FIELDS)
+    identity = tuple(row[k] for k in FIELDS)
+    return identity + (row["experiment"],) if "experiment" in row else identity
 
 
 def validate_draft(slot, draft):
@@ -264,11 +265,15 @@ def metadata(args):
         for chunk in iter(lambda: binary.read(1 << 20), b""):
             engine.update(chunk)
     config = dict(source_sha256=source_hash(), godot_sha256=engine.hexdigest(), hz=120)
+    if getattr(args, "extension", None):
+        config.update(args.extension)
     if args.audit:
         config.update(audit=True, audit_sha256=audit_hash())
     path = args.out / "metadata.json"
     if path.exists():
         previous = json.loads(path.read_bytes())
+        if previous.get("worker") != config.get("worker"):
+            raise ValueError("Use a separate --out directory for each experiment worker.")
         if previous.get("audit", False) != args.audit:
             raise ValueError("Use separate --out directories for audit and ordinary runs.")
         if any(previous.get(k) != v for k, v in config.items()):
@@ -334,8 +339,9 @@ def launch(args, job):
                  "XDG_CACHE_HOME", "PINBALL_GAUNTLET_USER_DIR"):
         env[name] = str(user)
     script = "audit/audit.gd" if args.audit else "play.gd"
+    worker = getattr(args, "worker", "res://experiments/pinball_gauntlet/felix/" + script)
     command = [args.godot, "--headless", "--disable-render-loop", "--single-threaded-scene",
-               "--fixed-fps", "120", "--path", ROOT, "-s", "res://experiments/pinball_gauntlet/felix/" + script,
+               "--fixed-fps", "120", "--path", ROOT, "-s", worker,
                "--", manifest, output]
     flags = 0
     if os.name == "nt":
@@ -447,6 +453,8 @@ def execute(args):
                 event["wall_seconds"] = round(time.time() - event["start"], 2)
                 try:
                     row = collect(folder, job, process, source)
+                    if getattr(args, "verify", None):
+                        args.verify(row, job)
                     append(results, row)
                 except (KeyError, OSError, TypeError, ValueError) as error:
                     status = "loading_error" if str(error) == "loading_error" else "infra_error"

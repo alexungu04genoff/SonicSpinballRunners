@@ -1,0 +1,43 @@
+# Human Element method
+
+The profile names are convenient labels for input stress tests. No profile is fitted to Alex, Felix or a population. We kept the requested latency, jitter and error ranges as hypotheses. Woods and colleagues measured 231 ms mean simple visual response latency in one experiment, 213 ms after device correction, under conditions designed to make responses quick. That gives the Regular range a rough point of reference. Choosing a paddle and predicting contact are different tasks. [Factors influencing the latency of simple reaction time](https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2015.00131/full).
+
+An interception study found that practice could bring performance on accelerating targets close to that for constant speeds. This motivates an anticipation control. It does not validate our prediction horizon or error probabilities. [Intercepting accelerated moving targets](https://doi.org/10.1007/s00221-017-4895-6).
+
+| Profile | Reaction ms | Flipper timing jitter ms | Motor error per commitment | Visual / choice interval in ticks |
+| --- | ---: | ---: | ---: | ---: |
+| Original | Unchanged | Unchanged | None added | Original logic |
+| Experienced | 120–180 | ±15 | 3% | 2 / 4 |
+| Regular | 180–250 | ±35 | 8% | 3 / 6 |
+| Casual | 220–320 | ±60 | 15% | 4 / 8 |
+| Beginner | 280–400 | ±90 | 25% | 5 / 10 |
+
+Intervals are sampling assumptions. They are independent settings rather than claims about eye movements. A 120 Hz physics tick takes 8⅓ ms. Default observation and choice clocks are aligned. Every other visual sample is superseded before the next choice, although it can update idle tracking. Latency is sampled uniformly at commitment and rounded up to whole ticks. Timing residuals are signed uniform draws rounded to the closest tick. The two bounds therefore have different quantization errors. The configured delay excludes waiting for the next sample and decision and additional anticipation time.
+
+## Controller loop
+
+1. **Look.** At an observation, evaluate the current visible playfield with the existing Bro and playstyle aiming rules. Bro's read-only steering forecast remains available at that instant. Its collision queries, exact sampled velocities and accurate knowledge of tuning still favor this controller. None of the live observer's outcome counters feed the controller.
+2. **Estimate an interception.** Use the sampled Ball position, velocity, gravity, terminal fall speed and paddle pose. Project a fall in two-tick increments to the earliest plausible face approach. It ignores obstacles, future control changes, fields and later paddle movement. No stepping or cloning of the gameplay world occurs. A planned contact represents entry into reach, so a forecast can miss. The normal horizon is the high reaction bound plus one decision interval and seven ticks. The fixed-delay sweep uses 50 ticks at every setting.
+3. **Choose.** Use only the most recent snapshot. Commit one flipper pulse with a due tick equal to the later of the response deadline and predicted approach plus jitter. A commitment locks out additional flipper choices until its hold and three recovery ticks have elapsed. A miss consumes that commitment. Late observations therefore limit the effect of early jitter. A collision never cancels a stale button press. A new steering decision after a rebound must wait out a new reaction. The game still owns control gating on service, transfer and pause.
+4. **Execute.** Queued actions contain values and timestamps. Due actions reach the same virtual input adapter as Playtest Bro, without re-reading the trajectory to improve the decision. A missed press has no delivery tick. A blocked service or Act transition can also leave an undelivered action. The controller discards pending commands at those boundaries. A shot link is the first actual same-side `shot_fired` during the delivered hold. A two-button pulse counts once even if two contacts occur. All physical contacts remain in the Motion Audit.
+5. **Observe outcomes independently.** [The tier observer](EXPOSURE.md) measures time and distinct sweep encounters whether Bro tried a press or not. [The Felix Motion Audit](../felix/audit/README.md) records physical launches and shots. The optional Bro sweep check is applicable to the original steering refresh. Delayed controllers use sampled estimates and have no corresponding instant-axis Bro refresh. Their evidence consists of the input ledger, contact receipts and observed motion.
+
+The separate random streams for flippers, steering, Specials and launch duration depend only on run seed and channel. Bro's stock attempt-three launch stream and the Felix draft stream remain separate. Identical seeds control starting conditions. They do not keep different trajectories, event counts or later offers synchronized.
+
+## Errors and interventions
+
+* **Press.** The listed probability applies per flipper decision. Conditional on an error, 40% are misses, 20% panic presses on both sides, 20% abbreviated three-tick holds and 20% extended 19-tick holds. A normal pulse takes seven ticks. Continuous early and late jitter is sampled independently of this discrete draw.
+* **Steering.** Reassess at intervals of at least 12 ticks. Delay a change by a new reaction draw. Attenuate its magnitude by a uniform fraction up to the profile's steering parameter. A direct reversal adds the configured countersteering ticks. With the profile error probability a reversal receives full input and persists at least another 150 ms. Delivery order is monotonic. The no-steering diagnostic disables this channel alone.
+* **Launch.** Use Bro's ordinary tube-strength choice when the dock latch opens. Commit to holding for that nominal charging duration plus a signed timing error. The envelope may pass peak power. Release never polls the live charge to repair a bad hold. Request, release and exit are separate audit events.
+* **Special.** At a sampled ready opportunity, apply the existing pre-Goal, target, Type and playstyle logic. Delay the request by a fresh reaction. Forgetting skips a request and delays reconsideration by a further second. The production ability can reject a delayed request. A ready tick, a plan, an input, an activation and a successful use are different measurements.
+* **Controls.** `timing` changes flippers only. `delay` replaces the predicted crossing with the same reach check at the current sample. Only positive jitter can extend its reaction floor. With `--tune jitter=0` the contrast isolates anticipation more cleanly. `fixed` gives all responses one latency and removes jitter while holding the lookahead constant. These three diagnostic variants leave launch, steering, retries and Special decisions with the original selected Bro policy. The `normal` profile adds the remaining imperfections. `original` always calls the unchanged Felix controller.
+
+Control plans use Act-relative physics ticks. The per-Act safety bound is 1,400 logged commands. Counters survive truncation, and `check.py` refuses to certify truncated schedules. Audit ticks start at the beginning of the run. The initial ramp-up and all transfer ticks consume the simulated budget. Gameplay time excludes serves and transfers.
+
+## Butterfly verification
+
+The capture job plays a fresh continuous Challenge. It records every virtual input and edge, one state digest before every Act 1 input, and one frame per physics tick plus the terminal sample. Full precision state fields include Ball position, linear and angular velocity, transfer serial, score, combo, Ball allocation, Goal flag, input state, launch progress, paddle swing state and moving bumper positions. These are observable fields, not every private engine variable.
+
+Each branch starts in a fresh process. Move the entire recorded left or right pulse by −12, −6, −3, 0, +3, +6 or +12 ticks. Reject pulses that would overlap or merge. Preserve every other input by absolute tick. Compare the observed input tape with the prescribed one and verify all pre-input state digests through the first different command. Require the zero-offset replay to reproduce the original Act ledger and every recorded frame. Partial or mismatched sets never enter the synchronized viewer. A branch may reach its Goal or lose before the end of the observation. No Ball position, velocity, score or outcome is set by the experiment.
+
+The viewer shows the original trajectories as sampled, with rounded positions and schematic terrain. A control at tick t appears in the adapter's held-state sample at t+1. The fixed later inputs isolate this specific pulse change. A player reacting to the new trajectory could produce a very different result.

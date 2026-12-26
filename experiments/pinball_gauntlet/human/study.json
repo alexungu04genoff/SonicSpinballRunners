@@ -1,0 +1,41 @@
+{
+  "evidence": "aa30c3144bedece74b9cddcedfd6582bbfc1ac2e8d44c7650a287272609b3989",
+  "verdict": [
+    {
+      "title": "Give people 3,000 / +10% first",
+      "body": "D gave Regular and Beginner 50 shots and 11 clears in 12 opening Acts. Try E at 2,500 if earning the target feels slow. The gentler speed curve F still saw early losses. These are playtest candidates. Live defaults remain unchanged."
+    },
+    {
+      "title": "25 ms changed a drain into a Goal",
+      "body": "In Butterfly, move the first left pulse three ticks earlier. Both branches scored 3,345 with three shots. Only the early one cleared. The +50 ms branch finished even sooner. Later inputs stayed identical."
+    },
+    {
+      "title": "The slower hands could anticipate",
+      "body": "Both flipper-only controls cleared all six opening Acts. Prediction hit 32 of 34 approaches with zero drains. Waiting to see contact hit 23 of 33 with three drains. Even 360 ms yielded six clears in the separate fixed-delay sweep."
+    },
+    {
+      "title": "×4 paid more and hit less often",
+      "body": "Nine D Challenges yielded 443 points per free second at ×4 versus 102 at ×1. Assisted hits fell from 79% to 66% of approaches. Drains per minute fell too. A productive sequence selects itself into high combo."
+    },
+    {
+      "title": "Twenty missed presses. One victory.",
+      "body": "Beginner Sonic took 23 drains, cleared seven Acts on the last Ball and beat all seven Zones on D. Felix chose Chip after Act 15. It saved the run in Act 18. The same seed and policy lost in Act 3 on F."
+    },
+    {
+      "title": "Steering changed what drains hid",
+      "body": "Regular and Beginner took ten physical drains with steering and ten without it. Turning steering off added three retries and left only one of four opening Zones complete, down from three."
+    },
+    {
+      "title": "Fly recovered. Power finished.",
+      "body": "The 21-character window put Fly at 0.86 drains per minute. All 15 lit Acts cleared. Power lost Balls much faster but finished five Zones to Fly’s one. Compare Tikal and Chaos. Several characters shared paths on this single seed."
+    },
+    {
+      "title": "The top score was a timeout",
+      "body": "Survivor earned another 80,919 points after lighting Act 10. Zero drains, 15 Specials and no finish. Inspect this as a navigation failure. Combo went deepest of the six Regular drafters. Felix earned the most direct Buddy points."
+    },
+    {
+      "title": "A second win belongs to the pilot",
+      "body": "Regular Sonic with Felix lost in Act 14 with 52 cards, then won with the expanded 100. Tails Chao arrived early in the pilot. One changed draft pool cannot identify which card made the difference."
+    }
+  ]
+}

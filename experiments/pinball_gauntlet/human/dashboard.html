@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Human Element · Playtest Bro</title>
+<style>
+:root{color-scheme:dark;--bg:#080f1c;--panel:#111f33;--soft:#aabed9;--line:#253d57;--white:#f0f7ff;--cyan:#5eecdf;--pink:#ff8c9d;--blue:#77b7ff;--gold:#ffcf65;--violet:#c3a6ff;--mono:Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--white);background:var(--bg);font:14px/1.49 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1550px;margin:auto;padding:0 clamp(14px,3.8vw,60px)}
+header{display:flex;align-items:center;gap:12px;padding-top:16px;padding-bottom:16px}
+footer{padding-top:25px;padding-bottom:32px;font-size:12px}
+h1,h2,h3,p,h4{margin:0}
+h1{font-size:clamp(34px,4vw,60px);font-weight:900;font-style:italic;letter-spacing:-.055em;line-height:1}
+h2{font-size:23px;letter-spacing:-.035em;line-height:1.26}
+h3{font-size:17px;letter-spacing:-.018em}
+strong{font-weight:700}
+p+p,h3+p,h2+p{margin-top:7px}
+small,.quiet,footer{color:var(--soft)}small{font-size:12px}
+.cyan{color:var(--cyan)}.gold{color:var(--gold)}.pink{color:var(--pink)}.sky{color:var(--blue)}.lilac{color:var(--violet)}
+.kicker,th,label,.mono{font:600 11px/1.45 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+.mono{font-size:12px;letter-spacing:.035em}
+.brand,.row,.toolbar,.stats,nav,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{font-size:15px;letter-spacing:.035em;font-weight:800;gap:8px}
+.between{justify-content:space-between}
+.spacer{flex:1}
+.hero{isolation:isolate;position:relative;overflow:hidden;padding:clamp(20px,2.4vw,34px);border:1px solid #354c72;border-radius:20px;background:linear-gradient(112deg,#18335c 0%,#14284e 55%,#263b6f 100%)}
+.hero .kicker{color:var(--gold);margin-bottom:13px;font-size:12px}
+.hero p{margin-top:12px;max-width:63%;color:#e1ebff;font-size:15px}
+.hero svg{width:37%;height:100%;position:absolute;right:0;top:0;z-index:-1}
+button,a,select,input{font:600 13px "Segoe UI",system-ui,sans-serif;color:var(--white);background:#152940;border:1px solid #35516f;border-radius:8px;cursor:pointer;padding:9px 13px;max-width:100%;text-decoration:none}
+button:hover,a:hover,select:hover{border-color:var(--cyan);color:var(--cyan)}
+:focus-visible{outline:2px solid white;outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.primary{color:#08172a;background:var(--cyan);border-color:var(--cyan)}
+.primary:hover{background:#a5fff2;color:#08172a}
+nav{margin:10px 0 16px;gap:0 20px;border-bottom:1px solid var(--line);white-space:nowrap;scroll-margin-top:6px}
+nav a{padding:10px 0 11px;border:none;background:none;border-radius:0;color:var(--soft);font-size:14px;border-bottom:3px solid transparent}
+nav a.active{border-color:var(--cyan);color:var(--cyan)}
+nav a[href="#butterfly"]:not(.active){color:var(--gold)}
+.link{color:var(--cyan);border:0;background:none;padding:2px 0}
+.link:hover{text-decoration:underline}
+.panel,.card{border:1px solid var(--line);background:var(--panel);border-radius:14px;min-width:0;padding:18px}
+.panel{margin-top:16px}
+.note{font-size:13px;color:var(--soft);margin-top:9px}
+.sep{border-top:1px solid var(--line);padding-top:14px;margin-top:15px}
+.grid,.twins,.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:14px;margin:15px 0}
+.twins{grid-template-columns:repeat(2,minmax(0,1fr))}
+.split{grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr)}
+.toolbar{align-items:end;gap:10px}
+label{color:var(--soft);display:grid;gap:5px;min-width:0}
+select,input{text-transform:none;letter-spacing:normal;padding-right:24px;min-width:100px;width:100%}
+input{cursor:text}
+.stats{align-items:stretch;gap:10px;margin:15px 0}
+.stat{flex:1;min-width:140px;padding:12px 14px}
+.stat b{display:block;font-weight:750;font-size:clamp(23px,2.1vw,30px);letter-spacing:-.04em;margin:2px 0}
+.stat small{display:block}
+.legend{gap:7px;font-size:12px;color:var(--soft);margin:9px 0}
+.swatch{width:11px;height:10px;display:inline-block;border-radius:3px;flex-shrink:0}
+.scroll{overflow:auto;max-height:68vh;scrollbar-color:#385471 #0a1626;margin-top:10px}
+table{width:100%;border-spacing:0;white-space:nowrap;font-size:13px;text-align:right}
+td,th{padding:9px;vertical-align:middle;border-bottom:1px solid #243955}
+th{padding:9px 8px;color:var(--soft);background:var(--panel);font-weight:600;letter-spacing:.04em}
+thead{position:sticky;top:0;z-index:3}
+tbody tr:hover,tbody tr.chosen{background:#1b334d}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:var(--panel)}
+tbody tr:hover td:first-child,tbody tr.chosen td:first-child{background:#1b334d}
+.tag{display:inline-block;border-radius:5px;font:600 12px "Segoe UI",sans-serif;background:#213b58;padding:3px 8px;margin:3px 4px 2px 0}
+.bar{display:flex;height:10px;overflow:hidden;border-radius:4px;background:#223955;margin:6px 0}
+.bar i{display:block}
+.hist{height:135px;display:flex;align-items:end;gap:6px;margin:14px 0 0}
+.bin{flex:1;font:600 12px var(--mono);padding-top:5px;min-height:23px;color:var(--bg);text-align:center;border-radius:5px 5px 2px 2px}
+.axis{display:flex;justify-content:space-between;color:var(--soft);font:11px var(--mono);gap:10px;margin-top:5px}
+.graph{display:block;width:100%;margin:12px auto}
+.card .kicker+h3{margin-top:6px}
+.route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:9px;margin:14px 0}
+.zone{min-width:0}
+.zone .row{gap:3px;margin-top:5px}
+.zone a,.zone span{display:block;flex:1;text-align:center;padding:8px 0;border-radius:5px;min-width:0;font:700 13px var(--mono)}
+.zone span{color:var(--soft);background:#152d49}
+.zone a{color:var(--bg);border:1px solid transparent}
+.zone a:hover,.zone a.active{border-color:white;box-shadow:0 0 0 1px white}
+.offers{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 5px;border:1px solid #314765;background:#0b1a2e;border-radius:7px;font-size:12px;white-space:nowrap}
+.badge.winner{border-color:var(--cyan);box-shadow:inset 0 0 0 1px #5eecdf5e}
+.portrait{display:inline-grid;place-items:center;vertical-align:middle;width:31px;height:31px;object-fit:contain;background:#142745;border:1px solid currentColor;border-radius:6px;margin-right:3px;font-size:12px}
+details{margin-top:12px}
+summary{cursor:pointer;color:var(--cyan);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:35vh;overflow:auto;background:var(--bg);font:12px/1.5 var(--mono);padding:12px}
+dialog.info{background:var(--panel);border:1px solid #3b587a;border-radius:17px;color:var(--white);width:min(1200px,96vw);max-height:94dvh;padding:22px}
+dialog::backdrop{background:#020914d9}
+.info .scroll{max-height:54vh}
+.empty{padding:24px 12px;text-align:center;color:var(--soft)}
+#filters{margin-bottom:16px}
+#filters label{flex:1}
+#filters .row{margin-top:8px}
+#filters label:first-child{flex:1.25}
+#filters label:first-child select{border-color:#3e887f;color:var(--cyan)}
+.heat td,.heat th{text-align:center;border-bottom:0;padding:3px}
+.heat td:first-child,.heat th:first-child{text-align:left;padding-right:12px}
+.heat td:first-child span{font-size:14px;font-weight:650}
+.heat th{line-height:1.7}
+.heat td button,.heat td .void{display:block;min-width:76px;width:100%;border:1px solid transparent;padding:8px 4px;border-radius:7px;text-align:center}
+.heat td button:hover{border-color:white;color:var(--white)}
+.heat td small{display:block;color:#e0e7f3;font-weight:400;font-size:11px;line-height:1.5}
+.heat td b{font-size:16px}
+.lives td,.lives th{padding:5px;text-align:center}
+.lives td a{display:block;color:#e1efff;border:1px solid #335478;border-radius:4px;padding:6px;min-width:28px;font:700 12px Consolas,monospace;text-decoration:none}
+.lives td a:hover{border-color:white}
+.lives td a.close-call{background:#533c17;color:#ffe1a0}
+.lives td a.saved{background:#18494e;color:#a6fff0}
+.lives td a.out{background:#612d47;color:#ffc4ce}
+.lives td a.censored{border-style:dashed}
+.heat .void{color:#8298b4;background:#162941}
+.mini{display:grid;gap:8px;margin-top:13px}
+.row small,.graph,.row>label{max-width:100%}
+[hidden]{display:none!important}
+@media(max-width:1110px){.split{grid-template-columns:minmax(0,1fr)}.hero svg{width:32%}.route{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.twins{grid-template-columns:minmax(0,1fr)}#stamp{display:none}#filters label{flex:1 1 124px}}
+@media(max-width:720px){.hero svg{display:none}.hero p{max-width:none}.stats{display:grid;grid-template-columns:1fr 1fr}.stat{min-width:0;padding:10px}.stat b{font-size:23px}nav{gap:0 15px}nav a{font-size:14px;padding:7px 0}.route{grid-template-columns:repeat(3,minmax(0,1fr))}.panel,.card{padding:12px}label,select,input{flex:1;min-width:0}.toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:20px}.brand{font-size:13px;gap:4px}header button,header a{padding:8px}.info{padding:13px}.badge{white-space:normal}.grid{grid-template-columns:minmax(0,1fr)}.brand span{display:none}.heat td:first-child{max-width:113px;white-space:normal}.heat td:first-child span{font-size:12px}.scroll{border-right:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 40 36" width="38" aria-hidden="true"><path d="M1 21L19 32 37 21" fill="none" stroke="#5eecdf" stroke-width="6"/><circle cx="19" cy="12" r="9" stroke="#ffcd64" fill="none" stroke-width="5"/></svg>PLAYTEST BRO <span class="quiet">/</span> <span class="cyan">LAB</span></div>
+ <div class="spacer"></div><div id="stamp" class="kicker quiet"></div>
+ <a href="#butterfly" class="primary" id="watch">▶ &nbsp; Butterfly replay</a>
+</header>
+<main>
+ <div class="hero">
+  <div class="kicker">Operation &nbsp; / &nbsp; Pinball Darwinism III</div>
+  <h1>THE <span class="cyan">HUMAN</span> ELEMENT</h1>
+  <p>Does a 3,000-point opening with +10% combo speed survive a late flipper press?</p>
+  <svg aria-hidden="true" viewBox="0 0 490 190" preserveAspectRatio="xMaxYMid meet">
+   <defs>
+    <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#6990b0"/></pattern>
+    <radialGradient id="ball" cx="30%" cy="20%" r="80%"><stop stop-color="#fff"/><stop offset=".46" stop-color="#a8e7ff"/><stop offset=".78" stop-color="#639bce"/><stop offset="1" stop-color="#233876"/></radialGradient>
+    <linearGradient id="blade" x2="0" y2="1"><stop stop-color="#ffebae"/><stop offset=".5" stop-color="#ffcc5e"/><stop offset="1" stop-color="#ec7c37"/></linearGradient>
+    <linearGradient id="path"><stop stop-color="#5eecdf" stop-opacity="0"/><stop offset="1" stop-color="#5eecdf"/></linearGradient>
+    <g id="ballIcon"><circle r="24" fill="url(#ball)" stroke="#d2f3ff" stroke-width="1.5"/><path d="M-16 -7Q-12 -17 0 -18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+   </defs>
+   <path d="M70 0H490V190H0Z" fill="url(#grid)" opacity=".5"/>
+   <g fill="none" stroke-linecap="round">
+    <path d="M15 -8Q120 28 160 119" stroke="url(#path)" stroke-width="8"/>
+    <path d="M60 -15Q142 37 165 98M64 32Q118 55 142 122" stroke="url(#path)" stroke-width="2.5"/>
+    <path d="M163 114Q210 49 288 30" stroke="#5eecdf" stroke-width="4" stroke-dasharray="5 9"/>
+    <path d="M166 118Q245 72 379 95" stroke="#ffcf65" stroke-width="4" stroke-dasharray="5 9"/>
+    <path d="M166 119Q245 108 326 166" stroke="#ff8c9d" stroke-width="4" stroke-dasharray="5 9"/>
+    <path d="M96 148L213 115M96 148L215 182" stroke="#8195be" stroke-width="20" opacity=".34"/>
+    <path d="M96 150L214 149" stroke="#0d1930" stroke-width="37"/>
+    <path d="M96 148L214 147" stroke="url(#blade)" stroke-width="30"/>
+    <circle cx="96" cy="148" r="19" fill="#ffc15a" stroke="#0d1930" stroke-width="4"/>
+    <circle cx="96" cy="148" r="8" fill="#325580" stroke="#172842" stroke-width="4"/>
+   </g>
+   <use href="#ballIcon" x="160" y="106"/>
+   <g transform="translate(296 28)"><circle r="21" fill="#193852" stroke="#5eecdf" stroke-width="2"/><use href="#ballIcon" transform="scale(.67)"/></g>
+   <g transform="translate(375 95)"><circle r="21" fill="#193852" stroke="#ffcf65" stroke-width="2"/><use href="#ballIcon" transform="scale(.67)"/></g>
+   <g transform="translate(325 164)"><circle r="21" fill="#193852" stroke="#ff8c9d" stroke-width="2"/><use href="#ballIcon" transform="scale(.67)"/></g>
+   <g font-family="Consolas,monospace" font-size="16" font-weight="bold"><text x="330" y="33" fill="#5eecdf">−50 ms</text><text x="409" y="100" fill="#ffcf65">0 ms</text><text x="359" y="169" fill="#ff8c9d">+50 ms</text></g>
+  </svg>
+ </div>
+ <nav id="tabs" aria-label="Views"></nav>
+ <div id="filters"></div>
+ <section id="view"></section>
+ <dialog id="detail" class="info" aria-label="Recorded evidence"></dialog>
+</main>
+<footer>Offline field report &nbsp; / &nbsp; Godot 4 · 120 Hz &nbsp; / &nbsp; These are hypothetical controllers. Automated play cannot establish human skill or enjoyment.</footer>
+<!--WINGS-->
+<script type="application/json" id="evidence">/* evidence */</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("evidence").textContent);
+document.getElementById("evidence").remove();
+
+const $=s=>document.querySelector(s), view=$("#view"), panel=$("#detail");
+const E=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const title=v=>E(String(v).replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()));
+const N=n=>n==null?"—":n.toLocaleString("en-US"), num=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):"—";
+const unit=(n,u,d=1)=>Number.isFinite(n)?num(n,d)+u:"—", sec=n=>unit(n," s"), ms=n=>unit(n," ms",0);
+const signed=(n,u="")=>n==null?"—":(n>=.05?"+":"")+num(n)+u;
+const fmt=n=>n==null?"—":Math.floor(Math.round(n)/60)+":"+String(Math.round(n)%60).padStart(2,"0");
+const sum=(a,f=x=>x)=>a.reduce((s,x)=>s+Number(f(x)??0),0);
+const ratio=(x,n)=>n?x/n:null, pct=(x,n)=>n?num(100*x/n)+"%":"—";
+const uniq=a=>[...new Set(a)], seq=n=>Array.from({length:n},(_,i)=>i+1);
+function med(a,f=x=>x){
+ const b=a.map(f).filter(Number.isFinite).sort((x,y)=>x-y), n=b.length;
+ return n?(b[n>>1]+b[(n-1)>>1])/2:null;
+}
+const configs={
+ A:[1000,0,"Original"], B:[1000,10,"Speed only"], C:[3000,0,"Higher target"],
+ D:[3000,10,"Felix"], E:[2500,10,"Compromise"], F:[3000,5,"Gentler"]
+};
+const names={
+ phase:{opening:"Opening",challenge:"Challenge",diagnostic:"Diagnostics",pilot:"100-Buddy pilot"},
+ profile:{original:"Original Bro",experienced:"Experienced",regular:"Regular",casual:"Casual",beginner:"Beginner"},
+ variant:{normal:"Standard",delay:"Delay only",timing:"Flippers only",fixed:"Fixed delay",no_steer:"No steering"},
+ style:{bro:"Playtest Bro",guard:"Cautious",chase:"Aggressive",rush:"Speedrun"},
+ personality:{felix:"Felix",strategist:"Strategist",survivor:"Survivor",combo:"Combo Addict",gambler:"Gambler",random:"Random"},
+ config:Object.fromEntries(Object.entries(configs).map(([id,[t,b]])=>[id,id+" · "+N(t)+" / "+b+"%"])),
+ outcome:{victory:"Victory",defeat:"Defeat",stall:"Controller stall",timeout:"Timeout",loading_error:"Load failure",infra_error:"Worker failure"}
+};
+const name=(f,k)=>names[f]?.[k]??title(k), colors={victory:"var(--cyan)",defeat:"var(--pink)",timeout:"var(--gold)",stall:"var(--violet)"};
+const tiers=["var(--blue)","var(--violet)","var(--gold)","var(--cyan)"], tint={Common:"var(--soft)",Rare:"var(--blue)",Epic:"var(--violet)",Legendary:"var(--gold)"};
+const catalog=data.catalog||[], buddies=new Map(catalog.map(b=>[b.id,b])), rows=data.runs;
+const short=r=>["opening","diagnostic"].includes(r.phase);
+const runs=rows.map((r,i)=>{
+ const all=r.acts.map((a,j)=>({a,r,i,d:r.drafts[j]}));
+ return {r,i,all,acts:short(r)?all.slice(0,3):all};
+});
+const sample=es=>es.flatMap(e=>e.acts), drafts=es=>sample(es).filter(x=>x.d);
+const W=e=>e.r.outcome==="victory", L=e=>e.r.outcome==="defeat", resolved=e=>W(e)||L(e);
+const won=x=>x.a.cleared, lit=x=>x.a.target_at!=null, gap=x=>won(x)?x.a.goal_at-x.a.target_at:null;
+const status=x=>won(x)?"victory":x.r.outcome, lost=x=>status(x)==="defeat";
+const dur=e=>sum(e.acts,x=>x.a.seconds), depth=e=>sum(e.acts,won), score=e=>sum(e.acts,x=>x.a.score);
+const opening=e=>e.acts.slice(0,3), firstZone=e=>sum(opening(e),won)===3;
+const rescue=x=>sum(Object.values(x.a.rescues||{})), points=x=>sum(Object.values(x.a.contributions));
+const runNo=i=>"#"+String(i+1).padStart(3,"0");
+const runLink=(i,slot=1,text=runNo(i),cls="link")=>`<a class="${cls}" href="#run/${i+1}/${slot}">${text}</a>`;
+const tag=s=>`<span class="tag">${s}</span>`;
+const stat=(label,value,info,color="")=>`<div class="stat card"><div class="kicker quiet">${label}</div><b class="${color}">${value}</b><small>${info}</small></div>`;
+const swatch=(c,label)=>`<span class="swatch" style="background:${c}"></span>${label}`;
+const bar=(parts,n)=>`<div class="bar">${parts.map(([v,c])=>`<i style="width:${n?100*v/n:0}%;background:${c}"></i>`).join("")}</div>`;
+const empty=message=>`<div class="empty">${message}</div>`;
+const header=(t,s="")=>`<div class="row between"><h2>${t}</h2><span class="mono quiet">${s}</span></div>`;
+const raw=(t,v)=>`<details><summary>${t}</summary><pre>${E(JSON.stringify(v,null,2))}</pre></details>`;
+const options=(id,t,values,selected)=>`<label>${t}<select id="${id}">${values.map(([k,v])=>`<option value="${E(k)}" ${k==selected?"selected":""}>${v}</option>`).join("")}</select></label>`;
+const textCards=items=>`<div class="grid">${(items||[]).map(t=>`<div class="card"><h3>${E(t.title)}</h3><p class="quiet">${E(t.body)}</p></div>`).join("")}</div>`;
+function table(head,body,cls=""){
+ return `<div class="scroll"><table class="${cls}"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${body.map(row=>`<tr>${row.map(v=>`<td>${v??"—"}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function histogram(values,color,suffix=" s",unit=1){
+ const a=values.filter(Number.isFinite);
+ if(!a.length)return empty("No observations yet.");
+ const w=Math.max(unit,Math.ceil(a.reduce((m,n)=>Math.max(m,n),0)/7/unit)*unit), bins=Array(7).fill(0);
+ a.forEach(n=>bins[Math.min(6,Math.floor(n/w))]++);
+ const biggest=Math.max(...bins), label=v=>N(v)+suffix;
+ return `<div class="hist">${bins.map((n,i)=>`<div class="bin" title="${label(i*w)} – ${label((i+1)*w)} · ${n}" style="height:${n?19+80*n/biggest:17}%;background:${n?color:"#243955"};color:${n?"var(--bg)":"var(--soft)"}">${n}</div>`).join("")}</div>
+ <div class="axis"><span>${label(0)}</span>${label(w)} bins · n=${a.length}<span>${label(7*w)}</span></div>`;
+}
+const vals=(a,k)=>{
+ const order=Object.keys(names[k]||{});
+ return uniq(a.map(e=>e.r[k])).sort((x,y)=>order.indexOf(x)-order.indexOf(y)||String(x).localeCompare(String(y),"en",{numeric:true}));
+};
+const group=(a,k)=>vals(a,k).map(v=>[name(k,v),a.filter(e=>e.r[k]===v)]);
+const phases=vals(runs,"phase");
+const fields={profile:"Profile",config:"Setting",character:"Runner",personality:"Draft",variant:"Control",style:"Playstyle",seed:"Seed"};
+const pages={opening:"Opening lab",timing:"Reactions",combo:"Combo risk",pairs:"Matched pairs",access:"Characters",survival:"Survival",buddy:"Buddies",run:"Run log",butterfly:"Butterfly effect",verdict:"Findings"};
+const state={metric:"return",tier:"4",group:"profile",factor:"config",first:"C",second:"D",run:0,slot:1,search:"",timingAxis:"delay",by:"profile",kind:"flip"};
+let selected=[],page="",drills=[],phase="",filters={};
+const cohort={};
+// Start on the balanced factorial screen, rather than overweighting extra roster jobs.
+const balanced=runs.filter(e=>e.r.phase==="opening"&&e.r.seed===18&&e.r.character==="sonic");
+const rosterWindow=runs.filter(e=>e.r.phase==="opening"&&e.r.seed===902&&e.r.profile==="beginner"&&e.r.config==="D");
+if(balanced.length===30)filters.opening={seed:"18",character:"sonic"};
+function drill(t,records,label,cls="link"){
+ if(!records.length)return label;
+ return `<button class="${cls}" data-drill="${drills.push({t,records})-1}">${label}</button>`;
+}
+const caseLabel=r=>`${profileLabel(r)} · ${name("config",r.config)} · ${name("character",r.character)} / ${name("personality",r.personality)} / ${name("style",r.style)} · Seed ${N(r.seed)}`;
+function evidence(t,records){
+ panel.innerHTML=`<div class="row between"><h2>${t}</h2><button id="close">Close ×</button></div>
+ <p class="note">Select a run for its input history, observed outcomes and draft. Times are gameplay seconds.</p>${table(
+ ["Run","Act","Seed","Profile","Set","Runner","Draft","Target","Score","To target","To Goal","Act time","Status","Drains","Retries","Shots","Specials","×4"],
+ records.map(x=>[runLink(x.i,x.a.slot),x.a.slot,x.r.seed,name("profile",x.r.profile),x.r.config,name("character",x.r.character),name("personality",x.r.personality),N(x.a.target),N(x.a.score),num(x.a.target_at),num(gap(x)),num(x.a.seconds),won(x)?"Clear":name("outcome",x.r.outcome),x.a.drains,x.a.retries,x.a.shots,x.a.specials,pct(x.a.tiers[3],x.a.free)]))}`;
+ $("#close").onclick=()=>panel.close();
+ panel.showModal();
+}
+const startPhase=p=>({timing:"diagnostic",survival:"challenge",buddy:"challenge",access:"challenge"})[p]||"opening";
+function controls(){
+ const pane=$("#filters");
+ pane.hidden=["run","butterfly","verdict"].includes(page)||(page==="pairs"&&["roster","assist"].includes(state.factor));
+ if(pane.hidden)return;
+ phase=cohort[page]||[startPhase(page),"opening",...phases].find(k=>phases.includes(k));
+ const pool=runs.filter(e=>e.r.phase===phase);
+ const visible=Object.keys(fields).filter(k=>!["style","variant"].includes(k)||vals(pool,k).length>1);
+ const keys=visible.filter(k=>!(page==="pairs"&&state.factor===k));
+ filters[phase]??={};
+ const current=filters[phase];
+ selected=pool.filter(e=>keys.every(k=>!current[k]||String(e.r[k])===current[k]));
+ pane.innerHTML=`<div class="toolbar">${options("phase","Sample",phases.map(p=>[p,name("phase",p)]),phase)}
+ ${keys.map(k=>options("filter-"+k,fields[k],[["","All"],...vals(pool,k).map(v=>[v,name(k,v)])],current[k])).join("")}
+ <button id="reset">Reset</button></div><div class="row"><small>${selected.length} of ${pool.length} starts · ${short({phase})?"First three Acts only · timed windows include serves and transfers":"Full Challenge attempts · timeouts and stalls are censored"} · ${phase==="pilot"?"100":"52"} Buddies</small>
+ <span class="spacer"></span><button class="link" id="download">Export selection ↓</button></div>
+ ${["opening","access","combo","survival"].includes(page)&&balanced.length===30?`<div class="row sep">
+ <small>Quick comparisons</small><button class="link" id="balanced">Five profiles × six settings</button>
+ ${rosterWindow.length>1?`<button class="link" id="cast">Beginner · ${rosterWindow.length} runners at D</button>`:""}
+ <button class="link" id="challenge">Full Challenges</button></div>`:""}`;
+ const preset=(sample,selection)=>{cohort[page]=sample;filters[sample]=selection;redraw()};
+ if($("#balanced"))$("#balanced").onclick=()=>preset("opening",{seed:"18",character:"sonic"});
+ if($("#cast"))$("#cast").onclick=()=>preset("opening",{seed:"902",profile:"beginner",config:"D"});
+ if($("#challenge")){$("#challenge").hidden=!phases.includes("challenge");$("#challenge").onclick=()=>preset("challenge",{})}
+ $("#phase").onchange=e=>{cohort[page]=e.target.value;redraw()};
+ for(const k of keys)$("#filter-"+k).onchange=e=>{current[k]=e.target.value;redraw()};
+ $("#reset").onclick=()=>{filters[phase]={};redraw()};
+ $("#download").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([selected.map(e=>JSON.stringify(e.r)).join("\n")+"\n"],{type:"application/x-ndjson"}));
+  a.download="human-"+phase+".jsonl";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ };
+}
+function redraw(){
+ drills=[];
+ controls();
+ $("#tabs").innerHTML=Object.entries(pages).map(([k,v])=>`<a href="#${k}" ${page===k?'class="active" aria-current="page"':""}>${v}</a>`).join("");
+ if(!selected.length&&!$("#filters").hidden&&page!=="pairs"){view.innerHTML=empty("No matching starts. Reset the filters or choose a different sample.");return}
+ view.innerHTML="";
+ if(page==="butterfly"){
+  if(window.mountWings)window.mountWings(view,data.wings||[]);
+  else view.innerHTML=empty("No butterfly recordings attached.");
+  return;
+ }
+ ({opening:openingLab,timing,combo,pairs,access,survival,buddy,run:explorer,verdict})[page]();
+}
+function navigate(){
+ const [tab,ref,at]=location.hash.slice(1).split("/");
+ page=Object.hasOwn(pages,tab)?tab:"opening";
+ if(page==="access"&&ref==="cast"&&rosterWindow.length){
+  cohort.access="opening";filters.opening={seed:"902",profile:"beginner",config:"D"};
+ }
+ if(page==="run"&&runs[Number(ref)-1]){
+   state.run=Number(ref)-1;
+   state.slot=Number(at)||1;
+ }
+ if(panel.open)panel.close();
+ redraw();
+}
+window.addEventListener("hashchange",()=>{navigate();$("#tabs").scrollIntoView({block:"start"})});
+document.addEventListener("click",event=>{
+ const d=event.target.closest("button")?.dataset;
+ if(d?.drill!=null){const t=drills[+d.drill];evidence(t.t,t.records)}
+});
+const seedCount=(es,shared="")=>{const n=uniq(es.map(e=>e.r.seed)).length;return n+shared+(n===1?" seed":" seeds")};
+$("#stamp").textContent=`${runs.length} ${runs.length===1?"START":"STARTS"}  /  ${seedCount(runs).toUpperCase()}  /  120 HZ`;
+$("#watch").hidden=!data.wings?.length;
+function bind(k,id=k){
+ $("#"+id).onchange=e=>{state[k]=e.target.value;redraw()};
+}
+// The short study observes the first three Acts. Any later time inside a
+// screening window stays available in the event log, outside comparisons.
+const firstActs=es=>es.flatMap(opening);
+const metrics={
+ return:["Flipper returns",a=>ratio(sum(a,z=>z.hits),sum(a,z=>z.opps)),"Assisted hits per approach"],
+ escape:["Recovery",a=>ratio(sum(a,z=>z.escaped),sum(a,z=>z.opps)),"Upward exits or Goals per approach"],
+ losses:["Physical drains",(_,xs)=>ratio(sum(xs,x=>x.a.drains)*60,sum(xs,x=>x.a.seconds)),"Physical drains per gameplay minute"],
+ finish:["Zone 1 cleared",(_,xs,es)=>ratio(sum(es,firstZone),es.length),"Starts clearing all three Acts"],
+ pace:["Clear time",(_,xs)=>med(xs.filter(won),x=>x.a.seconds),"Median gameplay seconds on clears"],
+ shots:["Shot count",(_,xs,es)=>ratio(sum(xs,x=>x.a.shots),es.length),"Successful shots per start"],
+ special:["Type identity",(_,xs,es)=>ratio(sum(es,e=>opening(e).some(x=>x.a.specials)),es.length),"Starts using a Special"],
+ speed:["Ball speed",(_,xs)=>med(xs,x=>x.a.speed),"Median of Act mean speeds, px/s"]
+};
+const exp=(xs,k)=>xs.flatMap(x=>k==null?x.a.exposure:[x.a.exposure[k]]).filter(Boolean);
+const combined=(z,k)=>sum(z,o=>o[k]);
+function heatmap(es){
+ const [,calc,subtitle]=metrics[state.metric];
+ const metric=state.metric, profiles=vals(es,"profile"), cs=vals(es,"config");
+ const cells=profiles.map(p=>cs.map(c=>{
+  const group=es.filter(e=>e.r.profile===p&&e.r.config===c), xs=firstActs(group), z=exp(xs);
+  return {group,xs,p,c,z,v:calc(z,xs,group)};
+ }));
+ const maximum=Math.max(.001,...cells.flat().map(x=>x.v));
+ const tone=metric==="losses"?"245 103 129":metric==="pace"||metric==="speed"?"123 161 255":"46 219 197";
+ function cell({group,xs,p,c,z,v}){
+  if(!xs.length)return '<span class="void">—</span>';
+  const isRate=["return","escape","finish","special"].includes(metric);
+  const scope=["return","escape"].includes(metric)?N(combined(z,"opps"))+" opps":metric==="pace"?sum(xs,won)+" clears":group.length+" starts";
+  const content=`<b>${isRate?unit(v==null?null:v*100,"%",0):num(v)}</b><small>${scope}</small>`;
+  return drill(name("profile",p)+" · "+name("config",c),xs,content,"cell").replace('class="cell"',`class="cell" style="background:rgb(${tone} / ${.05+.47*v/maximum})"`);
+ }
+ return `<div class="row between"><h3>${subtitle}</h3>${options("metric","Measure",Object.entries(metrics).map(([k,v])=>[k,v[0]]),metric)}</div>
+ ${table(["Profile",...cs.map(c=>`<b class="${c==="D"?"gold":"cyan"}">${c}</b> · ${N(configs[c][0])}<br>+${configs[c][1]}%`)],cells.map((row,i)=>[`<span>${name("profile",profiles[i])}</span>`,...row.map(cell)]),"heat")}
+ <p class="note">Select a cell for the underlying Acts. Brighter cells mean larger values on this scale. D is the Felix proposal. A dash means no usable observations.</p>`;
+}
+
+function openingLab(){
+ const es=selected, aa=firstActs(es), attempts=es.filter(firstZone), c=aa.filter(won), z=exp(aa);
+ const miss=es.filter(e=>!firstZone(e)), losses=sum(miss,L);
+ const litTime=sum(c,gap);
+ view.innerHTML=`${header("The first three Acts",seedCount(es)+" · "+name("phase",phase))}
+ <div class="stats">
+ ${stat("Zone 1 cleared",attempts.length+"/"+es.length,losses+" defeats · "+(miss.length-losses)+" censored","cyan")}
+ ${stat("Median clear",sec(med(c,x=>x.a.seconds)),c.length+" of "+aa.length+" Acts cleared","sky")}
+ ${stat("Flipper returns",pct(combined(z,"hits"),combined(z,"opps")),N(combined(z,"hits"))+" / "+N(combined(z,"opps"))+" approaches","gold")}
+ ${stat("Physical drains",N(sum(aa,x=>x.a.drains)),N(sum(aa,x=>x.a.retries))+" separate retries","pink")}
+ ${stat("Used a Special",pct(sum(es,e=>opening(e).some(x=>x.a.specials)),es.length),N(sum(aa,x=>x.a.specials))+" activations","lilac")}
+ </div>
+ <div class="split">
+ <div class="card">${heatmap(es)}</div>
+ <div class="card"><div class="kicker gold">Opening pace · cleared Acts</div><h3>Scoring and finding the Goal</h3>
+ <div class="legend">${swatch("var(--blue)","To target")}${swatch("var(--gold)","After unlock")}</div>
+ <div class="mini">${seq(3).map(slot=>{
+  const xs=aa.filter(x=>x.a.slot===slot), clears=xs.filter(won), t=sum(clears,x=>x.a.seconds);
+  return `<div><div class="row between">${drill("Act "+slot,xs,"Act "+slot)}<b>${sec(med(clears,x=>x.a.seconds))} <small>median</small></b></div>
+  ${bar([[sum(clears,x=>x.a.target_at),"var(--blue)"],[sum(clears,gap),"var(--gold)"]],t)}
+  <small>${clears.length}/${xs.length} clear · ${pct(sum(clears,gap),t)} of clear time lit</small></div>`;
+ }).join("")}</div>
+ <p class="note sep">${pct(litTime,sum(c,x=>x.a.seconds))} of all clear time followed unlock. ${sum(c,x=>x.a.shots===0)} clears used no assisted shot. Serves, transfers and draft pauses sit outside gameplay time.</p>
+ </div></div>
+ <div class="panel">${header("Opening settings","Original progression resumes at Act 7")}
+ ${table(["Setting","First three targets","Starts","Zone 1 clear","Median Zone 1","Median to light","Median to Goal","Shots / start","Drains / min","First Special","Mean speed¹"],group(es,"config").map(([label,g])=>{
+ const xs=firstActs(g), cleared=xs.filter(won), done=g.filter(firstZone), used=g.map(e=>opening(e).find(x=>x.a.specials)?.a.slot);
+ return [drill(label,xs,label),g[0].r.targets.slice(0,3).map(N).join(" / "),g.length,done.length,sec(med(done,e=>sum(opening(e),x=>x.a.seconds))),sec(med(cleared,x=>x.a.target_at)),sec(med(cleared,gap)),num(ratio(sum(xs,x=>x.a.shots),g.length)),num(metrics.losses[1](null,xs)),med(used)!=null?"Act "+num(med(used)):"—",unit(med(xs,x=>x.a.speed)," px/s")];
+ }))}
+ <p class="note">Zone duration uses only complete Zone 1 clears. Scoring and navigation use separate medians of cleared Acts. First Special shows median Act among starts with at least one activation. ¹ Median of Act means.</p>
+ <p class="note">Each approach begins with a descending Ball entering a flipper’s sweep. A return here requires an assisted strike. Some approaches are too close to the pivot for a reliable hit. Use <a class="link" href="#combo">Combo risk</a> for recovery after contact.</p></div>
+ <div class="twins">
+ <div class="card"><h3>Time to a cleared Act</h3>${histogram(c.map(x=>x.a.seconds),"var(--blue)")}</div>
+ <div class="card"><h3>Time after unlocking the Goal</h3>${histogram(c.map(gap),"var(--gold)")}</div></div>
+ <p class="note">This page pools the selected starts. Unbalanced profiles, repeated seeds and early defeats affect the result. Inspect <a class="link" href="#pairs">matched pairs</a> for like-for-like contrasts.</p>
+ ${data.verdict?.length?`<div class="panel"><div class="row between"><span class="kicker gold">Whole study · outside filters</span><a class="link" href="#verdict">Full findings ↗</a></div>
+ <h3>${E(data.verdict[0].title)}</h3><p class="quiet">${E(data.verdict[0].body)}</p></div>`:""}`;
+ bind("metric");
+}
+const clockMs=t=>t==null?null:t*1000/120;
+const count=(xs,k)=>sum(xs,x=>x.a.inputs?.[k]);
+const plans=xs=>xs.flatMap(x=>(x.a.inputs?.plans||[]).map(p=>({...x,p})));
+const recordedFlip=xs=>plans(xs).filter(x=>x.p.kind==="flip");
+const profileLabel=r=>name("profile",r.profile)+" · "+(r.variant==="fixed"?ms(r.params.low):name("variant",r.variant));
+const tableKey=r=>JSON.stringify([r.profile,r.variant,r.params]);
+function timing(){
+ const es=selected, aa=sample(es), actions=plans(aa), logs=actions.filter(x=>x.p.kind==="flip"), sent=logs.filter(x=>x.p.delivered!=null);
+ const total=count(aa,"flips"), mistakes=["misses","long_hold","early_release","panic"];
+ const latency=p=>p.delivered==null?null:clockMs(p.delivered-p.seen);
+ const delta=p=>p.delivered==null||p.predicted==null?null:clockMs(p.delivered-p.predicted);
+ const sets=uniq(es.map(e=>tableKey(e.r))).map(k=>es.filter(e=>tableKey(e.r)===k)).sort((u,v)=>u[0].r.params.low-v[0].r.params.low);
+ const rates=sets.map(g=>{const xs=sample(g), z=exp(xs), opp=combined(z,"opps"), hit=combined(z,"hits");return {g,xs,z,opp,hit,r:g[0].r}});
+ const axes={
+  delay:["Reaction range",p=>p.low+"–"+p.high+" ms","low"],
+  jitter:["Timing variation",p=>"±"+p.jitter+" ms","jitter"],
+  error:["Error setting",p=>p.error+"%","error"],
+  visual:["Observation interval",p=>p.visual+" ticks","visual"],
+  decision:["Decision interval",p=>p.decision+" ticks","decision"]
+ };
+ const [axis,label,field]=axes[state.timingAxis], ordered=es.slice().sort((a,b)=>a.r.params[field]-b.r.params[field]);
+ const labels=uniq(ordered.map(e=>label(e.r.params)));
+ view.innerHTML=`${header("From seeing to pressing","120 Hz · 8.33 ms per tick")}
+ <p class="note">Original Bro can act each tick. The other controllers sample the scene and commit to actions. A later bounce can invalidate a prediction while the queued command still arrives.</p>
+ <div class="stats">
+ ${stat("Planned flips",N(total),N(count(aa,"delivered"))+" delivered","cyan")}
+ ${stat("Anticipated",pct(count(aa,"anticipated"),total),"Predicted contact ahead")}
+ ${stat("Execution errors",pct(sum(mistakes,k=>count(aa,k)),total),N(count(aa,"misses"))+" intentional omissions","pink")}
+ ${stat("Seen → press",ms(med(sent,x=>latency(x.p))),N(sent.length)+" recorded presses","gold")}
+ ${stat("Held with shot",pct(sum(sent,x=>x.p.shot!=null),sent.length),"First assisted shot during hold","sky")}
+ </div>
+ <div class="twins">
+ <div class="card"><h3>Flipper returns by reaction setting</h3><div class="mini">
+ ${rates.map(({xs,opp,hit,r})=>`<div><div class="row between">${drill(profileLabel(r),xs,profileLabel(r))}<small>${N(hit)}/${N(opp)} · ${pct(hit,opp)}</small></div>${bar([[hit,"var(--cyan)"]],opp)}</div>`).join("")}</div>
+ <p class="note">Profiles vary multiple assumptions at once. Compare fixed delays with identical controls to look for sensitivity. A few trajectories cannot establish a population threshold.</p></div>
+ <div class="card"><h3>Time from observation to delivered press</h3>${histogram(sent.map(x=>latency(x.p)),"var(--violet)"," ms",10)}
+ <p class="note">Observation age includes waiting for a decision, the reaction floor and any planned wait for contact. The predicted tick is a forecast of the paddle approach. It can be wrong.</p></div></div>
+ <div class="panel"><div class="row between"><h3>How sensitive is play to timing?</h3>
+ ${options("timingAxis","Group by",Object.entries(axes).map(([k,a])=>[k,a[0]]),state.timingAxis)}</div>
+ ${table([axis,"Starts","Profiles","Approaches","Hit %","Escape %","Drains/min","Shots/min","Cleared","Clear time","Special uses"],labels.map(v=>{
+  const g=ordered.filter(e=>label(e.r.params)===v), xs=sample(g), z=totals(exp(xs)), c=xs.filter(won);
+  return [drill(v,xs,v),g.length,vals(g,"profile").length,z.opps,pct(z.hits,z.opps),pct(z.escaped,z.opps),minute(z,"drains"),minute(z,"shots"),c.length+"/"+xs.length,sec(med(c,x=>x.a.seconds)),sum(xs,x=>x.a.specials)];
+ }))}
+ <p class="note">These groups share one parameter. Other parameters, settings and routes through play can differ. Rates use free minutes, and times are median clears. Filter to fixed delay in Diagnostics to compare delay alone.</p></div>
+ <div class="panel"><h3>Assumptions and actual execution</h3>
+ ${table(["Controller","Starts","Look every","Decide every","Reaction","Jitter","Error","Planned","Median delay¹","Median |jitter|","Seen → press","Early / on / late²","Shots in hold"],rates.map(({g,xs,r})=>{
+  const p=r.params, b=r.profile==="original", isolated=["delay","timing","fixed"].includes(r.variant);
+  const all=recordedFlip(xs), received=all.filter(x=>x.p.delivered!=null), rel=received.filter(x=>x.p.predicted!=null);
+  return [drill(profileLabel(r),xs,profileLabel(r)),g.length,b?"Every tick":ms(clockMs(p.visual)),b?"Every tick":ms(clockMs(p.decision)),b?"None":p.low+"–"+p.high+" ms",b?"None":"±"+p.jitter+" ms",b||isolated?"Off":p.error+"%",count(xs,"flips"),ms(med(all,x=>clockMs(x.p.delay))),ms(med(all,x=>Math.abs(clockMs(x.p.jitter)))),ms(med(received,x=>latency(x.p))),rel.length?[-1,0,1].map(side=>sum(rel,x=>Math.sign(delta(x.p))===side)).join(" / "):"—",pct(sum(received,x=>x.p.shot!=null),received.length)];
+ }))}
+ <p class="note">¹ Assigned delay in logged flip plans. ² Button delivery relative to the predicted approach tick. A single panic command can press both sides. Original Bro records button edges and has no separate reaction queue.</p>
+ <p class="note">Flippers only and fixed delay retain Bro’s other actions. Delay only removes the predictive lookahead. Use the Diagnostics sample for these controls when recorded.</p></div>
+ <div class="panel"><h3>Controller mistakes and recovery</h3>
+ ${table(["Controller","Miss","Both","Short","Long","Reversals","Oversteer","Forgot","Special plans","Approaches","Hit","Escape","Drain","Open"],rates.map(({xs,z,opp,hit,r})=>[profileLabel(r),...["misses","panic","early_release","long_hold","reversals","over","forgot","special_plans"].map(k=>r.profile==="original"?"—":count(xs,k)),opp,pct(hit,opp),pct(combined(z,"escaped"),opp),combined(z,"lost"),combined(z,"open")]))}
+ <p class="note">Hit and escape can overlap. A missed command is an injected omission. An approach without a shot can have many causes. Recovery uses the local rule in Combo risk.</p></div>
+ <div class="panel"><h3>From intent to delivery</h3>
+ ${table(["Action","Logged plans","Delivered","Omitted","Other unsent","Seen → press¹","Decision → press¹"],uniq(actions.map(x=>x.p.kind)).map(k=>{
+ const log=actions.filter(x=>x.p.kind===k), sent=log.filter(x=>x.p.delivered!=null), omitted=sum(log,x=>["miss","forgot"].includes(x.p.error));
+ return [title(k),log.length,sent.length,omitted,log.length-sent.length-omitted,ms(med(sent,x=>latency(x.p))),ms(med(sent,x=>clockMs(x.p.delivered-x.p.decided)))];
+ }))}
+ <p class="note">¹ Median time to the delivered action. Launch records a release. Unsent plans include cancelled or unfinished commands. Direct Bro controls and flipper-only variants log just the flippers. ${N(count(aa,"dropped_logs"))} events fell beyond the log limit.</p></div>
+ <div class="panel"><div class="row between"><h3>Input samples · Act-relative ticks</h3>${options("kind","Action",["flip","steer","launch","special","retry"].map(k=>[k,title(k)]),state.kind)}</div>
+ <div id="actions"></div></div>`;
+ function showActions(){
+  const p=actions.filter(x=>x.p.kind===state.kind), count=150;
+  $("#actions").innerHTML=`<p class="note">First ${Math.min(count,p.length)} of ${N(p.length)} retained plans. Open a run for its Act-level record. A dash marks an absent, cancelled or pending event.</p>${planTable(p.slice(0,count))}`;
+ }
+ $("#kind").onchange=e=>{state.kind=e.target.value;showActions()};showActions();bind("timingAxis");
+}
+function planTable(log){
+ if(!log.length)return empty("No retained plans in this selection.");
+ return table(["Run · Act","Kind","Seen","Decided","Delay","Jitter","Predicted","Due","Delivered","Control","Error","Hold","First shot"],log.map(({i,a,p})=>[
+  runLink(i,a.slot,runNo(i)+" · "+a.slot),E(p.kind),p.seen,p.decided,ms(clockMs(p.delay)),ms(clockMs(p.jitter)),p.predicted,p.due,p.delivered,
+  p.side?E(p.side):p.kind==="steer"?num(p.intended,2)+" → "+num(p.axis,2):p.kind==="launch"?pct(p.intent,1):"—",E(p.error||"—"),p.hold?ms(clockMs(p.hold)):"—",p.shot]));
+}
+
+function totals(z){
+ const t={};
+ for(const k of ["ticks","speed_sum","steered","points","shots","drains","retries","drops","cashouts","opps","hits","escaped","lost","open"])t[k]=combined(z,k);
+ return t;
+}
+const minute=(t,k)=>num(ratio(t[k]*7200,t.ticks),2);
+const yieldAt=t=>num(ratio(t.points*120,t.ticks));
+const speedAt=t=>num(ratio(t.speed_sum,t.ticks));
+function tierTable(xs){
+ const counts=seq(4).map(n=>totals(exp(xs,n-1))), time=sum(counts,t=>t.ticks);
+ return table(["Tier","Free","Time share","Mean px/s","Points/s","Steered","Shots","Shots/min","Drains","Drains/min","Retries","Drops","Drops/min","Cashouts"],counts.map((t,i)=>[
+  `<b style="color:${tiers[i]}">×${i+1}</b>`,sec(t.ticks/120),pct(t.ticks,time),speedAt(t),yieldAt(t),pct(t.steered,t.ticks),N(t.shots),minute(t,"shots"),N(t.drains),minute(t,"drains"),N(t.retries),N(t.drops),minute(t,"drops"),N(t.cashouts)
+ ]));
+}
+function combo(){
+ const es=selected, aa=sample(es), n=Number(state.tier), k=n-1;
+ const series=seq(4).map(t=>totals(exp(aa,t-1))), total=sum(series,t=>t.ticks);
+ const scopes={profile:"Profile",config:"Setting",character:"Runner",personality:"Draft",variant:"Control"};
+ view.innerHTML=`${header("Is a high combo a liability?",aa.length+" Act starts · "+sec(total/120)+" free")}
+ <p class="note">Two denominators matter. How long did the Ball spend at each tier, and how many times did it enter a descending flipper approach?</p>
+ <div class="stats">
+ ${seq(4).map((tier,i)=>{
+  const t=series[i];
+  return `<div class="card stat"><div class="row between"><b style="color:${tiers[i]}">×${tier}</b><span>${pct(t.ticks,total)} free time</span></div>
+  ${bar([[t.ticks,tiers[i]]],total)}<small>${N(t.ticks)} ticks · ${N(t.opps)} approaches</small>
+  <div class="row between sep"><span>Drain / min</span><strong>${minute(t,"drains")}</strong></div>
+  <div class="row between"><span>Points / s</span><strong>${yieldAt(t)}</strong></div>
+  <div class="row between"><span>Hit / approach</span><strong>${pct(t.hits,t.opps)}</strong></div></div>`;
+ }).join("")}</div>
+ <div class="twins">
+ <div class="card"><h3>What happened after the approach?</h3>
+ <div class="legend">${swatch("var(--cyan)","Escaped")}${swatch("var(--pink)","Lost")}${swatch("#476283","Open")}</div>
+ <div class="mini">${series.map((t,i)=>`<div><div class="row between"><b>×${i+1}</b><small>${t.escaped} escaped · ${t.lost} lost · ${t.open} open</small></div>
+ ${bar([[t.escaped,"var(--cyan)"],[t.lost,"var(--pink)"],[t.open,"#476283"]],t.opps)}</div>`).join("")}</div>
+ <p class="note">Each approach belongs to its entry tier. A strike and a subsequent escape are separate observations.</p></div>
+ <div class="card"><h3>Shots during a descending approach</h3>
+ ${table(["Tier","Approaches","Hit","No hit","Hit %","Escape %"],series.map((t,i)=>[drill("×"+(i+1)+" approaches",aa.filter(x=>x.a.exposure[i].opps),"×"+(i+1)),t.opps,t.hits,t.opps-t.hits,pct(t.hits,t.opps),pct(t.escaped,t.opps)]))}
+ <p class="note">A descending Ball entering the paddle sweep counts once. A hit requires an assisted shot. Multiple strokes can fall inside one approach. Some approaches have no viable strike.</p></div></div>
+ <div class="panel"><div class="row between"><h3>Compare at ×${n}</h3>
+ <div class="toolbar">${options("tier","Combo",seq(4).map(z=>[z,"×"+z]),n)}${options("group","Compare by",Object.entries(scopes),state.group)}</div></div>
+ ${table([scopes[state.group],"Runs¹","Free","Points/s","Steered","Drains/min","Drops/min","Shots/min","Approaches","Hit %","Escape %","Lost","Open"],group(es,state.group).map(([label,g])=>{
+ const xs=sample(g), y=totals(exp(xs,k));
+ return [drill(label+" · ×"+n,xs.filter(x=>x.a.exposure[k].ticks||x.a.exposure[k].opps),label),sum(g,e=>e.acts.some(x=>x.a.exposure[k].ticks))+"/"+g.length,sec(y.ticks/120),yieldAt(y),pct(y.steered,y.ticks),minute(y,"drains"),minute(y,"drops"),minute(y,"shots"),y.opps,pct(y.hits,y.opps),pct(y.escaped,y.opps),y.lost,y.open];
+ }))}
+ <p class="note">¹ Starts with at least one free tick at this tier. A run must build a combo to reach ×4. Different builds, survival and small denominators limit comparisons. Use the same opening target and vary only the speed boost in <a href="#pairs" class="link">Matched pairs</a>.</p></div>
+ <div class="panel"><h3>All receipts by tier</h3>${tierTable(aa)}
+ <p class="note">Free time excludes blocked input, serves, frozen motion, ramps and Loops. Rates pool counts before dividing by free time. Score includes flat and traversal awards at the visible tier, including awards earned while the free clock stopped. Steering counts ticks with an applied impulse. Drops include natural expiry even at ×1. Homing cashouts, Ball losses and Act endings are separate.</p>
+ <p class="note">An escape requires a Goal or a return more than two radii above entry after three ticks outside the sweep. Lost means a physical drain during the encounter. An unresolved exit, traversal, transfer, retry or cutoff can leave it open. Drains outside the sweep still count toward the time rate.</p></div>`;
+ bind("tier");bind("group");
+}
+// Build pairs without looking at outcomes. Group at run level first, then
+// compare shared Act slots only. A window never substitutes for a Challenge.
+const factors={config:"Setting",profile:"Profile",variant:"Control",delay:"Fixed delay",character:"Runner",personality:"Draft",style:"Playstyle",roster:"Roster",assist:"Steering"};
+function matchRows(es,f){
+ const buckets=new Map(), combinations=new Map();
+ for(const e of es){
+  const r=e.r, param={...r.params};
+  if(f==="delay"&&r.variant!=="fixed")continue;
+  if(f==="delay"){delete param.low;delete param.high}
+  const keys=["seed","order","seconds","act_seconds","full","instrumented","style","character","personality","config","variant","profile","roster"].filter(k=>k!==(f==="assist"?"variant":f));
+  const fixed=keys.map(k=>r[k]);
+  if(f!=="config")fixed.push(r.targets,r.physics);
+  if(!["profile","variant"].includes(f))fixed.push(param);
+  const key=JSON.stringify(fixed), v=String(f==="delay"?r.params.low:f==="assist"?r.variant:r[f]);
+  if(!buckets.has(key))buckets.set(key,new Map());
+  const group=buckets.get(key);
+  if(!group.has(v))group.set(v,[]);
+  group.get(v).push(e);
+ }
+ for(const group of buckets.values())for(const [a,la] of group)for(const [b,lb] of group){
+  if(a===b)continue;
+  const key=JSON.stringify([a,b]);
+  if(!combinations.has(key))combinations.set(key,{a,b,paired:[]});
+  for(let i=0;i<Math.min(la.length,lb.length);i++)combinations.get(key).paired.push([la[i],lb[i]]);
+ }
+ return [...combinations.values()];
+}
+const pairName=(f,k)=>f==="delay"?ms(+k):f==="roster"?k+" Buddies":f==="assist"?name("variant",k):name(f,k);
+const outcome=e=>short(e.r)?(firstZone(e)?"Zone 1 clear":name("outcome",e.r.outcome)):name("outcome",e.r.outcome);
+function pairs(){
+ const f=state.factor;
+ const pool=f==="roster"?runs.filter(e=>["challenge","pilot"].includes(e.r.phase)):f==="assist"?runs.filter(e=>
+  e.r.phase==="opening"&&e.r.variant==="normal"||e.r.phase==="diagnostic"&&e.r.variant==="no_steer"):selected;
+ const sets=matchRows(pool,f);
+ const optionsA=uniq(sets.map(x=>x.a));
+ if(!optionsA.includes(state.first))state.first=optionsA[0];
+ const optionsB=sets.filter(c=>c.a===state.first).map(c=>c.b);
+ if(!optionsB.includes(state.second))state.second=optionsB[0];
+ const paired=sets.find(x=>x.a===state.first&&x.b===state.second)?.paired||[];
+ view.innerHTML=`${header("Matched pairs","Right minus left")}
+ <div class="toolbar" style="margin-top:12px">
+ ${options("factor","Vary one factor",Object.entries(factors),f)}
+ ${paired.length?options("first","Left",optionsA.map(a=>[a,pairName(f,a)]),state.first)+options("second","Right",optionsB.map(b=>[b,pairName(f,b)]),state.second):""}</div>
+ <p class="note">${f==="roster"?"The 52- and 100-Buddy Challenge runs are matched separately across both samples. Other page filters do not apply.":f==="assist"?"The no-steering diagnostics are paired with standard openings across samples. Other filters do not apply.":"The varied factor ignores its own filter."} Pairs share seed, route, time limits and untreated settings. Profile and control contrasts include their associated parameter changes. Setting contrasts can change targets, combo speed or both.</p>`;
+ $("#factor").onchange=e=>{
+  state.factor=e.target.value;
+  [state.first,state.second]=({config:["C","D"],profile:["original","regular"],variant:["delay","timing"],roster:["52","100"]})[state.factor]||["",""];
+  redraw();
+ };
+ if(!paired.length){view.insertAdjacentHTML("beforeend",empty("No matched pairs for this factor and sample. Change the factor, choose another sample or reset the filters."));return}
+ const [left,right]=[state.first,state.second].map(k=>pairName(f,k));
+ const both=paired.flatMap(([l,r])=>l.acts.map((x,j)=>[x,r.acts[j]]).filter(([,y])=>y));
+ const clears=both.filter(p=>p.every(won)), targets=both.filter(p=>p.every(lit));
+ const pairOutcome=short(paired[0][0].r)?firstZone:W;
+ const scoreRow=(label,pairs,fn,u="",digits=1)=>{
+  const p=pairs.map(([l,r])=>[fn(l),fn(r)]).filter(p=>p.every(Number.isFinite));
+  return [label,p.length,unit(med(p,a=>a[0]),u,digits),unit(med(p,a=>a[1]),u,digits),signed(med(p,a=>a[1]-a[0]),u==="%"?" pp":u)];
+ };
+ const shared=paired.filter(p=>p.every(firstZone)), bothWon=paired.filter(p=>p.every(W));
+ const units=short(paired[0][0].r)?"Zone 1 clears":"Victories";
+ view.insertAdjacentHTML("beforeend",`<div class="stats">
+ ${stat("Matched starts",paired.length,seedCount(paired.map(p=>p[0])," shared"))}
+ ${stat("Left · "+units,sum(paired,p=>pairOutcome(p[0]))+"/"+paired.length,left,"sky")}
+ ${stat("Right · "+units,sum(paired,p=>pairOutcome(p[1]))+"/"+paired.length,right,"cyan")}
+ ${stat("Shared Acts",both.length,clears.length+" both cleared","gold")}
+ </div>
+ <div class="twins"><div class="card"><h3>Median outcomes</h3>
+ ${table(["Exposure","Pairs","Left","Right","Δ paired"],[
+ scoreRow("Zone 1 · both clear",shared,e=>sum(opening(e),x=>x.a.seconds)," s"),
+ ...(!short(paired[0][0].r)?[scoreRow("Whole run · both win",bothWon,dur," s"),scoreRow("Depth observed",paired,depth)]:[]),
+ scoreRow("Clear time",clears,x=>x.a.seconds," s"),scoreRow("To unlock",targets,x=>x.a.target_at," s"),scoreRow("To Goal",clears,gap," s"),
+ scoreRow("Mean speed",both,x=>x.a.speed," px/s"),scoreRow("Successful shots",both,x=>x.a.shots),scoreRow("Physical drains",both,x=>x.a.drains),
+ scoreRow("Manual retries",both,x=>x.a.retries),scoreRow("Special uses",both,x=>x.a.specials),
+ scoreRow("Steering",both,x=>ratio(100*x.a.steering,x.a.free),"%"),scoreRow("Time at ×4",both,x=>ratio(100*x.a.tiers[3],x.a.free),"%")
+ ])}
+ <p class="note">Paired deltas use the median of within-pair differences. Timings require both sides to reach the named event. Other Act measures use every shared slot, including partial attempts.</p></div>
+ <div class="card"><h3>Matched exposure across tiers</h3>
+ ${table(["Tier","Side","Free","Drains/min","Pts/s","Approaches","Hit %","Escape %"],seq(4).flatMap(n=>[0,1].map(side=>{
+ const t=totals(exp(both.map(p=>p[side]),n-1));
+ return [`<b style="color:${tiers[n-1]}">×${n}</b>`,side?"Right":"Left",sec(t.ticks/120),minute(t,"drains"),yieldAt(t),t.opps,pct(t.hits,t.opps),pct(t.escaped,t.opps)];
+ })))}
+ <p class="note">Each side pools its own free time and opportunities across the same Act slots. A higher tier can occur on one side only. Once inputs diverge, offers, mechanics and trajectories can diverge too.</p></div></div>
+ <div class="panel"><h3>Run evidence</h3>
+ ${table(["Left","Right","Seed","Profile","Runner","Setting","Draft","Left result","Right result","Clears · L / R","Drains · L / R","Shots · L / R"],paired.map(([a,b])=>{
+  const label=k=>uniq([name(k,a.r[k]),name(k,b.r[k])]).join(" / ");
+  return [runLink(a.i),runLink(b.i),a.r.seed,label("profile"),label("character"),label("config"),label("personality"),outcome(a),outcome(b),depth(a)+" / "+depth(b),...["drains","shots"].map(k=>[a,b].map(e=>sum(e.acts,x=>x.a[k])).join(" / "))];
+ }))}
+ <p class="note">Run totals include each side’s own observed progression. Opening results stop at Act 3. Unfinished runs may be censored at different points.</p></div>`);
+ bind("first");bind("second");
+}
+
+function access(){
+ const es=selected, aa=sample(es), groups=group(es,"character");
+ const mistakes=recordedFlip(aa).filter(x=>x.p.error);
+ const multi=groups.some(([,g])=>vals(g,"config").length>1);
+ view.innerHTML=`${header("Character accessibility",groups.length+" runners")}
+ <p class="note">Recovery includes passive bounces and steering. The link between a mistake and a later drain is uncertain. Check a specific Act or compare matched runners before attributing an advantage to an ability.</p>
+ <div class="panel"><div class="row between"><h3>Where each Type spends its time</h3><span class="note"><b style="color:var(--cyan)">Earning</b> / <b style="color:var(--gold)">Goal lit</b></span></div>
+ ${table(["Type","Starts","Zone 1","Drains/min","Hit / approach","Escapes","Earning","Goal lit","Gameplay split","Median to Goal"],uniq(aa.map(x=>x.a.type)).sort().map(type=>{
+ const xs=aa.filter(x=>x.a.type===type), g=es.filter(e=>e.acts[0].a.type===type), z=totals(exp(xs));
+ const elapsed=sum(xs,x=>x.a.seconds), earning=sum(xs,x=>x.a.target_at??x.a.seconds), seeking=Math.max(0,elapsed-earning);
+ return [drill(title(type),xs,title(type)),g.length,sum(g,firstZone),num(ratio(60*z.drains,elapsed),2),z.hits+" / "+z.opps,pct(z.escaped,z.opps),sec(earning),sec(seeking),bar([[earning,"var(--cyan)"],[seeking,"var(--gold)"]],elapsed),sec(med(xs,gap))];
+ }))}
+ <p class="note">Totals include unfinished attempts. The median measures only clears from unlock to Goal. Shared seeds and team bonuses can produce repeated paths. Compare the same profiles and settings across Types.</p></div>
+ <div class="grid">${groups.map(([label,g])=>{
+ const xs=sample(g), z=totals(exp(xs)), n=sum(xs,x=>x.a.specials), complete=sum(g,short({phase})?firstZone:W);
+ return `<div class="card"><div class="row between"><h3>${label}</h3>${drill(label,xs,g.length+" starts")}</div>
+ <div class="kicker gold">${E(g[0].acts[0].a.type)} · ${complete} ${short({phase})?"Zone 1 clears":"victories"}</div>
+ <div class="mini">${[
+ ["Hit / approach",z.hits,z.opps,"var(--cyan)"],["Escape / approach",z.escaped,z.opps,"var(--gold)"],
+ ["Successful / used",sum(xs,x=>x.a.successful_uses),n,"var(--violet)"],["Active steering",z.steered,z.ticks,"var(--blue)"]
+ ].map(([t,v,d,c])=>`<div><div class="row between"><span>${t}</span><small>${N(v)}/${N(d)} · ${pct(v,d)}</small></div>${bar([[v,c]],d)}</div>`).join("")}</div></div>`;
+ }).join("")}</div>
+ <div class="panel"><h3>Survival, scoring and Special use</h3>
+ ${table(["Character","Starts","Zone 1","Defeats¹","Drains","Drains/min","Retries","Assist shots","Ready Acts","Requests","Uses","Success","To light","To Goal"],groups.map(([label,g])=>{
+ const xs=sample(g), c=xs.filter(won), n=sum(xs,x=>x.a.drains);
+ return [label,g.length,sum(g,firstZone),sum(g,e=>L(e)&&(!short(e.r)||!firstZone(e))),n,num(ratio(n*60,sum(xs,x=>x.a.seconds)),2),sum(xs,x=>x.a.retries),sum(xs,x=>x.a.shots),sum(xs,x=>x.a.ready>0),sum(xs,x=>x.a.attempts),sum(xs,x=>x.a.specials),sum(xs,x=>x.a.successful_uses),sec(med(c,x=>x.a.target_at)),sec(med(c,gap))];
+ }))}
+ <p class="note">¹ Within this sample’s scope. Drain rates use gameplay minutes. Both timing columns are medians of clears. Success follows each Type’s own game counter. Steering activity measures impulses and cannot quantify dependence on its own.</p></div>
+ <div class="panel"><h3>Each setting by character</h3>
+ ${table(["Character","Setting","Starts","Zone 1","Drains","Approaches","Hit %","Escape %","Shotless clears","Special by Act 3","Retries","Saves"],groups.flatMap(([label,g])=>group(g,"config").map(([setting,h])=>{
+ const xs=sample(h), z=totals(exp(xs));
+ return [drill(label+" · "+setting,xs,label),setting,h.length,sum(h,firstZone),z.drains,z.opps,pct(z.hits,z.opps),pct(z.escaped,z.opps),sum(xs,x=>won(x)&&!x.a.shots),sum(h,e=>opening(e).some(x=>x.a.specials)),z.retries,sum(xs,x=>rescue(x)+x.a.refunds)];
+ })))}
+ <p class="note">${multi?"Compare C and D at the same target when both are available.":"Additional settings are needed for a within-character speed comparison."} Each run can supply many observations. These samples describe the selected controllers.</p></div>
+ <div class="panel"><h3>Flipper mistakes in context</h3>
+ ${table(["Character","Logged errors","Miss","Both","Short","Long","With shot","Acts with errors","Also drained","Also cleared"],groups.map(([label,g])=>{
+ const ids=new Set(g.map(e=>e.i)), log=mistakes.filter(x=>ids.has(x.i)), acts=sample(g).filter(x=>x.a.inputs.plans.some(p=>p.kind==="flip"&&p.error));
+ return [drill(label+" · flipper errors",acts,label),log.length,...["miss","panic","early_release","long_hold"].map(k=>sum(log,x=>x.p.error===k)),sum(log,x=>x.p.shot!=null),acts.length,sum(acts,x=>x.a.drains>0),sum(acts,won)];
+ }))}
+ <p class="note">These events share an Act. They can occur in either order. The Butterfly experiment isolates an individual timing change.</p></div>`;
+}
+function survivalPlot(groups,slots){
+ const palette=["#5eecdf","#77b7ff","#ffcf65","#ff8c9d","#c3a6ff","#e1e9fa"];
+ const series=groups.slice(0,palette.length), x=i=>44+565*i/slots, y=v=>183-166*v;
+ return `<svg class="graph" role="img" aria-label="Fraction of starts observed to clear each Act, by group" viewBox="0 0 640 215">
+ ${[0,.25,.5,.75,1].map(n=>`<path d="M44 ${y(n)}H610" stroke="#2f4667"/><text x="35" y="${y(n)+4}" text-anchor="end" fill="#b9c9de" font-size="12">${n*100}%</text>`).join("")}
+ ${[0,...seq(slots)].map(n=>`<text x="${x(n)}" y="204" text-anchor="middle" fill="#b9c9de" font-size="12">${n}</text>`).join("")}
+ ${series.map(([label,g],j)=>{
+ const values=[g.length,...seq(slots).map(n=>sum(g,e=>depth(e)>=n))];
+ return `<path d="M44 17${values.slice(1).map((v,i)=>"H"+x(i+1)+"V"+y(v/g.length)).join("")}" stroke="${palette[j]}" fill="none" stroke-width="2.7" stroke-opacity=".85"/>
+ ${values.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v/g.length)}" r="3" fill="${palette[j]}"><title>${label} · ${v}/${g.length} cleared ${i} Acts</title></circle>`).join("")}`;
+ }).join("")}</svg>
+ <div class="legend">${series.map(([label,g],i)=>swatch(palette[i],label+" · "+g.length)).join("")}</div>
+ <p class="note">Share of initial starts with a recorded clear through each slot. A stop for any reason ends observation. This is a lower bound with censoring. Identical curves can overlap. ${groups.length>series.length?"Chart shows the first six groups. See all rows below.":""}</p>`;
+}
+function survival(){
+ const es=selected, capped=short({phase}), slots=capped?3:21, finish=capped?firstZone:W;
+ const success=sum(es,finish), losses=sum(es,e=>L(e)&&!finish(e)), complete=es.filter(finish);
+ const groups=group(es,state.by);
+ view.innerHTML=`${header(capped?"Through Zone 1":"Through seven Zones",name("phase",phase))}
+ <div class="stats">
+ ${stat(capped?"Zone 1 clears":"Victories",success+"/"+es.length,pct(success,success+losses)+" among decided","cyan")}
+ ${stat("Defeats",losses,"Ball supply exhausted","pink")}
+ ${stat("Censored",es.length-success-losses,sum(es,e=>!finish(e)&&e.r.outcome==="timeout")+" timeouts · "+sum(es,e=>!finish(e)&&e.r.outcome==="stall")+" stalls","gold")}
+ ${stat("Median depth",num(med(es,depth)),"Observed clears per start")}
+ ${stat("Median finish",fmt(med(complete,dur)),"Gameplay m:ss · successes","sky")}
+ </div>
+ <div class="twins">
+ <div class="card"><div class="row between"><h3>Observed progression</h3>${options("by","Group",Object.entries(fields).filter(([k])=>k!=="seed"),state.by)}</div>${survivalPlot(groups,slots)}</div>
+ <div class="card"><h3>Duration to successful finish</h3>
+ ${histogram(complete.map(dur),"var(--cyan)"," s",capped?5:60)}
+ <p class="note">Gameplay only. The simulation budget also counts serves and transfers. Decisions run immediately. ${capped?"A start clearing Act 3 counts as complete here even if it later failed inside the recording window.":"Incomplete attempts remain in the progression curve and ledger."}</p></div>
+ </div>
+ <div class="panel"><h3>Outcomes by ${fields[state.by].toLowerCase()}</h3>
+ ${table([fields[state.by],"Starts","Finished","Defeated","Censored","Clears · med","Finish · med","Drains","Retries","Refunds","Rescues","Drafts"],groups.map(([label,g])=>{
+ const xs=sample(g), n=sum(g,finish), lost=sum(g,e=>!finish(e)&&L(e));
+ return [drill(label,xs,label),g.length,n,lost,g.length-n-lost,num(med(g,depth)),fmt(med(g.filter(finish),dur)),sum(xs,x=>x.a.drains),sum(xs,x=>x.a.retries),sum(xs,x=>x.a.refunds),sum(xs,rescue),drafts(g).length];
+ }))}
+ </div><div class="panel"><h3>Where did the Balls go?</h3>
+ <p class="note">Each cell shows physical drains in one Act. Open it for the Ball ledger. The Ball supply resets with each Act, so clustered losses can end a run with fewer total drains. + marks a rescue or refund.</p>
+ <div class="legend">${swatch("var(--gold)","Cleared on last Ball")}${swatch("var(--cyan)","Used protection")}${swatch("var(--pink)","Out of Balls")}<span>Dashed · observation ended</span></div>
+ ${table(["Run","Runner","Profile","Draft","Set","Drains","Last Ball¹",...seq(slots)],es.map(e=>[
+ runNo(e.i),name("character",e.r.character),name("profile",e.r.profile),name("personality",e.r.personality),e.r.config,
+ sum(e.acts,x=>x.a.drains),sum(e.acts,x=>won(x)&&x.a.remaining===1),...seq(slots).map(n=>{
+ const x=e.acts[n-1];if(!x)return "·";
+ const a=x.a, help=rescue(x)+a.refunds;
+ const cls=lost(x)?"out":!won(x)?"censored":help?"saved":a.remaining===1?"close-call":"";
+ return `<a href="#run/${e.i+1}/${n}" class="${cls}" title="Act ${n} · ${a.starting_balls} starting · ${a.drains} drained · ${a.retries} retries · ${help} saved · ${a.remaining} left">${a.drains}${help?"+":""}</a>`;
+ })]),"lives")}
+ <p class="note">¹ Clears with one Ball remaining, including protected clears. Retries are separate. A protection marker can coincide with a later defeat.</p>
+ </div><div class="panel"><h3>Exposure by Act</h3>
+ ${table(["Slot","Started","Cleared","Still observed¹","Defeated","Timeout","Stall","To light²","To Goal²","Median clear","Drains","Retries","At ×4"],seq(slots).map(n=>{
+ const xs=es.map(e=>e.acts[n-1]).filter(Boolean), c=xs.filter(won);
+ return [drill("Act "+n,xs,"Act "+n),xs.length,c.length,pct(c.length,es.length),sum(xs,lost),...["timeout","stall"].map(k=>sum(xs,x=>status(x)===k)),sec(med(c,x=>x.a.target_at)),sec(med(c,gap)),sec(med(c,x=>x.a.seconds)),sum(xs,x=>x.a.drains),sum(xs,x=>x.a.retries),pct(sum(xs,x=>x.a.tiers[3]),sum(xs,x=>x.a.free))];
+ }))}
+ <p class="note">¹ Cumulative observed clears as a fraction of all starts. ² Separate medians on clears. Survivors supply later Acts, higher-tier exposure and more draft decisions.</p></div>
+ <div class="panel"><h3>Run ledger</h3>${runTable(es)}</div>`;
+ bind("by");
+}
+function runTable(es){
+ return table(["Run","Seed","Profile","Control","Setting","Runner","Draft","Result","Clears","Time","Score","Drains","Retries","Shots","Specials"],es.map(e=>[
+ runLink(e.i),e.r.seed,name("profile",e.r.profile),name("variant",e.r.variant),name("config",e.r.config),name("character",e.r.character),name("personality",e.r.personality),outcome(e),depth(e),fmt(dur(e)),N(score(e)),...["drains","retries","shots","specials"].map(k=>sum(e.acts,x=>x.a[k]))]));
+}
+const portraits=new Map();
+function buddyName(id){return E(buddies.get(id)?.name??id)}
+function portrait(id){
+ const b=buddies.get(id), color=tint[b?.rarity]||"var(--soft)";
+ if(!portraits.has(id)&&b?.portrait?.startsWith("data:image/png;base64,")){
+  const png=Uint8Array.from(atob(b.portrait.slice(22)),c=>c.charCodeAt(0));
+  portraits.set(id,URL.createObjectURL(new Blob([png],{type:"image/png"})));
+ }
+ return portraits.has(id)?`<img class="portrait" style="color:${color}" alt="" src="${portraits.get(id)}">`:
+   `<span class="portrait" style="color:${color}">${E((b?.name||id).slice(0,2))}</span>`;
+}
+function badge(id,level,chosen=false){
+ return `<span class="badge ${chosen?"winner":""}" style="color:${tint[buddies.get(id)?.rarity]||"var(--white)"}">${portrait(id)}${buddyName(id)}${level?" · L"+level:""}</span>`;
+}
+const roster=build=>`<div class="offers">${Object.entries(build).map(([id,l])=>badge(id,l)).join("")||'<span class="quiet">No Buddies yet.</span>'}</div>`;
+function protection(xs){
+ const ids=uniq(xs.flatMap(x=>Object.keys(x.a.safety||{})));
+ if(!ids.length)return empty("No rescue or refund cards held in these Acts.");
+ return table(["Buddy","Held Acts","Ready at entry","Eligible losses","Saves","Saves on retries","Saved Acts","Then cleared"],ids.map(k=>{
+  const held=xs.filter(x=>x.a.safety?.[k]), saved=held.filter(x=>x.a.safety[k].used);
+  const retry=held.flatMap(x=>x.a.losses).filter(l=>l.retry&&(l.rescue===k||k==="jade_wisp"&&l.refund));
+  return [drill(buddyName(k),held,portrait(k)+buddyName(k)),held.length,sum(held,x=>x.a.safety[k].ready),sum(held,x=>x.a.safety[k].opps),sum(held,x=>x.a.safety[k].used),retry.length,drill(buddyName(k)+" · saves",saved,saved.length),sum(saved,won)];
+ }));
+}
+function partnerTable(xs){
+ const teams=new Map();
+ for(const x of xs){
+  const ids=Object.keys(x.a.build).sort();
+  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
+   const a=ids[i], b=ids[j], key=a+"|"+b;
+   if(!teams.has(key))teams.set(key,{a,b,held:[]});
+   teams.get(key).held.push(x);
+  }
+ }
+ const top=[...teams.values()].sort((a,b)=>b.held.length-a.held.length).slice(0,12);
+ if(!top.length)return empty("No two Buddies appeared together in these Acts.");
+ return table(["Pair","Runs","Acts","First slot¹","Both paid²","Combined points","Saves³","Drains/min","Clear %"],top.map(({a,b,held})=>{
+  const t=buddyName(a)+" + "+buddyName(b), unique=uniq(held.map(x=>x.i));
+  const acts=unique.map(i=>held.find(x=>x.i===i).a.slot);
+  return [drill(t,held,t),unique.length,held.length,num(med(acts)),sum(held,x=>!!(x.a.effects?.[a]&&x.a.effects?.[b])),N(sum(held,x=>(x.a.contributions[a]||0)+(x.a.contributions[b]||0))),sum(held,x=>(x.a.safety[a]?.used||0)+(x.a.safety[b]?.used||0)),num(ratio(sum(held,x=>x.a.drains)*60,sum(held,x=>x.a.seconds)),2),pct(sum(held,won),held.length)];
+ }));
+}
+function buddy(){
+ const es=selected, aa=sample(es), ds=drafts(es), hands=ds.flatMap(x=>x.d.hands);
+ const cards=catalog.filter(b=>phase==="pilot"||!b.pilot);
+ const records=cards.map(b=>{
+  const k=b.id, held=aa.filter(x=>k in x.a.build), offered=hands.filter(h=>h.offers.some(o=>o.id===k));
+  const picks=ds.filter(x=>x.d.pick?.id===k);
+  return {b,k,held,offered,picks,pts:sum(held,x=>x.a.contributions[k]),active:sum(held,x=>!!x.a.effects?.[k])};
+ }).sort((a,b)=>b.held.length-a.held.length||b.pts-a.pts||a.b.name.localeCompare(b.b.name));
+ view.innerHTML=`${header("Building for mistakes",cards.length+" cards · "+es.length+" starts")}
+ <div class="stats">
+ ${stat("Drafts",ds.length,hands.length+" hands","cyan")}
+ ${stat("Upgrades",sum(ds,x=>x.d.pick?.level>1),sum(ds,x=>!x.d.pick)+" keeps")}
+ ${stat("Rings spent",N(sum(hands,h=>h.price)),(hands.length-ds.length)+" paid rerolls","gold")}
+ ${stat("Saves",sum(aa,x=>rescue(x)+x.a.refunds),sum(aa,rescue)+" rescues · "+sum(aa,x=>x.a.refunds)+" refunds","pink")}
+ ${stat("Buddy score",N(sum(aa,points)),pct(sum(aa,points),sum(aa,x=>x.a.score))+" of observed score","lilac")}
+ </div>
+ <div class="panel"><h3>When protection had a chance</h3>${protection(aa)}
+ <p class="note">An equipped rescue needs an eligible last-Ball loss while the card is available. Jade Wisp checks eligible pre-target losses first. A spent card can stay in the build. “Then cleared” counts saved Acts that ended with a Goal.</p></div>
+ <div class="panel"><h3>Drafting policies</h3>
+ ${table(["Policy","Starts","Zone 1","Wins¹","Depth","Drafts","Picks","Common","Legendary","Spent","Saves","Drains","Points / s²","Buddy pts"],group(es,"personality").map(([label,g])=>{
+  const d=drafts(g),p=d.filter(x=>x.d.pick),xs=sample(g);
+  return [drill(label,xs,label),g.length,sum(g,firstZone),short({phase})?"—":sum(g,W),num(med(g,depth)),d.length,p.length,sum(p,x=>x.d.pick.rarity==="Common"),sum(p,x=>x.d.pick.rarity==="Legendary"),N(sum(d,x=>x.d.rings_before-x.d.rings_after)),sum(xs,x=>rescue(x)+x.a.refunds),sum(xs,x=>x.a.drains),num(ratio(sum(xs,x=>x.a.score),sum(xs,x=>x.a.seconds))),N(sum(xs,points))];
+ }))}
+ <p class="note">¹ Full Challenges only. ² All points per gameplay second including post-target play. Depth is median observed clears. Later drafts require surviving earlier Acts. A policy can have many picks but little exposure.</p></div>
+ <div class="panel"><h3>Most frequent partnerships</h3>${partnerTable(aa)}
+ <p class="note">¹ Median first shared Act across observed runs. ² Acts with receipts from both Buddies. ³ Rescues and refunds attributed to these two cards. The first 12 pairs by shared Acts are shown. Other equipped cards, survival, entry order and the physical controller also shape the result.</p></div>
+ <div class="panel"><div class="row between"><h3>Card receipts</h3><label>Search cards<input id="search" type="search" placeholder="Name or effect" value="${E(state.search)}"></label></div>
+ <div id="cards"></div>
+ <p class="note">Hands include rerolls. Picks include upgrades. Held means in the entering build. Effect Acts count observed payouts such as score, charge and saves. Passive physics and unused potential can be present without receipts. Exposure and selection differ across runs.</p></div>`;
+ function draw(){
+  const q=records.filter(t=>[t.b.name,t.k,t.b.description,t.b.rarity].join(" ").toLowerCase().includes(state.search.toLowerCase()));
+  $("#cards").innerHTML=q.length?table(["Buddy","Rarity","Hands","Picks","Upgraded","Held","Effect Acts","Points","Held sec","Drains/min","Then cleared","First held¹"],q.map(t=>{
+   const elapsed=sum(t.held,x=>x.a.seconds);
+   return [drill(buddyName(t.k),t.held,portrait(t.k)+buddyName(t.k)),E(t.b.rarity),t.offered.length,t.picks.length,sum(t.picks,x=>x.d.pick.level>1),t.held.length,t.active,N(t.pts),num(elapsed),num(ratio(60*sum(t.held,x=>x.a.drains),elapsed),2),pct(sum(t.held,won),t.held.length),num(med(es,e=>e.acts.find(x=>t.k in x.a.build)?.a.slot))];
+  }))+`<p class="note">¹ Median first observed Act among runs that equipped the card. Select a held Buddy to see the underlying build and starting Ball supply.</p>`:empty("No matching cards in this roster.");
+ }
+ const fixedDrills=drills.length;
+ $("#search").oninput=e=>{state.search=e.target.value;drills.length=fixedDrills;draw()};draw();
+}
+
+function route(e){
+ return `<div class="route">${seq(7).map(n=>`<div class="zone"><small>Zone ${n}</small><div class="row">${seq(3).map(j=>{
+ const slot=(n-1)*3+j, x=e.all[slot-1], label=e.r.order[slot-1];
+ return x?`<a href="#run/${e.i+1}/${slot}" class="${state.slot===slot?"active":""}" style="background:${colors[status(x)]}" title="Act ${slot} · Board ${label}">${label}</a>`:`<span>${label}</span>`;
+ }).join("")}</div></div>`).join("")}</div>`;
+}
+function draftView(d){
+ if(!d)return `<h3>Draft history</h3><p class="note">No subsequent draft in this recording.</p>`;
+ return `<div class="row between"><h3>Draft after Act ${d.after_act}</h3>
+ <span class="mono gold">${d.rings_before} → ${d.rings_after} Rings</span></div>
+ <p class="note">${d.deposited} deposited · ${d.hands.length-1} rerolls · ${d.rings_before-d.rings_after} spent</p>
+ ${d.hands.map((h,n)=>`<div class="sep"><span class="kicker quiet">${n?"Reroll "+n+" · "+h.price+" Rings":"Original hand"} · Bank ${h.balance}</span>
+ <div class="offers">${h.offers.map(o=>badge(o.id,o.level,d.pick?.id===o.id&&n===d.hands.length-1)).join("")||"No cards"}</div>
+ ${h.removed.map(o=>`<p class="pink">Removed ${buddyName(o.id)} · L${o.level}</p>`).join("")}
+ <p class="quiet">${E(h.reason)}</p></div>`).join("")}
+ <div class="sep"><strong class="cyan">${d.pick?(d.pick.level>1?"Upgraded ":"Picked ")+buddyName(d.pick.id)+(d.pick.selection?" · "+E(d.pick.selection):""):"Kept the roster"}</strong>
+ <p class="note">Persistent slots · ${d.used_before}/${d.capacity_before} → ${d.used_after}/${d.capacity_after}</p>${roster(d.after)}</div>`;
+}
+function actView(x){
+ const {a,r,d}=x;
+ return `<div class="twins">
+ <div class="card">
+ <div class="row between"><h2>Act ${a.slot} · Board ${a.board}</h2><strong style="color:${colors[status(x)]}">${won(x)?"Cleared":name("outcome",r.outcome)}</strong></div>
+ <p class="note">${N(a.score)} of ${N(a.target)} points · ${sec(a.seconds)} gameplay</p>
+ ${bar([[a.target_at??a.seconds,"var(--blue)"],[lit(x)?a.seconds-a.target_at:0,"var(--gold)"]],a.seconds)}
+ <div class="legend">${swatch("var(--blue)",lit(x)?"Target in "+sec(a.target_at):"Target unmet")}${swatch("var(--gold)",won(x)?"Goal in "+sec(gap(x)):lit(x)?sec(a.seconds-a.target_at)+" lit and unfinished":"Goal locked")}</div>
+ <div class="row between sep"><h3>On the table</h3></div>
+ <p class="note">${a.starting_balls} starting Balls · ${a.drains} drains · ${a.retries} retries · ${rescue(x)} rescues · ${a.refunds} refunds</p>
+ <p class="note">${a.shots} flipper shots · ${num(a.speed)} px/s average · ${pct(a.steering,a.free)} steered</p>
+ <p class="note">Special ready for ${sec(a.ready/120)} · ${a.attempts} requests · ${a.specials} uses · ${a.successful_uses} successful</p>
+ <p class="note">${a.rings} physical Rings · ${a.counters?.rings_deposited??0} deposited · Bank ${a.bank}</p>
+ <div class="row between sep"><b>Time at each combo tier</b><span>Longest chain ${sec(a.chain)}</span></div>
+ ${bar(a.tiers.map((v,j)=>[v,tiers[j]]),sum(a.tiers))}
+ <div class="legend">${a.tiers.map((v,j)=>swatch(tiers[j],"×"+(j+1)+" "+pct(v,sum(a.tiers)))).join("")}</div>
+ <div class="row between sep"><h3>Build in play</h3><span>${N(points(x))} Buddy points</span></div>
+ ${lit(x)?`<p class="note">At unlock, ${N(a.buddy_at_target)} of ${N(a.target_score)} points came from Buddies. The next ${N(a.after)} points included ${N(points(x)-a.buddy_at_target)} Buddy points.</p>`:""}
+ ${roster(a.build)}
+ ${Object.entries(a.effects||{}).map(([id,f])=>`<div class="row between"><span>${buddyName(id)}</span><small>${Object.entries(f).map(([k,v])=>N(+v.toFixed(2))+" "+E(k.replaceAll("_"," "))).join(" · ")}</small></div>`).join("")}
+ </div><div class="card">${draftView(d)}</div></div>
+ <div class="panel"><div class="row between"><h3>Decisions and delivered inputs</h3><span class="mono quiet">Act ${a.slot}</span></div>
+ <p class="note">${r.profile==="original"?"Direct flipper button edges":N(a.inputs.observations)+" observations · "+N(a.inputs.decisions)+" decisions"} · ${N(a.inputs.flips)} flips · ${N(a.inputs.delivered)} delivered · ${N(a.inputs.anticipated)} anticipated · ${N(a.inputs.misses)} deliberately missed</p>
+ <p class="note">Observation, decision, predicted approach, due time, delivery and the first shot during the hold use Act-relative ticks. Delivery is a button action. Successful contact requires a game receipt. ${a.inputs.dropped_logs?N(a.inputs.dropped_logs)+" events beyond the capture limit.":""}</p>
+ <div id="act-inputs"></div></div>
+ <div class="panel"><h3>Combo and Ball ledger</h3>${tierTable([x])}
+ ${a.losses.length?table(["Tick","Tier","Spent by","Last Ball","Goal","Refund","Rescue"],a.losses.map(l=>[l.tick,"×"+l.tier,l.retry?"Retry":"Physical drain",l.last?"Yes":"No",l.lit?"Lit":"Locked",l.refund?"Yes":"No",l.rescue?buddyName(l.rescue):"—"])):'<p class="note">No Balls spent in this Act.</p>'}
+ ${raw("Recorded Act and draft evidence",{act:a,draft:d??null})}</div>`;
+}
+function motionView(m){
+ if(!m)return "";
+ const launch=m.launch, shot=m.shot;
+ const vec=v=>v?"("+v.map(n=>num(n,2)).join(", ")+")":"—";
+ return `<details><summary>Motion audit · ${N(m.launches)} launch attempts · ${N(m.rollbacks)} rollbacks · ${N(m.shots)} shots</summary>
+ <div class="twins">
+ <div class="card"><h3>First launch in this run</h3>
+ ${launch?`<p class="note">Act ${launch.slot} · tick ${launch.tick} · ${E(launch.status)} · ${launch.rollback?"rollback observed":"no rollback observed"}</p>
+ ${table(["Reading","Measurement"],[
+ ["Intended charge",pct(launch.intent,1)],["Release charge",launch.charge==null?"—":pct(launch.charge,1)],
+ ["Expected unit direction",vec(launch.expected)],["Exit velocity",vec(launch.exit_velocity)],["Exit speed",unit(launch.exit_speed," px/s")],
+ ["Exit angle",unit(launch.angle,"°",2)],["Next Ball velocity",vec(launch.next_velocity)]
+ ])}`:empty("No launch observation.")}</div>
+ <div class="card"><h3>First assisted shot in this run</h3>
+ ${shot?`<p class="note">Act ${shot.slot} · tick ${shot.tick} · ${E(shot.side)} · ×${shot.tier}</p>
+ ${table(["Reading","Measurement"],[
+ ["Pivot to tip",pct(shot.fraction,1)],["Paddle angle",unit(shot.angle,"°",2)],["Angular velocity",unit(shot.omega,"°/s")],
+ ["Previous step",vec(shot.prior)],["Inferred pre-assist",vec(shot.incoming)],["Assist impulse",vec(shot.impulse)],
+ ["After assist",vec(shot.assisted)],["Upward limit",unit(shot.upward_limit," px/s")],["Next Ball velocity",vec(shot.result)]
+ ])}`:empty("No assisted shot recorded.")}</div></div>
+ <p class="note">These two samples refer to the full recording, independently of the selected Act. Velocities use px/s with positive y downward. Inferred incoming velocity subtracts impulse divided by mass from the assisted reading. The next Ball velocity is observed independently.</p>
+ ${raw("Motion samples",m)}</details>`;
+}
+function explorer(){
+ if(!runs.length){view.innerHTML=empty("No runs available.");return}
+ const e=runs[state.run]||runs[0],r=e.r;
+ state.run=e.i;state.slot=Math.max(1,Math.min(e.all.length,Math.floor(state.slot)));
+ const results=runs.map(t=>[t.i,`${runNo(t.i)} · ${name("phase",t.r.phase)} · ${caseLabel(t.r)} · ${outcome(t)}`]);
+ const x=e.all[state.slot-1], scoped=short(r);
+ const params=r.params;
+ view.innerHTML=`<div class="row between">${options("run-id","All run recordings · independent of filters",results,e.i)}
+ <span class="mono" style="color:${colors[r.outcome]}">${name("outcome",r.outcome)} · ${sum(e.all,won)} / 21 cleared</span></div>
+ <div class="stats">
+ ${stat("Gameplay · m:ss",fmt(r.elapsed),N(r.score)+" points","sky")}
+ ${stat("Shots",N(sum(e.all,v=>v.a.shots)),N(sum(e.all,v=>v.a.inputs.delivered))+" delivered flips","cyan")}
+ ${stat("Drains",N(sum(e.all,v=>v.a.drains)),N(sum(e.all,v=>v.a.retries))+" manual retries","pink")}
+ ${stat("Decisions",r.drafts.length,sum(r.drafts,d=>d.hands.length-1)+" paid rerolls","gold")}
+ ${stat("Buddy points",N(sum(e.all,points)),pct(sum(e.all,points),r.score)+" of score","lilac")}
+ </div>
+ <div class="panel">${header("Course · Board numbers","Select a Board to see its Act")}
+ ${route(e)}
+ <div class="legend">${swatch("var(--cyan)","Clear")}${swatch("var(--pink)","Defeat")}${swatch("var(--gold)","Timeout")}${swatch("var(--violet)","Stall")}${swatch("#223955","Not reached")}</div>
+ ${scoped?'<p class="note">This log includes the entire timed window. Opening comparisons stop after the third Act. A completed opening can still reach its time limit later.</p>':""}
+ <div class="row sep">${tag(name("style",r.style))}${tag(name("variant",r.variant))}${tag(name("config",r.config))}${tag(name("character",r.character))}${tag(name("personality",r.personality))}${tag(r.roster+" Buddies")}</div>
+ <p class="note">${profileLabel(r)} · ${params.low}–${params.high} ms reaction · ±${params.jitter} ms timing · ${params.error}% error · observe every ${params.visual} ticks · decide every ${params.decision} ticks</p>
+ <p class="note">Simulation limits · ${r.act_seconds} s per Act · ${r.seconds} s per run · ${r.full?"Ordinary assembly":"Headless assembly"} ${r.reason?"· "+E(r.reason):""}</p>
+ ${raw("Run configuration",Object.fromEntries(Object.entries(r).filter(([k])=>!["acts","drafts","motion"].includes(k))))}
+ ${motionView(r.motion)}</div>
+ ${actView(x)}
+ <div class="panel"><h3>Whole recording · Act ledger</h3>
+ ${table(["Act","Board","Target","Score","To target","To Goal","Time","Shots","Drains","Retries","Specials","×4 time","Physical Rings","Spent","Pick","Slots"],e.all.map((t,j)=>{
+ const {a,d}=t;
+ return [runLink(e.i,a.slot,"Act "+a.slot),a.board,N(a.target),N(a.score),sec(a.target_at),sec(gap(t)),sec(a.seconds),a.shots,a.drains,a.retries,a.specials,pct(a.tiers[3],sum(a.tiers)),a.rings,d?d.rings_before-d.rings_after:"—",d?.pick?buddyName(d.pick.id)+" · L"+d.pick.level:d?"Keep":"—",d?d.used_after+"/"+d.capacity_after:"—"];
+ }))}</div>`;
+ $("#run-id").onchange=event=>{location.hash="run/"+(+event.target.value+1)+"/1"};
+ const log=plans([x]);
+ function showActions(start=0){
+  const n=120;
+  $("#act-inputs").innerHTML=`${log.length>n?options("chunk","Plan range",seq(Math.ceil(log.length/n)).map(i=>[(i-1)*n,(i-1)*n+1+"–"+Math.min(i*n,log.length)]),start):""}${planTable(log.slice(start,start+n))}`;
+  if($("#chunk"))$("#chunk").onchange=event=>showActions(+event.target.value);
+ }
+ showActions();
+}
+function verdict(){
+ const meta=data.metadata??data.meta??{};
+ view.innerHTML=`${header("Field notes","Whole study · independent of filters")}
+ ${data.verdict?.length?textCards(data.verdict):empty("No published verdict is attached to these records. Compare matched observations before drawing conclusions.")}
+ <div class="panel"><h3>What each sample can answer</h3>
+ ${table(["Sample","Starts","Seeds","Scope","Acts entered","Defeats","Censored","Drafts"],group(runs,"phase").map(([label,g])=>{
+ const cap=short(g[0].r), done=cap?firstZone:W;
+ return [label,g.length,uniq(g.map(e=>e.r.seed)).length,cap?"Acts 1–3":"Challenge",sample(g).length,sum(g,e=>!done(e)&&L(e)),sum(g,e=>!done(e)&&!L(e)),drafts(g).length];
+ }))}
+ <p class="note">The original controller is the reference. Named skill profiles are assumptions about input, timing and decision processes. Observations within a run are correlated. Shared seeds can generate matching prefixes, and later decisions can differ after a single change.</p>
+ <p class="note">Screening windows stop at their time budget or a natural ending. Only Acts 1–3 enter opening and diagnostic comparisons. Full Challenge and pilot results stay separate. All runs start in Act 1.</p></div>
+ <div class="panel"><h3>Settings under test</h3>
+ ${table(["Set","Name","Opening","Per tier","Act 1","Act 2","Act 3","Act 4","Act 5","Act 6","Act 7"],Object.entries(configs).map(([k,[t,b,label]])=>{
+ const e=runs.find(x=>x.r.config===k);
+ return [k,label,N(t),"+"+b+"%",...seq(7).map(n=>N(e?.r.targets[n-1]))];
+ }))}
+ <p class="note">The percentage applies to each visible tier above ×1. Remaining sliders use stock settings. The target sequence is taken from each recorded configuration.</p>
+ ${raw("Evidence manifest",meta)}</div>`;
+}
+navigate();
+</script>
+</body>
+</html>
