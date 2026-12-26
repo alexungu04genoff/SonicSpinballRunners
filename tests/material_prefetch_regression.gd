@@ -64,12 +64,38 @@ func run() -> void:
  prototype.opening_act_count = prototype.RunPlan.ACTS_PER_ZONE
  check(prototype._stream_limit() == 2, "Low power prepares all three opening Acts")
  prototype.started = true
- check(prototype._stream_limit() == 2, "Low power does not prefetch another Zone during the first Act")
+ check(prototype._stream_limit() == 3, "Low power preloads the incoming theme and first Act during play")
  prototype.drafting = true
- check(prototype._stream_limit() == 5, "The first draft resumes normal lookahead")
+ check(prototype._stream_limit() == 3, "Opening a draft does not start another load")
  prototype.drafting = false
  prototype.active_sequence = 1
- check(prototype._stream_limit() == 6, "Lookahead follows the player after the first choice")
+ check(prototype._stream_limit() == 4, "Each new Act advances the window by one")
+ prototype.prepare_whole_zones = true
+ prototype.run_configuration = prototype.RunPlan.Configuration.new()
+ prototype.run_configuration.endless = true
+ prototype.active_sequence = 2
+ prototype.backgrounds[1] = {"ready": true}
+ check(prototype._stream_limit() == 5, "The third Act can finish loading the next Zone before the Goal")
+ for sequence in range(3, 6):
+  check(not prototype._next_ready(), "A partial Zone cannot bypass the wait on first Goal contact")
+  var incoming := Act.new()
+  incoming.plan = {"sequence":sequence, "zone":1}
+  prototype.resident.append(incoming)
+ check(prototype._next_ready(), "A fully preloaded Zone is ready without a pending Goal")
+ prototype.backgrounds[1].ready = false
+ prototype.goal_pending = true
+ check(not prototype._next_ready() and prototype._stream_limit() == 5, "A late backdrop still protects the Goal without widening the window")
+ for incoming: RefCounted in prototype.resident:
+  incoming.root.free()
+  incoming.visual.free()
+ prototype.active_sequence = 3
+ check(prototype._stream_limit() == 6, "The next Zone starts a new rolling window")
+ prototype.opening_act_count = 2
+ prototype.prepare_whole_zones = false
+ prototype.active_sequence = 1
+ check(prototype._stream_limit() == 5, "The regular opener stays within the next Zone")
+ prototype.finished = true
+ check(prototype._stream_limit() == 1, "Results do not request new Acts")
  prototype.free()
  var library := ProbeLibrary.new()
  game.library = library

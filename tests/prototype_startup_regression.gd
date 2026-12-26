@@ -20,15 +20,25 @@ func run() -> void:
  session.settings_path = "user://startup-regression-%d.cfg" % OS.get_process_id()
  root.add_child(session)
  var setup: VBoxContainer = session.setup_menu
- # The editor executable runs standalone test scripts; match the template policy.
- if not baseline: setup.inspect_bakes = false
+ if baseline:
+  setup.inspect_bakes = true
+  setup._recheck()
+ else:
+  check(not setup.checking and not setup.inspect_bakes, "Play does not wait for a full graphics scan")
  var deadline := Time.get_ticks_msec() + 120000
  while setup.checking and Time.get_ticks_msec() < deadline: await process_frame
  var menu_ms := Time.get_ticks_msec() - started
  check(not setup.checking and not session.start_button.disabled, "All selected packaged levels enable Play")
  print("STARTUP_TIMING | menu_ms=", menu_ms, " | themes=", session.run_configuration.selected_theme_ids.size(), " | acts=", session.available_act_paths.size())
  if not baseline:
-  check(setup.theme_fingerprints.is_empty() and setup.theme_validity.is_empty(), "Packaged menu leaves deep inspection to export and runtime")
+  check(setup.theme_fingerprints.is_empty() and setup.theme_validity.is_empty(), "Run Setup leaves deep inspection to export and runtime")
+  check(setup.bake_errors.size() == session.run_configuration.selected_theme_ids.size() * session.run_configuration.selected_act_paths.size(), "First menu checks each selected file")
+  started = Time.get_ticks_msec()
+  session._show_menu()
+  setup = session.setup_menu
+  check(setup.bake_errors.is_empty() and not setup.checking and not session.start_button.disabled, "Returning to the same selection skips the file scan")
+  print("STARTUP_TIMING | return_menu_ms=", Time.get_ticks_msec() - started)
+  await process_frame
   for theme: String in session.run_configuration.selected_theme_ids:
    check(not ResourceLoader.has_cached(Bake.theme_path(theme)), "Menu does not load theme graphics: " + theme)
    for path: String in session.available_act_paths:

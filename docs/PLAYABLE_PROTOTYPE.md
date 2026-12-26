@@ -20,7 +20,7 @@ Each variant has three slanted swatches drawn from the playable surfaces and sce
 
 The character picker shows each runner’s type and Special. In play, the gold bar under the Act counter tracks the current Act’s score target. Fill it, then shoot the gold Goal Ring. When the unlocked ring is outside the camera view, a gold arrow points toward it. The Special gauge lights up when the move is ready. Press **Space / A** to use it. After clearing an Act, compare the Buddy offers or open **Your Buddies** to see what your picks have earned. Open **Controls** from run setup or pause to review the bindings.
 
-If run setup reports outdated Act data in the source checkout, run **Bake Prototype.cmd**, then select **Recheck Act data** in the open menu.
+If Run Setup reports missing Act data in the source checkout, run **Bake Prototype.cmd**, then select **Recheck Act data**. If Play detects a stale bake, run the same command and return to the menu.
 
 Clover Scoop is an 8-by-8 Easy Act. Aim the right flipper at the yellow spring for a loop shot worth 1,000 points. The ring racks, Buzz Bomber and bumper offer a scoring route around it. [Watch the opening shot](clover-scoop.mp4)
 
@@ -116,7 +116,11 @@ The menu saves character choice, Practice preference, sound preference, best com
 
 The source Acts stay unchanged: run-local targets and goal hardware are applied to the streamed instances. Their source fingerprints and bake validation remain authoritative. Existing standalone Act play, editor workflows and the published Endless roster retain their own rules. Maintained scoring demonstration fixtures live in `data/acts/scoring/`; the unreferenced older copies in `data/prototype/` were removed during repository cleanup.
 
-`Bake Prototype.cmd` bakes each production Act for every theme available in the build, regardless of saved run selections. The menu validates the selected combinations. The source launcher prepares missing bakes and Acts saved after their last bake. Run the explicit bake command after presentation changes. Normal play loads the baked collisions, visual recipes, optimized mesh batches and warm-up metadata. The loader rejects stale bakes. GPU uploads and driver shader compilation still happen during play.
+`Bake Prototype.cmd` bakes each production Act for every theme available in the build, regardless of saved run selections. The source launcher prepares missing bakes and Acts saved after their last bake. Run the explicit bake command after presentation changes.
+
+Run Setup checks the selected Act pool and file availability once per selection. Returning to the menu or changing only the run length reuses the last successful check. To inspect every selected bake in the source project, launch Godot with `-- --inspect-bakes`.
+
+Play validates each requested bake before using its collisions, visual recipes, optimized mesh batches and warm-up metadata. [Upcoming Acts load during play](GAME_DESIGN.md#loading-during-a-run). GPU uploads and driver shader compilation can still cause frame spikes.
 
 ## Source verification and Windows export
 

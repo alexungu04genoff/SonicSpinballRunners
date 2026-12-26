@@ -72,8 +72,9 @@ func run() -> void:
  check(session.run_configuration.selected_variants("green_hill") == ["GH1", "default"], "Controller confirm enables two variants for a theme")
  confirm_choice(panel.done)
  check(not panel.visible and session.panel_scroll.visible and setup.customize.has_focus(), "Done returns focus to Settings")
- setup.bake_errors.erase("green_hill:" + str(session.available_act_paths[0]))
- setup._changed()
+ # Exercise the exhaustive diagnostic path separately from normal Play.
+ setup.inspect_bakes = true
+ setup._recheck()
  check(setup.checking and setup.reason.is_visible_in_tree() and "1 / " in setup.reason.text and session.start_button.disabled, "Rechecking a cold Act shows progress before Play can be used")
  if DisplayServer.get_name() != "headless":
   await process_frame
@@ -132,7 +133,8 @@ func run() -> void:
  check(not session.setup_menu.checking and not session.start_button.disabled and "9 Acts" in session.setup_menu.run_length.text, "Changing length reuses the validated pool immediately")
  # Full all-theme validation uses existing bakes only, with no builder present.
  for checkbox: CheckBox in session.setup_menu.theme_checks.values(): checkbox.set_pressed_no_signal(true)
- session.setup_menu._changed()
+ session.setup_menu.inspect_bakes = true
+ session.setup_menu._recheck()
  await settle(session)
  check(not session.start_button.disabled, "Every production Act/theme combination has valid offline data")
  session.free()

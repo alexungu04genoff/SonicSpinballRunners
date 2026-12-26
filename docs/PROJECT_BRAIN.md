@@ -1,5 +1,11 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Loading from Play
+
+Alex noticed that even a slow run still had to wait at the third Goal. The December 19 workaround below did that on purpose after a bad first-use shader stall. Now the player build and scored Endless [load one Act ahead per Act played](GAME_DESIGN.md#loading-during-a-run), starting with the next theme in Act 1. The Goal still protects the Ball if the loader falls behind. Watch for cold shader stalls when testing a new theme.
+
+Run Setup remembers the last valid pool in the session. It checks files without opening every graphics bake. Play validates the actual bakes as it loads them. Keep geometry baking offline.
+
 ## Tuning a run
 
 Open **Settings → Physics** before Play or **Pause → Physics** to try another shot on the same board. The sliders stack with Type and Buddy tuning. Prototype Loops start at double speed. Set Loop boost to zero for the old two-second ride. Combo speed is optional and follows the visible tier back down. Hold Launch past the peak and the plunger starts losing power again. [Run physics and timing](GAME_DESIGN.md#run-physics-and-timed-launches)

@@ -48,6 +48,7 @@ var copy_status: Label
 var available_act_paths: Array = []
 var run_configuration: RefCounted
 var setup_menu: VBoxContainer
+var _validated_pool := {}
 var start_button: Button
 var pause_resume_button: Button
 var pause_camera_picker: OptionButton
@@ -384,6 +385,7 @@ func _show_menu() -> void:
  var options: VBoxContainer
  if not testing:
   setup_menu = preload("res://scripts/prototype/run_setup_menu.gd").new()
+  setup_menu.validated_pool = _validated_pool
   stack.add_child(setup_menu)
   setup_menu.changed.connect(_save_settings)
   setup_menu.changed.connect(_refresh_settings_hint)
@@ -1253,6 +1255,12 @@ func _process(_delta: float) -> void:
  var error: String = game.last_source_error
  if error.is_empty() and is_instance_valid(game.library): error = game.library.error
  if not error.is_empty() and state != "error":
+  _validated_pool.clear()
+  if "Bake Endless.cmd" in error:
+   if OS.has_feature("editor") and not ProjectSettings.has_setting("playtest/themes"):
+    error = error.get_slice("Run Bake Endless.cmd", 0) + "Run Bake Prototype.cmd, then return to the menu."
+   else:
+    error = "Level data is missing or outdated. Please use a fresh copy of the game."
   state = "error"
   var stack := _panel("RUN INTERRUPTED" if game.started else "RUN COULD NOT START", "")
   var explanation := _label(stack, error)

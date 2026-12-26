@@ -154,19 +154,21 @@ func _next_planned_zone(documents: Array) -> Array[Dictionary]:
  return run_plan.duplicate(true)
 
 func _stream_limit() -> int:
- if prepare_whole_zones and started:
-  # Opening the Goal alone never starts a load. Wait until it is crossed,
-  # then keep the Ball parked until all three Acts are in the live world.
-  var zone: int = active.plan.zone + int(goal_pending)
-  return (zone + 1) * RunPlan.ACTS_PER_ZONE - 1
- # On Low power the opening Zone is ready before the first launch. Give the
- # player that first Act free of streaming, then resume lookahead in the draft.
- if opening_act_count == RunPlan.ACTS_PER_ZONE and started and active_sequence == 0 and not drafting:
-  return opening_act_count - 1
- return super._stream_limit()
+ if not started: return super._stream_limit()
+ if finished: return active_sequence
+ if opening_act_count == RunPlan.ACTS_PER_ZONE:
+  # Stage one incoming Act per current Act, starting with the next theme
+  # during Act 1. Neither a draft nor a Goal unlock advances the window.
+  return active_sequence + RunPlan.ACTS_PER_ZONE
+ # The two-Act opener can fill both Zones, but never start a third theme.
+ var next_zone_end := (active_sequence / RunPlan.ACTS_PER_ZONE + 2) * RunPlan.ACTS_PER_ZONE - 1
+ return mini(super._stream_limit(), next_zone_end)
 
 func _next_ready() -> bool:
- if prepare_whole_zones and goal_pending and resident[-1].plan.sequence < _stream_limit(): return false
+ # Check on first contact too. A partially streamed Zone already has a
+ # playable neighbor, but the remaining Acts may still be warming.
+ if prepare_whole_zones and _has_next_act() and (active_sequence + 1) % RunPlan.ACTS_PER_ZONE == 0:
+  if resident.is_empty() or resident[-1].plan.sequence < active_sequence + RunPlan.ACTS_PER_ZONE: return false
  return super._next_ready()
 
 func _loading_message() -> String:

@@ -24,7 +24,9 @@ var theme_fingerprints := {}
 var theme_validity := {}
 var generation := 0
 var checking := false
-var inspect_bakes := OS.has_feature("editor")
+# Session retains only the last successful selection, never an Act or a mesh.
+var validated_pool := {}
+var inspect_bakes := OS.has_feature("editor") and "--inspect-bakes" in OS.get_cmdline_user_args()
 var _previous_bake: Resource
 
 class ZonePicker extends HBoxContainer:
@@ -100,11 +102,7 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  recheck_button.text = "Recheck Act data"
  recheck_button.theme_type_variation = &"SetupChoice"
  recheck_button.custom_minimum_size.y = 40
- recheck_button.pressed.connect(func():
-  bake_errors.clear()
-  theme_fingerprints.clear()
-  theme_validity.clear()
-  _changed())
+ recheck_button.pressed.connect(_recheck)
  add_child(recheck_button)
  footer = HBoxContainer.new()
  add_child(footer)
@@ -121,6 +119,13 @@ func open_settings(opener: Button, index: int) -> void:
  settings_opener = opener
  advanced.show()
  advanced.select_tab(index)
+
+func _recheck() -> void:
+ validated_pool.clear()
+ bake_errors.clear()
+ theme_fingerprints.clear()
+ theme_validity.clear()
+ _changed()
 
 func _reset() -> void:
  var settings := ConfigFile.new()
@@ -145,23 +150,30 @@ func _changed() -> void:
  advanced.refresh()
  changed.emit()
  generation += 1
+ var error: String = configuration.validation_error()
+ recheck_button.hide()
+ var same_pool: bool = validated_pool.get("acts") == configuration.selected_act_paths \
+  and validated_pool.get("themes") == configuration.selected_theme_ids
+ if same_pool and not checking and not inspect_bakes and error.is_empty():
+  _finish_validation("")
+  return
+ if not inspect_bakes:
+  _validate(generation, error)
+  return
  start_button.disabled = true
  # Reserve Play's slot so validation never moves the controls under the cursor.
  start_button.hide()
  reason.custom_minimum_size.y = start_button.custom_minimum_size.y
- recheck_button.hide()
- var error: String = configuration.validation_error()
  validation_progress.visible = error.is_empty()
  validation_progress.value = 0
  reason.show()
  reason.add_theme_color_override("font_color", Color("b8cce8") if error.is_empty() else Color("ffda45"))
  reason.text = error if not error.is_empty() else "Checking selected Acts…"
- if not checking: _validate(generation)
+ if not checking: _validate(generation, error)
 
-func _validate(ticket: int) -> void:
+func _validate(ticket: int, error: String) -> void:
  start_button.disabled = true
  checking = true
- var error: String = configuration.validation_error()
  var documents: Array = []
  if error.is_empty():
   for path: String in configuration.selected_act_paths:
@@ -171,8 +183,8 @@ func _validate(ticket: int) -> void:
     break
    documents.append(loaded.document)
   if error.is_empty(): error = Plan.pool_error(documents)
- # Match the diagnostic authoring builder used by EndlessGame. Normal runs
- # still validate every selected bake before enabling Play.
+ # Normal setup checks availability. The streaming library validates each
+ # requested bake before use, including its source, scenery and collisions.
  var from_source := OS.has_feature("editor") and "--no-bakes" in OS.get_cmdline_user_args()
  if error.is_empty() and not from_source:
   var selected_paths: Array = configuration.selected_act_paths.duplicate()
@@ -186,24 +198,31 @@ func _validate(ticket: int) -> void:
     checked += 1
     var key := theme + ":" + path
     if not bake_errors.has(key):
-     validation_progress.value = checked - 1
-     reason.text = "Checking Act data · %d / %d" % [checked, total]
-     if inspect_bakes: await get_tree().process_frame
-     if is_queued_for_deletion(): return
-     if ticket != generation:
-      _validate(generation)
-      return
+     if inspect_bakes:
+      validation_progress.value = checked - 1
+      reason.text = "Checking Act data · %d / %d" % [checked, total]
+      await get_tree().process_frame
+      if is_queued_for_deletion(): return
+      if ticket != generation:
+       _validate(generation, configuration.validation_error())
+       return
      # Check every theme against the same freshly loaded pool for this ticket.
      bake_errors[key] = await _bake_error(path, theme, documents[index])
      if is_queued_for_deletion(): return
      if ticket != generation:
-      _validate(generation)
+      _validate(generation, configuration.validation_error())
       return
     if not bake_errors[key].is_empty():
      error = bake_errors[key]
-     recheck_button.visible = inspect_bakes
+     recheck_button.visible = OS.has_feature("editor")
      break
    if not error.is_empty(): break
+ if error.is_empty():
+  validated_pool.acts = configuration.selected_act_paths.duplicate()
+  validated_pool.themes = configuration.selected_theme_ids.duplicate()
+ _finish_validation(error)
+
+func _finish_validation(error: String) -> void:
  _previous_bake = null
  checking = false
  validation_progress.hide()
@@ -218,10 +237,8 @@ func _bake_error(path: String, theme: String, document: Resource = null) -> Stri
  var message := "Baked data missing or outdated for %s / %s. Run Bake Prototype.cmd." % [path.get_file(), theme.replace("_", " ")]
  if not OS.has_feature("editor") or ProjectSettings.has_setting("playtest/themes"): message = "Level data is missing. Please use a fresh copy of the game."
  if not ResourceLoader.exists(Bake.theme_path(theme)) or not ResourceLoader.exists(Bake.path_for(path, theme)): return message
- # Export verifies every bake in the immutable package. Loading all their meshes
- # and textures again here delays Play and discards them before the run starts.
- # The runtime loader still validates each requested bake before using it.
- # Editable projects retain the full inspection to catch stale authoring data.
+ # Reserve the exhaustive graphics scan for diagnostics. A normal menu
+ # would discard every mesh and texture before starting the run.
  if not inspect_bakes: return ""
  if not theme_fingerprints.has(theme):
   theme_fingerprints[theme] = Bake.pipeline_hash(theme)

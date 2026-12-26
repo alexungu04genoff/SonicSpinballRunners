@@ -70,7 +70,7 @@ func run() -> void:
  check(restored.selected_act_paths.size() == 28 and "res://data/acts/Authored/Board 1.tres" not in restored.selected_act_paths and "res://data/acts/Authored/Board 29.tres" not in restored.selected_act_paths, "Selections survive the change to numbered boards")
  check_course(config)
  await capture("menu")
- # This course offers repeat picks in both opening Zones with the weighted draft.
+ # Use the same course for both the ready and the late Zone transitions.
  await session._start_configured_run(config, session.selected_character, false, 24)
  var game: Node = session.game
  deadline = Time.get_ticks_msec() + 180000
@@ -81,18 +81,18 @@ func run() -> void:
   return
  check(game.balls_remaining == 3 and not game.exit_unlocked, "Challenge starts with three Balls and a locked Goal")
  check(not game.fps_label.visible and not session._can_inspect_character(), "Developer controls stay out of player view")
- check(game.resident.size() == 3 and not game.library.busy, "The entire opening Zone is ready before launch")
+ check(game.resident.size() == 3 and game._zone_ready(0), "The entire opening Zone is ready before launch")
  await capture("play")
  game.set_physics_process(false)
  game.ring_field.set_physics_process(false)
  var upgrades := {}
+ var budget: int = game.build_budget_usec
  for sequence in 6:
   var hud: Control = game.player_hud
   var plan: Dictionary = game.active.plan
   var atmosphere_label: String = plan.atmosphere.name.trim_suffix(" · Authored")
   check(hud.act_name.text == game.act_title(game.active) and hud.variant.text == "%s  ·  %s" % [game.library.themes[plan.theme].display_name, atmosphere_label], "The location matches the active Act and selected atmosphere without the authoring marker")
   check(hud.act_name.position.x > hud.size.x * 0.5 and hud.variant.position.y > hud.size.y - 80, "The location stays in the lower right")
-  check(not game.library.busy and game.library.preparing_theme.is_empty() and game.resident[-1].plan.sequence == game._stream_limit(), "The whole current Zone is ready without warming future Zones in play")
   game.ball.freeze = true
   game.ball.serve_pending = false
   game.ball._teleport_pending = false
@@ -101,20 +101,33 @@ func run() -> void:
   var goal: Vector2 = game.active.runtime.goal_ring.center
   game._observe_authored_motion(goal, goal)
   check(not game.drafting and not game.exit_unlocked, "Early Goal contact cannot skip the target")
+  # Let each Act stream its counterpart with the Goal still locked. Hold
+  # the very last attachment back to exercise the late-load path as well.
+  if sequence < 5:
+   deadline = Time.get_ticks_msec() + 120000
+   while (game.resident[-1].plan.sequence < sequence + 3 or not game._zone_ready(plan.zone + 1)) and session.state != "error" and Time.get_ticks_msec() < deadline:
+    await process_frame
+   check(game.resident[-1].plan.sequence == sequence + 3 and game._zone_ready(plan.zone + 1), "Play preloads exactly three Acts ahead, including the next backdrop")
+   check(not game.drafting and not game.exit_unlocked and not paused and not game.loading_panel.visible, "Streaming leaves the current Act playable before scoring")
+  else:
+   check(game.resident[-1].plan.sequence == 7 and game._zone_ready(2), "The final test Goal has a partially prepared Zone")
   check(game.active_sequence == sequence and game.act_score_target == 1000 + sequence * 500, "Targets rise across Zone boundaries")
   game.active.runtime.mechanics.mechanic_score.emit(&"wall_switch", "player_test", game.act_score_target)
-  var boundary := sequence % 3 == 2
-  check(game._next_ready() != boundary and not game.loading_boundary, "Only the next Zone waits for a scored Goal")
+  var late := sequence == 5
+  check(game._next_ready() != late and not game.loading_boundary, "Only unfinished work can delay a scored Goal")
   game._observe_authored_motion(goal, goal)
-  if boundary:
+  if late:
+   game.build_budget_usec = budget
    check(game.loading_boundary and paused and game.ball.freeze and game.controls.input_blocked, "Zone loading protects the Ball and controls")
    check(game.loading_panel.visible and game.loading_label.text.contains("ZONE %d" % [plan.zone + 2]), "The incoming Zone is announced")
    game.toggle_pause()
    check(paused and not game.drafting, "Pause cannot resume the game while loading")
-   if sequence == 2: await capture("zone")
+   await capture("zone")
    deadline = Time.get_ticks_msec() + 120000
    while game.loading_boundary and session.state != "error" and Time.get_ticks_msec() < deadline: await process_frame
    check(game._next_ready() and not game.loading_panel.visible and not game.goal_pending, "The next Zone is fully prepared before the draft")
+  elif sequence == 2:
+   check(game.drafting and not game.loading_boundary and not game.loading_panel.visible, "A preloaded Zone opens the draft on the Goal frame")
   check(game.results.size() == sequence + 1, "Each Goal records one result")
   check(game.drafting and session.state == "draft" and not game.finished, "The Goal opens a Buddy draft")
   if not game.drafting: break
@@ -127,12 +140,17 @@ func run() -> void:
    if offer.acquired:
     choice = offer
     break
+   # Fill the five slots before taking a slot expansion. A full roster
+   # guarantees an eligible upgrade even when the initial draw changes.
+   if not Run.Buddies.CATALOG[choice.id].persistent and Run.Buddies.CATALOG[offer.id].persistent:
+    choice = offer
   var level: int = game.buddies.levels.get(choice.id, 0)
   if sequence == 0: await capture("draft")
   if level > 0:
    if upgrades.is_empty(): await capture("upgrade")
    upgrades[choice.id] = level + 1
   var button: Button = session.overlay_root.find_child("Buddy_" + choice.id, true, false)
+  if sequence == 4: game.build_budget_usec = 0
   button.pressed.emit()
   deadline = Time.get_ticks_msec() + 20000
   while is_instance_valid(game.transfer) and Time.get_ticks_msec() < deadline: await process_frame

@@ -146,8 +146,8 @@ func _ready() -> void:
  get_tree().paused = true
  _build_hud()
  library = Library.new()
- # A whole Zone draws its actual foreground recipes before play starts.
- # Only the rolling stream needs speculative material probes ahead of them.
+ # Whole-Zone starts warm the actual foreground recipes before each Zone.
+ # Skip the extra material probes in that mode.
  library.warm_probes_enabled = not prepare_whole_zones
  # Act tests and --no-bakes explicitly choose authoring construction.
  # Normal multi-Act play loads only the baked runtime library.
@@ -458,8 +458,8 @@ func _prefetch_next_theme() -> void:
 
 func _physics_process(delta: float) -> void:
  if not started or touring or get_tree().paused: return
- # Continuous travel needs a neighbor before the seam. Scored Zone loads
- # have a backstop and begin only on contact with an unlocked Goal.
+ # Continuous travel needs a neighbor before the seam. Scored Zones have
+ # a backstop, so a late preload only pauses play at the unlocked Goal.
  if not prepare_whole_zones and not is_instance_valid(ball.launch_tube) and not _next_ready() and ball.position.y < active.bounds().position.y + maxf(100.0, absf(ball.linear_velocity.y) * 0.25):
   _wait_for_next()
   return

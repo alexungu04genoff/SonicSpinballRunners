@@ -1,5 +1,11 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Loading during a run
+
+The player build and scored Endless prepare the first three Acts before launch. While the player tackles Act 1, the game loads the next Zone’s theme and first Act. Acts 2 and 3 each bring in one more Act. This keeps at most three Acts ahead of the player. The third Goal opens the Buddy draft immediately when the incoming Zone is ready. If preparation falls behind, the Ball waits safely at the Goal and the loading screen shows the remaining work.
+
+Low power uses the same three-Act preload window. Standard finite Prototype runs on higher settings start with two Acts and can fill the rest of the current Zone and the next. The separate Endless graphics tour keeps its own streaming schedule.
+
 ## Run physics and timed launches
 
 **Settings → Physics** and **Pause → Physics** share the same controls. Fall speed limits downward motion. Gravity changes acceleration. Table roll adjusts acceleration along slopes, the rolling assistance cutoff and coasting drag. Separate boosts change bumper rebound, flipper launch and Loop travel. Each setting scales the runner's shared Type profile and stacks with Buddy and Special modifiers. Loop boost starts at +100%, making the normal two-second ride take one second. The exit retains its captured velocity.
@@ -48,7 +54,7 @@ The Windows preview starts in Endless Challenge with 30 tables and all 16 player
 
 The [Settings screen](runners-ui/README.md) groups themes by era and starts with all available themes and authored variants checked. Each theme has 100 points to share among its variants. The signature look is the most common, and the most dramatic transformations usually get 5–7 points. Each Zone rolls once using the relative weights of its checked variants. The result lasts for all three Acts. A single selection fixes the variant. Clearing the selection restores the Lab's enabled rotation. Replaying a seed with the same settings and weights repeats these choices.
 
-The bottom-right HUD identifies the active Act, theme and atmosphere variant. The Windows preview and scored Endless prepare all three Acts of each Zone together. Crossing the unlocked third Goal pauses the Ball and shows the incoming Zone and Act while the graphics load. The Buddy draft opens when the Zone is ready. This keeps first-use graphics work between Zones. The graphics tour retains continuous streaming.
+The bottom-right HUD identifies the active Act, theme and atmosphere variant. The original Windows preview waited for the third Goal to start loading the next Zone. [Loading during a run](#loading-during-a-run) describes the current schedule.
 
 **Buddy expansion, 2026-12-19.** Scored runs draw from 52 Buddies with Rumble Party portraits. Runs start with five slots. Magic Lamp adds one and Merlina adds two. Each costs a pick, takes no slot and lasts for the run. Neither upgrades. Pause shows the current slots for inspection. Only the draft allows removal, using the minus sign on an equipped Buddy. Removing one stops its effects and preserves past rewards. The draft appears over the paused level and shows up to three seeded offers below the roster, including possible replacements at capacity. The gameplay roster has 26 Commons, 16 Rares, 8 Epics and 2 Legendaries. Each slot rolls a gameplay rarity before selecting a Buddy. Common, Rare, Epic and Legendary have weights of 50, 30, 16 and 4 when all tiers are available. Paid rerolls use the same rules. See [tier assignments and simulated runs](ADVENTURE_BUDDIES_AND_BUZZ.md#gameplay-rarity-and-weighted-draws). Use the selector before choosing Lock-On Cartridge or Death Egg.
 
