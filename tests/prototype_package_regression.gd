@@ -10,6 +10,20 @@ func _initialize() -> void:
  check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/prototype_run.tscn", "Package starts at the player menu")
  var paths := Run.RunPlan.source_paths()
  check(paths.size() >= Run.RunPlan.ACTS_PER_ZONE, "Packaged authored folder contains a playable authored pool")
+ if Run.RunPlan.Configuration.Profile.player_run():
+  var rotation := Run.RunPlan.StreamPlan.ROTATION_PATHS
+  check(paths.size() == rotation.size() and paths.all(func(path): return path in rotation), "Player package contains exactly the curated rotation")
+  for path: String in paths:
+   var document: Resource = ActDocument.load_document(path).document
+   check(document.goal_position is Vector2 and document.goal_position != document.spawn_position, "Explicit Goal Ring away from the launch point: " + path)
+   var ring := preload("res://scripts/prototype/goal_ring.gd").new()
+   ring.configure(document, Vector2.ZERO)
+   var a := ring.center - Vector2.RIGHT * (ring.radius + 10.0)
+   var b := ring.center + Vector2.RIGHT * (ring.radius + 10.0)
+   check(not ring.crossed(a, b, 0.0), "Locked Goal rejects crossing: " + path)
+   ring.set_unlocked(true)
+   check(ring.center == document.goal_position and ring.crossed(a, b, 0.0), "Unlocked Goal accepts crossing: " + path)
+   ring.free()
  for theme_id: String in Run.RunPlan.Configuration.Profile.theme_ids():
   var fingerprint := Bake.pipeline_hash(theme_id)
   var theme = load(Bake.theme_path(theme_id))

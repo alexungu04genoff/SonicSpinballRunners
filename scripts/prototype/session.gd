@@ -19,7 +19,7 @@ const Settings = preload("res://scripts/prototype/run_settings.gd")
 const Profile = Run.RunPlan.Configuration.Profile
 const SETTINGS_PATH := "user://prototype_settings.cfg"
 const PLAYER_SETTINGS_PATH := "user://player_settings.cfg"
-const EXPORT_DEFAULTS_PATH := "res://data/prototype_export_defaults.cfg"
+const EXPORT_DEFAULTS_PATH := Run.RunPlan.Configuration.EXPORT_DEFAULTS_PATH
 const CHALLENGE_RECORDS := "two_zone_challenge_records"
 const PRACTICE_RECORDS := "two_zone_practice_records"
 var game: Node

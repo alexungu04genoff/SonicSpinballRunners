@@ -16,6 +16,7 @@ var advanced := preload("res://scripts/prototype/run_settings.gd").new()
 var theme_checks := advanced.theme_checks
 var act_checks := advanced.act_checks
 var run_length: Label
+var theme_hint := Button.new()
 var footer: HBoxContainer
 var customize: Button
 var settings_opener: Button
@@ -69,6 +70,11 @@ func configure(value: RefCounted, available: Array, start: Button) -> void:
  title.add_theme_font_size_override("font_size", 20)
  title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  row.add_child(title)
+ theme_hint.flat = true
+ theme_hint.add_theme_color_override("font_color", Color("ffda45"))
+ theme_hint.add_theme_font_size_override("font_size", 15)
+ theme_hint.pressed.connect(open_settings.bind(theme_hint, 0))
+ row.add_child(theme_hint)
  zones = ZonePicker.new(0 if configuration.endless else configuration.zone_count)
  add_child(zones)
  run_length = Label.new()
@@ -129,6 +135,8 @@ func _recheck() -> void:
 
 func _reset() -> void:
  var settings := ConfigFile.new()
+ if FileAccess.file_exists(Plan.Configuration.EXPORT_DEFAULTS_PATH):
+  settings.load(Plan.Configuration.EXPORT_DEFAULTS_PATH)
  configuration.endless = Plan.Configuration.Profile.player_run()
  configuration.read_preferences(settings, paths)
  for id: String in theme_checks:
@@ -145,6 +153,11 @@ func _changed() -> void:
  configuration.selected_act_paths = []
  for id: String in Registry.IDS:
   if theme_checks.has(id) and theme_checks[id].button_pressed: configuration.selected_theme_ids.append(id)
+ var remaining: int = theme_checks.size() - configuration.selected_theme_ids.size()
+ theme_hint.visible = remaining > 0
+ if not theme_hint.visible and settings_opener == theme_hint: settings_opener = customize
+ theme_hint.text = "⚠  Add %d more %s" % [remaining, "theme" if remaining == 1 else "themes"]
+ theme_hint.tooltip_text = "Open Settings to choose more Zone themes and their atmospheres."
  for path: String in paths:
   if act_checks.has(path) and act_checks[path].button_pressed: configuration.selected_act_paths.append(path)
  advanced.refresh()

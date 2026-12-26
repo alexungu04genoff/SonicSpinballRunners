@@ -4,6 +4,7 @@ const Registry = preload("res://scripts/themes/theme_registry.gd")
 const Physics = preload("res://scripts/prototype/run_physics.gd")
 const Profile = preload("res://scripts/prototype/build_profile.gd")
 const Variants = preload("res://scripts/atmosphere/variants.gd")
+const EXPORT_DEFAULTS_PATH := "res://data/prototype_export_defaults.cfg"
 const ACTS_PER_ZONE := 3
 # The original Act filenames were stored in the list of unchecked boards.
 # Keep their numbers stable even when the rotation order changes.

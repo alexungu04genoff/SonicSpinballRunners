@@ -11,6 +11,7 @@ param(
     [ValidateSet('sonic', 'tails', 'knuckles', 'shadow')]
     [string[]]$Characters = @(),
     [switch]$PlayerRun,
+    [switch]$EmbedPack,
     [switch]$StartFullscreen,
     [switch]$NoReadme
 )
@@ -21,6 +22,7 @@ if (-not $BuildRoot) { $BuildRoot = Join-Path $repo 'test-results\prototype-buil
 $BuildRoot = [IO.Path]::GetFullPath($BuildRoot)
 $build = Join-Path $BuildRoot "source-$stamp"
 $output = Join-Path $BuildRoot "$BuildName-$stamp"
+$pack = Join-Path $output $(if ($EmbedPack) { 'Sonic Spinball Runners.exe' } else { 'Sonic Spinball Runners.pck' })
 if ($DefaultSettings) { $DefaultSettings = (Resolve-Path -LiteralPath $DefaultSettings).Path }
 if ($ReadmePath) { $ReadmePath = (Resolve-Path -LiteralPath $ReadmePath).Path }
 New-Item -ItemType Directory $build, $output | Out-Null
@@ -90,7 +92,7 @@ script_export_mode=0
 [preset.0.options]
 custom_template/release="$template"
 binary_format/architecture="x86_64"
-binary_format/embed_pck=false
+binary_format/embed_pck=$($EmbedPack.IsPresent.ToString().ToLowerInvariant())
 debug/export_console_wrapper=0
 codesign/enable=false
 application/modify_resources=false
@@ -136,8 +138,8 @@ try {
     }
     Invoke-BuildStep 'verify-geometry' ($common + @('--fixed-fps', '120', '--script', 'res://tests/geometry_budget_regression.gd', '--', '--prototype-only'))
     Invoke-BuildStep 'export' ($common + @('--export-release', 'Prototype', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.exe'))))
-    Invoke-BuildStep 'verify-package' @('--headless', '--main-pack', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.pck')), '--script', 'res://tests/prototype_package_regression.gd')
-    Invoke-BuildStep 'verify-models' @('--headless', '--main-pack', ('"{0}"' -f (Join-Path $output 'Sonic Spinball Runners.pck')), '--script', 'res://tests/runtime_models_regression.gd')
+    Invoke-BuildStep 'verify-package' @('--headless', '--main-pack', ('"{0}"' -f $pack), '--script', 'res://tests/prototype_package_regression.gd')
+    Invoke-BuildStep 'verify-models' @('--headless', '--main-pack', ('"{0}"' -f $pack), '--script', 'res://tests/runtime_models_regression.gd')
 } finally { $env:APPDATA = $previousAppData; $env:LOCALAPPDATA = $previousLocalAppData }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'prototype_compatibility.cmd') -Destination (Join-Path $output 'Play Compatibility.cmd')
 if (-not $NoReadme) {

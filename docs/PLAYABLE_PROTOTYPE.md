@@ -2,9 +2,11 @@
 
 ## Player preview
 
-The Windows preview opens with Endless Challenge selected. Hold **X** to charge and release it to launch. Flip with **Q** and **E**, steer with the arrow keys and use **Space** for a charged Special. Hit the score target and shoot the gold Goal Ring. Pick a Buddy or raise an existing Buddy's level between Acts. Targets start at 1,000 and rise by 500 each Act, including when the theme changes. Choose a numbered course for a finish line or Practice for unlimited Balls.
+The Windows preview opens with Endless Challenge selected. Hold **X** to charge and release it to launch. Flip with **Z** and **C**, steer with the arrow keys and use **Space** for a charged Special. **Settings → Controls** shows the keyboard and Xbox bindings. Hit the score target and shoot the gold Goal Ring. Pick a Buddy or raise an existing Buddy's level between Acts. Targets start at 1,000 and rise by 500 each Act, including when the theme changes. Choose a numbered course for a finish line or Practice for unlimited Balls.
 
-In the checkout, **Play Endless Rotation.cmd** selects this player profile. To package it locally, prepare all 170 combinations with **Bake Endless.cmd -ActRotation**, then run `tools/export_prototype.ps1 -PlayerRun -WindowsTemplate <path-to-release-template> -BuildName "Sonic Spinball Runners Preview" -NoReadme`. The player export copies the selected sources and bakes into a snapshot and verifies them inside the finished PCK.
+In the checkout, **Play Endless Rotation.cmd** selects this player profile. To package it locally, prepare all 480 combinations (30 boards × 16 themes) with **Bake Endless.cmd -ActRotation**, then run `tools/export_prototype.ps1 -PlayerRun -WindowsTemplate <path-to-release-template> -BuildName "Sonic Spinball Runners Preview" -NoReadme`. The export verifies each board's Goal Ring and checks the baked data in the finished package.
+
+For a single Windows EXE, add `-EmbedPack -DefaultSettings tools/prototype_export/friends_defaults.cfg` and use a distinct build name such as `"Spinball Runners Friends"`. Send the EXE alone. On first launch, two themes per era are selected and all their authored atmospheres can appear. **⚠ Add 8 more themes** opens the theme list. Choose individual themes or **All**. The count updates as you add themes and disappears when all 16 are active. Choices persist between launches. **Reset run setup** restores the preview selection.
 
 ## Standard Prototype
 
