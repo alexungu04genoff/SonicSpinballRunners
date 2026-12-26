@@ -12,6 +12,10 @@ The camera crosses Demo Skyline and returns in 2 minutes and 30 seconds. On the 
 
 **J** jumps to the approach. **F** toggles the two views for this preview only. **Space** pauses camera travel, **← / →** seek five seconds, **Home** restarts the loop and **Esc** closes the preview.
 
+Use **Page Up / Page Down** to change zones and **1–6** to switch between that zone's authored atmospheres. The window title shows the current selection. Pause before switching to compare the same angle. Changing zones loads the new models once and keeps the camera time, pause state and Froggy selection. Changing the lighting reuses the loaded board.
+
+The cruiser stages distant scenery from each zone's existing assets and lights a private copy of the selected atmosphere. It never writes to the Atmosphere Lab, Act data, Prototype or Endless bakes. Green Hill opens at Sunset Hill and Rooftop Run opens at Copper Quarter. The remaining zones open at their authored default.
+
 ## Your first Bumper Shot
 
 Choose **Play Bumper Shot** on the native Home screen. Your first game opens a playable Tutorial Act. Choose **Skip tutorial** to jump into a match. To return to the lesson, open **How to play** on Home and choose **Play tutorial** or **Replay tutorial**. The lesson stays out of match statistics.

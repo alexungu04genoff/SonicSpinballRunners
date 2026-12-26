@@ -13,6 +13,15 @@ func check(ok: bool, message: String) -> void:
   push_error(message)
 
 func run() -> void:
+ var catalog := Cruise.Variants.new()
+ for theme: String in Cruise.Themes.IDS:
+  var looks := catalog.authored_records(theme)
+  var original := looks.duplicate(true)
+  check(looks.size() == 6 and catalog.error.is_empty(), theme + " authored selection")
+  for look in looks:
+   var preview := Cruise.Lighting.for_board(theme, look)
+   check(preview.id == look.id and preview.values["env/fog_depth_begin"] < preview.values["env/fog_depth_end"], theme + " horizon depth")
+  check(looks == original, theme + " authored values remain unchanged")
  var board: Cruise = preload("res://experiments/skyline_cruiser/cruiser.tscn").instantiate()
  root.add_child(board)
  board.stopped = true
@@ -20,6 +29,20 @@ func run() -> void:
  check(not board.runtime.root.is_inside_tree() and not board.presentation.ball.is_inside_tree(), "Physics must remain inactive")
  check(board.has_froggy == ("--froggy" in OS.get_cmdline_user_args()), "Deck handoff")
  check(board.presentation.decor_warnings.is_empty(), "Scenery should fit the Act")
+ var skyline := board.presentation.scenery_root.get_node("Skyline")
+ check(skyline.get_child_count() > 0 and skyline.find_children("*", "CollisionObject3D", true, false).is_empty(), "Horizon uses visual geometry only")
+ var first_look := board.variant_id
+ var original_values := board.atmosphere.values.duplicate(true)
+ var start_light := board.atmosphere.sun.transform
+ var frame := camera.transform
+ for i in board.looks.size():
+  board.set_look(i)
+  check(board.variant_id == board.looks[i].id and camera.transform == frame and skyline.is_inside_tree(), "Re-light the same frame and scenery")
+ board.set_look(board.looks.find_custom(func(look: Dictionary): return look.id == first_look))
+ check(board.atmosphere.values == original_values and board.atmosphere.sun.transform.is_equal_approx(start_light), "Return to the same lighting")
+ var standard := TablePresentation.new()
+ check(standard.loop_marker_count == 3 and standard.loop_marker_inset_cells == 0.0, "Standard pinball loop markers stay unchanged")
+ standard.free()
  var markers := board.presentation.find_children("RingInlay*", "MeshInstance3D", true, false)
  check(markers.size() == 13, "Full arc of decorative markers in the side view")
  var rings := board.presentation.ring_visuals

@@ -4,9 +4,15 @@ const Path = preload("res://experiments/skyline_cruiser/camera_path.gd")
 const Themes = preload("res://scripts/themes/theme_registry.gd")
 const Weather = preload("res://scripts/atmosphere/weather.gd")
 const ACT := "res://data/acts/Demo Skyline.tres"
-const SUNSETS := {"green_hill": "GH2", "rooftop_run": "empire_city"}
+const Lighting = preload("res://experiments/skyline_cruiser/board_lighting.gd")
+const Variants = preload("res://scripts/atmosphere/variants.gd")
 
 var theme_id := "green_hill"
+var variant_id := ""
+var looks: Array[Dictionary]
+var read_launch_options := true
+var base_environment: Environment
+var base_sun := {}
 var has_froggy := false
 var elapsed := 0.0
 var stopped := false
@@ -22,10 +28,17 @@ var models := Node.new()
 func _ready() -> void:
  Engine.max_fps = 60
  get_window().title = "Pocket Arcade · Skyline Cruiser"
+ if read_launch_options: _read_options()
+ _start_preview()
+
+func _read_options() -> void:
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("--theme=") and arg.trim_prefix("--theme=") in Themes.IDS:
    theme_id = arg.trim_prefix("--theme=")
   if arg == "--froggy": has_froggy = true
+  if arg.begins_with("--variant="): variant_id = arg.trim_prefix("--variant=")
+
+func _start_preview() -> void:
  var container := SubViewportContainer.new()
  add_child(container)
  container.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -44,7 +57,13 @@ func _ready() -> void:
   get_tree().quit(1)
   return
  set_froggy(has_froggy)
- _light_board()
+ base_environment = presentation._world_environment.environment
+ for key in atmosphere.LIGHT_FIELDS + ["quaternion"]:
+  base_sun[key] = presentation._key_light.get(key)
+ looks = Variants.new().authored_records(theme_id)
+ var wanted: String = Lighting.SUNSETS.get(theme_id, "default") if variant_id.is_empty() else variant_id
+ var selected := looks.find_custom(func(look: Dictionary): return look.id == wanted)
+ set_look(maxi(0, selected))
  retro.attach(container, view)
  RenderingServer.frame_post_draw.connect(_report_ready, CONNECT_ONE_SHOT)
 
@@ -81,6 +100,7 @@ func _build_board() -> String:
  presentation.loop_marker_inset_cells = 0.2
  presentation.set_theme_definition(Themes.create(theme_id))
  presentation.build_authored(runtime, PlayfieldData.from_authored(document, runtime).bounds, document.cell_size)
+ preload("res://experiments/skyline_cruiser/horizon.gd").build(presentation)
  presentation.set_process(false)
  # Stand toruses upright before the first tick, even when opened for a paused still.
  presentation.ring_spin_phase = PI * 0.5
@@ -92,27 +112,38 @@ func _build_board() -> String:
 func _exit_tree() -> void:
  models.free()
 
-func _light_board() -> void:
- var variants := preload("res://scripts/atmosphere/variants.gd").new()
- var recipe := variants.choose(theme_id, 0, 0, SUNSETS.get(theme_id, "default"), true)
- # Aim the sunset along this camera's sightline on a private copy of the look.
- recipe.values["sun_pitch"] = -2.6
- recipe.values["sun_yaw"] = -105.0
- if theme_id == "green_hill":
-  recipe.values.merge({
-   "env/ambient_light_energy": 0.88, "env/ambient_light_color": Color("fff1ed"),
-   "sky/sky_curve": 0.42, "sky/sun_angle_max": 6.0,
-   "palette/ocean_deep": Color("904866"), "palette/ocean_wave": Color("d77668"),
-   "palette/ocean_reflection": Color("ffc984"), "palette/ocean_sun_width": 0.135,
-   "palette/ocean_sun_strength": 0.75
-  }, true)
+func set_look(index: int) -> void:
+ if index < 0 or index >= looks.size(): return
+ var selected := looks[index]
+ variant_id = selected.id
+ var recipe := Lighting.for_board(theme_id, selected)
+ get_window().title = "Skyline Cruiser · %s · %d / %s" % [theme_id.capitalize(), index + 1, selected.name]
  var world := presentation._world_environment
- atmosphere.configure(theme_id, recipe, world.environment, presentation._key_light)
+ for key in base_sun: presentation._key_light.set(key, base_sun[key])
+ var first := atmosphere.environment == null
+ var sky := world.environment.sky
+ atmosphere.configure(theme_id, recipe, base_environment, presentation._key_light)
  world.environment = atmosphere.environment
- atmosphere.attach(presentation, true)
+ if first:
+  atmosphere.attach(presentation, true)
+ else:
+  # Shader skies have palette bindings to the first private copy. Reuse those
+  # bindings and the existing geometry even when switching from a paused frame.
+  if sky != null and sky.sky_material is ShaderMaterial: world.environment.sky = sky
+  atmosphere.bindings.apply(atmosphere.values.get("emission", 1.0))
+  atmosphere.bindings.apply_palette(atmosphere.values, atmosphere.sun, atmosphere.values.has("sun_pitch") or atmosphere.values.has("sun_yaw"))
  preload("res://scripts/atmosphere/directional_fog.gd").apply(presentation.camera, atmosphere.values)
  Weather.apply_surface(presentation.camera, atmosphere.values, true)
  Weather.apply_air(view, atmosphere.values, false, true)
+
+func _change_theme(step: int) -> void:
+ var next := (load(scene_file_path) as PackedScene).instantiate()
+ next.read_launch_options = false
+ next.theme_id = Themes.IDS[posmod(Themes.IDS.find(theme_id) + step, Themes.IDS.size())]
+ next.elapsed = elapsed
+ next.stopped = stopped
+ next.has_froggy = has_froggy
+ get_tree().change_scene_to_node(next)
 
 func set_froggy(enabled: bool) -> void:
  has_froggy = enabled
@@ -130,7 +161,10 @@ func _process(delta: float) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
  if not event.pressed or event.echo: return
+ if event.keycode >= KEY_1 and event.keycode <= KEY_6: set_look(event.keycode - KEY_1)
  match event.keycode:
+  KEY_PAGEUP: _change_theme(-1)
+  KEY_PAGEDOWN: _change_theme(1)
   KEY_SPACE: stopped = not stopped
   KEY_LEFT: seek(elapsed - 5.0)
   KEY_RIGHT: seek(elapsed + 5.0)
