@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Godot render album · Gimmick Factory</title>
+  <link rel="stylesheet" href="workshop.css">
+  <link rel="stylesheet" href="album.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#album" aria-label="Gimmick Factory album">
+    <svg width="51" height="48" viewBox="0 0 57 50" fill="none" aria-hidden="true">
+      <path fill="#ff5325" d="M25 2h24l7 11-2 17-17 17H13L5 35l4-16z"/>
+      <path d="M0 17h20l-5 5H0zm3 10h10l-4 5H3z" fill="#ffcf32"/>
+      <path d="M21 31a14 14 0 1 1 21-4L26 40" stroke="#fff9df" stroke-width="5"/>
+      <path fill="#fff9df" d="M27 29l6-14 3 6 8 1z"/>
+    </svg>
+    <span><small>SPINBALL RUNNERS</small><strong>GIMMICK FACTORY</strong></span>
+  </a>
+  <a class="return" href="#score_chute/ticker/studio" id="workshop">Start comparing ↗</a>
+</header>
+<main>
+  <noscript>Enable JavaScript to browse the offline Godot album.</noscript>
+  <section id="rebuild" class="box" hidden>
+    <span class="kicker">Local captures</span><h2 id="missing">Build the Godot album</h2>
+    <p>Run <code>.\render.ps1</code> in PowerShell from <code>experiments\dreamcast_surface\review\roster</code>, then reload this page.</p>
+    <p>The album stores its captures in <code>images</code>. It reads the local Factory geometry without changing workshop decisions.</p>
+  </section>
+  <p id="save-warning" role="status" hidden>Browser storage unavailable. Export your favorites before closing.</p>
+  <section id="overview">
+    <div id="cover"></div>
+    <div id="filters">
+      <input id="query" type="search" placeholder="Search designs or mechanics" aria-label="Search designs or mechanics">
+      <select id="group" aria-label="Mechanic category"><option value="">All categories</option></select>
+      <select id="kind" aria-label="Collection">
+        <option value="all">All designs</option><option value="current">Current hardware</option>
+        <option value="proposals">Proposals</option>
+      </select>
+      <button id="favorites" aria-pressed="false">★ Favorites (0)</button>
+      <button id="export" disabled>Export JSON ↓</button>
+      <span class="grow"></span>
+      <div id="zones" class="zones" role="group" aria-label="Render set"></div>
+    </div>
+    <div id="grid"></div>
+  </section>
+  <section id="detail" hidden></section>
+</main>
+<dialog id="large" aria-label="Full resolution render">
+  <button id="close" type="button" aria-label="Close preview">Close ×</button>
+  <strong id="caption"></strong>
+  <div id="print"></div>
+</dialog>
+<script src="machines.js"></script>
+<script src="plates.js"></script>
+<script src="album.js"></script>
+</body>
+</html>
