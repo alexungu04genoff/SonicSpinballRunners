@@ -19,14 +19,18 @@ func run() -> void:
   var fixture := Node3D.new()
   root.add_child(fixture)
   var pinball: Dictionary = preload("res://scripts/pinball_models.gd").materials(theme)
+  var bumper := Node3D.new()
+  fixture.add_child(bumper)
+  preload("res://scripts/pinball_models.gd").round_bumper(game.presentation, bumper, .2, .5, pinball)
   for slot: String in pinball:
    var mesh := MeshInstance3D.new()
    mesh.mesh = BoxMesh.new()
    mesh.material_override = pinball[slot]
    fixture.add_child(mesh)
   var entries := []
-  for type: String in ["one_way_gate", "switch_target", "wall_switch", "spring", "lane_barrier", "diverter", "dash_panel"]:
+  for type: String in ["one_way_gate", "switch_target", "wall_switch", "spring", "lane_barrier", "diverter", "dash_panel", "moving_bumper"]:
    var item := {"type": type, "object_id": type, "position": Vector2.ZERO, "rotation_degrees": 0.0, "properties": Objects.defaults(type), "pulse": 0.0, "active": false, "open": false, "state": "a", "pending_state": "", "complete": false, "lanes": [{"lit": false}]}
+   if type == "moving_bumper": item.patrol_offset = 0.0
    entries.append(Gimmicks.build(game.presentation, fixture, item))
   var mechanics := preload("res://scripts/authored_act/mechanics_presentation.gd").new()
   fixture.add_child(mechanics)
@@ -41,6 +45,11 @@ func run() -> void:
     check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and is_equal_approx(mesh.material_override.albedo_color.a, 0.2), "Magnetic visuals are 20% opaque and shadowless")
   var bindings := Bindings.new()
   bindings.collect(fixture, theme)
+  var stars := fixture.find_children("StarPrint", "MeshInstance3D", true, false)
+  check(stars.size() == 2 and stars[0].material_override == stars[1].material_override,
+      theme + " spring and bumper share the star print")
+  check(bindings.palette_originals.get("palette/hardware_star") == Color("ffce17"),
+      theme + " star starts gold independently of the Zone trim")
   var values := {}
   for key: String in bindings.palette_originals:
    values[key] = 0.75 if bindings.palette_originals[key] is float else Color("c98e30")
@@ -90,10 +99,21 @@ func run() -> void:
    Gimmicks.update(entry)
    if entry.kind == "switch":
     check(entry.material.albedo_color == Color(entry.color).darkened(0.3), "Authored switch identity survives")
-    check(entry.power.visible and not entry.check.visible, "Idle switch shows only the power icon")
+    var idle_height: float = entry.pad.position.y
+    check(entry.power.visible and is_zero_approx(entry.material.emission_energy_multiplier), "Idle switch retains its unlit power icon")
     entry.item.active = true
     Gimmicks.update(entry)
-    check(not entry.power.visible and entry.check.visible, "Active switch shows only the check mark")
+    check(entry.power.visible and entry.pad.position.y < idle_height and entry.material.emission_energy_multiplier > 0, "Pressed switch lights and lowers without changing its icon")
+   if entry.kind == "moving_bumper":
+    for role in ["rubber", "base", "face", "trim", "mark"]:
+     var source := Gimmicks.Print.finish(game.presentation, role)
+     check(bindings.materials.has(source) and bindings.materials[source].albedo_color.is_equal_approx(values["palette/hardware_" + role]), theme + " moving bumper shares " + role)
+    entry.item.patrol_offset = -1.0
+    Gimmicks.update(entry)
+    check(entry.arrows[0][1].visible and not entry.arrows[1][1].visible, "Left arrow leads on return")
+    entry.item.patrol_offset = 1.0
+    Gimmicks.update(entry)
+    check(not entry.arrows[0][1].visible and entry.arrows[1][1].visible, "Right arrow leads on departure")
    if entry.kind == "gate":
     entry.item.open = true
     Gimmicks.update(entry, 0.06)
@@ -111,9 +131,12 @@ func run() -> void:
     Gimmicks.update(entry)
     check(entry.lights[0].albedo_color == Color("b6fff1"), "Completed lane identity")
    if entry.kind == "dash_panel":
+    Gimmicks.update(entry, .1)
+    var idle_travel: float = entry.travel
     entry.item.pulse = 0.1
-    Gimmicks.update(entry)
+    Gimmicks.update(entry, .1)
     var belt := entry.emitters[0].get_active_material(0) as StandardMaterial3D
+    check(idle_travel > 0 and belt.uv1_offset.y > idle_travel * 2, "Tread moves forward and speeds up on boost")
     check(belt != null and belt.emission_texture == Gimmicks.Print.DASH and is_equal_approx(belt.emission_energy_multiplier, 3.5), "Edited dash chevrons keep their print and pulse")
   bindings.restore()
   fixture.free()

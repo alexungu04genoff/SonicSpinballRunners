@@ -99,14 +99,10 @@ func configure_environment(p: Node3D) -> void:
 	if floor_mesh and not floor_mesh.has_meta("woven_apron"):
 		_weave_aprons(p,floor_mesh)
 		floor_mesh.set_meta("woven_apron",true)
-	# These are the existing cosmetic material instances; hit animations own their state colors.
-	var dye := {"rubber":"aa4458","face":"358985","trim":"d5a25e","mark":"f7e3b5","paddle":"bf7763","base":"695041"}
-	for key: String in dye:
+	# Base colors live in the shared hardware palette, including printed marks.
+	for key: String in ["paddle", "base"]:
 		var mat: ShaderMaterial = p._pinball_materials.get(key)
-		if mat:
-			mat.set_shader_parameter("paint",Color(dye[key]))
-			if key in ["paddle","base"]:
-				mat.set_shader_parameter("surface_art",Workshop.texture("10B"))
+		if mat: mat.set_shader_parameter("surface_art",Workshop.texture("10B"))
 
 func _weave_aprons(p: Node3D, surface: MeshInstance3D) -> void:
 	var outline: PackedVector2Array = p.authored_floor_outline

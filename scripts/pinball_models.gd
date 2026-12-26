@@ -11,6 +11,7 @@ const PALETTES := {
  "casino_night": ["ed377e", "382b9e", "ffe05e", "f5ecff", "88ee47", "25203f"],
  "ice_cap": ["6c9ee8", "35568c", "9ef5ff", "f2fbff", "8bdded", "233a59"],
  "aquarium_park": ["b64c57", "267f91", "dfbb78", "f1edcf", "54c9c2", "203846"],
+ "tapestry_heights": ["aa4458", "358985", "d5a25e", "f7e3b5", "bf7763", "695041"],
 }
 const SLOTS := ["rubber", "face", "trim", "mark", "paddle", "base"]
 
@@ -42,8 +43,7 @@ static func round_bumper(p, parent: Node3D, radius: float, height_scale: float, 
  disc(p, parent, radius, 0.07 * height_scale, 0.28 * height_scale, m.rubber, 0.91)
  disc(p, parent, radius * 0.89, 0.035 * height_scale, 0.35 * height_scale, m.trim, .94)
  disc(p, parent, radius * 0.72, 0.025 * height_scale, 0.385 * height_scale, m.face, .94)
- Print.label(p, parent, Vector3.UP * .413 * height_scale, Vector2.ONE * radius * 1.18,
-     Print.STAR, m.mark.get_shader_parameter("paint"), "StarPrint", "hardware_mark")
+ Print.star(p, parent, .413 * height_scale, radius * 1.18)
  # Four broad keys stay visible around the inset star at table scale.
  parent.add_child(index_marks(radius*.878,.389*height_scale,m.mark,false))
  MeshBatch.combine(parent, p.has_method("stream_checkpoint"))

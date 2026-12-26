@@ -4,7 +4,7 @@ const Palette := preload("res://scripts/themes/theme_atmosphere.gd")
 const DEFAULTS := {
  "spinner_frame": "b8cbd9", "spinner_crossbar": "dbe7ef",
  "spinner_paddle": "ffbf48", "spinner_accent": "244362",
- "dash_chassis": "182336", "dash_frame": "7456ad", "dash_chevrons": "58f2ff",
+ "dash_chassis": "364051", "dash_frame": "de3027", "dash_chevrons": "939fb3",
  "lane_chassis": "172435", "lane_crown": "77f9e5",
 }
 

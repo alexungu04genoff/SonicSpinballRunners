@@ -16,9 +16,9 @@ static func build(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
  root.add_child(mount)
  _place(mount, path, 0.0, TablePresentation.ROUTE_DECK_HEIGHT)
  var steel := Hardware.fixed(p, "spinner_crossbar")
- var red := Print.enamel(p, Print.RED)
- var gold := Print.enamel(p, Print.GOLD)
- var blue := Print.enamel(p, Print.BLUE)
+ var red := Print.finish(p, "rubber")
+ var gold := Print.finish(p, "trim")
+ var blue := Print.finish(p, "face")
  var gunmetal := Hardware.fixed(p, "lane_chassis")
  var rear := width * (DECK_REAR_WIDTHS - 0.065)
  var length := rear - width * 0.16
@@ -55,10 +55,18 @@ static func build(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
  for side: float in [-1.0, 1.0]:
   p.mesh_node(strip, gunmetal, Vector3(side * width * 0.34, strip.size.y * 0.5, -width * 0.38), mount)
   p.mesh_node(base,blue,Vector3(side*width*.34,width*.012,-width*.398),mount)
-  var arrow := PrismMesh.new()
-  arrow.size = Vector3(.125,.127,.256)*width
-  var fin: MeshInstance3D = p.mesh_node(arrow,red,Vector3(side*.34,.068,.025)*width,mount)
-  fin.rotation.y = PI*.5
+  # Flared fairings frame the dock. The Zone still owns the route beyond it.
+  var outline := PackedVector2Array([Vector2(.42,-.8), Vector2(.49,-.75),
+      Vector2(.49,.39), Vector2(.425,.27), Vector2(.28,.11), Vector2(.28,-.04), Vector2(.42,-.1)])
+  var line := PackedVector2Array([Vector2(.439,-.73), Vector2(.462,-.71),
+      Vector2(.462,.27), Vector2(.439,.22)])
+  for points: PackedVector2Array in [outline, line]:
+   for i in points.size(): points[i] *= Vector2(side, 1) * width / p.SCALE
+  var cowl: MeshInstance3D = p.mesh_node(p._prism(outline, width * .09, gunmetal, red), null, Vector3.ZERO, mount)
+  cowl.name = "GridStartFairing"
+  var edge: MeshInstance3D = p.mesh_node(p._prism(line, width * .005, steel, steel), null, Vector3.UP * width * .09, mount)
+  edge.name = "EdgePinstripe"
+  edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  for row in 4:
   for side: float in [-1.0, 1.0]:
    var light := Node3D.new()

@@ -4,7 +4,7 @@ const Hardware = preload("res://scripts/atmosphere/hardware_palette.gd")
 const STAR = preload("res://assets/textures/hardware/star.svg")
 const TRIANGLE = preload("res://assets/textures/hardware/triangle.svg")
 const POWER = preload("res://assets/textures/hardware/power.svg")
-const CHECK = preload("res://assets/textures/hardware/check.svg")
+const HAZARD = preload("res://assets/textures/hardware/hazard.svg")
 const CHEVRON = preload("res://assets/textures/hardware/chevron.svg")
 const DASH = preload("res://assets/textures/hardware/dash.svg")
 const CROSSING = preload("res://assets/textures/hardware/crossing.svg")
@@ -21,6 +21,16 @@ const PEARL := Color("fff8df")
 const STEEL := Color("b4d2ec")
 const MINT := Color("1ce1bd")
 
+static func paint(p, role: String) -> Color:
+ # Standalone previews can build a mechanism before the rest of the table.
+ if p._pinball_materials.is_empty():
+  p._pinball_materials = p.PinballModels.materials(p._pinball_theme_id(), p.pinball_palette)
+ return p._pinball_materials[role].get_shader_parameter("paint")
+
+static func finish(p, role: String) -> StandardMaterial3D:
+ # Standard copies keep rigid mechanisms eligible for shared shadow casters.
+ return enamel(p, paint(p, role), null, "hardware_" + role)
+
 static func enamel(p, color: Color, texture: Texture2D = null, slot := "") -> StandardMaterial3D:
  var cache: Dictionary = p.get_meta("printed_enamel", {})
  var key := color.to_html() + (texture.resource_path if texture else "") + slot
@@ -31,7 +41,7 @@ static func enamel(p, color: Color, texture: Texture2D = null, slot := "") -> St
   else: Hardware.Palette.color(material, slot)
   if texture: apply_ink(material, texture)
   # Wall switches can face away from the key light. Keep both state icons legible.
-  if texture == POWER or texture == CHECK:
+  if texture == POWER:
    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
   cache[key] = material
   p.set_meta("printed_enamel", cache)
@@ -52,6 +62,10 @@ static func label(p, parent: Node3D, at: Vector3, size: Vector2, texture: Textur
  mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  mesh.name = name
  return mesh
+
+static func star(p, parent: Node3D, height: float, diameter: float) -> void:
+ # The star is a shared yellow print, independent of silver trim and white controls.
+ label(p, parent, Vector3.UP * height, Vector2.ONE * diameter, STAR, Color("ffce17"), "StarPrint", "hardware_star")
 
 static func triangle(p, parent: Node3D, points: PackedVector2Array, center: Vector2, y: float, color: Color) -> void:
  # Three UV corners preserve the authored aspect, including mirrored bumpers.

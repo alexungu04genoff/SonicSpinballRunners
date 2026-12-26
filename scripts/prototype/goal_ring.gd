@@ -5,6 +5,7 @@ var radius := 25.0
 var unlocked := false
 var material := StandardMaterial3D.new()
 var clasps := StandardMaterial3D.new()
+var catches: MeshInstance3D
 
 func configure(document: Resource, offset: Vector2) -> void:
  center = document.goal_center() + offset
@@ -17,23 +18,27 @@ func configure(document: Resource, offset: Vector2) -> void:
  mesh.rings = 32
  mesh.ring_segments = 8
  hoop.mesh = mesh
- material.metallic = 0.55
- material.roughness = 0.25
+ material.metallic = 0.44
+ material.roughness = 0.32
  material.emission_enabled = true
  hoop.material_override = material
  add_child(hoop)
- clasps.metallic = .33
- clasps.roughness = .45
- var marks := preload("res://scripts/pinball_models.gd").index_marks(mesh.outer_radius,mesh.outer_radius*.098,clasps,false)
- marks.name = "GoalClasps"
- add_child(marks)
+ # Leave the center clear at a shared serve and goal.
+ clasps.metallic = .25
+ clasps.roughness = .4
+ catches = preload("res://scripts/pinball_models.gd").index_marks(mesh.outer_radius, mesh.outer_radius * .104, clasps, false)
+ catches.name = "GoalClasps"
+ add_child(catches)
  set_unlocked(false)
 
 func set_unlocked(value: bool) -> void:
  unlocked = value
- material.albedo_color = Color("ffd447") if value else Color("70757e")
- clasps.albedo_color = Color("fff3bc") if value else Color("343f57")
- material.emission = material.albedo_color * (0.6 if value else 0.03)
+ material.albedo_color = Color("ffd447") if value else Color("626e82")
+ material.emission = material.albedo_color * (.48 if value else .025)
+ clasps.albedo_color = Color("fff3bc") if value else Color("b4c3d6")
+ if catches:
+  var spread := 1.0 if value else .92
+  catches.scale = Vector3(spread, .9, spread)
 
 func crossed(start: Vector2, finish: Vector2, ball_radius: float) -> bool:
  return unlocked and Geometry2D.get_closest_point_to_segment(center, start, finish).distance_to(center) <= radius + ball_radius

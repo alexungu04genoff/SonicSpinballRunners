@@ -128,7 +128,9 @@ The five original motion comparisons still have their own roster. Emerald Coast 
 
 The [hardware roster](../experiments/dreamcast_surface/review/roster/index.html) is the design reference. The game uses its own Godot builders. Look for Crown Mint’s reel strips, the Thunderwing spinner, matching Checkmate switches, Bell Buoys with one light per lane and Jump Jet’s raised blue cap. Both tube styles share the Grid Start spring and charge lights. The Zone still supplies the track and its edges.
 
-The [printed graphics](../assets/textures/hardware/) include the bumper marks, state icons, reel symbols and arrows. Keep the dash arrows in the belt’s emission texture so the boost pulse survives palette changes. Gate arms, Gyro Relay docks and the Loose Screws burst follow existing game events. The 2D mechanics still own every contact.
+The [printed graphics](../assets/textures/hardware/) include the bumper marks, state icons, reel symbols and arrows. Sidewinder shares the round and triangle bumpers’ rubber, face, metal, base and marking colors. The round bumper and Jump Jet share a separate yellow star swatch. Leave switch colors tied to the authored puzzle. The power icon stays visible when the switch lights up and sinks.
+
+The dash tread scrolls toward the exit and speeds up with the existing pulse. Keep it in the belt’s emission texture so the pulse survives palette changes. Grid Start’s striped shoulders end at the dock. The Goal Ring stays slim and turns gold as its four silver tabs draw back. The 2D mechanics still own every contact.
 
 ## Model details at play height — 2026-12-14
 
