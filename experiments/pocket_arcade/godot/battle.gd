@@ -2,6 +2,7 @@ extends Control
 
 const BankRules = preload("res://bank_rules.gd")
 const BattleCard = preload("res://battle_card.gd")
+const ShotGuide = preload("res://shot_guide.gd")
 const INK = Color("0a162b")
 const PAPER = Color("d9eaf5")
 const GOLD = Color("ffda45")
@@ -59,7 +60,7 @@ var dragging := false
 var grab_position := Vector2.ZERO
 var dragged_hand := -1
 var last: String
-var flight := PackedVector2Array()
+var flight: ShotGuide
 var progress := 1.0
 var scenario: String
 var hand_refs := []
@@ -442,11 +443,10 @@ func update_hint():
 			and focus.side*3+focus.lane==slot)
 	for slot in slot_icons:
 		var target={"side":int(slot>=3),"lane":slot%3}
-		var active=not rules.preview(game,action(target)).is_empty()
+		var preview=rules.preview(game,action(target))
 		var icon=slot_icons[slot]
-		icon.modulate=GOLD if active else AQUA
-		if not active: icon.modulate.a=.6 if chosen.is_empty() else .24
-		if active and slot>=3 and target==hovered: icon.modulate.a=.12
+		icon.modulate=GOLD if not preview.is_empty() and (slot<3 or preview.bank) else AQUA
+		if preview.is_empty(): icon.modulate.a=.6 if chosen.is_empty() else .24
 	var info = rules.preview(game,action(hovered))
 	var lanes=["left","middle","right"]
 	input_zone.mouse_default_cursor_shape=CURSOR_POINTING_HAND if not id.is_empty() or not info.is_empty() else CURSOR_ARROW
@@ -498,15 +498,15 @@ func update_hint():
 			scout.text=STEPS[step][2]
 	overlay.queue_redraw()
 
-func path_for(m: Dictionary) -> PackedVector2Array:
-	var points = PackedVector2Array([lane_rect(game.active,m.from).get_center()])
-	if m.from != m.lane:
-		points.append(lane_rect(game.active,m.lane).get_center())
-	points.append(lane_rect(1-game.active,m.lane).get_center())
-	return points
+func path_for(m: Dictionary) -> ShotGuide:
+	var rival_side := 1 - int(game.active)
+	# The horizontal leg always meets the top-left badge of the card on the right.
+	var shield_in_path = m.from!=m.lane and game.players[game.active].board[maxi(m.from,m.lane)].shield
+	return ShotGuide.new(lane_rect(game.active,m.from),lane_rect(rival_side,m.lane),
+		game.players[rival_side].board[m.lane]!=null,shield_in_path)
 
 func draw_aim():
-	var points = flight
+	var guide = flight
 	if scenario=="tutorial" and not suggestion.is_empty() and chosen.is_empty() and not busy and game.winner==null:
 		var focus=hand_rect(suggestion.hand) if suggestion.has("hand") else lane_rect(0,suggestion.from)
 		glow_frame(focus,GOLD,true)
@@ -539,35 +539,11 @@ func draw_aim():
 			if not msg.is_empty(): aim_tag(top,msg,PAPER if hot else color)
 		var m = suggestion if scenario=="tutorial" else action(hovered)
 		if m.get("kind") == "shot" and not rules.preview(game,m).is_empty():
-			points = path_for(m)
-	if points.is_empty():
-		return
-	var hue = GOLD if points.size()==3 else AQUA
-	for i in range(1,points.size()):
-		var a = points[i-1]
-		var b = points[i]
-		var dir = a.direction_to(b)
-		var wing = dir.orthogonal()
-		overlay.draw_line(a,b,Color(hue,0.2),23,true)
-		overlay.draw_line(a,b,INK,12,true)
-		overlay.draw_dashed_line(a,b,hue,6,12)
-		var tip = a.lerp(b,0.57)
-		overlay.draw_colored_polygon(PackedVector2Array([tip+dir*11,tip-dir*13+wing*15,tip-dir*13-wing*15]),INK)
-		overlay.draw_colored_polygon(PackedVector2Array([tip+dir*5,tip-dir*10+wing*10,tip-dir*10-wing*10]),hue)
-	if points.size()==3:
-		var relay = points[1]
-		overlay.draw_circle(relay,24,INK,false,9,true)
-		overlay.draw_circle(relay,24,hue,false,4,true)
-	if flight.is_empty():
-		# A stationary reticle keeps the intended endpoint clear until release.
-		var end = points[-1]
-		overlay.draw_circle(end,25,INK,false,10,true)
-		overlay.draw_circle(end,25,hue,false,5,true)
-		for i in 4:
-			var axis = Vector2.RIGHT.rotated(i*PI*0.5)
-			overlay.draw_line(end+axis*16,end+axis*36,PAPER,4,true)
-	else:
-		var ball=shot_point(progress)
+			guide = path_for(m)
+	if not guide: return
+	guide.draw(overlay, GOLD if guide.bank else AQUA)
+	if flight:
+		var ball=flight.point_at(progress)
 		overlay.draw_circle(ball,19,INK,true,-1,true)
 		overlay.draw_circle(ball,15,AQUA,true,-1,true)
 		overlay.draw_circle(ball-Vector2(4,5),5,Color.WHITE,true,-1,true)
@@ -588,9 +564,9 @@ func commit(m: Dictionary):
 		on_table[side*3+m.from].flash()
 		overlay.queue_redraw()
 		var tween = create_tween()
-		tween.tween_method(fly,0.0,1.0,0.42 if info.bank else 0.25)
+		tween.tween_method(fly.bind(m.lane),0.0,1.0,0.42 if info.bank else 0.25)
 		await tween.finished
-		flight.clear()
+		flight=null
 	if not side and m.kind == "play":
 		board_refs[m.lane] = hand_refs.pop_at(m.hand)
 	rules.apply(game,m)
@@ -624,12 +600,9 @@ func commit(m: Dictionary):
 		if is_inside_tree() and game.active and game.winner == null:
 			commit(LESSON[lesson_index] if scenario=="tutorial" else rules.bot(rules.view(game),app.data.rival,rng))
 
-func fly(amount: float):
-	if flight.size()==3 and progress < 0.5 and amount >= 0.5:
-		for i in 3:
-			if lane_rect(game.active,i).has_point(flight[1]):
-				on_table[game.active*3+i].flash()
-				break
+func fly(amount: float, lane: int):
+	if flight.bank and progress < flight.bounce_at and amount >= flight.bounce_at:
+		on_table[game.active*3+lane].flash()
 		app.sound("bumper")
 	progress = amount
 	overlay.queue_redraw()
@@ -665,11 +638,6 @@ func impact(side: int, m: Dictionary, info: Dictionary):
 	tween.tween_property(pop,"position:y",pop.position.y-39,0.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(pop,"modulate:a",0.0,0.19).set_delay(0.44)
 	tween.chain().tween_callback(pop.queue_free)
-
-func shot_point(t: float) -> Vector2:
-	var distance = t*(flight.size()-1)
-	var index = mini(floori(distance),flight.size()-2)
-	return flight[index].lerp(flight[index+1],distance-index)
 
 func glow_frame(rect: Rect2, color: Color, hot: bool):
 	var style = app.style(Color(color,0.08 if hot else 0.02),18)

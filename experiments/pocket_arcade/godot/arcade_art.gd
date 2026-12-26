@@ -25,7 +25,7 @@ func _draw():
 	match key:
 		"ui_ring": _track(38,15)
 		"ui_score": draw_arc(Vector2.ZERO,37,0,TAU,64,GOLD,14,true)
-		"ui_star_medallion": _halo()
+		"ui_star_medallion": _halo(unit)
 		"ui_gift": _cards(unit)
 		"ui_trophy": _cup()
 		"ui_result_pattern": _checks()
@@ -93,25 +93,30 @@ func _blades():
 	for p in half: edge.append(Vector2(-p.x,p.y))
 	draw_colored_polygon(edge,WHITE)
 
-func _track(radius: float, width: float):
-	draw_arc(Vector2.ZERO,radius,0,TAU,96,INK,width+4,true)
-	draw_arc(Vector2.ZERO,radius,-0.56,4.1,84,AMBER,width,true)
-	draw_arc(Vector2.ZERO,radius+width*0.13,-0.56,4.1,84,GOLD,width*0.72,true)
-	draw_arc(Vector2.ZERO,radius+width*0.35,2.7,3.98,24,Color("fff9b7"),width*0.18,true)
-	draw_arc(Vector2.ZERO,radius,4.24,4.89,20,CYAN,width*0.84,true)
+func _track(radius: float, width: float, unit := 1.0):
+	radius *= unit
+	width *= unit
+	var steps := 192 if unit>1 else 96
+	draw_arc(Vector2.ZERO,radius,PI*.5,PI*2.5,steps,INK,width+4*unit,true)
+	draw_arc(Vector2.ZERO,radius,-0.56,4.1,steps,AMBER,width,true)
+	draw_arc(Vector2.ZERO,radius+width*0.13,-0.56,4.1,steps,GOLD,width*0.72,true)
+	draw_arc(Vector2.ZERO,radius+width*0.35,2.7,3.98,48,Color("fff9b7"),width*0.18,true)
+	draw_arc(Vector2.ZERO,radius,4.24,4.89,32,CYAN,width*0.84,true)
 	var ball := Vector2.from_angle(5.35)*radius
-	draw_circle(ball,width*0.65+1,INK,true,-1,true)
+	draw_circle(ball,width*0.65+unit,INK,true,-1,true)
 	draw_circle(ball,width*0.64,CYAN,true,-1,true)
 	draw_circle(ball-Vector2.ONE*width*0.09,width*0.53,WHITE,true,-1,true)
 
-func _halo():
-	draw_circle(Vector2.ZERO,46,BLUE,true,-1,true)
-	draw_circle(Vector2.ZERO,39,Color("1975ef"),true,-1,true)
+func _halo(unit: float):
+	# Scale the geometry, not the antialias fringe of the small menu icon.
+	draw_set_transform(size*.5)
+	draw_circle(Vector2.ZERO,46*unit,BLUE,true,-1,true)
+	draw_circle(Vector2.ZERO,39*unit,Color("1975ef"),true,-1,true)
 	for i in 12:
-		var ray := Vector2.from_angle(TAU*i/12.0)
-		draw_colored_polygon([Vector2.ZERO,ray*40,ray.rotated(0.21)*40],Color(1,1,1,0.12))
-	draw_arc(Vector2.ZERO,39,0,TAU,96,CYAN,1.3,true)
-	_track(45,5)
+		var ray := Vector2.from_angle(TAU*i/12.0)*40*unit
+		draw_colored_polygon([Vector2.ZERO,ray,ray.rotated(0.21)],Color(1,1,1,0.12))
+	draw_arc(Vector2.ZERO,39*unit,PI*.5,PI*2.5,192,CYAN,1.3*unit,true)
+	_track(45,5,unit)
 
 func _cards(unit: float):
 	for side in [-1,1,0]:

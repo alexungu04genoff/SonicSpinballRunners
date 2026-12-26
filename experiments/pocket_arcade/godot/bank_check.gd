@@ -69,8 +69,17 @@ func ui_test():
 	app.go("battle","banks")
 	await process_frame
 	var table = app.view
+	var straight=table.path_for({"from":0,"lane":0})
+	var left=table.path_for({"from":2,"lane":1})
+	var right=table.path_for({"from":0,"lane":1})
+	check(not straight.bank and straight.point_at(1).y>table.lane_rect(1,0).end.y,"Straight arrow stops at the defender")
+	check(left.point_at(0).x>left.point_at(.2).x and right.point_at(0).x<right.point_at(.2).x,"Mirrored bank directions")
+	for guide in [left,right]:
+		check(guide.bounce_at>0 and guide.bounce_at<1 and guide.relay.has_point(guide.point_at(guide.bounce_at)),"Curve turns on the relay card")
+		check(guide.point_at(1).y<guide.point_at(.9).y and table.lane_rect(1,1).has_point(guide.point_at(1)),"Arrow enters the intended open lane")
 	drag(table.lane_rect(0,0).get_center(),table.lane_rect(1,1).get_center())
-	check(table.busy and table.flight.size()==3,"Bank preview and shot animation")
+	check(table.busy and table.flight.bank and table.flight.relay==table.lane_rect(0,1),"Bank preview and shot animation")
+	check(table.flight.curve.get_baked_points()==right.curve.get_baked_points(),"Flight follows the preview")
 	await create_timer(0.65).timeout
 	check(table.game.players[1].rings == 7,"Native mouse bank")
 	app.data.reduced = true
