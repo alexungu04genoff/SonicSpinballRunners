@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Binder · Pocket Arcade</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../buddy_binder/desk.css">
+  <link rel="stylesheet" href="../buddy_binder/covers.css">
+  <link rel="stylesheet" href="../buddy_binder/cards.css">
+  <link rel="stylesheet" href="../buddy_binder/binder.css">
+  <link rel="stylesheet" href="../buddy_binder/ui.css">
+  <link rel="stylesheet" href="album.css">
+</head>
+<body hidden>
+  <div id="desk" aria-hidden="true"></div>
+  <main>
+    <header>
+      <nav id="collection" aria-label="Collection"></nav>
+      <nav id="tools" aria-label="Desk"></nav>
+    </header>
+    <section id="stage" aria-label="Buddy binder">
+      <div id="book"></div>
+      <div id="trade" hidden></div>
+    </section>
+    <footer></footer>
+  </main>
+  <aside id="studio" hidden aria-label="Customize binder"></aside>
+  <dialog id="panel"></dialog>
+  <div id="toast" role="status"></div>
+  <input id="import" type="file" disabled hidden>
+  <script src="../buddy_binder/desk.js"></script>
+  <script src="../buddy_binder/covers.js"></script>
+  <script src="../buddy_binder/stationery.js"></script>
+  <script src="../buddy_cards/catalog.js"></script>
+  <script>
+    // Keep Memory Lane's standalone storage out of this frame, even on direct launch.
+    const localStorage = Object.freeze({getItem: () => null})
+    const BinderCatalog = {cards: BuddyCatalog}
+    const examining = null
+  </script>
+  <script src="../buddy_binder/model.js"></script>
+  <script src="../buddy_binder/cards.js"></script>
+  <script src="../buddy_binder/binder.js"></script>
+  <script src="../buddy_binder/studio.js"></script>
+  <script src="../buddy_binder/controls.js"></script>
+  <script>cancelAnimationFrame(padFrame)</script>
+  <script src="album.js"></script>
+</body>
+</html>

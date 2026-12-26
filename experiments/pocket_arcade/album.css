@@ -1,0 +1,80 @@
+/* Keep the desk visible around both covers below the Arcade toolbar. */
+header {top:12px}
+footer {bottom:16px}
+.standalone > :not(a) {display:none}
+#tools .library {background:var(--gold)}
+#collection .field {
+  display:flex;
+  background:var(--ink);
+  color:white;
+  border-radius:24px;
+  padding:4px 4px 4px 15px;
+  gap:10px;
+  white-space:nowrap;
+  box-shadow:0 3px 6px #170e4244;
+}
+#collection select {
+  color:var(--ink);
+  background:var(--cream);
+  border:none;
+  border-radius:24px;
+  width:auto;
+  cursor:pointer;
+}
+.quantity {
+  top:auto;
+  bottom:21%;
+  background:#182454;
+  transform:rotate(-5deg);
+  font-size:2.9cqw;
+  pointer-events:none;
+}
+.print.full-bleed .artburst {inset:.5cqw;box-shadow:none}
+.print.full-bleed .portrait {width:91%;left:4.5%;top:7%}
+.print.full-bleed .nameband {inset:auto 0 0;height:35cqw}
+.print.rainbow {
+  background:linear-gradient(145deg,#9b75ff,#5dfeff,#ffef56,#ff5ab2,#a87cff,#31ffcb);
+}
+.print.rainbow .topcoat {
+  background:linear-gradient(125deg,#7521ff66,#2cffff70,#ffe53183,#ff3cc596,#6e31ff80),
+    repeating-linear-gradient(45deg,#fff1,transparent .65cqw 1.3cqw);
+  opacity:.88;
+}
+.print[data-family=lunar] .artburst {
+  background:radial-gradient(circle at 50% 45%,var(--spot),#282065 61%,#130f3b);
+  box-shadow:inset 0 0 0 1.4cqw #ffd166;
+}
+.print[data-family=lunar] .nameband b {font-family:Georgia,serif;color:#ffdd7d}
+.print[data-family=wave] .artburst {
+  background:repeating-radial-gradient(circle,#fff6,#fff0 3cqw 6cqw),var(--spot);
+}
+.print[data-family=shift] .artburst {
+  background:repeating-linear-gradient(125deg,#fff5,#fff0 1cqw 8cqw),var(--spot);
+}
+.print[data-family=coast] .artburst {
+  background:linear-gradient(#23b4ed,#ecffea 45%,#04baa4 45% 60%,#ffcb71 60%);
+}
+@media (min-width:631px) and (min-height:561px) {
+  #stage {inset:61px 0 72px}
+}
+@media (max-width:1000px) {
+  #collection button {display:none}
+}
+@media (max-width:960px) {
+  .editing #collection {display:none}
+}
+@media (max-width:750px) {
+  #collection .field {font-size:0;gap:0;padding:3px}
+  #collection select {font-size:12px;padding:3px;min-height:30px}
+  header .btn {padding:0;width:38px;min-height:38px}
+  header .btn span {display:none}
+}
+@media (max-width:425px) {
+  #collection select {max-width:29vw}
+  #tools [data-do=help] {display:none}
+}
+@media (max-height:560px) {
+  header {top:5px}
+  footer {bottom:8px}
+  #collection select {min-height:28px;padding-block:2px}
+}

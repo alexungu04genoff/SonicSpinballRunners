@@ -1,0 +1,45 @@
+POCKET ARCADE
+Spinball Runners | Felix's offline playtest
+
+Extract the entire ZIP into one folder. Double-click Play Pocket Arcade.cmd.
+Keep Pocket Arcade.pck next to it. Godot is included. No account or install needed.
+
+Your first three minutes
+
+1. Open Test Pack
+   Drag the foil or click Tear seal. Choose any card to flip it.
+   Click again to see the certificate. Right-click a pull to favorite it.
+   Space advances. S reveals all.
+   N deals another free pack. Try a few before changing the odds.
+
+2. Bank shot demo
+   Choose Play, then Bank shot demo. Drag Orbot from the lower left
+   to the empty middle lane above Cheese. The preview should show 5.
+   The orange number is attack. Red is health. Blue is energy cost.
+
+3. Play Now
+   Choose a starter deck and rival. Drag a lit card onto your half.
+   Most Buddies can fire next turn. Fire straight up or use a neighbor
+   to bank into that Buddy's lane. Defenders intercept the whole shot.
+   Empty lanes hit Rings. Reach zero Rings and you lose.
+   The player with more Rings after twelve rounds wins.
+
+Cheats are on the top bar. You start in your own sandbox.
+
+Natural rolls a new run for each pack. Change the milestone, stock five
+sealed packs, adjust the odds or switch to Quick or Instant.
+Controlled lets you choose the Buddy roster, rarity, print, finish and
+special packs. Explicit choices override the milestone guarantees.
+Try Cream, 30 Zones, a Cheese-only roster and Exceptional.
+Unlock all 100 fills your binder. The 99 / 100 test and Reset sandbox
+replace sandbox data after confirmation. Export notes or a backup first.
+Battle cheats include a shield test and a practice table for any Buddy.
+
+Use Leave feedback on the Play screen to save notes. Export notes makes
+a small JSON file you can share with Alex. Nothing is sent automatically.
+
+Which pull was worth slowing down for? Was it clear what a bank would do?
+What made you want another pack or match?
+
+This is a private fan playtest. Saves and notes stay on your computer.
+No main game, pinball save or internet connection is needed.

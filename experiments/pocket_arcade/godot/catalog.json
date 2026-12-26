@@ -1,0 +1,2788 @@
+{
+  "cards": {
+    "yacker": {
+      "id": "yacker",
+      "name": "Yacker",
+      "number": 1,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Your Ring magnet reaches 25% farther.",
+      "flavorText": "A tiny comet with a lot to say.",
+      "crop": [
+        66,
+        64,
+        138,
+        168,
+        256,
+        256
+      ],
+      "accent": "#12bade",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Boost",
+        "text": "My bank shots get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "froggy": {
+      "id": "froggy",
+      "name": "Froggy",
+      "number": 2,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Earn 20% more on lanes. Find Big fishing each Act. Playing as Big? Look for Froggy!",
+      "flavorText": "The lure bobs twice. Big knows that trick.",
+      "crop": [
+        43,
+        76,
+        174,
+        133,
+        256,
+        256
+      ],
+      "accent": "#46c765",
+      "stats": {
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "type": "Speed",
+        "ability": "Rail",
+        "text": "On either edge, deal +1 damage."
+      },
+      "maxLevel": 2
+    },
+    "omochao": {
+      "id": "omochao",
+      "name": "Omochao",
+      "number": 3,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Floor and wall switches earn 15% more points.",
+      "flavorText": "Has a tip for every turn, even the wrong ones.",
+      "crop": [
+        60,
+        70,
+        150,
+        168,
+        256,
+        256
+      ],
+      "accent": "#347fff",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Scout",
+        "text": "On play, draw one more card."
+      },
+      "maxLevel": 2
+    },
+    "mini_mother_wisp": {
+      "id": "mini_mother_wisp",
+      "name": "Mini Mother Wisp",
+      "number": 4,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Your first Ring Link each Act gives you 10 charge. Keep any overflow for your next Special this Act.",
+      "flavorText": "Every little light knows the way home.",
+      "crop": [
+        30,
+        4,
+        180,
+        234,
+        256,
+        256
+      ],
+      "accent": "#e55fd5",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Rescue",
+        "text": "On play, restore 2 Rings, up to 12."
+      },
+      "maxLevel": 1
+    },
+    "orbot": {
+      "id": "orbot",
+      "name": "Orbot",
+      "number": 5,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Earn 25% more points for each half-turn of a spinner.",
+      "flavorText": "Already rehearsing his victory speech.",
+      "crop": [
+        136,
+        96,
+        242,
+        298,
+        512,
+        512
+      ],
+      "accent": "#eb3741",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Boost",
+        "text": "My bank shots get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "cubot": {
+      "id": "cubot",
+      "name": "Cubot",
+      "number": 6,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Hit 4 different floor or wall switches in one Act for 80 points. Each new group of 4 pays again.",
+      "flavorText": "Six faces. One very confused expression.",
+      "crop": [
+        117,
+        96,
+        279,
+        289,
+        512,
+        512
+      ],
+      "accent": "#ffc12e",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 1,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 1
+    },
+    "orca": {
+      "id": "orca",
+      "name": "Orca",
+      "number": 7,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "On your last Ball, each new bumper in your combo earns 25% more points.",
+      "flavorText": "Out on the pier, the planks start to rattle.",
+      "crop": [
+        116,
+        92,
+        320,
+        322,
+        512,
+        512
+      ],
+      "accent": "#2489e9",
+      "stats": {
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 1
+    },
+    "chao": {
+      "id": "chao",
+      "name": "Chao",
+      "number": 8,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Get a 3% score bonus on everything.",
+      "flavorText": "It waved first. You waved back.",
+      "crop": [
+        60,
+        40,
+        132,
+        198,
+        256,
+        256
+      ],
+      "accent": "#21c7de",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Center",
+        "text": "Play in the middle for +1 health."
+      },
+      "maxLevel": 2
+    },
+    "cheese": {
+      "id": "cheese",
+      "name": "Cheese",
+      "number": 9,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Earn 20% more points when you clear a Bonus Rack.",
+      "flavorText": "A red bow tie means serious business.",
+      "crop": [
+        60,
+        40,
+        132,
+        198,
+        256,
+        256
+      ],
+      "accent": "#40cef2",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "yellow_wisp": {
+      "id": "yellow_wisp",
+      "name": "Yellow Wisp",
+      "number": 10,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Ride a loop all the way around for 25% more points.",
+      "flavorText": "Left a spiral tunnel all the way to lunch.",
+      "crop": [
+        60,
+        58,
+        138,
+        174,
+        256,
+        256
+      ],
+      "accent": "#ffcb16",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Speed",
+        "ability": "Sprint",
+        "text": "Deal +1 against Rings."
+      },
+      "maxLevel": 2
+    },
+    "pink_wisp": {
+      "id": "pink_wisp",
+      "name": "Pink Wisp",
+      "number": 11,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Your first rail finish with a combo each Act gives you 1 extra second to keep it going.",
+      "flavorText": "Rides the rail on the tips of its spikes.",
+      "crop": [
+        54,
+        40,
+        156,
+        192,
+        256,
+        256
+      ],
+      "accent": "#e443d2",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 1
+    },
+    "blue_wisp": {
+      "id": "blue_wisp",
+      "name": "Blue Wisp",
+      "number": 12,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Finish a Drop Target Bank for 25% more points.",
+      "flavorText": "Even the shadows come out square.",
+      "crop": [
+        60,
+        94,
+        138,
+        138,
+        256,
+        256
+      ],
+      "accent": "#295ffa",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 2
+    },
+    "orange_wisp": {
+      "id": "orange_wisp",
+      "name": "Orange Wisp",
+      "number": 13,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "The first spring you hit each Act gives you 12 charge. Keep any overflow for your next Special this Act.",
+      "flavorText": "Count down from three. It left on two.",
+      "crop": [
+        60,
+        46,
+        144,
+        186,
+        256,
+        256
+      ],
+      "accent": "#ff7916",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Boost",
+        "text": "My bank shots get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "flicky": {
+      "id": "flicky",
+      "name": "Flicky",
+      "number": 14,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Every 5 physical Rings give you 1 virtual Ring and 25 points.",
+      "flavorText": "One bright feather marks the shortcut.",
+      "crop": [
+        72,
+        76,
+        120,
+        156,
+        256,
+        256
+      ],
+      "accent": "#32b8ee",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 2
+    },
+    "clucky": {
+      "id": "clucky",
+      "name": "Clucky",
+      "number": 15,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Hit 3 different bumpers in one Act for 50 points. Each new group of 3 pays again.",
+      "flavorText": "The whole coop is awake for this one.",
+      "crop": [
+        168,
+        128,
+        180,
+        334,
+        512,
+        512
+      ],
+      "accent": "#ffa629",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Center",
+        "text": "Play in the middle for +1 health."
+      },
+      "maxLevel": 1
+    },
+    "pecky": {
+      "id": "pecky",
+      "name": "Pecky",
+      "number": 16,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Reach a Spinner Goal for 20% more points.",
+      "flavorText": "Keeps time on the nearest tin roof.",
+      "crop": [
+        96,
+        107,
+        352,
+        370,
+        512,
+        512
+      ],
+      "accent": "#fe4a3c",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Power",
+        "ability": "Rescue",
+        "text": "On play, restore 2 Rings, up to 12."
+      },
+      "maxLevel": 2
+    },
+    "ricky": {
+      "id": "ricky",
+      "name": "Ricky",
+      "number": 17,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Your first Ring Link each Act earns 90 extra points.",
+      "flavorText": "Buried a Ring here last autumn. Or was it there?",
+      "crop": [
+        96,
+        104,
+        352,
+        373,
+        512,
+        512
+      ],
+      "accent": "#f16933",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Speed",
+        "ability": "Sprint",
+        "text": "Deal +1 against Rings."
+      },
+      "maxLevel": 1
+    },
+    "koco": {
+      "id": "koco",
+      "name": "Koco",
+      "number": 18,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Finish a Lane Set for 25% more points.",
+      "flavorText": "A little stone that remembers every footstep.",
+      "crop": [
+        54,
+        64,
+        156,
+        168,
+        256,
+        256
+      ],
+      "accent": "#96bc37",
+      "stats": {
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 2
+    },
+    "tornado": {
+      "id": "tornado",
+      "name": "Tornado",
+      "number": 19,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Finish a rail, then hit a combo builder for 100 extra points. Once per Act.",
+      "flavorText": "Follow the red wings through the clouds.",
+      "crop": [
+        24,
+        82,
+        204,
+        114,
+        256,
+        256
+      ],
+      "accent": "#f63933",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Rally",
+        "text": "Deal +1 while behind on Rings."
+      },
+      "maxLevel": 1
+    },
+    "tornado_2": {
+      "id": "tornado_2",
+      "name": "Tornado 2",
+      "number": 20,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Reach a ×4 combo for the first time each Act to get 15 charge. Keep any overflow for your next Special this Act.",
+      "flavorText": "A new shape cuts through the old contrail.",
+      "crop": [
+        36,
+        52,
+        186,
+        162,
+        256,
+        256
+      ],
+      "accent": "#3b53ff",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Smash",
+        "text": "Deal +1 against defenders."
+      },
+      "maxLevel": 1
+    },
+    "egg_golem": {
+      "id": "egg_golem",
+      "name": "Egg Golem",
+      "number": 21,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Finish a Switch Bank for 25% more points. Drop Target Banks count too.",
+      "flavorText": "The sand starts dancing before the first step.",
+      "crop": [
+        92,
+        116,
+        310,
+        289,
+        512,
+        512
+      ],
+      "accent": "#e47538",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Sprint",
+        "text": "Deal +1 against Rings."
+      },
+      "maxLevel": 2
+    },
+    "egg_carrier": {
+      "id": "egg_carrier",
+      "name": "Egg Carrier",
+      "number": 22,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Each bar you cross in a Score Chute earns 20% more points.",
+      "flavorText": "For a moment, the whole city is in shade.",
+      "crop": [
+        94,
+        128,
+        298,
+        258,
+        512,
+        512
+      ],
+      "accent": "#e7445d",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Power",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "chocola": {
+      "id": "chocola",
+      "name": "Chocola",
+      "number": 23,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Pick up a physical Ring for 30 extra points on your next bumper. Hold one bonus at a time.",
+      "flavorText": "The last cocoa crumb is always for Cheese.",
+      "crop": [
+        136,
+        116,
+        240,
+        353,
+        512,
+        512
+      ],
+      "accent": "#f7ae4b",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Power",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "red_wisp": {
+      "id": "red_wisp",
+      "name": "Red Wisp",
+      "number": 24,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Each enemy you defeat gives you 6 Special charge.",
+      "flavorText": "The scorch mark is shaped like a smile.",
+      "crop": [
+        66,
+        46,
+        120,
+        186,
+        256,
+        256
+      ],
+      "accent": "#ff451f",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Smash",
+        "text": "Deal +1 against defenders."
+      },
+      "maxLevel": 2
+    },
+    "cyan_wisp": {
+      "id": "cyan_wisp",
+      "name": "Cyan Wisp",
+      "number": 25,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Each Ring Link gives you 1 extra second to keep your combo going.",
+      "flavorText": "One flash. Three corners. A perfect line.",
+      "crop": [
+        42,
+        34,
+        174,
+        198,
+        256,
+        256
+      ],
+      "accent": "#10c7be",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 1
+    },
+    "pixel_chao": {
+      "id": "pixel_chao",
+      "name": "Pixel Chao",
+      "number": 26,
+      "rarity": "Common",
+      "pool": "standard",
+      "pinballText": "Earn 40, 60 and 80 points on your first combo builder at ×2, ×3 and ×4 each Act.",
+      "flavorText": "Fits in a pocket and eight little squares.",
+      "crop": [
+        124,
+        120,
+        240,
+        351,
+        512,
+        512
+      ],
+      "accent": "#21d5b9",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Cover",
+        "text": "On play, shield adjacent allies."
+      },
+      "maxLevel": 1
+    },
+    "dark_chao": {
+      "id": "dark_chao",
+      "name": "Dark Chao",
+      "number": 27,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Each enemy you defeat earns 25% more points and 1 virtual Ring.",
+      "flavorText": "Somebody moved the finish line again.",
+      "crop": [
+        60,
+        40,
+        138,
+        198,
+        256,
+        256
+      ],
+      "accent": "#e93472",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 2
+    },
+    "knuckles_omochao": {
+      "id": "knuckles_omochao",
+      "name": "Knuckles Omochao",
+      "number": 28,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Bumper hits earn 25% more points, even when you use a Special.",
+      "flavorText": "Points out the weak spot with both fists.",
+      "crop": [
+        60,
+        70,
+        150,
+        168,
+        256,
+        256
+      ],
+      "accent": "#ea3328",
+      "stats": {
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 2
+    },
+    "rc_tornado": {
+      "id": "rc_tornado",
+      "name": "RC Fighter Jet",
+      "number": 29,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Start the next Act with an extra Ball.",
+      "flavorText": "A whole air show on two batteries.",
+      "crop": [
+        96,
+        158,
+        314,
+        231,
+        512,
+        512
+      ],
+      "accent": "#20bdea",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Center",
+        "text": "Play in the middle for +1 health."
+      },
+      "maxLevel": 1
+    },
+    "rc_ufo": {
+      "id": "rc_ufo",
+      "name": "RC Spaceship",
+      "number": 30,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Every 4 physical Rings give you 1 virtual Ring and 4 charge.",
+      "flavorText": "A saucer, a signal and a missing sandwich.",
+      "crop": [
+        24,
+        76,
+        210,
+        125,
+        256,
+        256
+      ],
+      "accent": "#ff6940",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 2
+    },
+    "sonic_omochao": {
+      "id": "sonic_omochao",
+      "name": "Sonic Omochao",
+      "number": 31,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Pick up speed 10% faster. Your top rolling speed rises by 8% and your fall speed limit by 2%.",
+      "flavorText": "By the time the tip ends, the race is over.",
+      "crop": [
+        60,
+        70,
+        150,
+        168,
+        256,
+        256
+      ],
+      "accent": "#3256ff",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 2
+    },
+    "tails_omochao": {
+      "id": "tails_omochao",
+      "name": "Tails Omochao",
+      "number": 32,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Gravity pulls 8% less and your fall speed limit drops by 6%.",
+      "flavorText": "Checks the wind with a spare propeller.",
+      "crop": [
+        60,
+        70,
+        150,
+        168,
+        256,
+        256
+      ],
+      "accent": "#ffae25",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Boost",
+        "text": "My bank shots get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "wizard_chao": {
+      "id": "wizard_chao",
+      "name": "Magician Chao",
+      "number": 33,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Earn 25% more for finishing Bonus Racks, Switch Banks, Spinner Goals and Lane Sets.",
+      "flavorText": "Finds a tiny moon at the bottom of the hat.",
+      "crop": [
+        0,
+        16,
+        256,
+        222,
+        256,
+        256
+      ],
+      "accent": "#7d71ee",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Rally",
+        "text": "Deal +1 while behind on Rings."
+      },
+      "maxLevel": 2
+    },
+    "shahra": {
+      "id": "shahra",
+      "name": "Shahra",
+      "number": 34,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Next Act, get 50 charge back the first time you use your Special.",
+      "flavorText": "The next page smells of warm desert air.",
+      "crop": [
+        144,
+        68,
+        212,
+        372,
+        512,
+        512
+      ],
+      "accent": "#fc5198",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Cover",
+        "text": "On play, shield adjacent allies."
+      },
+      "maxLevel": 1
+    },
+    "caliburn": {
+      "id": "caliburn",
+      "name": "Caliburn",
+      "number": 35,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Your first Special hit each Act earns 150 extra points.",
+      "flavorText": "Even the blade has an opinion.",
+      "crop": [
+        42,
+        40,
+        162,
+        186,
+        256,
+        256
+      ],
+      "accent": "#ecb440",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Scout",
+        "text": "On play, draw one more card."
+      },
+      "maxLevel": 1
+    },
+    "hero_chao": {
+      "id": "hero_chao",
+      "name": "Hero Chao",
+      "number": 36,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Clear an Act without losing a Ball and start the next one with an extra Ball. Once per run.",
+      "flavorText": "A halo makes a fine reading lamp.",
+      "crop": [
+        60,
+        46,
+        144,
+        192,
+        256,
+        256
+      ],
+      "accent": "#49b8ff",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "jade_wisp": {
+      "id": "jade_wisp",
+      "name": "Jade Wisp",
+      "number": 37,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Lose a Ball before you reach the Act target? You get it back once per run.",
+      "flavorText": "The wall never felt a thing.",
+      "crop": [
+        36,
+        64,
+        186,
+        168,
+        256,
+        256
+      ],
+      "accent": "#18c7a6",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Speed",
+        "ability": "Sprint",
+        "text": "Deal +1 against Rings."
+      },
+      "maxLevel": 1
+    },
+    "picky": {
+      "id": "picky",
+      "name": "Picky",
+      "number": 38,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Clear 3 different Bonus Racks to earn a 2% score bonus for the rest of the run.",
+      "flavorText": "Small hooves. Surprisingly good brakes.",
+      "crop": [
+        96,
+        116,
+        352,
+        361,
+        512,
+        512
+      ],
+      "accent": "#fe8947",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Power",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "hero_koco": {
+      "id": "hero_koco",
+      "name": "Hero Koco",
+      "number": 39,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Every 2 Specials make physical Rings worth 5% more, up to a 20% bonus.",
+      "flavorText": "The smallest guard takes the longest watch.",
+      "crop": [
+        24,
+        40,
+        204,
+        204,
+        256,
+        256
+      ],
+      "accent": "#f2ae19",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Smash",
+        "text": "Deal +1 against defenders."
+      },
+      "maxLevel": 1
+    },
+    "mini_ark": {
+      "id": "mini_ark",
+      "name": "Mini ARK",
+      "number": 40,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Each Act, defeat an enemy at ×4 for 300 extra points. Only the first one counts.",
+      "flavorText": "A little eclipse in the palm of your hand.",
+      "crop": [
+        30,
+        58,
+        192,
+        144,
+        256,
+        256
+      ],
+      "accent": "#776ce9",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Center",
+        "text": "Play in the middle for +1 health."
+      },
+      "maxLevel": 1
+    },
+    "game_gear": {
+      "id": "game_gear",
+      "name": "Game Gear",
+      "number": 41,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Each Special powers up 3 physical Rings this Act. Collect them for 50 extra points each.",
+      "flavorText": "Six fresh batteries and a long ride home.",
+      "crop": [
+        42,
+        70,
+        174,
+        108,
+        256,
+        256
+      ],
+      "accent": "#418cee",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Speed",
+        "ability": "Rally",
+        "text": "Deal +1 while behind on Rings."
+      },
+      "maxLevel": 1
+    },
+    "magic_lamp": {
+      "id": "magic_lamp",
+      "name": "Magic Lamp",
+      "number": 42,
+      "rarity": "Rare",
+      "pool": "standard",
+      "pinballText": "Wish for 1 extra Buddy slot for the rest of this run. The lamp takes no slot.",
+      "flavorText": "Something inside taps back.",
+      "crop": [
+        80,
+        136,
+        352,
+        278,
+        512,
+        512
+      ],
+      "accent": "#ffc026",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Power",
+        "ability": "Rescue",
+        "text": "On play, restore 2 Rings, up to 12."
+      },
+      "maxLevel": 1
+    },
+    "chip": {
+      "id": "chip",
+      "name": "Chip",
+      "number": 43,
+      "rarity": "Epic",
+      "pool": "standard",
+      "pinballText": "Once per run, Chip comes to the rescue when you lose your last Ball.",
+      "flavorText": "Saved the world. Still has room for dessert.",
+      "crop": [
+        60,
+        46,
+        150,
+        192,
+        256,
+        256
+      ],
+      "accent": "#ff648d",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Rescue",
+        "text": "On play, restore 2 Rings, up to 12."
+      },
+      "maxLevel": 1
+    },
+    "dark_chaos": {
+      "id": "dark_chaos",
+      "name": "Dark Chaos Chao",
+      "number": 44,
+      "rarity": "Epic",
+      "pool": "standard",
+      "pinballText": "Get an 8% score bonus. In Challenge, start each Act with one fewer Ball.",
+      "flavorText": "Two red sparks in the dark of the garden.",
+      "crop": [
+        60,
+        22,
+        150,
+        216,
+        256,
+        256
+      ],
+      "accent": "#f4365a",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Smash",
+        "text": "Deal +1 against defenders."
+      },
+      "maxLevel": 2
+    },
+    "hero_chaos": {
+      "id": "hero_chaos",
+      "name": "Hero Chaos Chao",
+      "number": 45,
+      "rarity": "Epic",
+      "pool": "standard",
+      "pinballText": "Start each Act with a 6% score bonus. Lose a Ball and it drops to 2%.",
+      "flavorText": "The garden glows an hour before sunrise.",
+      "crop": [
+        48,
+        52,
+        174,
+        186,
+        256,
+        256
+      ],
+      "accent": "#ec61cf",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Cover",
+        "text": "On play, shield adjacent allies."
+      },
+      "maxLevel": 2
+    },
+    "lock_on_cartridge": {
+      "id": "lock_on_cartridge",
+      "name": "Lock-On Cartridge",
+      "number": 46,
+      "rarity": "Epic",
+      "pool": "standard",
+      "pinballText": "Copy a Buddy’s fixed score bonus at its current level. You can’t copy a bonus that costs a Ball.",
+      "flavorText": "One satisfying click opens a second world.",
+      "crop": [
+        136,
+        160,
+        252,
+        217,
+        512,
+        512
+      ],
+      "accent": "#fd7832",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Power",
+        "ability": "Scout",
+        "text": "On play, draw one more card."
+      },
+      "maxLevel": 1
+    },
+    "dreamcast": {
+      "id": "dreamcast",
+      "name": "Dreamcast",
+      "number": 47,
+      "rarity": "Epic",
+      "pool": "standard",
+      "pinballText": "Make fixed score bonuses 25% stronger. A 20% bonus becomes 25%.",
+      "flavorText": "A white box hums. The room turns blue.",
+      "crop": [
+        53,
+        168,
+        315,
+        233,
+        512,
+        512
+      ],
+      "accent": "#ff6029",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Scout",
+        "text": "On play, draw one more card."
+      },
+      "maxLevel": 1
+    },
+    "dooms_eye": {
+      "id": "dooms_eye",
+      "name": "Doom's Eye",
+      "number": 48,
+      "rarity": "Epic",
+      "pool": "standard",
+      "pinballText": "Get a 10% score bonus. In Challenge, start each Act with one fewer Ball.",
+      "flavorText": "Blink first and you miss the warning.",
+      "crop": [
+        30,
+        22,
+        198,
+        210,
+        256,
+        256
+      ],
+      "accent": "#e4335d",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Smash",
+        "text": "Deal +1 against defenders."
+      },
+      "maxLevel": 2
+    },
+    "death_egg": {
+      "id": "death_egg",
+      "name": "Death Egg",
+      "number": 49,
+      "rarity": "Epic",
+      "pool": "standard",
+      "pinballText": "Pick a category. Earn 35% more points in it and 10% less in the other three.",
+      "flavorText": "That moon has a very familiar moustache.",
+      "crop": [
+        48,
+        52,
+        162,
+        150,
+        256,
+        256
+      ],
+      "accent": "#1daac8",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Rally",
+        "text": "Deal +1 while behind on Rings."
+      },
+      "maxLevel": 1
+    },
+    "light_chaos_chao": {
+      "id": "light_chaos_chao",
+      "name": "Light Chaos Chao",
+      "number": 50,
+      "rarity": "Epic",
+      "pool": "standard",
+      "pinballText": "Collect a physical Ring, hit a bumper and defeat an enemy in any order. Each set earns 200 points this Act.",
+      "flavorText": "Moonlight pools around each little foot.",
+      "crop": [
+        60,
+        34,
+        132,
+        204,
+        256,
+        256
+      ],
+      "accent": "#57a1ff",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "master_king_koco": {
+      "id": "master_king_koco",
+      "name": "Master King Koco",
+      "number": 51,
+      "rarity": "Legendary",
+      "pool": "standard",
+      "pinballText": "Bumpers start at +10%. Each Act you clear with this Buddy adds 5 percentage points, up to 35%.",
+      "flavorText": "The crown weighs more than the king.",
+      "crop": [
+        121,
+        97,
+        292,
+        377,
+        512,
+        512
+      ],
+      "accent": "#ed9227",
+      "stats": {
+        "cost": 2,
+        "atk": 1,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Smash",
+        "text": "Deal +1 against defenders."
+      },
+      "maxLevel": 1
+    },
+    "merlina": {
+      "id": "merlina",
+      "name": "Merlina",
+      "number": 52,
+      "rarity": "Legendary",
+      "pool": "standard",
+      "pinballText": "Merlina summons 2 extra Buddy slots for the rest of this run. She takes no slot.",
+      "flavorText": "The ink is still wet on the last page.",
+      "crop": [
+        142,
+        168,
+        206,
+        272,
+        512,
+        512
+      ],
+      "accent": "#e74894",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Cover",
+        "text": "On play, shield adjacent allies."
+      },
+      "maxLevel": 1
+    },
+    "bronze_crown_koco": {
+      "id": "bronze_crown_koco",
+      "name": "Bronze Crown Koco",
+      "number": 53,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "+12% physical Ring score.",
+      "flavorText": "Polishes the crown with a corner of moss.",
+      "crop": [
+        121,
+        196,
+        283,
+        265,
+        512,
+        512
+      ],
+      "accent": "#d88236",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 2
+    },
+    "basket_chao": {
+      "id": "basket_chao",
+      "name": "Basket Chao",
+      "number": 54,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "+10% bumper score.",
+      "flavorText": "Whatever is in the basket keeps giggling.",
+      "crop": [
+        107,
+        4,
+        268,
+        501,
+        512,
+        512
+      ],
+      "accent": "#20c5bb",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Boost",
+        "text": "My bank shots get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "purple_wisp": {
+      "id": "purple_wisp",
+      "name": "Purple Wisp",
+      "number": 55,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "+12% enemy score.",
+      "flavorText": "A very big appetite in a very small package.",
+      "crop": [
+        54,
+        40,
+        144,
+        192,
+        256,
+        256
+      ],
+      "accent": "#9944f5",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 2
+    },
+    "chao_hand_puppet": {
+      "id": "chao_hand_puppet",
+      "name": "Chao Hand Puppet",
+      "number": 56,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "+4% all scoring.",
+      "flavorText": "Its best applause comes from the other hand.",
+      "crop": [
+        146,
+        136,
+        221,
+        334,
+        512,
+        512
+      ],
+      "accent": "#4aaee6",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Rally",
+        "text": "Deal +1 while behind on Rings."
+      },
+      "maxLevel": 1
+    },
+    "flicky_pink": {
+      "id": "flicky_pink",
+      "name": "Flicky (Pink)",
+      "number": 57,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "Every 4 Rings give 1 virtual Ring +16 points.",
+      "flavorText": "Flies straight through the sunset to match it.",
+      "crop": [
+        155,
+        180,
+        216,
+        283,
+        512,
+        512
+      ],
+      "accent": "#f65db5",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Smash",
+        "text": "Deal +1 against defenders."
+      },
+      "maxLevel": 2
+    },
+    "rc_satellite": {
+      "id": "rc_satellite",
+      "name": "RC Satellite",
+      "number": 58,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "Every 5 Rings give 1 virtual Ring +4 charge.",
+      "flavorText": "Tracks a secret channel between the stars.",
+      "crop": [
+        67,
+        152,
+        385,
+        252,
+        512,
+        512
+      ],
+      "accent": "#479aff",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Scout",
+        "text": "On play, draw one more card."
+      },
+      "maxLevel": 2
+    },
+    "rc_helicopter": {
+      "id": "rc_helicopter",
+      "name": "RC Helicopter",
+      "number": 59,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "-4% gravity.",
+      "flavorText": "Stirs up a storm in a paper cup.",
+      "crop": [
+        64,
+        156,
+        368,
+        266,
+        512,
+        512
+      ],
+      "accent": "#ffcb28",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Rescue",
+        "text": "On play, restore 2 Rings, up to 12."
+      },
+      "maxLevel": 2
+    },
+    "rc_hovercraft": {
+      "id": "rc_hovercraft",
+      "name": "RC Hovercraft",
+      "number": 60,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "+5% rolling acceleration.",
+      "flavorText": "Leaves a silver line across the lake.",
+      "crop": [
+        86,
+        180,
+        341,
+        244,
+        512,
+        512
+      ],
+      "accent": "#8e5be0",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 2
+    },
+    "magenta_wisp": {
+      "id": "magenta_wisp",
+      "name": "Magenta Wisp",
+      "number": 61,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "+12% Ring magnet reach.",
+      "flavorText": "A bright note that hangs in the air.",
+      "crop": [
+        48,
+        46,
+        162,
+        186,
+        256,
+        256
+      ],
+      "accent": "#df43f4",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "green_crystal_monster_s": {
+      "id": "green_crystal_monster_s",
+      "name": "Green Crystal Monster (S)",
+      "number": 62,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "+35 per 3 distinct bumpers this Act.",
+      "flavorText": "Rattles like a pocket full of marbles.",
+      "crop": [
+        109,
+        136,
+        298,
+        327,
+        512,
+        512
+      ],
+      "accent": "#27d49f",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Sprint",
+        "text": "Deal +1 against Rings."
+      },
+      "maxLevel": 1
+    },
+    "holiday_omochao": {
+      "id": "holiday_omochao",
+      "name": "Holiday Omochao",
+      "number": 63,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "First builders at ×2/3/4 each Act pay +24/36/48.",
+      "flavorText": "Has instructions for unwrapping the instructions.",
+      "crop": [
+        60,
+        58,
+        138,
+        177,
+        256,
+        256
+      ],
+      "accent": "#1ab9df",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "blowfish_transporter": {
+      "id": "blowfish_transporter",
+      "name": "Blowfish Transporter",
+      "number": 64,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "+55 on first Ring Link each Act.",
+      "flavorText": "Please keep all sharp objects on the dock.",
+      "crop": [
+        80,
+        160,
+        348,
+        199,
+        512,
+        512
+      ],
+      "accent": "#9d52d9",
+      "stats": {
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 1
+    },
+    "chili_dog_platter": {
+      "id": "chili_dog_platter",
+      "name": "Chili Dog Platter",
+      "number": 65,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "Every 3 Rings give 1 virtual Ring +9 points.",
+      "flavorText": "Hot enough to start a race to the table.",
+      "crop": [
+        54,
+        64,
+        150,
+        126,
+        256,
+        256
+      ],
+      "accent": "#ff7d21",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Center",
+        "text": "Play in the middle for +1 health."
+      },
+      "maxLevel": 2
+    },
+    "gray_wisp": {
+      "id": "gray_wisp",
+      "name": "Gray Wisp",
+      "number": 66,
+      "rarity": "Common",
+      "pool": "pilot",
+      "pinballText": "First Special next Act refunds 25 charge.",
+      "flavorText": "A dull glint. Then a deafening crash.",
+      "crop": [
+        140,
+        172,
+        208,
+        289,
+        512,
+        512
+      ],
+      "accent": "#a277ec",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Boost",
+        "text": "My bank shots get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "pro_racer_chao": {
+      "id": "pro_racer_chao",
+      "name": "Pro Racer Chao",
+      "number": 67,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+8% rolling speed limit.",
+      "flavorText": "Practises podium waves in the rear-view mirror.",
+      "crop": [
+        112,
+        118,
+        253,
+        351,
+        512,
+        512
+      ],
+      "accent": "#00c7d7",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 2
+    },
+    "space_ranger_chao": {
+      "id": "space_ranger_chao",
+      "name": "Space Ranger Chao",
+      "number": 68,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+22% physical Ring score.",
+      "flavorText": "One small step, followed by a very big bounce.",
+      "crop": [
+        130,
+        116,
+        265,
+        353,
+        512,
+        512
+      ],
+      "accent": "#ec504a",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Rescue",
+        "text": "On play, restore 2 Rings, up to 12."
+      },
+      "maxLevel": 2
+    },
+    "new_yoke_city_froggy": {
+      "id": "new_yoke_city_froggy",
+      "name": "New Yoke City Froggy",
+      "number": 69,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+115 on first Ring Link each Act.",
+      "flavorText": "Knows which subway puddles lead to the river.",
+      "crop": [
+        93,
+        128,
+        315,
+        258,
+        512,
+        512
+      ],
+      "accent": "#52bb6d",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Cover",
+        "text": "On play, shield adjacent allies."
+      },
+      "maxLevel": 1
+    },
+    "tweedledee_cheese": {
+      "id": "tweedledee_cheese",
+      "name": "Tweedledee Cheese",
+      "number": 70,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "Bumper primes next Ring for +45 points. Hold one.",
+      "flavorText": "Insists the other one started it.",
+      "crop": [
+        136,
+        116,
+        240,
+        353,
+        512,
+        512
+      ],
+      "accent": "#00bec9",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Scout",
+        "text": "On play, draw one more card."
+      },
+      "maxLevel": 1
+    },
+    "tweedledum_chocola": {
+      "id": "tweedledum_chocola",
+      "name": "Tweedledum Chocola",
+      "number": 71,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "Ring primes next bumper for +45 points. Hold one.",
+      "flavorText": "Certain the other one finished it.",
+      "crop": [
+        136,
+        116,
+        240,
+        353,
+        512,
+        512
+      ],
+      "accent": "#ff5944",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 1
+    },
+    "crimson_wisp": {
+      "id": "crimson_wisp",
+      "name": "Crimson Wisp",
+      "number": 72,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+9 charge per enemy defeat.",
+      "flavorText": "Two red wings and a trail of sparks.",
+      "crop": [
+        60,
+        70,
+        168,
+        162,
+        256,
+        256
+      ],
+      "accent": "#eb295c",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 2
+    },
+    "ninja_koco": {
+      "id": "ninja_koco",
+      "name": "Ninja Koco",
+      "number": 73,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "First ×4 each Act gives 20 charge with carry.",
+      "flavorText": "You can hear exactly one pebble drop.",
+      "crop": [
+        54,
+        82,
+        162,
+        149,
+        256,
+        256
+      ],
+      "accent": "#5861fa",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Center",
+        "text": "Play in the middle for +1 health."
+      },
+      "maxLevel": 1
+    },
+    "pirate_koco": {
+      "id": "pirate_koco",
+      "name": "Pirate Koco",
+      "number": 74,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+32% enemy score.",
+      "flavorText": "Keeps a treasure map under the hat.",
+      "crop": [
+        78,
+        164,
+        386,
+        297,
+        512,
+        512
+      ],
+      "accent": "#f84c31",
+      "stats": {
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 2
+    },
+    "scepter_of_darkness": {
+      "id": "scepter_of_darkness",
+      "name": "Scepter of Darkness",
+      "number": 75,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+185 on first Special hit each Act.",
+      "flavorText": "A thin crack lets the night in.",
+      "crop": [
+        155,
+        116,
+        193,
+        309,
+        512,
+        512
+      ],
+      "accent": "#8258ef",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Rally",
+        "text": "Deal +1 while behind on Rings."
+      },
+      "maxLevel": 1
+    },
+    "raider_chao": {
+      "id": "raider_chao",
+      "name": "Raider Chao",
+      "number": 76,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+70 per 3 distinct bumpers this Act.",
+      "flavorText": "Checks every chest for snacks.",
+      "crop": [
+        128,
+        116,
+        288,
+        353,
+        512,
+        512
+      ],
+      "accent": "#14bba8",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Speed",
+        "ability": "Boost",
+        "text": "My bank shots get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "rc_airship": {
+      "id": "rc_airship",
+      "name": "RC Airship",
+      "number": 77,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "-10% fall speed limit.",
+      "flavorText": "A parade float on a solo adventure.",
+      "crop": [
+        24,
+        58,
+        216,
+        141,
+        256,
+        256
+      ],
+      "accent": "#ed5e95",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Cover",
+        "text": "On play, shield adjacent allies."
+      },
+      "maxLevel": 2
+    },
+    "rc_turtle": {
+      "id": "rc_turtle",
+      "name": "RC Turtle",
+      "number": 78,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+18% fresh bumper points on the last Ball.",
+      "flavorText": "The finish line can wait.",
+      "crop": [
+        128,
+        152,
+        265,
+        222,
+        512,
+        512
+      ],
+      "accent": "#4db753",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Power",
+        "ability": "Rescue",
+        "text": "On play, restore 2 Rings, up to 12."
+      },
+      "maxLevel": 1
+    },
+    "flying_dog": {
+      "id": "flying_dog",
+      "name": "R-1/A Flying Dog",
+      "number": 79,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+12% bumper and enemy score.",
+      "flavorText": "The hangar doors barely clear those wings.",
+      "crop": [
+        113,
+        120,
+        294,
+        281,
+        512,
+        512
+      ],
+      "accent": "#eca52a",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "sage_blue": {
+      "id": "sage_blue",
+      "name": "Sage (blue)",
+      "number": 80,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+1.25 s to current combo window per Ring Link.",
+      "flavorText": "Runs every route before the lights turn green.",
+      "crop": [
+        140,
+        136,
+        234,
+        276,
+        512,
+        512
+      ],
+      "accent": "#30a8ed",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Speed",
+        "ability": "Smash",
+        "text": "Deal +1 against defenders."
+      },
+      "maxLevel": 1
+    },
+    "eggie": {
+      "id": "eggie",
+      "name": "Eggie",
+      "number": 81,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "+1 Ball next Act.",
+      "flavorText": "A tiny shell with a big head start.",
+      "crop": [
+        60,
+        40,
+        138,
+        198,
+        256,
+        256
+      ],
+      "accent": "#ffc92e",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Fly",
+        "ability": "Sprint",
+        "text": "Deal +1 against Rings."
+      },
+      "maxLevel": 1
+    },
+    "birdie": {
+      "id": "birdie",
+      "name": "Birdie",
+      "number": 82,
+      "rarity": "Rare",
+      "pool": "pilot",
+      "pinballText": "Every 4 Rings give 1 virtual Ring +12 points +2 charge.",
+      "flavorText": "Carries a little bit of sky under each wing.",
+      "crop": [
+        153,
+        144,
+        219,
+        319,
+        512,
+        512
+      ],
+      "accent": "#1cbdda",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 2
+    },
+    "grand_sorcerer_chao": {
+      "id": "grand_sorcerer_chao",
+      "name": "Grand Sorcerer Chao",
+      "number": 83,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "+5% all scoring.",
+      "flavorText": "The stars on the hat rearrange themselves.",
+      "crop": [
+        124,
+        116,
+        276,
+        385,
+        512,
+        512
+      ],
+      "accent": "#6762fc",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Power",
+        "ability": "Scout",
+        "text": "On play, draw one more card."
+      },
+      "maxLevel": 2
+    },
+    "sonic_chao": {
+      "id": "sonic_chao",
+      "name": "Sonic Chao",
+      "number": 84,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "+12% physical Ring score and +6% rolling acceleration.",
+      "flavorText": "The garden path has a lap record now.",
+      "crop": [
+        60,
+        40,
+        144,
+        198,
+        256,
+        256
+      ],
+      "accent": "#365aff",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Center",
+        "text": "Play in the middle for +1 health."
+      },
+      "maxLevel": 2
+    },
+    "tails_chao": {
+      "id": "tails_chao",
+      "name": "Tails Chao",
+      "number": 85,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "-6% gravity and +20% Ring magnet reach.",
+      "flavorText": "Winds up both tails before breakfast.",
+      "crop": [
+        60,
+        40,
+        144,
+        198,
+        256,
+        256
+      ],
+      "accent": "#ffac27",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 3,
+        "type": "Fly",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 2
+    },
+    "echidna_tribe_knuckles_chao": {
+      "id": "echidna_tribe_knuckles_chao",
+      "name": "Echidna Tribe Knuckles Chao",
+      "number": 86,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "+20% bumper and enemy score.",
+      "flavorText": "Stands guard over a very important pebble.",
+      "crop": [
+        67,
+        116,
+        323,
+        353,
+        512,
+        512
+      ],
+      "accent": "#f33e30",
+      "stats": {
+        "cost": 5,
+        "atk": 3,
+        "hp": 5,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 2
+    },
+    "agent_chao": {
+      "id": "agent_chao",
+      "name": "Agent Chao",
+      "number": 87,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "+250 per Ring, bumper and enemy set in any order this Act.",
+      "flavorText": "The tiny earpiece is playing lullabies.",
+      "crop": [
+        54,
+        40,
+        144,
+        198,
+        256,
+        256
+      ],
+      "accent": "#1f9f92",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Cover",
+        "text": "On play, shield adjacent allies."
+      },
+      "maxLevel": 1
+    },
+    "nega_mother_wisp": {
+      "id": "nega_mother_wisp",
+      "name": "Nega-Mother Wisp",
+      "number": 88,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "First Ring Link each Act gives 22 charge with carry.",
+      "flavorText": "The night sky folds itself into wings.",
+      "crop": [
+        20,
+        52,
+        424,
+        439,
+        512,
+        512
+      ],
+      "accent": "#9745e8",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Fly",
+        "ability": "Rescue",
+        "text": "On play, restore 2 Rings, up to 12."
+      },
+      "maxLevel": 1
+    },
+    "sage_red": {
+      "id": "sage_red",
+      "name": "Sage (red)",
+      "number": 89,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "Each Special powers 3 Rings for +65 each this Act.",
+      "flavorText": "One red dot moves against the traffic.",
+      "crop": [
+        140,
+        136,
+        234,
+        276,
+        512,
+        512
+      ],
+      "accent": "#ff3b4e",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "genesis": {
+      "id": "genesis",
+      "name": "Genesis",
+      "number": 90,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "First builders at ×2/3/4 each Act pay +56/84/112.",
+      "flavorText": "A cartridge clicks. The carpet is front row.",
+      "crop": [
+        122,
+        180,
+        250,
+        208,
+        512,
+        512
+      ],
+      "accent": "#cc489f",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 3,
+        "type": "Power",
+        "ability": "Shield",
+        "text": "Block the first incoming shot."
+      },
+      "maxLevel": 1
+    },
+    "green_crystal_monster_l": {
+      "id": "green_crystal_monster_l",
+      "name": "Green Crystal Monster (L)",
+      "number": 91,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "+95 per 3 distinct bumpers this Act.",
+      "flavorText": "Each step rings like a chandelier.",
+      "crop": [
+        84,
+        96,
+        348,
+        390,
+        512,
+        512
+      ],
+      "accent": "#20c195",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 2,
+        "type": "Power",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 1
+    },
+    "nutcracker_chao": {
+      "id": "nutcracker_chao",
+      "name": "Nutcracker Chao",
+      "number": 92,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "+30% bumper score.",
+      "flavorText": "The walnut never stood a chance.",
+      "crop": [
+        136,
+        132,
+        240,
+        337,
+        512,
+        512
+      ],
+      "accent": "#ea4845",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Power",
+        "ability": "Center",
+        "text": "Play in the middle for +1 health."
+      },
+      "maxLevel": 2
+    },
+    "knight_sonic_chao": {
+      "id": "knight_sonic_chao",
+      "name": "Knight Sonic Chao",
+      "number": 93,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "+40% fresh bumper points on the last Ball.",
+      "flavorText": "Armour rattles all the way round the bend.",
+      "crop": [
+        120,
+        116,
+        280,
+        354,
+        512,
+        512
+      ],
+      "accent": "#555bf7",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Speed",
+        "ability": "Smash",
+        "text": "Deal +1 against defenders."
+      },
+      "maxLevel": 1
+    },
+    "sega_saturn": {
+      "id": "sega_saturn",
+      "name": "Sega Saturn",
+      "number": 94,
+      "rarity": "Epic",
+      "pool": "pilot",
+      "pinballText": "Every 4 Rings give 1 virtual Ring +20 points +4 charge.",
+      "flavorText": "The disc spins up. Saturday stretches forever.",
+      "crop": [
+        105,
+        160,
+        287,
+        254,
+        512,
+        512
+      ],
+      "accent": "#7560fc",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Speed",
+        "ability": "Rally",
+        "text": "Deal +1 while behind on Rings."
+      },
+      "maxLevel": 2
+    },
+    "gun_military_truck": {
+      "id": "gun_military_truck",
+      "name": "GUN Military Truck",
+      "number": 95,
+      "rarity": "Legendary",
+      "pool": "pilot",
+      "pinballText": "+35% bumper and enemy score.",
+      "flavorText": "The hill gets steeper. The engine gets louder.",
+      "crop": [
+        100,
+        164,
+        295,
+        217,
+        512,
+        512
+      ],
+      "accent": "#18afb7",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Relay",
+        "text": "Shots through me get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "marching_band_chao": {
+      "id": "marching_band_chao",
+      "name": "Marching Band Chao",
+      "number": 96,
+      "rarity": "Legendary",
+      "pool": "pilot",
+      "pinballText": "First builders at ×2/3/4 each Act pay +84/126/168.",
+      "flavorText": "One missed beat and the whole parade skips.",
+      "crop": [
+        54,
+        52,
+        138,
+        185,
+        256,
+        256
+      ],
+      "accent": "#29c7d8",
+      "stats": {
+        "cost": 1,
+        "atk": 1,
+        "hp": 2,
+        "type": "Speed",
+        "ability": "Rescue",
+        "text": "On play, restore 2 Rings, up to 12."
+      },
+      "maxLevel": 1
+    },
+    "egg_emperor": {
+      "id": "egg_emperor",
+      "name": "Egg Emperor",
+      "number": 97,
+      "rarity": "Legendary",
+      "pool": "pilot",
+      "pinballText": "First Special hit each Act pays 225. First ×4 grants 15 charge with carry.",
+      "flavorText": "The royal entrance needs a bigger door.",
+      "crop": [
+        68,
+        108,
+        367,
+        307,
+        512,
+        512
+      ],
+      "accent": "#ee9226",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Sprint",
+        "text": "Deal +1 against Rings."
+      },
+      "maxLevel": 1
+    },
+    "excalibur_sonic_chao": {
+      "id": "excalibur_sonic_chao",
+      "name": "Excalibur Sonic Chao",
+      "number": 98,
+      "rarity": "Legendary",
+      "pool": "pilot",
+      "pinballText": "Rescue the last Ball once per run. Gain 8% bumper and enemy score.",
+      "flavorText": "A flash of blue draws a circle of gold.",
+      "crop": [
+        60,
+        40,
+        150,
+        198,
+        256,
+        256
+      ],
+      "accent": "#4765fa",
+      "stats": {
+        "cost": 2,
+        "atk": 2,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Scout",
+        "text": "On play, draw one more card."
+      },
+      "maxLevel": 1
+    },
+    "king_arthur": {
+      "id": "king_arthur",
+      "name": "King Arthur",
+      "number": 99,
+      "rarity": "Legendary",
+      "pool": "pilot",
+      "pinballText": "+14% all scoring until first loss each Act, then +5%.",
+      "flavorText": "The sword catches the first light of dawn.",
+      "crop": [
+        30,
+        52,
+        192,
+        144,
+        256,
+        256
+      ],
+      "accent": "#e7a639",
+      "stats": {
+        "cost": 3,
+        "atk": 2,
+        "hp": 4,
+        "type": "Power",
+        "ability": "Boost",
+        "text": "My bank shots get +1 more."
+      },
+      "maxLevel": 1
+    },
+    "steampunk_chao": {
+      "id": "steampunk_chao",
+      "name": "Steampunk Chao",
+      "number": 100,
+      "rarity": "Legendary",
+      "pool": "pilot",
+      "pinballText": "+8% all scoring.",
+      "flavorText": "Just enough steam left for one more lap.",
+      "crop": [
+        89,
+        116,
+        335,
+        356,
+        512,
+        512
+      ],
+      "accent": "#d78f36",
+      "stats": {
+        "cost": 4,
+        "atk": 3,
+        "hp": 3,
+        "type": "Speed",
+        "ability": "Quickshot",
+        "text": "Can fire the turn I arrive."
+      },
+      "maxLevel": 1
+    }
+  },
+  "starters": [
+    {
+      "name": "Hot Lap",
+      "description": "Fire on arrival. Race for the open lanes.",
+      "ids": [
+        "chao",
+        "cheese",
+        "cubot",
+        "froggy",
+        "dreamcast",
+        "orbot",
+        "hero_chaos",
+        "cyan_wisp",
+        "wizard_chao",
+        "ricky",
+        "flicky",
+        "dark_chaos"
+      ]
+    },
+    {
+      "name": "Fort Knox",
+      "description": "Block with shields. Win the long game.",
+      "ids": [
+        "chao",
+        "cubot",
+        "chip",
+        "froggy",
+        "master_king_koco",
+        "dreamcast",
+        "hero_chaos",
+        "blue_wisp",
+        "wizard_chao",
+        "cyan_wisp",
+        "dark_chaos",
+        "koco"
+      ]
+    },
+    {
+      "name": "Double Loop",
+      "description": "Bank through Cheese or Chocola for extra punch.",
+      "ids": [
+        "cheese",
+        "cubot",
+        "chip",
+        "orbot",
+        "chocola",
+        "dreamcast",
+        "orange_wisp",
+        "hero_chaos",
+        "blue_wisp",
+        "cyan_wisp",
+        "flicky",
+        "ricky"
+      ]
+    }
+  ],
+  "loaners": [
+    "chao",
+    "orbot",
+    "dreamcast",
+    "froggy",
+    "cyan_wisp",
+    "ricky",
+    "chip",
+    "cheese",
+    "hero_chaos",
+    "orange_wisp",
+    "wizard_chao",
+    "flicky",
+    "master_king_koco",
+    "cubot",
+    "blue_wisp",
+    "chocola",
+    "dark_chaos",
+    "koco"
+  ],
+  "help": [
+    "Drop a Buddy in an empty lane. Pay its energy cost. Each side starts with 12 Rings and four cards, including a 1-cost Buddy if possible.",
+    "After the opening round, draw one if available. Energy refills from 1 to 5 as rounds advance. Going second gives +1 energy in rounds 1 and 2.",
+    "Each Buddy can fire once per turn, starting next turn. Quickshot fires right away.",
+    "Shoot straight across or bank through a neighboring ally for +1 damage into their lane. Even a resting ally can relay.",
+    "A defender takes the entire hit. A shield stops one shot. At zero health, the Buddy leaves. Nobody fires back.",
+    "Clear a lane, then fire through it to hit Rings. Reach zero Rings and you lose. After 12 rounds, most Rings wins. Equal scores draw."
+  ]
+}
