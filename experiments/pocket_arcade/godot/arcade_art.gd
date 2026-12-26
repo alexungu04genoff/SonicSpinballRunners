@@ -29,6 +29,74 @@ func _draw():
 		"ui_trophy": _cup()
 		"ui_result_pattern": _checks()
 		"ui_sky": _sky()
+		"ui_energy": _crystal()
+		"ui_attack": _impact()
+		"ui_health": _heart()
+		"ui_shield": _shield()
+		"ui_target": _blades(unit)
+		"ui_add":
+			draw_colored_polygon([Vector2(-9,-42),Vector2(9,-42),Vector2(9,-9),Vector2(42,-9),
+				Vector2(42,9),Vector2(9,9),Vector2(9,42),Vector2(-9,42),
+				Vector2(-9,9),Vector2(-42,9),Vector2(-42,-9),Vector2(-9,-9)],WHITE)
+
+# Keep the three stat silhouettes distinct even with the numerals covered.
+func _outline(points: PackedVector2Array, width := 6.0):
+	points.append(points[0])
+	draw_polyline(points,INK,width,true)
+
+func _crystal():
+	var rim := PackedVector2Array([Vector2(0,-47),Vector2(45,0),Vector2(0,47),Vector2(-45,0)])
+	var inset := PackedVector2Array([Vector2(0,-31),Vector2(29,0),Vector2(0,31),Vector2(-29,0)])
+	var facets := [CYAN,Color("1774dc"),Color("1154ba"),Color("caffff")]
+	draw_colored_polygon(rim,Color("309dff"))
+	for i in 4:
+		draw_colored_polygon([rim[i-1],rim[i],inset[i],inset[i-1]],facets[i])
+	_outline(rim)
+
+func _impact():
+	var burst := PackedVector2Array()
+	for i in 20:
+		burst.append(Vector2.UP.rotated(PI*i/10.0)*(33 if i%2 else 49))
+	draw_colored_polygon(burst,Color("ff741a"))
+	draw_circle(Vector2.ZERO,31,AMBER,true,-1,true)
+	for i in range(0,20,2):
+		draw_colored_polygon([burst[i-1],burst[i],burst[i+1]],GOLD)
+	_outline(burst,5)
+
+func _heart():
+	var rim := PackedVector2Array([Vector2(0,-25),Vector2(10,-35),Vector2(22,-38),
+		Vector2(33,-35),Vector2(42,-27),Vector2(46,-15),Vector2(45,-5),Vector2(39,7),
+		Vector2(0,45),Vector2(-39,7),Vector2(-45,-5),Vector2(-46,-15),Vector2(-42,-27),
+		Vector2(-33,-35),Vector2(-22,-38),Vector2(-10,-35)])
+	draw_colored_polygon(rim,Color("d81c47"))
+	rim[8]=Vector2(0,30)
+	draw_colored_polygon(rim,Color("ff5362"))
+	rim[8]=Vector2(0,45)
+	_outline(rim)
+	draw_arc(Vector2(-22,-14),13,3.3,4.87,10,Color("ffd4cc"),6,true)
+
+func _shield():
+	var rim := PackedVector2Array([Vector2(0,-44),Vector2(41,-29),Vector2(36,12),
+		Vector2(24,30),Vector2(0,45),Vector2(-24,30),Vector2(-36,12),Vector2(-41,-29)])
+	draw_colored_polygon(rim,WHITE)
+	_outline(rim)
+	draw_set_transform(size*.5,0,Vector2.ONE*size.x*.0072)
+	draw_colored_polygon(rim,Color("1682cd"))
+	draw_colored_polygon(rim.slice(0,5),CYAN)
+	draw_polyline([Vector2(-20,-3),Vector2(-5,12),Vector2(20,-15)],INK,10,true)
+
+func _blades(unit: float):
+	for side in [-1,1]:
+		draw_set_transform(size*.5,side*PI/4,Vector2.ONE*unit)
+		var blade := PackedVector2Array([Vector2(0,-57),Vector2(11,-40),Vector2(9,24),
+			Vector2(-9,24),Vector2(-11,-40)])
+		draw_colored_polygon(blade,GOLD)
+		draw_colored_polygon([blade[0],blade[4],blade[3],Vector2(0,24)],Color("fff6bb"))
+		_outline(blade,5)
+		draw_line(Vector2(0,26),Vector2(0,52),INK,19,true)
+		draw_line(Vector2(0,26),Vector2(0,52),CYAN,10,true)
+		draw_line(Vector2(-23,26),Vector2(23,26),INK,17,true)
+		draw_line(Vector2(-20,26),Vector2(20,26),AMBER,9,true)
 
 func _track(radius: float, width: float):
 	draw_arc(Vector2.ZERO,radius,0,TAU,96,INK,width+4,true)

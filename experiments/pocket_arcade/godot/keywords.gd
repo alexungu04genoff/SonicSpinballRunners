@@ -18,15 +18,15 @@ const ABILITIES := [
 
 const TABLE := [
 	["Rings", "12", "Start with 12. Take your rival’s last Ring to win."],
-	["Energy", "E", "Pay the blue cost to play a card. Energy refills each turn."],
-	["Attack", "ATK", "The orange number is the shot’s damage before bonuses."],
-	["Health", "HP", "The red number shows how much damage a Buddy can still take."],
+	["Energy", "ui_energy", "The blue crystal shows the card’s cost. Energy refills each turn."],
+	["Attack", "ui_attack", "The orange burst shows shot damage before bonuses."],
+	["Health", "ui_health", "The red heart shows how much damage a Buddy can still take."],
 	["Ready", "GO", "This Buddy can fire once this turn. Pick it to see targets."],
 	["Rest", "…", "This Buddy can still block and pass a bank shot along. It can fire next turn."],
 	["Straight", "↑", "Fire into the lane directly opposite your Buddy."],
 	["Bank shot", "+1", "Aim above a neighboring Buddy. The Ball bounces off them for 1 extra damage."],
 	["Defender", "DEF", "A rival Buddy in the target lane takes the whole shot. No damage spills through."],
-	["Open lane", "○", "An empty target lane lets the Ball take Rings directly."],
+	["Open lane", "ui_target", "Aim at the crossed swords in an empty lane to take Rings directly."],
 	["Knockout", "KO", "At zero HP a Buddy leaves the table. The next shot can hit the open lane."],
 	["Round", "12", "One turn each. After 12 rounds, more Rings wins. Equal totals draw."]
 ]
@@ -53,10 +53,9 @@ static func _page(app, back: Callable, abilities: bool) -> void:
 		if abilities:
 			app.box(row, 10, 10, 68, 68, app.PAPER, 34)
 			app.portrait(row, entry[1], 15, 15, 58)
+		elif entry[1].begins_with("ui_"):
+			app.picture(row,entry[1],11,12,65,65)
 		else:
-			if entry[1] == "E": accent = Color("7edaff")
-			if entry[1] == "ATK": accent = Color("ffa052")
-			if entry[1] == "HP": accent = Color("ff8888")
 			app.box(row, 12, 14, 62, 60, accent, 15)
 			app.txt(row, entry[1], 12, 14, 62, 60, 22, app.INK)
 		app.txt(row, entry[0], 91, 4, 475, 32, 24, accent, false)

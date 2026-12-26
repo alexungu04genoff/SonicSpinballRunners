@@ -17,9 +17,13 @@ Your first game starts with a short Tutorial Act. You can skip it or
 replay it from Home under How to play. Try banking Orbot's shot through
 Cheese for 5 Rings! Click Keywords for help without losing your turn.
 
-In a match, drag a lit card into your bottom row. Fire a READY Buddy
-at an open lane to take Rings. Show me suggests a move. Take all 12
-Rings to win. Try Deck & rival for a different opponent.
+In a match, drag a lit card onto a + in your row. Pick a READY Buddy
+and aim at crossed swords to take Rings. A defender takes the hit if
+it blocks that lane. Take all 12 Rings to win. Show me suggests a move.
+
+Blue crystal = energy cost. Orange burst = attack. Red heart = health.
+A shield blocks one hit. Hover over a card to tilt it in the light.
+Pick a display copy in My cards to show off a foil in a starter deck.
 
 Which pull made you stop and look? Which shot surprised you?
 Choose More, then Leave feedback. Export notes makes a file you can

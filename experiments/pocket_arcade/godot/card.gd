@@ -75,6 +75,21 @@ void fragment() {
 }
 """
 static var foil_shader: Shader
+
+# The battle face and the printed card share a shader, but each copy has its own lamp.
+static func foil_material(finish: String, full := false) -> ShaderMaterial:
+	var grade := ["metallic","holographic","rainbow","secret"].find(finish)
+	if grade < 0:
+		return null
+	if not foil_shader:
+		foil_shader=Shader.new()
+		foil_shader.code=FILM
+	var material := ShaderMaterial.new()
+	material.shader=foil_shader
+	material.set_shader_parameter("grade",grade)
+	material.set_shader_parameter("field_end",803.0 if full else 550.0)
+	return material
+
 var app
 var stock: Control
 var copy: Dictionary
@@ -82,6 +97,7 @@ var back=false
 var film: ShaderMaterial
 var hover=false
 var tilt=Vector2.ZERO
+var lift := 0.0
 var shadow: Control
 var portrait: Control
 var art_origin: Vector2
@@ -102,9 +118,10 @@ func setup(host,c):
 func _process(delta):
 	if not is_visible_in_tree() or not get_window().has_focus(): return
 	if app.data.reduced:
-		if not hover and tilt == Vector2.ZERO: return
+		if not hover and tilt == Vector2.ZERO and lift==0.0: return
 		hover = false
 		tilt = Vector2.ZERO
+		lift = 0.0
 		_apply_tilt()
 		return
 	var pos=get_local_mouse_position()/size
@@ -115,9 +132,12 @@ func _process(delta):
 			phase = fmod(phase + minf(lamp_elapsed,0.1)*0.87,TAU*10)
 			lamp_elapsed = 0.0
 			_update_lamp()
-	if not over and not hover and tilt==Vector2.ZERO: return
+	if not over and not hover and tilt==Vector2.ZERO and lift==0.0: return
 	hover=over
-	tilt=tilt.lerp(pos*2-Vector2.ONE if over else Vector2.ZERO,1.0-exp(-15.0*delta))
+	var ease_in := 1.0-exp(-15.0*delta)
+	lift=lerpf(lift,1.0 if over else 0.0,ease_in)
+	if not over and lift<.001: lift=0.0
+	tilt=tilt.lerp(pos*2-Vector2.ONE if over else Vector2.ZERO,ease_in)
 	if not over and tilt.length_squared()<.00001: tilt=Vector2.ZERO
 	_apply_tilt()
 
@@ -128,10 +148,11 @@ func _update_lamp():
 func _apply_tilt():
 	var yaw=tilt.x*.36
 	var pitch=-tilt.y*.28
-	var scale_factor=size.x/630.0
+	var scale_factor=size.x/630.0*(1.0+.018*lift)
+	stock.position.y=size.y*.5-stock.pivot_offset.y-7*lift
 	stock.scale=Vector2(cos(yaw),cos(pitch))*scale_factor
 	stock.rotation=sin(yaw)*sin(pitch)*0.32
-	shadow.position=Vector2(3,14)-tilt*24
+	shadow.position=Vector2(3,14+lift*16)-tilt*24
 	if is_instance_valid(portrait): portrait.position=art_origin+tilt*21
 	_update_lamp()
 
@@ -153,6 +174,7 @@ func render():
 	film=null
 	portrait=null
 	tilt=Vector2.ZERO
+	lift=0.0
 	hover=false
 	stock=app.place(self,Control.new(),0,0,630,880)
 	stock.scale=Vector2.ONE*size.x/630
@@ -187,14 +209,8 @@ func render():
 	app.picture(bg,"ui_result_pattern",-10,82,700,221,true).modulate=Color(1,1,1,.48)
 	var emblem=app.picture(bg,"ui_star_medallion",18,46,536,536)
 	emblem.modulate=Color(1,1,1,.55)
-	if special!="standard":
-		if not foil_shader:
-			foil_shader=Shader.new()
-			foil_shader.code=FILM
-		film=ShaderMaterial.new()
-		film.shader=foil_shader
-		film.set_shader_parameter("grade",["metallic","holographic","rainbow","secret"].find(special))
-		film.set_shader_parameter("field_end",803.0 if full else 550.0)
+	film=foil_material(special,full)
+	if film:
 		phase = sin(float(c.number)*1.6)*0.56
 		_update_lamp()
 		var sheen=app.place(stock,ColorRect.new(),0,0,630,880)
@@ -208,8 +224,9 @@ func render():
 	app.box(stock,44,509,542,102,INK,20).rotation_degrees=-2
 	stamp(c.name.to_upper(),53,496,524,109,66,GOLD).rotation_degrees=-2
 	var stats=c.stats
-	var numbers=app.txt(stock,"%d EN   •   %d ATK   •   %d HP"%[stats.cost,stats.atk,stats.hp],50,615,530,61,34,GOLD if full else INK)
-	var ability=app.txt(stock,stats.ability+"   /   "+stats.text,55,680,520,98,30,PAPER if full else INK)
-	numbers.add_theme_font_override("font",app.get_theme_font("bold_font","RichTextLabel"))
+	for i in 3:
+		app.stat(stock,["energy","attack","health"][i],[stats.cost,stats.atk,stats.hp][i],112+i*174,649,80)
+		app.txt(stock,["EN","ATK","HP"][i],155+i*174,620,85,58,30,GOLD if full else INK,false)
+	var ability=app.txt(stock,stats.ability+"   /   "+stats.text,55,690,520,96,30,PAPER if full else INK)
 	ability.add_theme_font_override("font",app.regular)
 	stamp(app.finish_name(copy).to_upper(),35,800,560,55,28)

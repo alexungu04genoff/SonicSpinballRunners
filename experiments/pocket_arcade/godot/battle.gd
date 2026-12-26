@@ -1,6 +1,7 @@
 extends Control
 
 const BankRules = preload("res://bank_rules.gd")
+const BattleCard = preload("res://battle_card.gd")
 const INK = Color("0a162b")
 const PAPER = Color("d9eaf5")
 const GOLD = Color("ffda45")
@@ -18,7 +19,7 @@ const LESSON = [
 	{"kind":"shot","from":0,"lane":1}
 ]
 const STEPS = [
-	["Pick Orbot","Click the red robot at the bottom.","The bottom row is yours. The blue 2 means Orbot costs 2 energy."],
+	["Pick Orbot","Click the red robot at the bottom.","The bottom row is yours. Orbot’s blue crystal shows his cost of 2 energy."],
 	["Place Orbot","Click the glowing + on the left.","Orbot will rest until your next turn. He can still block shots."],
 	["Pick Froggy","Click Froggy on the right. He’s ready to shoot.","READY means a Buddy can fire once this turn. Froggy is already on the table."],
 	["Shoot straight","Click the Ring above Froggy.","No defender is in the way. Froggy’s 1 attack plus 1 for the edge lane takes 2 Rings."],
@@ -40,6 +41,13 @@ var overlay: Control
 var input_zone: Control
 var ghost: Control
 var scout: Label
+var legend: Control
+var details: Control
+var detail_name: Label
+var detail_finish: Label
+var detail_stats := []
+var detail_power: Label
+var slot_icons := {}
 var hint: Label
 var instruction: Label
 var step_label: Label
@@ -85,6 +93,16 @@ func start():
 	var player = game.players[0]
 	hand_refs = []
 	board_refs = ["","",""]
+	# Starter loans can wear a collected finish without editing the saved deck.
+	# Custom decks always keep the exact copy chosen by their owner.
+	var showcase := {}
+	if app.data.selected < app.starters.size():
+		for copy in app.data.cards:
+			if copy.get("preferred",false) or (copy.finish!="standard" and not showcase.has(copy.id)):
+				showcase[copy.id]=copy.uid
+	for lane in 3:
+		if player.board[lane]:
+			board_refs[lane]=showcase.get(player.board[lane].id,"")
 	for id in player.hand + player.deck:
 		var uid = "loan-"+id
 		for ref in refs:
@@ -92,7 +110,7 @@ func start():
 				uid = ref
 				refs.erase(ref)
 				break
-		hand_refs.append(uid)
+		hand_refs.append(showcase.get(id,uid))
 	last = "Take your rival’s 12 Rings before they take yours." if scenario.is_empty() else "Practice table · Round 5"
 	if scenario=="tutorial": last="You need just 7 Rings to win this practice game."
 	chosen.clear()
@@ -107,8 +125,9 @@ func lane_rect(side: int, index: int) -> Rect2:
 func hand_rect(index: int) -> Rect2:
 	var count = game.players[0].hand.size()
 	var n = index - (count-1)*0.5
-	var gap = minf(160,700.0/maxi(1,count-1))
-	return Rect2(647+gap*n,664+absf(n)*3,146,204)
+	# Leave room for the projecting badges before fanning a larger hand.
+	var gap = minf(176,596.0/maxi(1,count-1))
+	return Rect2(647+gap*n,664+minf(absf(n),2)*3,146,204)
 
 func panel(parent, x, y, w, h, color, radius = 10):
 	var box = app.box(parent,x,y,w,h,color,radius)
@@ -135,7 +154,8 @@ func score(side: int):
 	txt(field,"RINGS",x+173,y+60,85,40,17,GOLD)
 	txt(field,"%d energy" % p.energy,x+14,y+116,110,34,19,AQUA)
 	for i in 5:
-		panel(field,x+135+i*25,y+124,21,17,AQUA if i < p.energy else Color("29456b"),4)
+		var crystal=app.picture(field,"ui_energy",x+127+i*27,y+117,31,31)
+		if i >= p.energy: crystal.modulate=Color(.42,.53,.73,.47)
 	txt(field,"%d in hand    ·    %d in deck" % [p.hand.size(),p.deck.size()],x,y+154,286,38,17)
 	if side:
 		for i in p.hand.size():
@@ -145,39 +165,18 @@ func score(side: int):
 			txt(back,"★",0,0,36,51,19,GOLD)
 			back.rotation = n * 0.06
 
-func card(parent, id, rect: Rect2, member = null, glowing = false):
-	var c = app.catalog[id]
-	var d = c.stats
-	var frame = panel(parent,rect.position.x,rect.position.y,146,204,AQUA if glowing else INK,14)
-	frame.pivot_offset = Vector2(73,102)
-	if glowing:
-		var edge=app.style(AQUA,14)
-		edge.shadow_color=Color(AQUA,.5)
-		edge.shadow_size=9
-		frame.add_theme_stylebox_override("panel",edge)
-	panel(frame,4,4,138,196,PAPER,11)
-	panel(frame,7,7,132,142,Color(c.accent).lightened(0.18),10)
-	panel(frame,15,12,116,116,Color(1,1,1,0.22),58)
-	app.portrait(frame,id,11,8,124).mouse_filter = MOUSE_FILTER_IGNORE
-	panel(frame,4,135,138,65,INK,8)
-	txt(frame,c.name,6,135,134,34,15 if c.name.length()<16 else 12,PAPER)
-	if not member or member.shield:
-		panel(frame,-4,-4,42,42,INK,21)
-		panel(frame,-1,-1,36,36,Color("4cafff"),18)
-		txt(frame,"◆" if member else int(d.cost),-1,-1,36,36,22,INK)
-	panel(frame,-3,166,40,40,Color("ff9c18"),20)
-	panel(frame,109,166,40,40,Color("ff5966"),20)
-	txt(frame,int(d.atk),-3,166,40,40,22,INK)
-	txt(frame,member.hp if member else int(d.hp),109,166,40,40,22,INK)
-	var badge = d.ability
-	if member:
-		badge = "READY" if glowing else "SHIELD" if member.shield else "REST"
-	txt(frame,badge,34,167,78,33,13,AQUA if glowing else GOLD)
+func card(parent, place: Dictionary, lit: bool):
+	var hand=place.has("hand")
+	var rect=hand_rect(place.hand) if hand else lane_rect(place.side,place.lane)
+	var member=null if hand else game.players[place.side].board[place.lane]
+	var frame=app.place(parent,BattleCard.new(),rect.position.x,rect.position.y,146,204)
+	frame.setup(app,app.resolve(print_at(place)),member,lit)
 	return frame
 
 func render():
 	on_table.clear()
 	hand_cards.clear()
+	slot_icons.clear()
 	guided = false
 	suggestion = recommend()
 	for child in get_children():
@@ -192,6 +191,7 @@ func render():
 	input_zone.size = Vector2(1440,820)
 	add_child(input_zone)
 	input_zone.gui_input.connect(pointer)
+	input_zone.mouse_exited.connect(clear_hover)
 	# Two blue halves share the menu's cyan track and finish-line checks.
 	panel(field,363,93,714,561,INK,42)
 	panel(field,368,98,704,546,AQUA,38)
@@ -212,7 +212,7 @@ func render():
 			var member = game.players[side].board[i]
 			if member:
 				var lit = member.ready and side == game.active
-				var frame = card(field,member.id,rect,member,lit)
+				var frame = card(field,{"side":side,"lane":i},lit)
 				if scenario=="tutorial" and not side and suggestion.get("from")!=i: frame.modulate=Color(.74,.8,.86)
 				on_table[side*3+i] = frame
 			else:
@@ -221,28 +221,21 @@ func render():
 				border.set_border_width_all(2)
 				border.border_color=Color(AQUA,.34)
 				slot.add_theme_stylebox_override("panel",border)
-				if side:
-					app.picture(slot,"ui_ring",47,50,52,52).modulate.a=.78
-				else:
-					txt(slot,"+",0,25,146,97,64,AQUA)
-				txt(slot,"HIT RINGS" if side else "PLACE HERE",0,110,146,40,16,GOLD if side else AQUA)
 				if scenario=="tutorial":
+					if side: app.picture(slot,"ui_ring",47,50,52,52)
+					else: app.picture(slot,"ui_add",45,48,56,56).modulate=AQUA
+					txt(slot,"HIT RINGS" if side else "PLACE HERE",0,110,146,40,16,GOLD if side else AQUA)
 					if suggestion.get("lane")!=i or side!=int(suggestion.has("from")): slot.modulate.a=.4
 				else:
-					txt(slot,("QWE" if side else "ASD")[i],0,159,146,26,14,Color("c9e8ff"))
+					slot_icons[side*3+i]=app.picture(slot,"ui_target" if side else "ui_add",42,71,62,62)
 	var p = game.players[0]
 	for i in p.hand.size():
 		var id = p.hand[i]
 		var ok = not game.active and app.catalog[id].stats.cost <= p.energy and p.board.has(null)
 		if scenario=="tutorial": ok=suggestion.get("hand")==i
-		var print_card = card(field,id,hand_rect(i),null,ok)
+		var print_card = card(field,{"hand":i},ok)
 		hand_cards.append(print_card)
-		print_card.rotation = (i - (p.hand.size()-1)*0.5)*0.04
-		if ok and scenario!="tutorial":
-			panel(print_card,41,-10,89,29,INK,12)
-			txt(print_card,"PLAY",41,-10,89,29,17,AQUA)
-		elif not ok:
-			print_card.modulate = Color(0.62,0.67,0.79)
+		print_card.rotation = clampf((i - (p.hand.size()-1)*0.5)*0.04,-.08,.08)
 	panel(field,1107,96,287,86,GOLD if not game.active else AQUA)
 	step_label=txt(field,"ROUND %d / 12" % ceili(game.turn*0.5),1107,102,287,28,16,INK)
 	txt(field,rival+"’s turn" if game.active else "Your turn",1107,121,287,55,31,INK)
@@ -252,6 +245,19 @@ func render():
 	hint = txt(field,"",1123,267,255,133,19,Color.WHITE)
 	panel(field,1107,433,287,203,INK)
 	scout = txt(field,"",1121,440,259,188,18,PAPER)
+	legend=app.place(field,Control.new(),1107,433,287,203)
+	txt(legend,"READ A CARD",0,7,287,37,17,AQUA)
+	for i in 3:
+		app.picture(legend,["ui_energy","ui_attack","ui_health"][i],47,45+49*i,47,47)
+		app.txt(legend,["Energy cost","Attack","Health"][i],111,45+49*i,162,47,20,PAPER,false)
+	details=app.place(field,Control.new(),1107,433,287,203)
+	detail_name=txt(details,"",6,4,275,37,21,Color.WHITE)
+	detail_finish=txt(details,"",6,41,275,24,16,AQUA)
+	detail_stats.clear()
+	for i in 3:
+		detail_stats.append(app.stat(details,["energy","attack","health"][i],0,39+92*i,92,47))
+		txt(details,["EN","ATK","HP"][i],64+92*i,75,35,34,15,PAPER)
+	detail_power=txt(details,"",12,116,263,78,17,PAPER)
 	panel(field,45,683,287,166,INK)
 	var opening = game.turn==1 and (lesson_index==0 if scenario=="tutorial" else p.board.count(null)==3)
 	txt(field,"YOUR GOAL" if opening else "LAST MOVE",56,694,265,36,17,AQUA)
@@ -272,6 +278,7 @@ func render():
 	if not game.active and button.visible: txt(field,"SPACE    /    End turn",1110,832,280,38,16,AQUA)
 	overlay = Control.new()
 	overlay.mouse_filter = MOUSE_FILTER_IGNORE
+	overlay.z_index=2
 	add_child(overlay)
 	overlay.draw.connect(draw_aim)
 	update_hint()
@@ -311,7 +318,7 @@ func pass_turn():
 
 func hit(pos: Vector2) -> Dictionary:
 	# The prompts themselves are clickable, just like their cards and slots.
-	if scenario=="tutorial" and chosen.is_empty() and not suggestion.is_empty():
+	if scenario=="tutorial" and (chosen.is_empty() or dragging) and not suggestion.is_empty():
 		var focus=hand_rect(suggestion.hand) if suggestion.has("hand") else lane_rect(0,suggestion.from)
 		if Rect2(focus.position-Vector2(12,46),Vector2(170,50)).has_point(pos):
 			return {"hand":suggestion.hand} if suggestion.has("hand") else {"side":0,"lane":suggestion.from}
@@ -320,14 +327,18 @@ func hit(pos: Vector2) -> Dictionary:
 		for i in 3:
 			var rect=lane_rect(side,i)
 			var target={"side":side,"lane":i}
-			if Rect2(rect.position.x-11,rect.position.y-38,168,41).has_point(pos) and not rules.preview(game,action(target)).is_empty():
+			if not Rect2(rect.position.x-11,rect.position.y-38,168,41).has_point(pos): continue
+			if not side and scenario!="tutorial" and placement_hint(i).is_empty(): continue
+			if not rules.preview(game,action(target)).is_empty():
 				return target
 	for side in 2:
 		for i in 3:
 			if lane_rect(side,i).has_point(pos):
 				return {"side":side,"lane":i}
 	for i in range(game.players[0].hand.size()-1,-1,-1):
-		if hand_rect(i).has_point(pos) or Rect2(hand_cards[i].position-Vector2(0,10),Vector2(146,214)).has_point(pos):
+		var rect=hand_rect(i)
+		var rise=10+26*hand_cards[i].lift
+		if rect.grow_side(SIDE_TOP,rise).has_point(pos):
 			return {"hand":i}
 	return {}
 
@@ -370,6 +381,16 @@ func choose(place: Dictionary):
 	hovered = place
 	update_hint()
 
+func clear_hover():
+	if not busy and not guided and not dragging and not hovered.is_empty() and is_instance_valid(overlay):
+		hovered={}
+		update_hint()
+
+func card_at(place: Dictionary):
+	if place.has("hand"): return hand_cards[place.hand]
+	if place.has("side"): return on_table.get(place.side*3+place.lane)
+	return null
+
 func pointer(event):
 	if busy or game.winner != null:
 		return
@@ -377,6 +398,9 @@ func pointer(event):
 		return
 	var pos = input_zone.position + event.position
 	var next = hit(pos)
+	if chosen.is_empty() or chosen==next:
+		var under_pointer=card_at(next)
+		if under_pointer: under_pointer.track(pos)
 	if event is InputEventMouseMotion and hovered == next and not dragging:
 		return
 	if guided and event is InputEventMouseMotion:
@@ -400,23 +424,21 @@ func pointer(event):
 				choose(hovered)
 	elif dragging and chosen.has("hand"):
 		if not ghost:
-			ghost = card(self,id_at(chosen),hand_rect(chosen.hand),null,true)
+			ghost = card(self,chosen,true)
+			ghost.z_index=4
 			ghost.modulate.a = 0.85
 		ghost.position = pos - Vector2(73,102)
 		if not rules.preview(game,action(hovered)).is_empty():
 			ghost.position = lane_rect(0,hovered.lane).position
 	update_hint()
 
+func print_at(place: Dictionary) -> String:
+	if place.has("hand"): return hand_refs[place.hand]
+	if place.side==0 and not board_refs[place.lane].is_empty(): return board_refs[place.lane]
+	return "loan-"+id_at(place)
+
 func inspect_hovered():
-	var id = id_at(hovered)
-	if id.is_empty():
-		return
-	var uid = "loan-"+id
-	if hovered.has("hand"):
-		uid = hand_refs[hovered.hand]
-	elif hovered.side == 0 and not board_refs[hovered.lane].is_empty():
-		uid = board_refs[hovered.lane]
-	app.inspect(uid)
+	if not id_at(hovered).is_empty(): app.inspect(print_at(hovered))
 
 func _unhandled_key_input(event):
 	if not event.pressed or event.echo or busy or game.winner != null or is_instance_valid(app.overlay):
@@ -441,19 +463,35 @@ func _unhandled_key_input(event):
 
 func update_hint():
 	center_badge.visible=chosen.is_empty() and flight.is_empty()
-	var id = id_at(chosen if not chosen.is_empty() else hovered)
+	var focus=hovered if chosen.is_empty() else chosen
+	var id = id_at(focus)
 	var p = game.players[0]
 	var board = p.board
-	scout.text = "READ A CARD\n\nBlue   ·   Energy cost\nOrange   ·   Attack\nRed   ·   Health"
-	if not id.is_empty():
-		var d = app.catalog[id].stats
-		var src=chosen if not chosen.is_empty() else hovered
-		var hp=game.players[src.side].board[src.lane].hp if src.has("side") else d.hp
-		scout.text = "%s\n%d energy · %d ATK · %d HP\n\n%s · %s" % [app.catalog[id].name,d.cost,d.atk,hp,d.ability,d.text]
+	legend.visible=id.is_empty() and scenario!="tutorial"
+	scout.visible=scenario=="tutorial"
+	details.visible=not id.is_empty() and not scout.visible
+	if details.visible:
+		var d=app.catalog[id].stats
+		var hp=game.players[focus.side].board[focus.lane].hp if focus.has("side") else d.hp
+		var title=app.catalog[id].name
+		detail_name.text=title
+		detail_name.add_theme_font_size_override("font_size",17 if title.length()>21 else 21)
+		detail_finish.text=card_at(focus).finish_name
+		for i in 3: detail_stats[i].text=str(int([d.cost,d.atk,hp][i]))
+		detail_power.text=d.ability+"  ·  "+d.text
 	for i in hand_cards.size():
-		var raised=chosen.get("hand")==i or (scenario!="tutorial" and chosen.is_empty() and hovered.get("hand")==i)
-		hand_cards[i].z_index=1 if raised else 0
-		hand_cards[i].position.y=hand_rect(i).position.y-(15 if raised and not app.data.reduced else 0)
+		var raised=scenario!="tutorial" and focus.get("hand")==i
+		hand_cards[i].highlight(raised)
+	for slot in on_table:
+		on_table[slot].highlight(scenario!="tutorial" and chosen.is_empty() and focus.has("side")
+			and focus.side*3+focus.lane==slot)
+	for slot in slot_icons:
+		var target={"side":int(slot>=3),"lane":slot%3}
+		var active=not rules.preview(game,action(target)).is_empty()
+		var icon=slot_icons[slot]
+		icon.modulate=Color.WHITE if slot>=3 else GOLD if active else AQUA
+		if not active: icon.modulate.a=.6 if chosen.is_empty() else .24
+		if active and slot>=3 and target==hovered: icon.modulate.a=.12
 	var info = rules.preview(game,action(hovered))
 	var lanes=["left","middle","right"]
 	input_zone.mouse_default_cursor_shape=CURSOR_POINTING_HAND if not id.is_empty() or not info.is_empty() else CURSOR_ARROW
@@ -464,7 +502,7 @@ func update_hint():
 		instruction.text="Turn complete"
 		hint.text="Press End turn to recharge. Your Buddies can shoot again next turn."
 	elif not info.is_empty() and chosen.has("hand"):
-		instruction.text="Place here"
+		instruction.text=lanes[hovered.lane].capitalize()+" lane"
 		var d = app.catalog[id].stats
 		var hp = int(d.hp) + int(d.ability=="Center" and hovered.lane==1)
 		var ready = "Ready now" if d.ability=="Quickshot" else "Ready next turn"
@@ -488,10 +526,10 @@ func update_hint():
 		hint.text="This Buddy costs %d energy. You have %d. Pick a lit card instead." % [app.catalog[id].stats.cost,p.energy]
 	elif suggestion.kind=="shot":
 		instruction.text="Take a shot"
-		hint.text="Click a READY Buddy in your row, then a target above. An open lane hits Rings."
+		hint.text="Click a READY Buddy, then aim above. Crossed swords mean an open lane."
 	else:
 		instruction.text="Pick a card"
-		hint.text="Click a card marked PLAY at the bottom, then click a + slot above it."
+		hint.text="Pick a card marked PLAY, then click any + in your row."
 	if scenario=="tutorial" and game.winner==null:
 		var step=STEP_START[lesson_index]+int(not chosen.is_empty())
 		step_label.text="STEP %d OF 9" % (step+1)
@@ -521,7 +559,9 @@ func draw_aim():
 	if not chosen.is_empty():
 		var side = int(chosen.has("lane"))
 		var origin = lane_rect(0,chosen.lane) if side else hand_rect(chosen.hand)
-		if chosen.has("hand"): origin.position=hand_cards[chosen.hand].position
+		if chosen.has("hand") and not app.data.reduced and scenario!="tutorial":
+			origin.position.y-=16
+			origin=origin.grow(7)
 		glow_frame(origin,PAPER,true)
 		for i in 3:
 			var info = rules.preview(game,action({"side":side,"lane":i}))
@@ -544,7 +584,7 @@ func draw_aim():
 				msg = placement_hint(i)
 				if scenario=="tutorial": msg="PLACE HERE"
 			var top = Vector2(rect.get_center().x,rect.position.y-14 if side else 368)
-			aim_tag(top,msg,PAPER if hot else color)
+			if not msg.is_empty(): aim_tag(top,msg,PAPER if hot else color)
 		var m = suggestion if scenario=="tutorial" else action(hovered)
 		if m.get("kind") == "shot" and not rules.preview(game,m).is_empty():
 			points = path_for(m)
@@ -747,7 +787,7 @@ func placement_hint(lane: int) -> String:
 			if p.rings < 12: return "+%d RINGS" % mini(2,12-p.rings)
 		"Scout":
 			if not p.deck.is_empty(): return "DRAW 1"
-	return "DROP HERE"
+	return ""
 
 func result():
 	app.nav.hide()

@@ -203,6 +203,15 @@ func picture(parent,key,x,y,w,h,stretch=false):
 func portrait(parent,id,x,y,side):
 	return picture(parent,id,x,y,side,side)
 
+func stat(parent,kind,value,cx,cy,diameter):
+	var badge=picture(parent,"ui_"+kind,cx-diameter*.5,cy-diameter*.5,diameter,diameter)
+	var number=txt(badge,int(value),0,-diameter*.03 if kind=="health" else 0,
+		diameter,diameter,roundi(diameter*.47),Color.WHITE)
+	number.add_theme_font_override("font",heavy)
+	number.add_theme_color_override("font_outline_color",INK)
+	number.add_theme_constant_override("outline_size",maxi(3,roundi(diameter*.095)))
+	return number
+
 func card(parent,copy,x,y,width):
 	var c = place(parent,preload("res://card.gd").new(),x,y,width,width*88.0/63.0)
 	c.setup(self,copy)
@@ -505,8 +514,8 @@ func how():
 	txt(panel,"BANK SHOT",49,28,720,61,40,GOLD,false)
 	txt(panel,"Take all your rival’s Rings, or lead after 12 rounds.",50,96,760,51,23,PAPER,false)
 	var tips=[
-		["orbot","Play a Buddy","Click a lit card, then a + slot. The blue number is its energy cost."],
-		["froggy","Take a shot","Pick a READY Buddy and aim up. Defenders block shots. Open lanes hit Rings."],
+		["orbot","Play a Buddy","The blue crystal shows the cost. Pick a lit card, then a + in your row."],
+		["froggy","Take a shot","Pick a READY Buddy. Aim at crossed swords to take Rings. A defender in the way takes the hit."],
 		["cheese","Bank for more","Aim above a neighbor to bounce off them. A bank adds at least 1 damage."]]
 	for i in tips.size():
 		var line=box(panel,48,163+i*103,782,91,BLUE,18)
@@ -536,7 +545,9 @@ func inspect(uid):
 	txt(panel,"NO. %03d   /   %s   /   %s"%[info.number,info.rarity.to_upper(),d.type.to_upper()],557,48,535,36,19,MINT,false)
 	txt(panel,info.name,555,89,548,70,37,GOLD,false)
 	txt(panel,FAMILIES[c.family]+"   •   "+finish_name(c),556,163,558,46,22,PAPER,false)
-	txt(panel,"%d ENERGY      %d ATK      %d HP"%[d.cost,d.atk,d.hp],556,223,555,40,24,MINT,false)
+	for i in 3:
+		stat(panel,["energy","attack","health"][i],[d.cost,d.atk,d.hp][i],580+i*184,243,57)
+		txt(panel,["Energy","Attack","Health"][i],614+i*184,220,116,46,22,PAPER,false)
 	txt(panel,d.ability+"   /   "+d.text,556,270,550,80,21,PAPER,false)
 	box(panel,550,369,554,228,PAPER,12)
 	var lines=info.pinballText+"\n\n"+info.flavorText

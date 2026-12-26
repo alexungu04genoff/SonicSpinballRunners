@@ -12,7 +12,11 @@ Choose **Play Bank Shot** on the native Home screen. Your first game opens a pla
 2. Choose **End turn**. Your rival blocks the left lane.
 3. Place Cheese in the bottom middle. Aim Orbot at the top middle. The Ball banks through Cheese past the blocker. Orbot's 2 attack, the bank bonus, Boost and Relay add up to 5 Rings and the win.
 
-Choose **Deck & rival** to try another starter or opponent. In a regular match, each side starts with 12 Rings. Drag or click a lit card and a destination. **Show me** previews a legal move and lets you decide whether to take it. Blue shows energy cost, orange shows attack and red shows health. Most Buddies fire starting next turn. A resting neighbor can still relay. A defender takes the entire shot and a shield stops one hit. An empty lane exposes Rings. At the end of round 12, more Rings wins and equal totals draw.
+Choose **Deck & rival** to try another starter or opponent. In a regular match, each side starts with 12 Rings. Drag a lit card to a **+** in your row, or click the card and then the **+**. Pick a READY Buddy and aim at **crossed swords** for a clear shot at Rings. **Show me** previews a legal move and lets you decide whether to take it.
+
+The blue crystal shows energy cost, the orange burst shows attack and the red heart shows health. Most Buddies fire starting next turn. A resting neighbor can still relay. A defender takes the entire shot and a shield stops one hit. At the end of round 12, more Rings wins and equal totals draw.
+
+Hover over a card in your hand or on the table to see its finish and stats. In Godot, starter decks show your binder display copy when available, then a collected foil, then the loan. Custom decks use the exact prints you chose. Reduced motion keeps the foil still.
 
 Open **Keywords** during the lesson, in a match or on an inspected card. **At the table** explains the basic terms, including a bank shot. **Buddy abilities** explains each special effect. Close the guide to continue aiming.
 

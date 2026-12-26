@@ -45,6 +45,47 @@ func tap(at: Vector2):
 	await process_frame
 	await process_frame
 
+func check_battle_print(preferred,uid):
+	# A starter can show an owned foil. A custom deck keeps its chosen print.
+	app.go("battle","banks")
+	var table=app.view
+	expect(table.board_refs[1]==preferred and table.on_table[1].film!=null,"Starter uses the binder display print")
+	expect(table.slot_icons[4].key=="ui_target","Open opponent lane uses the attack icon")
+	var refs=app.decks()[0].refs.duplicate()
+	refs[refs.find("loan-cheese")]=uid
+	app.data.decks.append({"name":"Foil test","refs":refs})
+	app.data.selected=app.starters.size()
+	var reduced=app.data.reduced
+	app.data.reduced=true
+	app.go("battle","try:cheese")
+	var still=app.view.hand_cards[0]
+	still.highlight(true)
+	expect(still.film!=null and not still.is_processing(),"Reduced motion keeps a static foil")
+	app.data.reduced=reduced
+	app.go("battle","try:cheese")
+	table=app.view
+	var card=table.hand_cards[0]
+	expect(table.hand_refs[0]==uid and card.film!=null,"Hand shows the chosen foil")
+	expect(table.slot_icons[1].key=="ui_add","Friendly lane uses the plus icon")
+	var motion=InputEventMouseMotion.new()
+	motion.position=table.hand_rect(0).get_center()
+	motion.global_position=motion.position
+	root.push_input(motion,true)
+	motion.position+=Vector2(45,-25)
+	motion.global_position=motion.position
+	root.push_input(motion,true)
+	await shot("foil-hand")
+	expect(card.highlighted and table.detail_finish.text==app.finish_name(app.resolve(uid)),"Hover identifies the finish")
+	if visual and root.has_focus() and not reduced:
+		expect(card.lift>.5 and card.tilt.x>.3,"Hover lifts the card and tracks movement across its face")
+	await tap(motion.position)
+	expect(table.hit(Vector2(720,368)).is_empty(),"No hidden placement target above an empty slot")
+	await tap(table.lane_rect(0,1).get_center())
+	expect(table.board_refs[1]==uid and table.on_table[1].film!=null,"Played Buddy retains its foil")
+	await shot("foil-table")
+	app.data.decks.pop_back()
+	app.data.selected=0
+
 func lesson():
 	await tap(Vector2(1055,368))
 	expect(app.scenario=="tutorial","First play loads the tutorial")
@@ -141,6 +182,7 @@ func check():
 	app.mark(c.uid,"favorite")
 	app.mark(c.uid,"preferred")
 	await shot("certificate")
+	await check_battle_print(c.uid,app.active_pack+"-0")
 	app.go("history","best")
 	await process_frame
 	app.go("lab")
