@@ -370,7 +370,12 @@ func loop_materials() -> Dictionary:
  return theme_definition.terrain_track_style()
 
 func terrain_ramp_materials() -> Dictionary:
- if decor_skin != null and decor_skin.has_method("loop_materials"): return super.terrain_ramp_materials()
+ if decor_skin != null and decor_skin.has_method("loop_materials"):
+  # Green Hill's loop unwraps its own checker faces. Ramp UV depth follows
+  # the crest, so use the ordinary cliff's world-height rows on the banks.
+  var ramp := super.terrain_ramp_materials()
+  ramp.wall = theme_definition.cliff_material
+  return ramp
  var style: Dictionary = theme_definition.terrain_track_style()
  return {"profile": style.profile, "deck": style.track, "trim": style.get("ramp_trim", style.trim),
   "wall": style.get("ramp_wall", style.wall), "support": style.get("support", style.wall)}

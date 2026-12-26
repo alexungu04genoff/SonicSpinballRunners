@@ -90,6 +90,11 @@ func run() -> void:
   check(border_uvs, "Both ramp border charts span width and follow route distance: " + theme)
   check(border_materials, "Ramp guards retain the approved plain-snow or textured material: " + theme)
   var definition: RefCounted = game.presentation.theme_definition
+  if theme == "green_hill":
+   var ramp: Dictionary = game.presentation.terrain_ramp_materials()
+   var loop: Dictionary = game.presentation.loop_materials()
+   check(ramp.wall == definition.cliff_material and ramp.wall != loop.wall, "Green Hill terrain ramp uses level cliff rows independently of the loop unwrap")
+   check(ramp.deck == loop.track and ramp.trim == loop.crown, "Green Hill keeps the turf on the deck and verge")
   check(definition.floor_border_material != null and definition.top_border_material != null and definition.floor_border_width > 0 and definition.top_border_width > 0, "Floor and wall ledge borders are enabled: " + theme)
   check(not game.presentation.terrain_root.find_children("TopSurfaceBorder", "MeshInstance3D", true, false).is_empty() and not game.presentation.terrain_root.find_children("FloorPathBorder", "MeshInstance3D", true, false).is_empty(), "Authored walls and floor contain rendered border meshes: " + theme)
   if DisplayServer.get_name() != "headless":
