@@ -178,6 +178,7 @@ function home() {
 }
 function how() {
   dialog(`<div class="kicker">Pocket Arcade</div><h2>Bumper Shot</h2><ol>${Bank.help.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+    <p>Your practice rival is Emerl, the robot who learns other fighters’ techniques in Sonic Battle.</p>
     <p>Drag or select a card, then choose a glowing lane. Hover to predict the shot. Right-click or press I to inspect.</p>
     <p>Use 1–9 for your hand, A / S / D for your lanes, Q / W / E for targets and Space to pass. Esc cancels aim.</p>`)
 }
