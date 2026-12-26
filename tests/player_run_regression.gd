@@ -1,5 +1,6 @@
 extends SceneTree
-## Run with --player-run and an isolated user directory, or against the player PCK.
+## Use an isolated user directory. Pass --seed=24 for the Main Game menu
+## or --player-run for the numbered preview. Both select scored Endless.
 const Session = preload("res://scripts/prototype/session.gd")
 const Run = Session.Run
 const Plan = Run.RunPlan.StreamPlan
@@ -48,8 +49,12 @@ func run() -> void:
  DirAccess.remove_absolute(session.settings_path)
  root.add_child(session)
  var config: RefCounted = session.run_configuration
- check(config.endless and not session.practice_mode, "Challenge starts with Endless selected")
- check(config.selected_act_paths.size() == 30 and config.selected_act_paths.all(func(path): return path in Plan.ROTATION_PATHS), "All 30 player Acts are selected")
+ var preview := Run.RunPlan.Configuration.Profile.player_run()
+ if preview:
+  check(config.endless and not session.practice_mode, "Challenge starts with Endless selected")
+  check(config.selected_act_paths.size() == 30 and config.selected_act_paths.all(func(path): return path in Plan.ROTATION_PATHS), "All 30 player Acts are selected")
+ else:
+  check(not config.endless and not session.practice_mode and config.selected_act_paths == session.available_act_paths, "Main Game starts with the authored pool")
  check(config.selected_theme_ids == Plan.Registry.IDS, "Every active player theme is selected")
  var deadline := Time.get_ticks_msec() + 240000
  while session.setup_menu.checking and Time.get_ticks_msec() < deadline: await process_frame
@@ -60,6 +65,7 @@ func run() -> void:
  session.setup_menu.zones.value = 7
  check(not config.endless and session.setup_menu.run_length.text == "21 Acts", "A numbered course still sets a finish line")
  session.setup_menu.zones.value = 0
+ check(config.endless and not session.start_button.disabled and not session.setup_menu.checking, "Choosing Endless reuses the validated pool")
  var saved := ConfigFile.new()
  saved.load(session.settings_path)
  var restored := Run.RunPlan.Configuration.new()
@@ -67,20 +73,21 @@ func run() -> void:
  check(restored.endless and restored.fingerprint() == config.fingerprint(), "Player settings restore the same Endless pool")
  saved.set_value("run_setup", "excluded_acts", ["res://data/acts/Authored/Kitefall Bend.tres", "res://data/acts/Authored/Board 29.tres"])
  restored.read_preferences(saved, session.available_act_paths)
- check(restored.selected_act_paths.size() == 28 and "res://data/acts/Authored/Board 1.tres" not in restored.selected_act_paths and "res://data/acts/Authored/Board 29.tres" not in restored.selected_act_paths, "Selections survive the change to numbered boards")
+ check(restored.selected_act_paths.size() == config.selected_act_paths.size() - 2 and "res://data/acts/Authored/Board 1.tres" not in restored.selected_act_paths and "res://data/acts/Authored/Board 29.tres" not in restored.selected_act_paths, "Selections survive the change to numbered boards")
  check_course(config)
  await capture("menu")
- # Use the same course for both the ready and the late Zone transitions.
- await session._start_configured_run(config, session.selected_character, false, 24)
- var game: Node = session.game
+ if preview: await session._start_configured_run(config, session.selected_character, false, 24)
+ else: session.start_button.pressed.emit()
  deadline = Time.get_ticks_msec() + 180000
- while not game.started and session.state != "error" and Time.get_ticks_msec() < deadline: await process_frame
- check(game.started, "Player run starts from disk")
- if not game.started:
+ while (not is_instance_valid(session.game) or not session.game.started) and session.state != "error" and Time.get_ticks_msec() < deadline: await process_frame
+ var game: Node = session.game
+ check(is_instance_valid(game) and game.started, "Player run starts from disk")
+ if not is_instance_valid(game) or not game.started:
   quit(1)
   return
  check(game.balls_remaining == 3 and not game.exit_unlocked, "Challenge starts with three Balls and a locked Goal")
- check(not game.fps_label.visible and not session._can_inspect_character(), "Developer controls stay out of player view")
+ check(game.run_configuration.endless and game.prepare_whole_zones, "Play uses scored Endless streaming")
+ if preview: check(not game.fps_label.visible and not session._can_inspect_character(), "Developer controls stay out of player view")
  check(game.resident.size() == 3 and game._zone_ready(0), "The entire opening Zone is ready before launch")
  await capture("play")
  game.set_physics_process(false)
@@ -101,16 +108,18 @@ func run() -> void:
   var goal: Vector2 = game.active.runtime.goal_ring.center
   game._observe_authored_motion(goal, goal)
   check(not game.drafting and not game.exit_unlocked, "Early Goal contact cannot skip the target")
-  # Let each Act stream its counterpart with the Goal still locked. Hold
-  # the very last attachment back to exercise the late-load path as well.
-  if sequence < 5:
+  # Delay a later Act for the first crossing and the destination itself
+  # for the second. Only the latter should park the Ball.
+  if sequence < 2:
    deadline = Time.get_ticks_msec() + 120000
    while (game.resident[-1].plan.sequence < sequence + 3 or not game._zone_ready(plan.zone + 1)) and session.state != "error" and Time.get_ticks_msec() < deadline:
     await process_frame
    check(game.resident[-1].plan.sequence == sequence + 3 and game._zone_ready(plan.zone + 1), "Play preloads exactly three Acts ahead, including the next backdrop")
    check(not game.drafting and not game.exit_unlocked and not paused and not game.loading_panel.visible, "Streaming leaves the current Act playable before scoring")
+  elif sequence == 2:
+   check(game.resident[-1].plan.sequence == 4 and game._zone_ready(1), "Only the last Act of Zone two is still missing")
   else:
-   check(game.resident[-1].plan.sequence == 7 and game._zone_ready(2), "The final test Goal has a partially prepared Zone")
+   check(game.resident[-1].plan.sequence == 5, "Zone three is still waiting for its first attachment")
   check(game.active_sequence == sequence and game.act_score_target == 1000 + sequence * 500, "Targets rise across Zone boundaries")
   game.active.runtime.mechanics.mechanic_score.emit(&"wall_switch", "player_test", game.act_score_target)
   var late := sequence == 5
@@ -119,15 +128,20 @@ func run() -> void:
   if late:
    game.build_budget_usec = budget
    check(game.loading_boundary and paused and game.ball.freeze and game.controls.input_blocked, "Zone loading protects the Ball and controls")
-   check(game.loading_panel.visible and game.loading_label.text.contains("ZONE %d" % [plan.zone + 2]), "The incoming Zone is announced")
+   check(game.loading_panel.visible and game.loading_label.text.contains("ZONE %d" % [plan.zone + 2]) and game.loading_label.text.contains("Loading Act 1 / 3"), "The incoming Zone and destination Act are announced")
    game.toggle_pause()
    check(paused and not game.drafting, "Pause cannot resume the game while loading")
    await capture("zone")
    deadline = Time.get_ticks_msec() + 120000
    while game.loading_boundary and session.state != "error" and Time.get_ticks_msec() < deadline: await process_frame
-   check(game._next_ready() and not game.loading_panel.visible and not game.goal_pending, "The next Zone is fully prepared before the draft")
+   check(game._next_ready() and not game.loading_panel.visible and not game.goal_pending, "The next Act and backdrop are ready before the draft")
+   check(game.resident[-1].plan.sequence == 6, "The draft opens before later Acts in the incoming Zone finish loading")
   elif sequence == 2:
-   check(game.drafting and not game.loading_boundary and not game.loading_panel.visible, "A preloaded Zone opens the draft on the Goal frame")
+   check(game.drafting and not game.loading_boundary and not game.loading_panel.visible, "A ready first Act opens the draft on the Goal frame")
+   game.build_budget_usec = budget
+   deadline = Time.get_ticks_msec() + 120000
+   while game.resident[-1].plan.sequence < 5 and session.state != "error" and Time.get_ticks_msec() < deadline: await process_frame
+   check(game.drafting and paused and game.resident[-1].plan.sequence == 5, "Remaining preparation finishes without interrupting the open draft")
   check(game.results.size() == sequence + 1, "Each Goal records one result")
   check(game.drafting and session.state == "draft" and not game.finished, "The Goal opens a Buddy draft")
   if not game.drafting: break
@@ -150,14 +164,18 @@ func run() -> void:
    if upgrades.is_empty(): await capture("upgrade")
    upgrades[choice.id] = level + 1
   var button: Button = session.overlay_root.find_child("Buddy_" + choice.id, true, false)
-  if sequence == 4: game.build_budget_usec = 0
+  if sequence in [1, 2]: game.build_budget_usec = 0
   button.pressed.emit()
   deadline = Time.get_ticks_msec() + 20000
   while is_instance_valid(game.transfer) and Time.get_ticks_msec() < deadline: await process_frame
   check(game.buddies.levels.get(choice.id, 0) == level + 1 and not game.drafting, "Buddy selection carries into the next Act")
-  var tube: Node = game.ball.launch_tube
-  check(is_instance_valid(tube) and tube.contained and game.ball.serve_pending and not game.controls.input_blocked, "The next table accepts launch input after a Buddy pick")
-  check(game.ball.collision_layer == 0 and game.ball.collision_mask == 0 and not game.ring_field.scoring_enabled, "Docked Balls stay isolated until the player launches")
+  if not preview and game.active.runtime.launch_tubes.is_empty():
+   check(game.auto_launch_time > 0.0 and not game.controls.input_blocked, "An Act without a tube schedules its automatic launch")
+   check(game.ring_field.scoring_enabled and not game.ball.freeze, "The automatic launch restores play after the transfer")
+  else:
+   var tube: Node = game.ball.launch_tube
+   check(is_instance_valid(tube) and tube.contained and game.ball.serve_pending and not game.controls.input_blocked, "The next table accepts launch input after a Buddy pick")
+   check(game.ball.collision_layer == 0 and game.ball.collision_mask == 0 and not game.ring_field.scoring_enabled, "Docked Balls stay isolated until the player launches")
  check(not upgrades.is_empty() and game.active_sequence == 6 and game.act_score_target == 4000, "An upgraded team reaches Zone three")
  for id: String in upgrades:
   check(game.buddies.levels.get(id, 0) == upgrades[id], "Zone three retains the upgraded level of " + id)
@@ -167,7 +185,8 @@ func run() -> void:
   game._spend_ball()
  check(game.finished and session.state == "results" and session.endless_best_score == game.score, "Running out of Balls records the Endless best")
  await capture("results")
- await session._close_run()
+ await session.return_to_menu()
+ check(session.state == "menu" and not session.start_button.disabled and session.setup_menu.bake_errors.is_empty(), "Returning from scored Endless skips the level scan")
  session.free()
  print("RESULT | Player run | %d checks | %d failures" % [checks, failures])
  quit(1 if failures else 0)

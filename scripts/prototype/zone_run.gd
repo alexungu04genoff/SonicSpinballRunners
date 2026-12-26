@@ -165,19 +165,22 @@ func _stream_limit() -> int:
  return mini(super._stream_limit(), next_zone_end)
 
 func _next_ready() -> bool:
- # Check on first contact too. A partially streamed Zone already has a
- # playable neighbor, but the remaining Acts may still be warming.
- if prepare_whole_zones and _has_next_act() and (active_sequence + 1) % RunPlan.ACTS_PER_ZONE == 0:
+ # Scored Endless needs only the destination Act and its backdrop. Later
+ # Acts keep streaming independently while the player drafts and plays.
+ if not prepare_whole_zones or effective_configuration().endless: return super._next_ready()
+ # Numbered player courses still wait for the full Zone at a boundary.
+ if _has_next_act() and (active_sequence + 1) % RunPlan.ACTS_PER_ZONE == 0:
   if resident.is_empty() or resident[-1].plan.sequence < active_sequence + RunPlan.ACTS_PER_ZONE: return false
  return super._next_ready()
 
 func _loading_message() -> String:
  if not prepare_whole_zones or not library_ready or not library.error.is_empty(): return super._loading_message()
- var first := active_sequence + 1 if started else 0
- var entry: Dictionary = run_plan[first]
+ var index := active_sequence + 1 if started else 0
+ if not resident.is_empty() and (not started or not effective_configuration().endless):
+  index = mini(int(resident[-1].plan.sequence) + 1, index + RunPlan.ACTS_PER_ZONE - 1)
+ var entry: Dictionary = run_plan[index]
  var title: String = Plan.Registry.NAMES[Plan.Registry.IDS.find(entry.theme)]
- var index := first if resident.is_empty() else mini(int(resident[-1].plan.sequence) + 1, first + RunPlan.ACTS_PER_ZONE - 1)
- return "ZONE %d   ·   %s\nLoading Act %d / %d   ·   %s" % [entry.zone + 1, title, index - first + 1, RunPlan.ACTS_PER_ZONE, str(source_paths[run_plan[index].id]).get_file().get_basename()]
+ return "ZONE %d   ·   %s\nLoading Act %d / %d   ·   %s" % [entry.zone + 1, title, entry.act + 1, RunPlan.ACTS_PER_ZONE, str(source_paths[entry.id]).get_file().get_basename()]
 
 func _has_next_act() -> bool:
  return effective_configuration().endless or active_sequence + 1 < run_plan.size()

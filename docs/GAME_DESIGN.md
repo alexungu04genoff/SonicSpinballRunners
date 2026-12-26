@@ -2,7 +2,9 @@
 
 ## Loading during a run
 
-The player build and scored Endless prepare the first three Acts before launch. While the player tackles Act 1, the game loads the next Zone’s theme and first Act. Acts 2 and 3 each bring in one more Act. This keeps at most three Acts ahead of the player. The third Goal opens the Buddy draft immediately when the incoming Zone is ready. If preparation falls behind, the Ball waits safely at the Goal and the loading screen shows the remaining work.
+The player build and scored Endless prepare the first three Acts before launch. While the player tackles Act 1, the game loads the next Zone’s theme and first Act. Acts 2 and 3 each bring in one more Act. This keeps at most three Acts ahead of the player.
+
+In scored Endless, the Goal opens the Buddy draft as soon as the next Act and its backdrop are ready. Later Acts can keep loading during the draft and gameplay. If the destination is late, the Ball waits safely at the Goal and the loading screen names the incoming Act. Numbered courses in the player preview still require the whole incoming Zone at the third Goal.
 
 Low power uses the same three-Act preload window. Standard finite Prototype runs on higher settings start with two Acts and can fill the rest of the current Zone and the next. The separate Endless graphics tour keeps its own streaming schedule.
 

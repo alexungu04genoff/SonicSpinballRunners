@@ -47,17 +47,31 @@ if ($ActPath) {
     return
 }
 if ($acts.Count -lt 3) { throw 'The prototype requires at least three Acts in data\acts\Authored.' }
-$missing = @(foreach ($act in $acts) {
-    foreach ($theme in $themes) {
-        $baked = Join-Path $act.DirectoryName ($act.BaseName + ".bake\$theme.res")
-        if (-not (Test-Path -LiteralPath $baked) -or (Get-Item -LiteralPath $baked).LastWriteTimeUtc -lt $act.LastWriteTimeUtc) { $baked }
+# Windows returns timestamps with the directory listing. Check all themes
+# from that listing instead of opening each Act/theme path separately.
+function Test-PrototypeBakeFolder([string]$Path, [datetime]$MinimumTime = [datetime]::MinValue) {
+    $folder = [IO.DirectoryInfo]::new($Path)
+    if (-not $folder.Exists) { return $false }
+    $current = @{}
+    foreach ($file in $folder.EnumerateFiles('*.res')) {
+        if ($file.LastWriteTimeUtc -ge $MinimumTime) { $current[$file.Name] = $true }
     }
-})
-$missing += @(foreach ($theme in $themes) {
-    $baked = Join-Path $projectRoot "data\endless\themes.bake\$theme.res"
-    if (-not (Test-Path -LiteralPath $baked)) { $baked }
-})
-if ($Bake -or $missing) {
+    foreach ($theme in $themes) {
+        if (-not $current.ContainsKey("$theme.res")) { return $false }
+    }
+    return $true
+}
+$needsBake = $Bake -or -not (Test-PrototypeBakeFolder (Join-Path $projectRoot 'data\endless\themes.bake'))
+if (-not $needsBake) {
+    foreach ($act in $acts) {
+        $folder = Join-Path $act.DirectoryName ($act.BaseName + '.bake')
+        if (-not (Test-PrototypeBakeFolder $folder $act.LastWriteTimeUtc)) {
+            $needsBake = $true
+            break
+        }
+    }
+}
+if ($needsBake) {
     $pool = if ($numberedBoards) { '--act-rotation' } else { '--prototype' }
     $arguments = @('--headless', '--path', ('"{0}"' -f $projectRoot), 'res://scenes/act_baker.tscn', '--', $pool)
     $process = Start-Process -FilePath $GodotPath -ArgumentList $arguments -WindowStyle Hidden -Wait -PassThru

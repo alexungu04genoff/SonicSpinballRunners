@@ -73,15 +73,20 @@ func run() -> void:
  prototype.prepare_whole_zones = true
  prototype.run_configuration = prototype.RunPlan.Configuration.new()
  prototype.run_configuration.endless = true
+ for sequence in 6:
+  prototype.run_plan.append({"sequence":sequence, "zone":sequence / 3})
  prototype.active_sequence = 2
  prototype.backgrounds[1] = {"ready": true}
  check(prototype._stream_limit() == 5, "The third Act can finish loading the next Zone before the Goal")
+ check(not prototype._next_ready(), "An incoming backdrop alone cannot open a draft")
  for sequence in range(3, 6):
-  check(not prototype._next_ready(), "A partial Zone cannot bypass the wait on first Goal contact")
   var incoming := Act.new()
-  incoming.plan = {"sequence":sequence, "zone":1}
+  incoming.plan = prototype.run_plan[sequence]
   prototype.resident.append(incoming)
- check(prototype._next_ready(), "A fully preloaded Zone is ready without a pending Goal")
+  check(prototype._next_ready(), "Endless can draft as soon as the destination Act is playable")
+  prototype.run_configuration.endless = false
+  check(prototype._next_ready() == (sequence == 5), "Numbered player courses still wait for all three Acts")
+  prototype.run_configuration.endless = true
  prototype.backgrounds[1].ready = false
  prototype.goal_pending = true
  check(not prototype._next_ready() and prototype._stream_limit() == 5, "A late backdrop still protects the Goal without widening the window")
