@@ -148,6 +148,7 @@ static func is_foliage(material: Material) -> bool:
  return false
 
 const HARDWARE_FIELDS := [
+ ["Gameplay emission", "hardware_glow", "number", 0.0, 2.0, 0.01],
  ["Rubber / casings", "hardware_rubber"],
  ["Faces / insets", "hardware_face"],
  ["Metal trim / stripes", "hardware_trim"],

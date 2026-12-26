@@ -190,6 +190,7 @@ func _build_shared(bounds: Rect2) -> void:
  floor_visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
  _pinball_materials = PinballModels.materials(_pinball_theme_id(), pinball_palette)
  var gold := material(Color("ffd568"), 0.08)
+ preload("res://scripts/atmosphere/hardware_palette.gd").ring_light(gold)
  var grid_mat := material(Color("1b414c"))
  for x in range(int(table_bounds.position.x + 100), int(table_bounds.end.x), 100):
   _floor_line(Vector2(x, table_bounds.position.y + 80), Vector2(x, table_bounds.end.y - 30), grid_mat)

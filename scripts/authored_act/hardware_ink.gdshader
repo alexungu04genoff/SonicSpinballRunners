@@ -10,6 +10,7 @@ uniform vec4 trim : source_color;
 uniform vec4 face : source_color;
 uniform vec2 strip = vec2(1.0, 0.0);
 uniform float emission_energy = 0.0;
+uniform float signal_energy = 0.0;
 
 void fragment() {
  vec4 mask = texture(ink_mask, vec2(UV.x, UV.y * strip.x + strip.y));
@@ -22,5 +23,7 @@ void fragment() {
  ALBEDO = base.rgb * black + mark.rgb * white
         + rubber.rgb * inks.r + trim.rgb * inks.g + face.rgb * inks.b;
  ROUGHNESS = 0.4;
- EMISSION = ALBEDO * emission_energy;
+ // Light the printed symbols independently of the active reel's full-face flash.
+ vec3 signals = mark.rgb * white * 0.40 + trim.rgb * inks.g * 0.72 + rubber.rgb * inks.r * 0.32;
+ EMISSION = ALBEDO * emission_energy + signals * signal_energy;
 }

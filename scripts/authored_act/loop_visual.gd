@@ -164,6 +164,7 @@ static func build(table: TablePresentation, parent: Node3D, item: Dictionary) ->
   torus.rings = table.Density.RING_SIDES
   torus.ring_segments = table.Density.RING_TUBE_SIDES
   var gold := table.material(Color("ffd568"), 0.08)
+  preload("res://scripts/atmosphere/hardware_palette.gd").ring_light(gold)
   for i in 3:
    var d := Path.LEAD + Path.ARC * (i + 1) * 0.25
    var point := Path.local_sample(d, clockwise) * size + Vector3.UP * radius

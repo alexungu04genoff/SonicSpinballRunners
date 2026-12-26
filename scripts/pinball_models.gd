@@ -27,6 +27,7 @@ static func materials(theme_id: String, overrides: Dictionary = {}) -> Dictionar
    mat.set_shader_parameter("surface_art", preload("res://scripts/themes/dreamcast_textures.gd").texture("res://assets/textures/shared/metal.png" if SLOTS[i] == "trim" else "res://assets/textures/shared/enamel.png"))
    mat.set_shader_parameter("art_strength", 0.65)
   preload("res://scripts/themes/theme_atmosphere.gd").tag(mat, "paint", "hardware_" + SLOTS[i], "direct", {"shader": true})
+  preload("res://scripts/atmosphere/hardware_palette.gd").paint_light(mat, "hardware_" + SLOTS[i])
   result[SLOTS[i]] = mat
  return result
 

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley;
 uniform vec4 paint : source_color = vec4(0.1, 0.3, 0.8, 1.0);
 uniform float metal = 0.0;
+uniform float signal_energy = 0.0;
 uniform sampler2D surface_art : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float art_strength = 0.0;
 void fragment() {
@@ -14,4 +15,5 @@ void fragment() {
  ALBEDO = paint.rgb * mix(0.94, 1.0, grain) * artwork;
  ROUGHNESS = mix(0.32, 0.4, grain);
  METALLIC = metal;
+ EMISSION = ALBEDO * signal_energy;
 }

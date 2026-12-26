@@ -33,9 +33,10 @@ static func enamel(p, color: Color, texture: Texture2D = null, slot := "") -> St
  if not cache.has(key):
   var material: StandardMaterial3D = p.material(color)
   material.roughness = 0.4
+  if texture: apply_ink(material, texture)
+  Hardware.paint_light(material, slot)
   if slot.is_empty(): Hardware.protect(material)
   else: Hardware.Palette.color(material, slot)
-  if texture: apply_ink(material, texture)
   # Wall switches can face away from the key light. Keep both state icons legible.
   if texture == POWER:
    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -67,6 +68,8 @@ static func decal(p, parent: Node3D, at: Vector3, size: Vector2, mask: Texture2D
   var ink := ShaderMaterial.new()
   ink.shader = INK_SHADER
   ink.set_shader_parameter("ink_mask", mask)
+  ink.set_shader_parameter("signal_energy", 0.0)
+  Hardware.light(ink, "signal_energy", 1.0)
   for role: String in palette:
    ink.set_shader_parameter(role, palette[role])
    Hardware.Palette.tag(ink, role, "hardware_" + role, "direct", {"shader": true})

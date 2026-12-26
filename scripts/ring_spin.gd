@@ -52,6 +52,7 @@ static func _material(source: Material, neutral: StandardMaterial3D) -> ShaderMa
  result.set_shader_parameter("emission_color", source.emission)
  # Preserve the atmosphere editor's existing global emission control.
  result.set_shader_parameter("emission_scale", source.emission_energy_multiplier if source.emission_enabled else 0.0)
+ preload("res://scripts/atmosphere/hardware_palette.gd").ring_light(result)
  return result
 
 static func prepare(visuals: Array[MeshInstance3D]) -> int:

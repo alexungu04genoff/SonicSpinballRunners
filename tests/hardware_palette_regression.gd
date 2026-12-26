@@ -2,6 +2,7 @@ extends SceneTree
 const Gimmicks := preload("res://scripts/authored_act/gimmick_models.gd")
 const Objects := preload("res://scripts/act_editor/gameplay_objects.gd")
 const Bindings := preload("res://scripts/atmosphere/material_bindings.gd")
+const Spin := preload("res://scripts/ring_spin.gd")
 var checks := 0
 var failures := 0
 func _initialize() -> void: call_deferred("run")
@@ -66,6 +67,12 @@ func run() -> void:
   for field: Dictionary in mechanics.fields:
    for mesh: Node in field.arcs.get_parent().find_children("*", "GeometryInstance3D", true, false):
     check(mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and is_equal_approx(mesh.material_override.albedo_color.a, 0.2), "Magnetic visuals are 20% opaque and shadowless")
+  var ring := MeshInstance3D.new()
+  ring.mesh = TorusMesh.new()
+  ring.material_override = game.presentation.material(Color("ffd568"), 0.08)
+  fixture.add_child(ring)
+  check(Spin.prepare([ring]) == 1, theme + " ring fixture uses GPU spin")
+  var ring_source := ring.material_override
   var bindings := Bindings.new()
   bindings.collect(fixture, theme)
   var stars := fixture.find_children("StarPrint", "MeshInstance3D", true, false)
@@ -73,6 +80,24 @@ func run() -> void:
       theme + " spring and bumper share the star print")
   check(bindings.palette_originals.get("palette/hardware_star") == Color("ffce17"),
       theme + " star starts gold independently of the Zone trim")
+  var star := stars[0].material_override as ShaderMaterial
+  var spin := ring.material_override as ShaderMaterial
+  var wing := fixture.find_children("Thunderwing", "MeshInstance3D", true, false)[0].material_override as ShaderMaterial
+  var sun: DirectionalLight3D = game.presentation._key_light
+  check(bindings.palette_originals.get("palette/hardware_glow") == 0.0, theme + " gameplay emission defaults off")
+  check(Spin.is_material(spin) and spin != ring_source, theme + " private light change preserves GPU spin")
+  for scale in [0.5, 0.0, 0.5]:
+   bindings.apply(scale)
+   bindings.apply_palette({"palette/hardware_glow": 1.0, "emission": scale}, sun, false)
+   check(is_equal_approx(star.get_shader_parameter("emission_energy"), scale) and
+       star.get_shader_parameter("emission_texture") == Gimmicks.Print.STAR, theme + " star lights only its print")
+   check(is_equal_approx(wing.get_shader_parameter("signal_energy"), scale), theme + " spinner follows master emission")
+   check(is_equal_approx(spin.get_shader_parameter("emission_scale"), 0.72 * scale), theme + " ring keeps its base glow without accumulating")
+  bindings.apply(1.0)
+  bindings.apply_palette({}, sun, false)
+  check(is_zero_approx(star.get_shader_parameter("emission_energy")) and
+      is_zero_approx(wing.get_shader_parameter("signal_energy")) and
+      is_equal_approx(spin.get_shader_parameter("emission_scale"), 0.08), theme + " daylight resets all signals")
   var values := {}
   check_shared_paint(fixture, bindings.palette_originals, theme)
   for key: String in bindings.palette_originals:
@@ -92,6 +117,7 @@ func run() -> void:
    if entry.shader and expected is Color: color_shaders[entry.target] = true
    # Theme-owned tint roles multiply their authored color instead of replacing it.
    if entry.mode == "emission_scale" or entry.mode == "tint": expected = entry.base * expected
+   elif entry.mode == "emission_add": expected = entry.base + entry.amount * expected
    elif entry.mode == "haze": expected = entry.unhazed.lerp(expected, entry.amount)
    elif entry.base is Vector3:
     var linear: Color = expected.srgb_to_linear()
@@ -171,6 +197,8 @@ func run() -> void:
     check(idle_travel > 0 and belt.uv1_offset.y > idle_travel * 2, "Tread moves forward and speeds up on boost")
     check(belt != null and belt.emission_texture == Gimmicks.Print.DASH and is_equal_approx(belt.emission_energy_multiplier, 3.5), "Edited dash chevrons keep their print and pulse")
   bindings.restore()
+  check(ring.material_override == ring_source and is_equal_approx(ring_source.get_shader_parameter("emission_scale"), 0.08),
+      theme + " ring source remains at its original energy")
   fixture.free()
  for i in 6: await process_frame
  game.free()

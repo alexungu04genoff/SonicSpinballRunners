@@ -132,6 +132,8 @@ The bumper palette also paints the mechanisms. Use the same rubber, face, trim, 
 
 Each authored look picks its own six hardware colors, including the flipper paddle. Check the casing against the playfield at gameplay scale, borrow a trim color from the scenery and keep the face dark enough for the gold star. Ice Cap uses coral shells with ice-blue trim. Where hue ranges are active, leave stacking off for these hand-picked colors so the atmosphere doesn’t tint them a second time.
 
+Night looks can use `palette/hardware_glow` to light the stars, rings and printed signals while keeping the faces dark. It defaults to zero. Aqua Road at 0.54 is our reference for a dark board. Factor in the Zone’s existing emission multiplier before copying that number. This is material emission and adds no point lights.
+
 The [multicolor prints](../assets/textures/hardware/) use [ink masks](../scripts/authored_act/hardware_ink.gdshader). Red selects rubber, green selects trim, blue selects face, black selects base and white selects markings. Jump Jet and the round bumper share their own yellow star. Jump Jet keeps its authored color on two small keys. Leave switch colors, bank IDs and entry/exit signals tied to gameplay. The power icon stays visible when a switch lights up and sinks.
 
 The dash tread scrolls toward the exit and speeds up with the existing pulse. Keep it in the belt’s emission texture so the pulse survives palette changes. Grid Start’s striped shoulders end at the dock. The Goal Ring stays slim and turns gold as its four silver tabs draw back. The 2D mechanics still own every contact.

@@ -149,6 +149,10 @@ func _copy(source: Material, scenery := false) -> Material:
  return copy
 
 func _register_palette(material: Material) -> void:
+ # Rings only bind a scalar. Preserve their shared vertex-spin shader identity.
+ if preload("res://scripts/ring_spin.gd").is_material(material):
+  _register_tags(material)
+  return
  if material is ShaderMaterial and material.shader != null:
   var shader_id: String = material.get_meta("atmosphere_shader_id", material.shader.resource_path.get_file().get_basename())
   if material.has_meta("atmosphere_hue") or material.has_meta("atmosphere_ranges_only") or material.has_meta("atmosphere_bindings") or Palette.SHADERS.has(shader_id):
@@ -211,7 +215,9 @@ func apply_palette(values: Dictionary, sun: DirectionalLight3D, use_sun_directio
   var value = values.get(key, palette_originals[key])
   # Values are applied only on load/change, including hue changes.
   var actual = value
-  if entry.mode == "emission_scale":
+  if entry.mode == "emission_add":
+   actual = (float(entry.base) + float(entry.amount) * float(value)) * float(values.get("emission", 1.0))
+  elif entry.mode == "emission_scale":
    actual = float(entry.base) * float(value) * float(values.get("emission", 1.0))
   elif value == palette_originals[key]: actual = entry.base
   elif entry.mode == "tint": actual = entry.base * value
