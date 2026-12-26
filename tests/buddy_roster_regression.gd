@@ -40,6 +40,28 @@ func find_control(id: String) -> Control:
 func settle() -> void:
  for i in 6: await process_frame
 
+func press(code: int) -> void:
+ for down in [true, false]:
+  var event: InputEvent
+  if code < JOY_BUTTON_MAX:
+   event = InputEventJoypadButton.new()
+   event.device = 2
+   event.button_index = code
+  else:
+   event = InputEventKey.new()
+   event.keycode = code
+  event.pressed = down
+  root.push_input(event, true)
+
+func steer(value: float) -> void:
+ var event := InputEventJoypadMotion.new()
+ event.axis = JOY_AXIS_LEFT_X
+ event.axis_value = value
+ event.device = 2
+ Input.parse_input_event(event)
+ Input.flush_buffered_events()
+ await process_frame
+
 func click(button: Button) -> void:
  var motion := InputEventMouseMotion.new()
  motion.position = button.get_global_rect().get_center()
@@ -71,6 +93,11 @@ func run() -> void:
  check(ui.panel_scroll.scroll_vertical == 0 and slots.get_global_rect().end.y <= root.get_visible_rect().size.y, "Initial focus keeps the equipped row in view")
  check(slots.find_children("Remove_*", "Button", true, false).size() == 5 and not find_control("Remove_shahra"), "Only persistent Buddies have a minus button")
  var minus: Button = find_control("Remove_cubot")
+ minus.grab_focus()
+ press(JOY_BUTTON_DPAD_RIGHT)
+ check(find_control("Remove_chao").has_focus(), "D-pad moves between occupied slots at capacity")
+ press(KEY_LEFT)
+ check(minus.has_focus(), "Left returns to the previous minus without jumping to a card")
  var bar := minus.get_child(0) as ColorRect
  check(bar != null and bar.get_global_rect().get_center() == minus.get_global_rect().get_center(), "The minus stays centered independently of font metrics")
  var mat := minus.get_parent_control().get_parent_control().get_global_rect()
@@ -95,8 +122,26 @@ func run() -> void:
  for card in hand:
   var unlocked: Button = find_control("Buddy_" + card.id)
   check(unlocked != null and not unlocked.disabled and unlocked.get_theme_stylebox("normal").border_color == Cards.COLORS[card.rarity], "Unlock the same card with the same outline")
- var pick: Button = find_control("Buddy_" + hand[0].id)
- pick.pressed.emit()
+ var offers := find_control("BuddyOffers")
+ if root.size.x < 768:
+  offers.get_child(0).grab_focus()
+ check(offers.get_child(0).has_focus(), "The first available offer has focus")
+ press(JOY_BUTTON_DPAD_RIGHT)
+ check(offers.get_child(1).has_focus(), "D-pad Right reaches the second offer instead of Return to menu")
+ press(KEY_RIGHT)
+ press(JOY_BUTTON_DPAD_RIGHT)
+ check(offers.get_child(2).has_focus(), "Right reaches the last offer and stops")
+ press(KEY_LEFT)
+ press(JOY_BUTTON_DPAD_LEFT)
+ check(offers.get_child(0).has_focus(), "Keyboard and D-pad can return through the offers")
+ await steer(0.85)
+ await steer(0.95)
+ check(offers.get_child(1).has_focus(), "One stick deflection moves one card")
+ await steer(0.0)
+ await steer(-0.9)
+ await steer(0.0)
+ check(offers.get_child(0).has_focus(), "Returning the stick to neutral allows another step")
+ press(KEY_ENTER)
  check(ui.state == "playing" and game.buddies.persistent_slots() == 5 and game.buddies.levels.has(hand[0].id), "New pick fills exactly one slot")
  await check_selectors()
  await check_bank()
@@ -120,6 +165,23 @@ func check_selectors() -> void:
  var copy: OptionButton = find_control("Buddy_lock_on_cartridge").find_child("BuddyChoice", true, false)
  var category: OptionButton = find_control("Buddy_death_egg").find_child("BuddyChoice", true, false)
  var timing: Label = find_control("Buddy_lock_on_cartridge").find_child("BuddyTiming", true, false)
+ find_control("Buddy_lock_on_cartridge").grab_focus()
+ press(JOY_BUTTON_DPAD_DOWN)
+ check(copy.has_focus(), "Down reaches the focused offer's selector")
+ press(KEY_RIGHT)
+ check(find_control("Buddy_death_egg").has_focus(), "Right exits the selector onto the next card")
+ press(KEY_DOWN)
+ check(category.has_focus(), "Keyboard reaches the bonus category")
+ press(JOY_BUTTON_DPAD_UP)
+ check(find_control("Buddy_death_egg").has_focus(), "Up returns from the selector to its offer")
+ if find_control("BuddyOffers").columns < 3:
+  press(KEY_DOWN)
+  press(KEY_DOWN)
+  check(find_control("Buddy_knuckles_omochao").has_focus(), "Down from a selector reaches the next row before the footer")
+ # Scroll back to the roster before switching to the mouse on stacked layouts.
+ await settle()
+ find_control("BuddySlots").grab_focus()
+ await settle()
  check(timing.text == "Next Act" and ui._card_option(category) == "bumper", "Both selectors begin with a reachable bonus")
  copy.select(1)
  copy.item_selected.emit(1)
@@ -168,7 +230,7 @@ func check_extra_slots() -> void:
  var build := game.buddies
  for id in ["chocola", "red_wisp", "cyan_wisp", "game_gear", "pixel_chao"]:
   build.choose(id)
- for id in ["magic_lamp", "merlina", "chocola"]: build._append_offer(id)
+ for id in ["magic_lamp", "cubot", "merlina"]: build._append_offer(id)
  build._draft_open = true
  ui._on_draft_started(game.results.back(), build.draft_cards())
  await settle()
@@ -177,7 +239,10 @@ func check_extra_slots() -> void:
   var caption := "+1 SLOT" if id == "magic_lamp" else "+2 SLOTS"
   check(not offer.disabled and offer.accessibility_name.contains("No slot needed"), "Capacity unlocks fit a full roster")
   check(offer.find_children("*", "Label", true, false).any(func(label): return label.text.ends_with(caption)), "Capacity appears instead of a level")
- (find_control("Buddy_merlina") as Button).pressed.emit()
+ find_control("Buddy_magic_lamp").grab_focus()
+ press(JOY_BUTTON_DPAD_RIGHT)
+ check(find_control("Buddy_cubot").disabled and find_control("Buddy_merlina").has_focus(), "Right skips the locked offer at capacity")
+ press(KEY_ENTER)
  check(build.slot_capacity() == 7 and build.persistent_slots() == 5, "Choosing Merlina opens two slots")
  for id in ["magic_lamp", "light_chaos_chao", "master_king_koco", "knuckles_omochao"]: build.choose(id)
  ui._on_draft_started(game.results.back(), build.draft_cards())

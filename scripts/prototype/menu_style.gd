@@ -31,6 +31,14 @@ static func setup_left(width: float) -> float:
 static func atmosphere_label(title: String) -> String:
  return title.trim_suffix(" · Authored")
 
+# Wide controls above or below a row can win Godot's spatial focus search.
+# Keep horizontal movement in display order, even when the row wraps.
+static func link_row(controls: Array) -> void:
+ for i in controls.size():
+  var control: Control = controls[i]
+  control.focus_neighbor_left = control.get_path_to(controls[maxi(0, i - 1)])
+  control.focus_neighbor_right = control.get_path_to(controls[mini(i + 1, controls.size() - 1)])
+
 static func group_choice(button: Button, group: ButtonGroup) -> void:
  button.theme_type_variation = &"SetupChoice"
  button.size_flags_horizontal = Control.SIZE_EXPAND_FILL

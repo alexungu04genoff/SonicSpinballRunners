@@ -284,6 +284,10 @@ func _action(parent: Node, text: String, callback: Callable, focus := false) -> 
 func _add_runner_picker(stack: VBoxContainer) -> void:
  var card := RunnerCard.instantiate()
  stack.add_child(card)
+ # On wide screens the portrait leaves the scroll view. Keep it hidden on
+ # subpages even if resizing reparents it above the Compendium.
+ var setup_scroll := panel_scroll
+ setup_scroll.visibility_changed.connect(func(): card.visible = setup_scroll.visible)
  var surface := overlay_root
  var guide := RosterGuide.new(surface, Profile.character_ids(), selected_character)
  stack.add_child(guide)
@@ -428,6 +432,7 @@ func _show_menu() -> void:
  var quit_button := _action(footer, "Quit", _quit)
  quit_button.theme_type_variation = &"SetupSecondary"
  quit_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ Art.link_row(footer.get_children())
 
 func _refresh_settings_hint() -> void:
  var count: int = run_configuration.selected_theme_ids.size()
@@ -523,7 +528,9 @@ func _add_compendium(row: Container) -> void:
  button.name = "OpenCompendium"
  button.tooltip_text = "Buddy Compendium · %d / %d collected" % [collection.count(), Run.Buddies.CATALOG.size()]
  button.accessibility_name = button.tooltip_text
- button.pressed.connect(func(): book.open(collection))
+ button.pressed.connect(func():
+  book.open(collection)
+  book.tiles[book.selected].grab_focus())
 
 func _add_keywords(row: Container) -> Button:
  var index := VBoxContainer.new()
@@ -692,6 +699,7 @@ func _show_pause() -> void:
  _add_page(tools, "Controls", "CONTROLS", _keyboard_controls())
  if not run_configuration.single_act_test: _add_compendium(tools)
  else: _add_keywords(tools)
+ Art.link_row(tools.get_children())
  if _can_inspect_character(): _action(stack, "%s spin preview   [F8]" % game.character_id.capitalize(), _open_spin_lab)
  _add_exit_actions(stack)
 
@@ -758,6 +766,7 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
  lookup.size_flags_horizontal = Control.SIZE_FILL
  lookup.custom_minimum_size = Vector2(98, 31)
  lookup.add_theme_font_size_override("font_size", 18)
+ Art.link_row([toggle, lookup] if toggle.visible else [lookup])
  var slots := GridContainer.new()
  slots.name = "EquippedBuddies"
  slots.add_theme_constant_override("h_separation", 10)
@@ -779,8 +788,11 @@ func _add_buddy_roster(stack: VBoxContainer) -> Help:
    slots.add_child(summary)
   hints.watch(card, Terms.highlight(summary, effect), "" if single else effect)
  if state == "draft":
+  Art.link_row(slots.find_children("Remove_*", "Button", true, false))
   for i in capacity - count:
    slots.add_child(BuddyCards.slot({}, 0, null))
+ else:
+  Art.link_row(slots.get_children().filter(func(slot): return slot.focus_mode == Control.FOCUS_ALL))
  slots.visible = state == "draft" or count > 0
  var fit_slots := func():
   var available := maxf(0, overlay_root.size.x - 96) if state == "draft" else stack.size.x
@@ -872,6 +884,7 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
  var bank := BankBar.new()
  stack.add_child(bank)
  var reroll := bank.setup(game.buddies, change, _reroll_buddies.bind(overlay_root))
+ if reroll.disabled: reroll.focus_mode = Control.FOCUS_NONE
  var hints := _add_buddy_roster(stack)
  hints.watch(bank.find_child("BankSummary", true, false), ["Ring Bank"])
  hints.watch(reroll, ["Reroll"])
@@ -963,7 +976,10 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
   var terms := Terms.highlight(description, str(offer.description).replace("\n", " "))
   # Connect after the automatic first selection so the new hand opens unobstructed.
   hints.watch.call_deferred(button, terms)
-  if picker: copy.add_child(picker)
+  if picker:
+   copy.add_child(picker)
+   picker.disabled = locked
+   if locked: picker.focus_mode = Control.FOCUS_NONE
   var example: Dictionary = game.buddies.score_example(offer.id, _card_option(picker))
   if not example.is_empty():
    var preview := _label(copy, _preview_text(example), 18, Color("ffe07a"))
@@ -987,12 +1003,14 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
  var leave := _action(footer, "Return to menu", return_to_menu)
  leave.size_flags_horizontal = Control.SIZE_EXPAND_FILL
  leave.theme_type_variation = &"SetupSecondary"
+ Art.link_row(footer.get_children())
  var fit_cards := func():
   var available := maxf(1, overlay_root.size.x - 96)
   footer.vertical = available < 490
   stack.add_theme_constant_override("separation", 6 if overlay_root.size.y < 740 else 10)
   var gap := cards.get_theme_constant("h_separation")
   cards.columns = clampi(floori((available + gap) / (220.0 + gap)), 1, maxi(1, offers.size()))
+  _link_draft_offers(cards, leave)
   var width := minf(440 if cards.columns == 1 else 300, floorf((available - gap * (cards.columns - 1)) / cards.columns))
   var height := _offer_height(cards.columns, width)
   var compact := height < 342
@@ -1010,6 +1028,25 @@ func _show_draft(act_result: Dictionary, offers: Array[Dictionary], selections: 
    button.custom_minimum_size.y = maxf(row.get_combined_minimum_size().y + 24, _offer_height(cards.columns, button.custom_minimum_size.x))
   row.minimum_size_changed.connect(fit_height)
   fit_height.call()
+
+func _link_draft_offers(cards: GridContainer, leave: Button) -> void:
+ var choices := cards.get_children().filter(func(card): return not card.disabled)
+ Art.link_row(choices)
+ for i in choices.size():
+  var card: Button = choices[i]
+  var picker := card.find_child("BuddyChoice", true, false) as OptionButton
+  if not picker: continue
+  card.focus_neighbor_bottom = card.get_path_to(picker)
+  picker.focus_neighbor_top = picker.get_path_to(card)
+  picker.focus_neighbor_left = picker.get_path_to(choices[i - 1]) if i > 0 else ^"."
+  picker.focus_neighbor_right = picker.get_path_to(choices[i + 1]) if i + 1 < choices.size() else ^"."
+  # Down continues through stacked offers before reaching the footer.
+  var next_row := card.get_index() - card.get_index() % cards.columns + cards.columns
+  picker.focus_neighbor_bottom = picker.get_path_to(leave)
+  for other: Button in choices:
+   if other.get_index() >= next_row:
+    picker.focus_neighbor_bottom = picker.get_path_to(other)
+    break
 
 func _offer_height(columns: int, width: float) -> float:
  if columns == 1: return 220

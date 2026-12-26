@@ -22,7 +22,17 @@ In **Acts**, hover over a board or move focus to it to see its layout, difficult
 
 **Options** contains scoring sounds and video settings. **Physics** adjusts the fall limit, gravity, table roll, bumper and flipper boosts, and Loop speed. Turn on **Scale speed with combo** to choose an extra percentage for each tier above ×1. **Pause → Physics** changes the current run too. **Reset physics** restores just these controls.
 
-**Controls** edits keyboard and Xbox bindings. Use the controller bumpers to change tabs. Changes save automatically. Choose **Done**, press Escape or press **B** to return to the shortcut that opened settings.
+In **Controls**, select the keyboard or Xbox binding beside an action. Press the new key or controller button, pull a trigger, or move a stick. If another action uses that input, the prompt names it and waits for another choice. Changes save automatically and apply during the current run.
+
+Press **Esc** to cancel either prompt. The controller’s **B** button also cancels a keyboard prompt. For Xbox bindings, hold **B** to cancel or hold **X** to clear the binding. Tapping either button assigns it. **Delete** also clears an Xbox binding.
+
+Outside a prompt, use the bumpers to change tabs. Choose **Done**, press **Esc** or press **B** to return to the shortcut that opened Settings.
+
+## Buddy navigation
+
+Use the D-pad, left stick or arrow keys. Left and Right move through available offers in order and skip locked cards. On a card with a copy target or bonus category, press Down to reach the selector and Up to return to the card. Confirm a card with **A** or **Enter**.
+
+The **Buddy Compendium** opens on the selected portrait. Left and Right continue across rows. Move up from the top row to filter by rarity, then press Down to return to the selected Buddy.
 
 ## Keywords
 

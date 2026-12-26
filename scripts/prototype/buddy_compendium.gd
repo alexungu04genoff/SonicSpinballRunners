@@ -135,6 +135,7 @@ func open(collection: Collection) -> void:
   tab.pressed.connect(_filter.bind(tier))
   filters[tier] = tab
   tabs.add_child(tab)
+ Art.link_row(filters.values())
  filters[""].button_pressed = true
  resized.connect(_fit)
  get_viewport().size_changed.connect(_fit)
@@ -214,14 +215,29 @@ func _fit() -> void:
  grid.columns = mini(ceili(sqrt(shown * 1.35)), maxi(4, int((width - 10) / (60 if compact else 72))))
  var side := clampf(floorf((width - 10) / grid.columns) - 8, 46, 224)
  if narrow: side = minf(side, 52 if shown > grid.columns else 120)
- for tile: Button in tiles.values(): tile.custom_minimum_size.y = side
+ # Follow the visible reading order even across row breaks and the scroll boundary.
+ var portraits := tiles.values().filter(func(tile): return tile.visible)
+ Art.link_row(portraits + [detail])
+ for i in portraits.size():
+  var tile: Button = portraits[i]
+  tile.custom_minimum_size.y = side
+  tile.focus_neighbor_top = tile.get_path_to(portraits[i - grid.columns]) if i >= grid.columns else NodePath()
+  tile.focus_neighbor_bottom = tile.get_path_to(portraits[i + grid.columns] if i + grid.columns < shown else detail)
  shelf.custom_minimum_size.y = side * 2 + 19 if narrow else clampf(height - 275, 330, 550)
  if narrow and shown <= grid.columns: shelf.custom_minimum_size.y = side + 10
  frame.custom_minimum_size.y = 86 if narrow else clampf(height * 0.24, 140, 236)
  copy.add_theme_constant_override("separation", 3 if compact else 6)
  for label: Label in copy.get_children(): _size_line(label)
  if not selected.is_empty() and tiles[selected].visible:
+  _link_selection()
   shelf.ensure_control_visible.call_deferred(tiles[selected])
+
+func _link_selection() -> void:
+ var tile: Button = tiles[selected]
+ detail.focus_neighbor_left = detail.get_path_to(tile)
+ detail.focus_neighbor_top = detail.get_path_to(tile)
+ for tab: Button in filters.values():
+  tab.focus_neighbor_bottom = tab.get_path_to(tile) if tab.get_index() + tabs.columns >= tabs.get_child_count() else NodePath()
 
 func _filter(tier: String) -> void:
  var first := ""
@@ -243,6 +259,8 @@ func _profile() -> void:
  detail.size_flags_vertical = SIZE_SHRINK_BEGIN
  detail.focus_mode = FOCUS_ALL
  detail.accessibility_name = "Buddy details"
+ detail.focus_entered.connect(func(): detail.get_theme_stylebox("panel").border_color = Color.WHITE)
+ detail.focus_exited.connect(func(): detail.get_theme_stylebox("panel").border_color = Cards.COLORS[Catalog.gameplay_rarity(selected)])
  spread.add_child(detail)
  var stack := VBoxContainer.new()
  stack.add_theme_constant_override("separation", 12)
@@ -266,6 +284,7 @@ func _select(id: String) -> void:
  if id == selected: return
  if not selected.is_empty(): tiles[selected].set_pressed_no_signal(false)
  selected = id
+ _link_selection()
  var info := Catalog.definition(id)
  var known := book.levels.has(id)
  var tint: Color = Cards.COLORS[info.rarity]

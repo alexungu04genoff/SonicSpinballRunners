@@ -11,29 +11,28 @@ func tap(code: Key) -> void:
   event.pressed = pressed
   root.push_input(event, true)
 
-func select_xbox(editor: Control, action: String, control: String) -> void:
- var picker: OptionButton = editor.xbox_pickers[action]
- for i in picker.item_count:
-  if picker.get_item_metadata(i) == control:
-   picker.select(i)
-   picker.item_selected.emit(i)
-   return
- check(false, "Xbox picker offers %s" % control)
+func pad_event(code: JoyButton, pressed: bool) -> void:
+ var event := InputEventJoypadButton.new()
+ event.device = 2
+ event.button_index = code
+ event.pressed = pressed
+ root.push_input(event, true)
 
 func pad_button(code: JoyButton) -> void:
- for pressed in [true, false]:
-  var event := InputEventJoypadButton.new()
-  event.device = 2
-  event.button_index = code
-  event.pressed = pressed
-  root.push_input(event, true)
+ pad_event(code, true)
+ pad_event(code, false)
 
-func right_stick(value: float) -> void:
+func pad_axis(axis: JoyAxis, value: float) -> void:
  var event := InputEventJoypadMotion.new()
  event.device = 2
- event.axis = JOY_AXIS_RIGHT_X
+ event.axis = axis
  event.axis_value = value
  root.push_input(event, true)
+
+func listen_xbox(editor: Control, action: String) -> void:
+ editor.xbox_buttons[action].grab_focus()
+ pad_button(JOY_BUTTON_A)
+ check(editor.listening == action and editor.listening_xbox and editor.notice.visible, "Confirm prompts for a new Xbox input for " + action)
 
 func run() -> void:
  var temp := "user://pc-settings-%d" % Time.get_ticks_usec()
@@ -42,6 +41,16 @@ func run() -> void:
  session.settings_path = temp + ".cfg"
  root.add_child(session)
  var panel: Control = session.setup_menu.advanced
+ var buddies: Button = session.overlay_root.find_child("OpenCompendium", true, false)
+ var runner := session.overlay_root.find_child("RunnerCard", true, false) as Control
+ session.setup_menu.customize.grab_focus()
+ pad_button(JOY_BUTTON_DPAD_RIGHT)
+ check(buddies.has_focus(), "Right from Settings reaches Buddies")
+ pad_button(JOY_BUTTON_A)
+ var book: Control = session.overlay_root.find_child("BuddyCompendium", true, false)
+ check(book.tiles[book.selected].has_focus() and not runner.is_visible_in_tree(), "Buddies opens on the selected portrait with the runner hidden")
+ pad_button(JOY_BUTTON_B)
+ check(buddies.has_focus() and runner.is_visible_in_tree(), "Back from the Compendium restores the opener and runner")
  var keywords: Button = session.overlay_root.find_child("OpenKeywords", true, false)
  keywords.pressed.emit()
  var index: Control = session.overlay_root.find_child("KeywordIndex", true, false)
@@ -88,7 +97,9 @@ func run() -> void:
  panel.select_tab(panel.controls_tab.get_index())
  editor.scheme.item_selected.emit(1)
  check(editor.bindings.keys.steer_left == KEY_A, "Split keyboard installs its preset")
- editor.buttons.launch.pressed.emit()
+ editor.buttons.launch.grab_focus()
+ tap(KEY_ENTER)
+ check(editor.listening == "launch" and not editor.listening_xbox, "Enter starts capture without binding itself")
  tap(KEY_A)
  check("Steer left" in editor.notice.text and editor.bindings.keys.launch == KEY_K, "Conflict names the action and preserves both keys")
  tap(KEY_F11)
@@ -98,15 +109,60 @@ func run() -> void:
  editor.buttons.launch.pressed.emit()
  tap(KEY_H)
  check(editor.scheme.get_item_text(editor.scheme.selected) == "Custom", "Successful remap selects Custom")
+ tap(KEY_ENTER)
+ pad_button(JOY_BUTTON_B)
+ check(editor.listening.is_empty() and panel.visible, "B cancels a keyboard prompt without leaving Settings")
  var loaded := Session.Bindings.new()
  loaded.load_from(session.settings_path)
  check(loaded.keys.launch == KEY_H and loaded.keys.steer_left == KEY_A, "Fresh load restores the custom scheme")
  editor.xbox_scheme.item_selected.emit(1)
  check(editor.bindings.xbox.left_flipper == "LT" and editor.bindings.xbox.right_flipper == "RT", "Trigger layout replaces both bumpers")
- select_xbox(editor, "launch", "LT")
- check("Left flipper" in editor.notice.text and editor.xbox_pickers.launch.text == "X", "Xbox conflict names the action and restores the picker")
- select_xbox(editor, "camera", "Right stick →")
- select_xbox(editor, "pause", "Y")
+ pad_button(JOY_BUTTON_DPAD_RIGHT)
+ check(editor.xbox_buttons.launch.has_focus(), "Right reaches the Xbox binding on the same row")
+ for frame in 4: await process_frame
+ for down in [true, false]:
+  var click := InputEventMouseButton.new()
+  click.position = editor.xbox_buttons.launch.get_global_rect().get_center()
+  click.button_index = MOUSE_BUTTON_LEFT
+  click.pressed = down
+  root.push_input(click, true)
+ check(editor.listening_xbox and editor.listening == "launch", "Clicking a binding prompts for input")
+ tap(KEY_ESCAPE)
+ check(panel.visible and editor.listening.is_empty() and editor.xbox_buttons.launch.text == "X", "Escape restores the old Xbox input")
+ pad_button(JOY_BUTTON_A)
+ pad_axis(JOY_AXIS_TRIGGER_LEFT, 0.9)
+ pad_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+ check("Left flipper" in editor.notice.text and editor.bindings.xbox.launch == "X" and editor.listening == "launch", "Xbox conflict names the action and keeps listening")
+ pad_button(JOY_BUTTON_RIGHT_SHOULDER)
+ check(panel.controls.is_visible_in_tree() and editor.bindings.xbox.launch == "RB", "A bumper rebinds without switching tabs")
+ listen_xbox(editor, "launch")
+ pad_button(JOY_BUTTON_DPAD_UP)
+ check(editor.xbox_buttons.launch.has_focus() and editor.bindings.xbox.launch == "D-pad up", "D-pad capture preserves menu focus")
+ listen_xbox(editor, "launch")
+ pad_button(JOY_BUTTON_X)
+ check(editor.bindings.xbox.launch == "X", "Tap X binds the button")
+ pad_axis(JOY_AXIS_RIGHT_X, 0.8)
+ listen_xbox(editor, "camera")
+ pad_axis(JOY_AXIS_RIGHT_X, 0.98)
+ pad_axis(JOY_AXIS_RIGHT_X, 0.0)
+ pad_axis(JOY_AXIS_LEFT_Y, 0.22)
+ check(editor.listening == "camera" and editor.bindings.xbox.camera == "", "Held sticks and drift cannot claim a binding")
+ pad_axis(JOY_AXIS_RIGHT_X, -0.85)
+ pad_axis(JOY_AXIS_RIGHT_X, 0.0)
+ check(editor.bindings.xbox.camera == "Right stick ←", "Capture preserves the stick direction")
+ listen_xbox(editor, "camera")
+ tap(KEY_DELETE)
+ check(editor.xbox_buttons.camera.text == "Unassigned", "Delete frees a controller input")
+ listen_xbox(editor, "camera")
+ pad_axis(JOY_AXIS_RIGHT_X, 0.85)
+ pad_axis(JOY_AXIS_RIGHT_X, 0.0)
+ listen_xbox(editor, "pause")
+ pad_event(JOY_BUTTON_B, true)
+ await create_timer(0.75).timeout
+ pad_event(JOY_BUTTON_B, false)
+ check(editor.listening.is_empty() and editor.bindings.xbox.pause == "Menu" and panel.visible, "Holding B cancels without closing Settings")
+ listen_xbox(editor, "pause")
+ pad_button(JOY_BUTTON_Y)
  loaded.load_from(session.settings_path)
  check(editor.xbox_scheme.selected == 2 and loaded.xbox.camera == "Right stick →" and loaded.xbox.pause == "Y" and loaded.keys.launch == KEY_H, "Both custom layouts survive reload independently")
  for button: Button in panel.tabs.get_children():
@@ -162,14 +218,14 @@ func run() -> void:
   trigger.axis_value = 0.9
   check(trigger.is_action_pressed("left_flipper", false, true), "Trigger flippers accept another Xbox controller")
   var camera_before: int = session.game.presentation.camera_preset
-  right_stick(0.7)
+  pad_axis(JOY_AXIS_RIGHT_X, 0.7)
   var camera_after: int = session.game.presentation.camera_preset
-  right_stick(0.92)
+  pad_axis(JOY_AXIS_RIGHT_X, 0.92)
   check(camera_before != camera_after and camera_after == session.game.presentation.camera_preset, "One stick deflection cycles the camera once")
-  right_stick(0.0)
-  right_stick(-0.9)
+  pad_axis(JOY_AXIS_RIGHT_X, 0.0)
+  pad_axis(JOY_AXIS_RIGHT_X, -0.9)
   check(camera_after == session.game.presentation.camera_preset, "Opposite stick direction leaves camera alone")
-  right_stick(0.0)
+  pad_axis(JOY_AXIS_RIGHT_X, 0.0)
   pad_button(JOY_BUTTON_Y)
   await process_frame
   await process_frame
@@ -188,12 +244,16 @@ func run() -> void:
   tap(KEY_ESCAPE)
   check(paused and session.panel_scroll.visible and pause_controls.has_focus(), "Back leaves the game paused and restores focus")
   pause_controls.pressed.emit()
-  select_xbox(pause_editor, "launch", "B")
+  listen_xbox(pause_editor, "launch")
+  pad_button(JOY_BUTTON_B)
   var pad_launch := InputEventJoypadButton.new()
   pad_launch.device = 2
   pad_launch.button_index = JOY_BUTTON_B
   check(paused and pad_launch.is_action("launch") and session.game.launch_pad_name == "B", "Pause applies the selected Xbox button to gameplay and its prompt")
-  select_xbox(pause_editor, "launch", "")
+  listen_xbox(pause_editor, "launch")
+  pad_event(JOY_BUTTON_X, true)
+  await create_timer(0.75).timeout
+  pad_event(JOY_BUTTON_X, false)
   check(not pad_launch.is_action("launch") and pause_editor.bindings.keys.launch == KEY_H, "Unassigning frees the Xbox input and preserves the keyboard binding")
   pause_editor.xbox_scheme.item_selected.emit(0)
   check(pause_editor.bindings.xbox == Session.Bindings.Xbox.DEFAULT and not trigger.is_action("left_flipper"), "Classic restores the default controller mapping")
