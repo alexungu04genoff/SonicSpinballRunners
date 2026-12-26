@@ -9,6 +9,10 @@ const Flicky = preload("res://scripts/decor/island_flicky.gd")
 const Visitor = preload("res://scripts/decor/fishing_visitor.gd")
 
 signal board_ready
+signal board_failed
+# Hold one shared opening scene. Going home or replaying the lesson can
+# reuse its assets without keeping every zone's textures resident.
+static var _opening: PackedScene
 var zone := ""
 var variant := ""
 var caption := ""
@@ -40,16 +44,25 @@ func show_zone(id: String, froggy: bool, reduced: bool, look: int) -> void:
 static func _load_board(tree: SceneTree, path: String, mount: Callable) -> void:
  await tree.process_frame
  if not mount.is_valid(): return
+ var home := path == "res://skyline/green_hill.scn"
+ if home and _opening:
+  mount.call(_opening)
+  return
  var loader := Thread.new()
- if loader.start(ResourceLoader.load.bind(path, "PackedScene")) != OK: return
+ if loader.start(ResourceLoader.load.bind(path, "PackedScene")) != OK:
+  mount.call(null)
+  return
  while loader.is_alive(): await tree.process_frame
  var scene := loader.wait_to_finish() as PackedScene
- if scene and mount.is_valid(): mount.call(scene)
+ if home: _opening = scene
+ if mount.is_valid(): mount.call(scene)
 
 func _mount(scene: PackedScene, reduced: bool, look: int) -> void:
  if not is_inside_tree(): return
- var board := scene.instantiate() as Node3D
- if not board: return
+ var board := scene.instantiate() as Node3D if scene else null
+ if not board:
+  board_failed.emit()
+  return
  var looks: Array = board.get_meta("looks")
  var selected: Dictionary = looks[maxi(look, 0) % looks.size()]
  if look < 0:
@@ -104,7 +117,9 @@ func _mount(scene: PackedScene, reduced: bool, look: int) -> void:
  Weather.apply_air(world, atmosphere.values, false, true)
  var retro := preload("res://scripts/retro/retro_filter.gd").new()
  output.add_child(retro)
+ retro.settings.crt_480p = true
  retro.attach(container, world)
+ if not retro.uses_480p(): retro.toggle_effect(retro.Preset.CRT)
  seek(0.0)
  if reduced:
   world.render_target_update_mode = SubViewport.UPDATE_ONCE

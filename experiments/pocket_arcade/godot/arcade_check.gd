@@ -180,7 +180,7 @@ func lesson():
 func check():
 	app=load("res://main.tscn").instantiate()
 	root.add_child(app)
-	expect(app.data.lab and app.felix and app.catalog.size()==100,"Felix profile")
+	expect(app.data.lab and app.guest and app.catalog.size()==100,"Guest profile")
 	expect(app.heavy==app.theme.get_font("font","RaceHeading") and app.regular==app.theme.default_font,"Main game fonts")
 	expect(not FileAccess.file_exists("res://art/ui_title_scene.png") and not FileAccess.file_exists("res://art/feature.wav"),"No legacy scene art or sounds")
 	await shot("home")

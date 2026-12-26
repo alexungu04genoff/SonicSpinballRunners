@@ -1,6 +1,6 @@
 extends SceneTree
 
-# Standalone rules checks and a bounded Felix playtest. Never loads a profile.
+# Standalone rules checks and a bounded Guest playtest. Never loads a profile.
 const Rules = preload("res://bank_rules.gd")
 const STYLES = ["casual","aggressive","defensive","trickster"]
 var rules
@@ -37,7 +37,7 @@ func _init():
 				duel(a,b,deal_seed,[style,"random"] if i < 4 else ["random",style])
 	if failed or games != 360:
 		return
-	print("Native Felix playtest · %d games · %.2f turns · opener %.1f%% · banks %.1f%% · draws %d · %d reaching turn 24" %
+	print("Native Guest playtest · %d games · %.2f turns · opener %.1f%% · banks %.1f%% · draws %d · %d reaching turn 24" %
 		[games,float(turns)/games,opener*100/games,banks*100.0/shots,draws,caps])
 	for i in 3:
 		print("%s · %.1f%% share" % [decks[i].name,deck_wins[i]*100/240])

@@ -8,7 +8,7 @@ const opt = (values,value) => Object.entries(values).map(([v,n])=>
   `<option value="${esc(v)}" ${String(value)===v?'selected':''}>${esc(n)}</option>`).join('')
 const options = (values,value) => opt(Object.fromEntries(values.map(v=>[v,v])),value)
 const stage = $('#stage'), modal = $('#modal')
-const rivals = {casual:'Moss · Casual',aggressive:'Poppy · Aggressive',defensive:'Pip · Defensive',trickster:'Felix · Trickster'}
+const rivals = {casual:'Moss · Casual',aggressive:'Poppy · Aggressive',defensive:'Pip · Defensive',trickster:'Rook · Trickster'}
 const speeds = {1150:'Relaxed',650:'Normal',280:'Quick',0:'Instant'}
 const state = () => Profile.data
 const save = Profile.update

@@ -1,9 +1,7 @@
-extends RefCounted
+extends "res://pack_draw.gd"
 ## Pocket Arcade reward rules. The caller supplies the catalogue and any run JSON.
 ## This object never opens a file or reads a pinball profile.
 
-const FAMILIES := ["circuit", "coast", "shift", "lunar", "wave"]
-const FINISHES := ["standard", "metallic", "holographic", "rainbow", "secret"]
 const WEIGHTS := {"Common": 50, "Rare": 30, "Epic": 16, "Legendary": 4}
 const TEAMS := {
 	"Sonic": ["Sonic", "Tails", "Knuckles"], "Dark": ["Shadow", "Rouge", "Omega"],
@@ -11,24 +9,6 @@ const TEAMS := {
 	"Eggman": ["Metal Sonic", "Sage", "Eggman"], "Sol": ["Marine", "Silver", "Blaze"],
 	"Ancients": ["Emerl", "Tikal", "Chaos 0"]
 }
-
-# Keep the 32-bit arithmetic and independent streams from Buddy Clash.
-# Changing a foil setting must never change which five Buddies are dealt.
-class Stream:
-	var x := 2166136261
-
-	func _init(key: String) -> void:
-		for character in key:
-			var code := character.unicode_at(0)
-			if code > 0xffff:
-				code = 0xd800 + ((code - 0x10000) >> 10)
-			x = ((x ^ code) * 16777619) & 0xffffffff
-
-	func roll() -> float:
-		x = (x ^ (x << 13)) & 0xffffffff
-		x ^= x >> 17
-		x = (x ^ (x << 5)) & 0xffffffff
-		return x / 4294967296.0
 
 var error := ""
 var _cards: Dictionary
@@ -70,36 +50,18 @@ func pack(options: Dictionary) -> Array:
 		error = "Select at least one Buddy in the catalogue."
 		return []
 	var key := str(options.get("key", "undefined"))
-	var deal := Stream.new("pocket-deal-v1/" + key)
-	var ink := Stream.new("pocket-print-v1/" + key)
-	var tier := milestone(int(options.get("zones", 0)))
-	var holos := 3 if tier >= 14 else 2 if tier >= 10 else 1 if tier >= 7 else 0
-	var bag := []
-	var prints := []
-	for i in 5:
-		if bag.is_empty():
-			bag.assign(pool)
-		var id: String = prints[0].id if i > 0 and options.get("duplicate", false) else bag.pop_at(int(deal.roll() * bag.size()))
-		# Always draw all five rolls so unrelated layers stay fixed. Slots 1–3,
-		# 4 and 5 reserve separate guarantees before manual Lab overrides.
-		var extra := ink.roll() * 100 < float(options.get("upgrade", 18))
-		var shiny := 2 if ink.roll() < 0.5 else 1
-		var rainbow := ink.roll() * 100 < float(options.get("rainbowChance", 2))
-		var secret := ink.roll() * 100 < float(options.get("secretChance", 0.5))
-		var full := ink.roll() * 100 < float(options.get("fullChance", 5)) or (i == 3 and tier >= 20)
-		var grade := 4 if secret else 3 if rainbow else 2 if i < holos else shiny if extra else 0
-		if i == 4 and tier >= 30:
-			grade = 3
+	var prints := draw(pool, key, milestone(int(options.get("zones", 0))), options)
+	# Workshop-only print overrides never enter the standalone playtest.
+	for i in prints.size():
+		var card: Dictionary = prints[i]
+		if options.get("duplicate", false):
+			card.id = prints[0].id
 		if options.get("exceptional", false):
-			grade = 4 if i == 4 else 3
-			full = true
-		var design: String = FAMILIES[int(ink.roll() * FAMILIES.size())]
-		prints.append({
-			"id": id,
-			"finish": options.finish if options.get("finish") in FINISHES else FINISHES[grade],
-			"layout": options.layout if options.get("layout") in ["regular", "full_art"] else ("full_art" if full else "regular"),
-			"family": options.family if options.get("family") in FAMILIES else design
-		})
+			card.finish = "secret" if i == 4 else "rainbow"
+			card.layout = "full_art"
+		if options.get("finish") in FINISHES: card.finish = options.finish
+		if options.get("layout") in ["regular", "full_art"]: card.layout = options.layout
+		if options.get("family") in FAMILIES: card.family = options.family
 	return prints
 
 # These are fictional Lab receipts. Natural draws use Standard weights without

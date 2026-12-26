@@ -51,6 +51,14 @@ func _run() -> void:
   push_error("Could not publish Skyline.pck")
   quit(1)
   return
+ # The single-file Windows build embeds these same resources directly.
+ var manifest := FileAccess.open(OUT + "Skyline.json", FileAccess.WRITE)
+ if not manifest:
+  push_error("Could not write Skyline export manifest")
+  quit(1)
+  return
+ manifest.store_string(JSON.stringify(files))
+ manifest.close()
  print("Skyline ready / %d zones / %d files" % [Studio.Themes.IDS.size(), files.size()])
  quit()
 

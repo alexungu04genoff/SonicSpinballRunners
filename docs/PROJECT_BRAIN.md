@@ -12,6 +12,10 @@ Run Setup remembers the last valid pool in the session. It checks files without 
 
 Open **Settings → Physics** before Play or **Pause → Physics** to try another shot on the same board. The sliders stack with Type and Buddy tuning. Prototype Loops start at double speed. Set Loop boost to zero for the old two-second ride. Combo speed is optional and follows the visible tier back down. Hold Launch past the peak and the plunger starts losing power again. [Run physics and timing](GAME_DESIGN.md#run-physics-and-timed-launches)
 
+## Bumper Shot — 2026-12-26
+
+The [Windows card playtest](../experiments/pocket_arcade/README.md) is one offline EXE. The long tutorial, ten prize packs and ten decks live in the playtest project. Keep the binder and test controls in the workshop. The board uses the existing Skyline bake, with one live 480p CRT view at a time. Wait for the first rendered frames before revealing the table. On a cold driver cache a baked board can still take several seconds to appear.
+
 ## Buddy Pilot — 2026-12-20
 
 Open `Play Buddy Pilot.cmd` for the [isolated 100-Buddy experiment](BUDDY_PILOT.md). It uses Boards 1–30, 48 extra local Rumble Party portraits and three alternate triggers. Progress lives in a separate user directory. The regular game still has 52. Alex wants to consider 151 later.

@@ -5,7 +5,7 @@ $root = Join-Path $PSScriptRoot 'godot'
 $out = (New-Item -ItemType Directory -Force -Path (Join-Path $PSScriptRoot 'review')).FullName
 $test = (New-Item -ItemType Directory -Path (Join-Path $out ('native-'+[guid]::NewGuid().ToString('N')))).FullName
 $extra = @('--headless')
-$flags = @('--felix')
+$flags = @('--guest')
 if ($Visual) {
     if (-not $Pack -and -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\test-results\pocket-arcade\Skyline.pck'))) {
         & (Join-Path $PSScriptRoot 'bake-skyline.ps1') -GodotPath $GodotPath
@@ -30,12 +30,19 @@ try {
     $env:APPDATA=$test
     $env:LOCALAPPDATA=$test
     $env:POCKET_REVIEW=$out
-    $arguments = $extra + @('--path',('"{0}"' -f $root),'--script',('"{0}"' -f (Join-Path $root 'arcade_check.gd')),'--') + $flags
+    $working = $root
+    if ($Pack -and [IO.Path]::GetExtension($resolved) -eq '.exe') {
+        # The checkout must not fill in missing files from an exported game.
+        $working = $test
+        $arguments = $extra + @('--script',('"{0}"' -f (Join-Path $root 'playtest_check.gd')))
+    } else {
+        $arguments = $extra + @('--path',('"{0}"' -f $root),'--script',('"{0}"' -f (Join-Path $root 'arcade_check.gd')),'--') + $flags
+    }
     $log=Join-Path $test 'run.log'
     $err=Join-Path $test 'err.log'
-    $p=Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
+    $p=Start-Process -FilePath $GodotPath -WorkingDirectory $working -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
     $processHandle = $p.Handle
-    if(-not $p.WaitForExit(120000)) { $p.Kill(); throw "Timeout. Check $err" }
+    if(-not $p.WaitForExit(300000)) { $p.Kill(); throw "Timeout. Check $err" }
     $messages = [IO.File]::ReadAllText($log)+[IO.File]::ReadAllText($err)
     $messages
     if ($p.ExitCode -ne 0 -or $messages -match 'ERROR:' -or $messages -notmatch 'verification passed') { throw "Native check failed. Exit $($p.ExitCode). See $test" }
