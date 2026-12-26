@@ -8,6 +8,7 @@ const PAPER = Color("d9eaf5")
 const GOLD = Color("ffda45")
 const AQUA = Color("70e1ff")
 const FIELD = Color("192b48")
+const GLASS = Color(INK,.78)
 const BLUE = Color("2154a4")
 const RIVALS = {"casual":"Moss","aggressive":"Poppy","defensive":"Pip","trickster":"Felix"}
 const LESSON = [
@@ -66,6 +67,8 @@ var scenario: String
 var hand_refs := []
 var board_refs := []
 var on_table := {}
+var scenery
+var zone_label: Label
 
 func setup(host):
 	app = host
@@ -116,7 +119,26 @@ func start():
 	hovered.clear()
 	busy = false
 	dragging = false
+	start_scenery()
 	render()
+
+func start_scenery():
+	if is_instance_valid(scenery):
+		scenery.free()
+		scenery = null
+	var script = app.match_skyline()
+	if not script or not script.can_instantiate(): return
+	# Determine the cameo once from the opening roster, including practice
+	# cards. Drawing or losing Froggy later never restarts the camera.
+	var player = game.players[0]
+	var frog = "froggy" in player.deck or "froggy" in player.hand or player.board.any(func(unit): return unit and unit.id=="froggy")
+	scenery = app.place(self,script.new(),-12,77,1464,824)
+	if scenario!="tutorial":
+		if not zone_label: zone_label = app.txt(app.nav,"",265,0,295,76,17,AQUA)
+		zone_label.text = ""
+		scenery.board_ready.connect(func(): zone_label.text = scenery.caption)
+	scenery.start(app.last_zone,frog,app.data.reduced,scenario=="tutorial")
+	app.last_zone = scenery.zone
 
 func lane_rect(side: int, index: int) -> Rect2:
 	return Rect2(449+index*198,134 if side else 400,146,204)
@@ -137,21 +159,25 @@ func txt(parent, value, x, y, w, h, px = 18, ink = Color.WHITE) -> Label:
 	var label: Label = app.txt(parent,str(value),x,y,w,h,px,ink,true)
 	label.mouse_filter = MOUSE_FILTER_IGNORE
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if scenery:
+		label.add_theme_color_override("font_shadow_color",Color(INK,.72))
+		label.add_theme_constant_override("shadow_offset_x",0)
+		label.add_theme_constant_override("shadow_offset_y",2)
 	return label
 
 func score(side: int):
 	var p = game.players[side]
-	var box = panel(field,45,134 if side else 400,287,204,INK,14)
-	app.txt(box,rival if side else "You",22,13,142,58,29,AQUA if game.active==side else PAPER,false)
-	app.picture(box,"ui_score",165,24,38,38)
-	txt(box,p.rings,204,11,65,62,36,GOLD)
-	panel(box,22,82,243,2,FIELD,0)
-	app.txt(box,"%d energy" % p.energy,22,98,110,40,19,PAPER,false)
+	var box = panel(field,45,108 if side else 524,287,154,GLASS,14)
+	app.txt(box,rival if side else "You",22,4,142,58,29,AQUA if game.active==side else PAPER,false)
+	app.picture(box,"ui_score",165,13,38,38)
+	txt(box,p.rings,204,1,65,62,36,GOLD)
+	panel(box,22,64,243,2,Color(PAPER,.18),0)
+	app.txt(box,"%d energy" % p.energy,22,70,110,40,19,PAPER,false)
 	for i in 5:
-		var crystal=app.picture(box,"ui_energy",134+i*27,104,27,27)
+		var crystal=app.picture(box,"ui_energy",134+i*27,76,27,27)
 		if i >= p.energy: crystal.modulate.a=.2
-	app.txt(box,"%d in hand" % p.hand.size(),22,144,115,40,18,app.QUIET,false)
-	var deck=app.txt(box,"%d in deck" % p.deck.size(),150,144,115,40,18,app.QUIET)
+	app.txt(box,"%d in hand" % p.hand.size(),22,106,115,40,18,PAPER,false)
+	var deck=app.txt(box,"%d in deck" % p.deck.size(),150,106,115,40,18,PAPER)
 	deck.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
 
 func card(parent, place: Dictionary, lit: bool):
@@ -168,6 +194,7 @@ func render():
 	slot_icons.clear()
 	suggestion = next_action()
 	for child in get_children():
+		if child == scenery: continue
 		remove_child(child)
 		child.queue_free()
 	dragged_hand = -1
@@ -180,8 +207,8 @@ func render():
 	add_child(input_zone)
 	input_zone.gui_input.connect(pointer)
 	input_zone.mouse_exited.connect(clear_hover)
-	panel(field,363,96,714,540,INK,22)
-	panel(field,407,368,626,2,FIELD,0)
+	panel(field,363,96,714,540,Color(INK,.38) if scenery else INK,22)
+	panel(field,407,368,626,2,Color(PAPER,.32) if scenery else FIELD,0)
 	for side in 2:
 		score(side)
 		for i in 3:
@@ -194,9 +221,9 @@ func render():
 				on_table[side*3+i] = frame
 			else:
 				var slot = panel(field,rect.position.x,rect.position.y,146,204,FIELD,12)
-				var border = app.style(FIELD,12)
+				var border = app.style(Color(FIELD,.62) if scenery else FIELD,12)
 				border.set_border_width_all(2)
-				border.border_color=Color(AQUA,.34)
+				border.border_color=Color(AQUA,.60 if scenery else .34)
 				slot.add_theme_stylebox_override("panel",border)
 				if scenario=="tutorial":
 					if side: app.picture(slot,"ui_ring",47,50,52,52)
@@ -213,14 +240,14 @@ func render():
 		var print_card = card(field,{"hand":i},ok)
 		hand_cards.append(print_card)
 		print_card.rotation = clampf((i - (p.hand.size()-1)*0.5)*0.04,-.08,.08)
-	panel(field,1107,96,287,86,INK)
+	panel(field,1107,96,287,86,GLASS)
 	step_label=txt(field,"ROUND %d / 12" % ceili(game.turn*0.5),1107,102,287,28,16,app.QUIET)
 	txt(field,rival+"’s turn" if game.active else "Your turn",1107,121,287,55,31,AQUA)
-	panel(field,1107,200,287,216,INK)
+	panel(field,1107,200,287,216,GLASS)
 	instruction = txt(field,"",1115,213,271,48,24,PAPER)
-	panel(field,1126,261,249,2,FIELD,0)
+	panel(field,1126,261,249,2,Color(PAPER,.18),0)
 	hint = txt(field,"",1123,267,255,133,19,Color.WHITE)
-	panel(field,1107,433,287,203,INK)
+	panel(field,1107,433,287,203,GLASS)
 	scout = txt(field,"",1121,440,259,188,18,PAPER)
 	details=app.place(field,Control.new(),1107,433,287,203)
 	detail_name=txt(details,"",6,3,275,35,21,Color.WHITE)
@@ -231,10 +258,10 @@ func render():
 		detail_stats.append(app.stat(details,["energy","attack","health"][i],0,cx,86,48))
 		txt(details,["Energy cost","Attack","Health"][i],cx-46,109,92,27,15,PAPER)
 	detail_power=txt(details,"",10,138,267,59,17,PAPER)
-	panel(field,45,683,287,166,INK)
+	panel(field,45,704,287,157,GLASS)
 	var opening = game.turn==1 and (lesson_index==0 if scenario=="tutorial" else p.board.count(null)==3)
-	txt(field,"YOUR GOAL" if opening else "LAST MOVE",56,694,265,36,17,AQUA)
-	txt(field,last,60,732,257,108,17)
+	txt(field,"YOUR GOAL" if opening else "LAST MOVE",56,714,265,36,17,AQUA)
+	txt(field,last,60,744,257,108,17)
 	if scenario=="tutorial":
 		app.btn(self,"Keywords",1110,662,280,56,app.keywords,BLUE,20)
 	var done = suggestion.is_empty() and not game.active
@@ -242,7 +269,9 @@ func render():
 	var button = app.btn(self,"Waiting…" if game.active else "End turn",1107,button_y,287,78,pass_turn,AQUA if done else FIELD,26)
 	button.disabled = game.active == 1 or game.winner != null or (scenario=="tutorial" and not done)
 	button.visible = scenario!="tutorial" or done
-	if not game.active and button.visible: txt(field,"Space to end turn",1107,button_y+87,287,38,16,app.QUIET)
+	if not game.active and button.visible:
+		panel(field,1156,button_y+87,189,38,GLASS,18)
+		txt(field,"Space to end turn",1107,button_y+87,287,38,16,PAPER)
 	overlay = Control.new()
 	overlay.mouse_filter = MOUSE_FILTER_IGNORE
 	overlay.z_index=2

@@ -6,7 +6,15 @@ Double-click **[Play Pocket Arcade.cmd](Play%20Pocket%20Arcade.cmd)** for the na
 
 ## Skyline Cruiser
 
-Double-click **[Watch Skyline.cmd](Watch%20Skyline.cmd)** in the checkout to preview the Green Hill board with the selected Felix sandbox deck. Press **F8** in Pocket Arcade to use the current profile's selected deck instead. The cruiser opens in a separate Godot window and leaves the match and collection unchanged. It uses the parent project's renderer and is available only in the checkout.
+Bumper Shot runs a live 3D board behind the cards. The first tutorial opens at Sunset Hill. Each new match or rematch chooses a different zone from the previous one and one of its authored atmospheres. The scene stays through every turn. The opening roster determines whether Big goes fishing, including Froggy in the lesson. For a fixed view, choose **More → Options & saves → Motion → Reduced** before starting a match.
+
+The checkout launcher bakes the 16 zones on first use. Run `./bake-skyline.ps1` after changing the Act, themes, lighting or cruiser code. The Windows ZIP already includes `Skyline.pck`. Keep it beside `Pocket Arcade.exe`. The table stays playable if that file is missing.
+
+The bake captures the approved Demo Skyline scenery through the existing visual builder. It saves one scene per zone with its six lighting recipes, instance transforms and animation markers. The card project streams the selected scene into a private viewport. The camera, rings, wildlife and weather animate there. The 480p CRT pass stays under the UI, and thunder and lightning are disabled during matches. No pinball simulation runs.
+
+### Standalone preview
+
+Double-click **[Watch Skyline.cmd](Watch%20Skyline.cmd)** in the checkout to preview the Green Hill board with the selected Felix sandbox deck. Press **F8** in Pocket Arcade to use the current profile's selected deck instead. This separate preview window leaves the match and collection unchanged. The standalone preview controls are available only in the checkout.
 
 The camera crosses Demo Skyline and returns in 2 minutes and 30 seconds. On the first pass, it moves in for ten seconds at the fishing ledge. A deck containing Froggy brings Big to the ledge. Otherwise a local prop takes his place and the camera looks up toward the sunset.
 
@@ -91,6 +99,6 @@ $engine = 'C:\Program Files\Godot\Godot.exe'
 .\package.ps1
 ```
 
-The visual check uses the secondary display and writes captures to the ignored `review` folder. The packaging script accepts `-WindowsTemplate` or reuses the locally archived matching Godot runtime. Output is `test-results/pocket-arcade/Felix - Pocket Arcade.zip` at the repository root. The ZIP includes no player data, production scenes or test harnesses.
+The visual check uses the secondary display and writes captures to the ignored `review` folder. The packaging script accepts `-WindowsTemplate` or reuses the locally archived matching Godot runtime. It rebuilds the scenery unless `-ReuseSkyline` is set and a bake exists. Output is `test-results/pocket-arcade/Felix - Pocket Arcade.zip` at the repository root. The ZIP includes no player data, pinball sessions or test harnesses.
 
 The 360-game native sample averaged 16.13 individual turns. The opener earned 49.9% of result points and 67.3% of shots used Bumper shots. One game drew, 40 reached turn 24 and all finished. Fort Knox earned 56.3%, Hot Lap 48.5% and Double Loop 45.2%. Random play earned 6.9% in its 72 games against heuristic rivals. Draws count half. The browser's independent seeded sample averaged 15.78 turns with 53.8% opener share. Bot results do not measure human play time or fun. Check hand readability, whether a Bumper shot feels predictable and how reveal pacing holds up after repeated packs. Desktop pointer and keyboard are the primary controls. Physical gamepads and touch devices have not been verified.

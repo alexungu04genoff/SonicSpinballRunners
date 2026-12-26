@@ -25,6 +25,10 @@ Blue crystal = energy cost. Spin = attack. Red heart = health.
 A shield blocks one hit. Move the pointer across a foil to catch the light.
 Pick a display copy in My cards to show off a foil in a starter deck.
 
+The scenery changes each match. Watch the space between the scores
+about 30 seconds in. Put Froggy in your deck for a fishing visitor.
+For a still background, choose More, Options & saves, Motion, Reduced.
+
 Which pull made you stop and look? Which shot surprised you?
 Choose More, then Leave feedback. Export notes makes a file you can
 share with Alex. Nothing is sent automatically.

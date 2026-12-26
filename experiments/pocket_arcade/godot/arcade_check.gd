@@ -25,6 +25,8 @@ func shot(label):
 	await process_frame
 	await process_frame
 	if not visual: return
+	if app.page=="battle" and app.view.scenery and not app.view.scenery.camera:
+		await app.view.scenery.board_ready
 	await create_timer(.48).timeout
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(output.path_join("native-"+label+".png"))
@@ -87,6 +89,10 @@ func check_battle_print(preferred,uid):
 	var reduced=app.data.reduced
 	app.data.reduced=true
 	app.go("battle","try:cheese")
+	if visual:
+		await shot("still-table")
+		var sky = app.view.scenery
+		expect(sky != null and not sky.can_process() and sky.output.render_target_update_mode==SubViewport.UPDATE_DISABLED,"Reduced motion holds the board")
 	var still=app.view.hand_cards[0]
 	still.highlight(true)
 	expect(still.film!=null and not still.is_processing(),"Reduced motion keeps a static foil")
@@ -135,6 +141,10 @@ func lesson():
 	if app.scenario!="tutorial": return
 	var table=app.view
 	await shot("tutorial")
+	var background = table.scenery
+	if visual:
+		expect(background != null and background.zone=="green_hill" and background.ledge.has_node("BigTheCat"),"The lesson opens on Green Hill with Froggy and Big")
+		expect(background.world.size.y==480 and background.mouse_filter==Control.MOUSE_FILTER_IGNORE,"CRT stays under the UI and never takes clicks")
 	await tap(Vector2(640,641))
 	await shot("tutorial-place")
 	await tap(Vector2(522,368))
@@ -142,6 +152,7 @@ func lesson():
 	await tap(Vector2(918,234))
 	await create_timer(.48).timeout
 	expect(table.game.players[1].rings==5 and table.lesson_index==2,"Straight shot")
+	if visual: expect(table.scenery==background and background.elapsed>0,"A shot keeps the same camera running")
 	app.data.speed=0
 	await tap(Vector2(1240,779))
 	for i in 12:
@@ -253,6 +264,14 @@ func check():
 	await tap(table.lane_rect(0,1).get_center())
 	expect(hand.size()==3 and table.game.players[0].board[1]!=null,"Click to place in the middle")
 	await shot("after-play")
+	if visual:
+		var selected = app.data.selected
+		var previous = app.last_zone
+		app.data.selected = 2
+		table.start()
+		await shot("rematch")
+		expect(app.last_zone!=previous and table.scenery and not table.scenery.has_froggy and not table.scenery.ledge.has_node("BigTheCat"),"A Double Loop rematch changes the zone and leaves the fishing ledge to the local prop")
+		app.data.selected = selected
 	var prior_settings=app.data.settings.duplicate(true)
 	app.go("home")
 	app.quick_cheats()

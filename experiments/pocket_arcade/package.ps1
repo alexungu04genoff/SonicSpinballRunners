@@ -3,7 +3,8 @@
 [CmdletBinding()]
 param(
     [string]$GodotPath = 'C:\Program Files\Godot\Godot.exe',
-    [string]$WindowsTemplate
+    [string]$WindowsTemplate,
+    [switch]$ReuseSkyline
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -59,6 +60,11 @@ try {
     }
     Invoke-PocketBuildStep $exe '--version' 'runtime' '4.7.2.stable.official.ed1daf0bf'
     Invoke-PocketBuildStep $engine '--version' 'editor' '4.7.2.stable.official.ed1daf0bf'
+    $skyline = Join-Path $output 'Skyline.pck'
+    if (-not $ReuseSkyline -or -not (Test-Path -LiteralPath $skyline)) {
+        & (Join-Path $PSScriptRoot 'bake-skyline.ps1') -GodotPath $engine
+    }
+    Copy-Item -LiteralPath $skyline -Destination $release
 
     # Build a small PCK directly. Portraits load as original PNG bytes, so this
     # project needs no import database or generated textures. Godot expects a
@@ -134,13 +140,14 @@ func _init() -> void:
     [IO.File]::WriteAllText((Join-Path $work 'classes.cfg'), "list=[]`n", $utf8)
     Invoke-PocketBuildStep $engine ('--path "{0}" --script "{1}" -- "{2}"' -f $game, $packer, $work) 'pack' '100 Buddy portraits'
     Invoke-PocketBuildStep $exe '--quit-after 6' 'launch' 'Pocket Arcade ready / 100 Buddies / Felix'
+    Invoke-PocketBuildStep $exe '--quit-after 3600 -- --check-skyline' 'skyline' 'Packed Skyline ready / green_hill'
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Felix.txt') -Destination $release
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Play Pocket Arcade.cmd') -Destination $release
     $zip = Join-Path $work $filename
     [IO.Compression.ZipFile]::CreateFromDirectory($release, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
     $bundle = [IO.Compression.ZipFile]::OpenRead($zip)
     try {
-        $expected = 'Pocket Arcade.exe', 'Pocket Arcade.pck', 'Play Pocket Arcade.cmd', 'Felix.txt', 'Godot licenses.txt'
+        $expected = 'Pocket Arcade.exe', 'Pocket Arcade.pck', 'Skyline.pck', 'Play Pocket Arcade.cmd', 'Felix.txt', 'Godot licenses.txt'
         if ((Compare-Object $expected $bundle.Entries.FullName) -or ($bundle.Entries | Where-Object Length -EQ 0)) {
             throw 'Unexpected files or empty entries in the playtest ZIP.'
         }

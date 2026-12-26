@@ -7,6 +7,9 @@ $test = (New-Item -ItemType Directory -Path (Join-Path $out ('native-'+[guid]::N
 $extra = @('--headless')
 $flags = @('--felix')
 if ($Visual) {
+    if (-not $Pack -and -not (Test-Path -LiteralPath (Join-Path $PSScriptRoot '..\..\test-results\pocket-arcade\Skyline.pck'))) {
+        & (Join-Path $PSScriptRoot 'bake-skyline.ps1') -GodotPath $GodotPath
+    }
     Add-Type -AssemblyName System.Windows.Forms
     $screens = [System.Windows.Forms.Screen]::AllScreens
     $screen = $screens | Where-Object { -not $_.Primary } | Select-Object -First 1
@@ -16,7 +19,12 @@ if ($Visual) {
     $extra = @('--screen',[array]::IndexOf($screens,$screen),'--position',$pos,'--resolution','1440x900','--windowed')
     $flags += '--visual'
 }
-if($Pack) { $extra += @('--main-pack',('"{0}"' -f (Resolve-Path -LiteralPath $Pack).Path)) }
+if($Pack) {
+    $resolved = (Resolve-Path -LiteralPath $Pack).Path
+    $extra += @('--main-pack',('"{0}"' -f $resolved))
+    # Godot removes --main-pack from the arguments visible to the project.
+    $flags += @('--review-pack',('"{0}"' -f $resolved))
+}
 $previous = @($env:APPDATA,$env:LOCALAPPDATA,$env:POCKET_REVIEW)
 try {
     $env:APPDATA=$test
@@ -27,7 +35,7 @@ try {
     $err=Join-Path $test 'err.log'
     $p=Start-Process -FilePath $GodotPath -WorkingDirectory $root -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $err
     $processHandle = $p.Handle
-    if(-not $p.WaitForExit(45000)) { $p.Kill(); throw "Timeout. Check $err" }
+    if(-not $p.WaitForExit(120000)) { $p.Kill(); throw "Timeout. Check $err" }
     $messages = [IO.File]::ReadAllText($log)+[IO.File]::ReadAllText($err)
     $messages
     if ($p.ExitCode -ne 0 -or $messages -match 'ERROR:' -or $messages -notmatch 'verification passed') { throw "Native check failed. Exit $($p.ExitCode). See $test" }

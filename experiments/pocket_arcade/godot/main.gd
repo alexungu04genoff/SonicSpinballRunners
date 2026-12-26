@@ -31,6 +31,8 @@ var active_pack = ""
 var one_shot := {}
 var profile_path = ""
 var last_snapshot = ""
+var last_zone := ""
+var skyline: GDScript
 
 func _ready():
 	Engine.max_fps = 60
@@ -53,6 +55,19 @@ func _ready():
 	load_profile(felix or "--lab" in args)
 	if OS.has_feature("editor") and "--skyline" in args:
 		get_tree().quit(0 if watch_skyline() else 1)
+		return
+	if "--check-skyline" in args and DisplayServer.get_name()=="headless":
+		# The stock release executable cannot run external test scripts.
+		# Exercise the real packaged scene and its dynamic dependencies here.
+		go("battle","tutorial")
+		var sky = view.scenery
+		if sky:
+			if not sky.camera: await sky.board_ready
+			if sky.camera and sky.ledge.find_child("Skeleton3D",true,false):
+				print("Packed Skyline ready / ",sky.zone)
+				get_tree().quit()
+				return
+		get_tree().quit(1)
 		return
 	go("open" if active_pack != "" else "home")
 	print("Pocket Arcade ready / 100 Buddies / "+("Felix" if felix else "Personal"))
@@ -356,6 +371,20 @@ func decks():
 
 func deck_ids():
 	return decks()[int(data.selected)].refs.map(func(uid):return resolve(uid).id)
+
+func match_skyline() -> GDScript:
+	if skyline: return skyline
+	if DisplayServer.get_name()=="headless" and "--check-skyline" not in OS.get_cmdline_user_args(): return null
+	var folder := OS.get_executable_path().get_base_dir()
+	if OS.has_feature("editor"):
+		folder = ProjectSettings.globalize_path("res://").path_join("../../../test-results/pocket-arcade").simplify_path()
+		var args := OS.get_cmdline_user_args()
+		var pack := args.find("--review-pack")
+		if pack>=0 and pack+1<args.size(): folder=args[pack+1].get_base_dir()
+	var path := folder.path_join("Skyline.pck")
+	if FileAccess.file_exists(path) and ProjectSettings.load_resource_pack(path, false):
+		skyline = load("res://experiments/skyline_cruiser/match_view.gd") as GDScript
+	return skyline
 
 func watch_skyline() -> bool:
 	# The checkout has the full 3D renderer. Only the fishing decision crosses
