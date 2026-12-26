@@ -146,21 +146,21 @@ decor_slots = [{
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(256.5, 345.5),
+"position": Vector2(256.5, 340.5),
 "rotation_degrees": PackedByteArray("AwAAAAAAfEM="),
-"scale": PackedByteArray("AwABABWuR+F6FO4/"),
+"scale": PackedByteArray("AwAAAAAAQD8="),
 "slot_id": "2afd681304034b26c6a13547a50889c1",
 "slot_type": "small",
-"variant_index": 0,
+"variant_index": 1,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(183.49998, 413.50003),
+"position": Vector2(191.99998, 418.50003),
 "rotation_degrees": PackedByteArray("AwAAAAAAg0M="),
-"scale": PackedByteArray("AwABAMP1KFyPwvU/"),
+"scale": PackedByteArray("AwABAHsUrkfheuQ/"),
 "slot_id": "bae468987b854a687cc8bcd723bbec60",
 "slot_type": "medium",
-"variant_index": 0,
+"variant_index": 2,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
@@ -211,28 +211,28 @@ decor_slots = [{
 "placement_hint": "either",
 "position": Vector2(92.99999, 628),
 "rotation_degrees": PackedByteArray("AwAAAAAAhUM="),
-"scale": PackedByteArray("AwABAM3MzMzMzPg/"),
+"scale": PackedByteArray("AwABAM3MzMzMzPA/"),
 "slot_id": "f3423a068c5ba51c64fa2d2d8b3ec0b4",
 "slot_type": "small",
-"variant_index": 2,
+"variant_index": 1,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
 "position": Vector2(249.49998, 681.5),
 "rotation_degrees": PackedByteArray("AwAAAACAjUM="),
-"scale": PackedByteArray("AwABAJqZmZmZmfU/"),
+"scale": PackedByteArray("AwABAOxRuB6F6/U/"),
 "slot_id": "4105880a5c9289fc7d8314140ce5121e",
 "slot_type": "small",
-"variant_index": 0,
+"variant_index": 2,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(232.5, 736),
+"position": Vector2(227.50002, 744.5),
 "rotation_degrees": PackedByteArray("AwAAAAAAgEM="),
-"scale": PackedByteArray("AwAAAAAAoD8="),
+"scale": PackedByteArray("AwABAOxRuB6F6/E/"),
 "slot_id": "adafd9709427d7943deeb84b3fcdd9aa",
 "slot_type": "small",
-"variant_index": 0,
+"variant_index": 1,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
@@ -247,10 +247,10 @@ decor_slots = [{
 "placement_hint": "either",
 "position": Vector2(154, 887),
 "rotation_degrees": PackedByteArray("AwAAAAAAjEM="),
-"scale": PackedByteArray("AwABAFK4HoXrUfg/"),
+"scale": PackedByteArray("AwABAPYoXI/C9fQ/"),
 "slot_id": "8efb410eb42fe8a3e5f30829f71e546d",
 "slot_type": "small",
-"variant_index": 1,
+"variant_index": 2,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
@@ -274,10 +274,10 @@ decor_slots = [{
 "placement_hint": "either",
 "position": Vector2(310, 1097),
 "rotation_degrees": PackedByteArray("AwAAAACAgkM="),
-"scale": PackedByteArray("AwABAGdmZmZmZvY/"),
+"scale": PackedByteArray("AwABAMP1KFyPwvU/"),
 "slot_id": "642e6a1b1c1862231bb99aca9378f3cb",
 "slot_type": "small",
-"variant_index": 0,
+"variant_index": 2,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
@@ -326,15 +326,6 @@ decor_slots = [{
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(184, 1493.5),
-"rotation_degrees": PackedByteArray("AwAAAACAj0M="),
-"scale": PackedByteArray("AwABAFyPwvUoXPc/"),
-"slot_id": "42728579579bdf690ff7ebda25f494cb",
-"slot_type": "small",
-"variant_index": 1,
-"variant_mode": "fixed"
-}, {
-"placement_hint": "either",
 "position": Vector2(415, 1519.5001),
 "rotation_degrees": PackedByteArray("AwAAAAAAj0M="),
 "scale": PackedByteArray("AwABAKRwPQrXo/A/"),
@@ -353,12 +344,12 @@ decor_slots = [{
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(408, 1571),
+"position": Vector2(413, 1571),
 "rotation_degrees": PackedByteArray("AwAAAAAAg0M="),
-"scale": PackedByteArray("AwABAPYoXI/C9fQ/"),
+"scale": PackedByteArray("AwAAAAAAoD8="),
 "slot_id": "ebb5e9cd4fab550782bcc6991d29896c",
 "slot_type": "small",
-"variant_index": 0,
+"variant_index": 1,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
@@ -398,21 +389,21 @@ decor_slots = [{
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(253.49998, 1806.4999),
+"position": Vector2(256, 1810.9999),
 "rotation_degrees": PackedByteArray("AwAAAAAAgUM="),
-"scale": PackedByteArray("AwABAEjhehSuR/U/"),
+"scale": PackedByteArray("AwABAEjhehSuR/E/"),
 "slot_id": "c5f640d6e743d3cb39a93ff62727ae6d",
 "slot_type": "small",
-"variant_index": 2,
+"variant_index": 1,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(270, 1869.5),
+"position": Vector2(275, 1869.5),
 "rotation_degrees": PackedByteArray("AwAAAAAAgUM="),
-"scale": PackedByteArray("AwABALgehetRuPo/"),
+"scale": PackedByteArray("AwABAOxRuB6F6/U/"),
 "slot_id": "5c2bb2b363e99fe6e0a8a5b92c363871",
 "slot_type": "small",
-"variant_index": 0,
+"variant_index": 2,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
@@ -479,21 +470,21 @@ decor_slots = [{
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(238.5, 2512.5),
+"position": Vector2(243.5, 2512.5),
 "rotation_degrees": PackedByteArray("AwAAAACAhUM="),
-"scale": PackedByteArray("AwABAI/C9Shcj+I/"),
+"scale": PackedByteArray("AwABAFK4HoXrUfA/"),
 "slot_id": "16c36bba6ce94d8d77a9796f628c7a5a",
 "slot_type": "medium",
-"variant_index": 2,
+"variant_index": 0,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
-"position": Vector2(74, 2519.5002),
+"position": Vector2(74, 2529.5002),
 "rotation_degrees": PackedByteArray("AwAAAACAiUM="),
-"scale": PackedByteArray("AwABAKRwPQrXo/g/"),
+"scale": PackedByteArray("AwABAKRwPQrXo/Q/"),
 "slot_id": "0b38bee8db842bdce75af09ec573eb48",
 "slot_type": "small",
-"variant_index": 0,
+"variant_index": 1,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
@@ -526,10 +517,10 @@ decor_slots = [{
 "placement_hint": "either",
 "position": Vector2(252, 2768.5),
 "rotation_degrees": PackedByteArray("AwAAAACAgkM="),
-"scale": PackedByteArray("AwABAGdmZmZmZv4/"),
+"scale": PackedByteArray("AwABAGdmZmZmZvI/"),
 "slot_id": "4171a7926bf012fd13315595ba8908a6",
 "slot_type": "small",
-"variant_index": 2,
+"variant_index": 1,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
@@ -553,10 +544,10 @@ decor_slots = [{
 "placement_hint": "either",
 "position": Vector2(319.99997, 2904.5),
 "rotation_degrees": PackedByteArray("AwAAAACAikM="),
-"scale": PackedByteArray("AwABAArXo3A9CvM/"),
+"scale": PackedByteArray("AwABAK5H4XoUrvM/"),
 "slot_id": "97513f656c34378ff3c53c2990b41e8e",
 "slot_type": "small",
-"variant_index": 0,
+"variant_index": 2,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
@@ -589,10 +580,10 @@ decor_slots = [{
 "placement_hint": "either",
 "position": Vector2(230.5, 3054.5),
 "rotation_degrees": PackedByteArray("AwAAAACAgUM="),
-"scale": PackedByteArray("AwABAD4K16NwPfo/"),
+"scale": PackedByteArray("AwABAEjhehSuR/U/"),
 "slot_id": "4399218653ed81b288d86bb8bd2b1e59",
 "slot_type": "small",
-"variant_index": 0,
+"variant_index": 2,
 "variant_mode": "fixed"
 }, {
 "placement_hint": "either",
