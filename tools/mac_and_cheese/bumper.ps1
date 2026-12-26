@@ -16,8 +16,8 @@ $skyline = "$Project-skyline"
 & (Join-Path $arcade 'bake-skyline.ps1') -GodotPath $GodotPath -OutputPath $skyline
 
 foreach ($file in @('main.gd', 'arcade_ui.gd', 'arcade_art.gd', 'catalog.json', 'rewards.gd',
-        'bank_rules.gd', 'battle.gd', 'battle_card.gd', 'shot_guide.gd', 'card.gd',
-        'card_scenery.gd', 'cues.gd', 'keywords.gd', 'pack_opening.gd', 'pack_draw.gd',
+        'bank_rules.gd', 'battle.gd', 'battle_card.gd', 'shot_guide.gd', 'table_motion.gd', 'card.gd',
+        'card_scenery.gd', 'keywords.gd', 'pack_opening.gd', 'pack_draw.gd',
         'boosters.gd', 'collection.gd', 'deck_builder.gd')) {
     Copy-Item -LiteralPath (Join-Path $game $file) -Destination $Project
 }

@@ -14,7 +14,6 @@ func secondary_click(i):
 	c.favorite=not c.get("favorite",false)
 	app.persist()
 	draw_card(i)
-	app.sound("score")
 
 func next_pack():
 	if app.data.lab: app.test_pack()
@@ -271,7 +270,6 @@ func pile():
 	app.txt(stage,"N   New pack      •      Space   Tear or flip      •      S   Skip",735,815,667,42,17,MINT)
 
 func lift(key):
-	app.sound("feature")
 	app.active_pack=key
 	app.go("open")
 

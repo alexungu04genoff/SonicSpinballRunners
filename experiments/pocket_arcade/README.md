@@ -4,6 +4,8 @@
 
 Run **Bumper Shot.exe** on a Windows x64 PC. The single file includes the Godot runtime, 100 portraits, 16 live boards and the card game. It runs offline and saves under its own Bumper Shot user directory. The first visit to a zone can take a little longer while the graphics driver prepares shaders. A loading screen covers the board until the CRT has rendered.
 
+The game is silent. Follow the ball along the aim line. A gold pulse marks a bank off a teammate. A blue shield means the hit was blocked. A defeated Buddy slides out of its lane, and a direct hit scatters one gold Ring for each Ring lost.
+
 **Start tutorial** suggests a route through all 12 abilities in eight rounds. Gold marks the next card, lane, target or **End turn**. Any legal move works. If you choose a different move, the tips adapt to the board and the usual 12-round limit applies. Emerl plays automatically. **Keywords** in the top bar pauses his turn. **Save & exit** remembers both players’ moves.
 
 Win once to unlock ten premade decks, custom deck building, normal matches and ten prize packs. After a loss or draw, **Retry** starts a fresh lesson. Replays are optional and never award a second set of prizes. **Coach** toggles guidance during regular matches.

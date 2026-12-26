@@ -72,7 +72,7 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $snapshot 'addons') -Force | Out-Null
     foreach ($name in @('playtest.tscn','playtest.gd','board_loading.gd','lesson.gd','playtest_decks.json','build_hand.gd',
             'arcade_ui.gd','arcade_art.gd','catalog.json','bank_rules.gd','battle.gd',
-            'battle_card.gd','shot_guide.gd','card.gd','card_scenery.gd','cues.gd',
+            'battle_card.gd','shot_guide.gd','table_motion.gd','card.gd','card_scenery.gd',
             'keywords.gd','pack_opening.gd','pack_draw.gd')) {
         Copy-Item -LiteralPath (Join-Path $game $name) -Destination $snapshot
     }

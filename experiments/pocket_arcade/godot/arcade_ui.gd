@@ -20,7 +20,6 @@ var nav: Control
 var overlay: Control
 var notice: Label
 var textures = {}
-var sounds = {}
 var heavy: Font = ThemeDB.fallback_font
 var regular: Font = ThemeDB.fallback_font
 var active_pack = ""
@@ -67,16 +66,6 @@ func go(next,practice=""):
 			btn(nav,"How to play",1068,14,164,48,how,BLUE)
 		btn(nav,"Keywords",878,14,177,48,keywords,BLUE)
 		btn(nav,"Save & exit" if guide and scenario=="tutorial" else "Leave match",1244,14,165,48,leave_match,BLUE)
-
-func sound(cue):
-	if data.get("muted",false) or not get_window().has_focus() or DisplayServer.get_name()=="headless" or OS.get_environment("POCKET_REVIEW")!="": return
-	if not sounds.has(cue):
-		var player=AudioStreamPlayer.new()
-		player.stream=preload("res://cues.gd").build(cue)
-		player.volume_db=-10
-		add_child(player)
-		sounds[cue]=player
-	sounds[cue].play()
 
 func asset(key):
 	if textures.has(key): return textures[key]

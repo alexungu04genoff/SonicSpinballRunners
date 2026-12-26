@@ -8,7 +8,6 @@ const GLASS = Color(INK,.84)
 var background
 var deck_panel: Control
 var featured: Control
-var audio: Button
 
 func _ready():
 	load_table()
@@ -82,9 +81,8 @@ func home():
 		background.board_ready.connect(_ready_view)
 		background.show_zone("green_hill","froggy" in deck_ids(),false,-1)
 		loading(background)
-	btn(nav,"How to play",832,14,160,48,how,BLUE)
-	btn(nav,"Keywords",1006,14,150,48,keywords,BLUE)
-	audio=btn(nav,"Sound off" if data.get("muted",false) else "Sound on",1170,14,140,48,toggle_audio,BLUE)
+	btn(nav,"How to play",986,14,160,48,how,BLUE)
+	btn(nav,"Keywords",1160,14,150,48,keywords,BLUE)
 	btn(nav,"Quit",1324,14,86,48,get_tree().quit,BLUE)
 	var title=place(view,Control.new(),54,131,590,178)
 	title.rotation_degrees=-4
@@ -111,12 +109,6 @@ func home():
 	btn(bar,"Build my deck",711,31,292,81,go.bind("build"),MINT,25)
 	btn(bar,"Resume tutorial" if data.lesson_step>0 else "Replay tutorial",1020,31,367,81,go.bind("battle","tutorial"),BLUE,24)
 	txt(bar,"Premade decks are always ready to play. Open packs to build your own.",50,123,1340,34,17,QUIET)
-
-func toggle_audio():
-	data.muted=not data.get("muted",false)
-	audio.text="Sound off" if data.muted else "Sound on"
-	persist()
-	sound("score")
 
 func clear_loading():
 	var old=get_node_or_null("BoardLoading")
@@ -172,7 +164,6 @@ func select_deck(index):
 	data.selected=index
 	persist()
 	show_deck()
-	sound("score")
 
 func choose_deck():
 	var menu=popup(1226,808)

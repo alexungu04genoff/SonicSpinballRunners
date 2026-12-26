@@ -9,6 +9,7 @@ const ZONES=[7,10,14,20,30]
 const PRINTS=["Coast Circuit","Sky Sprint","Solar Flare","Moon Chase","Prism Rush"]
 const ART=["froggy","flicky","orange_wisp","hero_chaos","cheese"]
 const FOIL=["098388","1159ce","b53739","7629ae","482084"]
+const STACK=Vector2(598,272)
 var app
 var p: Dictionary
 var cards=[]
@@ -69,7 +70,7 @@ func show_wrapper():
 	wrap.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	wrap.gui_input.connect(wrapper_input)
 	seal=wrap.get_child(0).get_node("Seal")
-	seal.pivot_offset=Vector2(180,45)
+	seal.pivot_offset=Vector2(0,45)
 	app.box(seal,0,43,360,7,INK,0)
 	for j in 20:
 		app.box(seal,j*18+2,45,11,3,PAPER,0)
@@ -174,8 +175,9 @@ func wrapper_input(e):
 			var amount=clampf(get_global_mouse_position().distance_to(drag_start)/145.0,0,1)
 			tear_fill.size.x=maxf(18,360*amount)
 			if pace():
-				seal.rotation_degrees=-amount*7
-				seal.position.y=-amount*23
+				# The strip bends around its attached end before it breaks free.
+				seal.rotation_degrees=-amount*amount*7
+				seal.position.x=amount*12
 			if amount>=1: tear()
 		elif pace():
 			var pos=wrap.get_local_mouse_position()
@@ -189,21 +191,32 @@ func secure():
 
 func tear():
 	if busy or p.opened!="" or not secure(): return
-	app.sound("tear")
 	tearing=false
 	busy=true
 	if pace():
+		# Let the sleeve fall away from the backs. The deal starts at this
+		# same point and never needs to know what's on the other side.
+		var backs=app.place(stage,Control.new(),STACK.x,STACK.y+43,245,342)
+		stage.move_child(backs,wrap.get_index())
+		for i in 3:
+			var back=app.card(backs,{"back":true},0,0,245)
+			back.rotation_degrees=[-3,3,0][i]
+			back.set_process(false)
 		var t=stage.create_tween().set_parallel(true)
 		t.tween_property(tear_fill,"size:x",360,.07*pace())
-		t.tween_property(seal,"position",Vector2(392,-84),.27*pace())
+		t.tween_property(backs,"position",STACK,.28*pace()).set_delay(.075*pace()).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.tween_property(seal,"position",Vector2(392,-84),.27*pace()).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		t.tween_property(seal,"rotation_degrees",-25,.27*pace())
 		t.tween_property(seal,"modulate:a",0,.17*pace()).set_delay(.1*pace())
 		for i in 12:
-			var shard=app.box(stage,567+25*i,259,8,19,GOLD if i%2 else MINT,2)
-			t.tween_property(shard,"position",shard.position+Vector2(18*i-86,-38-i%4*22),.29*pace())
-			t.tween_property(shard,"rotation_degrees",245+i*35,.29*pace())
-			t.tween_property(shard,"modulate:a",0,.25*pace()).set_delay(.07*pace())
-		t.tween_property(wrap,"position:y",1010,.28*pace()).set_delay(.1*pace()).set_trans(Tween.TRANS_QUAD)
+			var at=wrap.get_transform()*Vector2(9+27*i,40)
+			var shard=app.box(stage,at.x,at.y,8,19,GOLD if i%2 else MINT,2)
+			var delay=i*.008*pace()
+			shard.modulate.a=0
+			t.tween_property(shard,"position",at+Vector2(18*i-86,-38-i%4*22),.28*pace()).set_delay(delay).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			t.tween_property(shard,"rotation_degrees",245+i*35,.28*pace()).set_delay(delay)
+			t.tween_property(shard,"modulate:a",0,.27*pace()).from(1.0).set_delay(delay)
+		t.tween_property(wrap,"position:y",1010,.28*pace()).set_delay(.1*pace()).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		t.tween_property(wrap,"rotation_degrees",26,.27*pace()).set_delay(.1*pace())
 		await t.finished
 		if not is_inside_tree(): return
@@ -216,26 +229,29 @@ func tear():
 func deal(_fresh):
 	cards.clear()
 	for i in 5:
-		var node=app.place(stage,Control.new(),57+i*269,258,245,423)
+		# The hit area stays put during a flip. The print handles its own
+		# hover lift and foil lighting without snapping the whole slot.
+		var slot=app.place(stage,Control.new(),57+i*269,258,245,423)
+		var node=app.place(slot,Control.new(),0,0,245,423)
 		node.pivot_offset=Vector2(122,171)
 		node.rotation_degrees=(i-2)*1.5
-		node.mouse_filter=Control.MOUSE_FILTER_STOP
-		node.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
+		slot.mouse_filter=Control.MOUSE_FILTER_STOP
+		slot.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 		cards.append(node)
 		draw_card(i)
-		node.gui_input.connect(func(e):
+		slot.gui_input.connect(func(e):
 			if not e is InputEventMouseButton or not e.pressed or busy: return
 			if e.button_index==MOUSE_BUTTON_LEFT: reveal(i)
 			elif e.button_index==MOUSE_BUTTON_RIGHT and i in p.revealed:
 				secondary_click(i))
-		node.mouse_entered.connect(func():
-			if pace(): node.position.y=241
-			node.z_index=5)
-		node.mouse_exited.connect(func():node.position.y=258;node.z_index=0)
+		slot.mouse_entered.connect(func():slot.z_index=5)
+		slot.mouse_exited.connect(func():slot.z_index=0)
 		if pace() and p.revealed.is_empty():
-			var end_pos=node.position
-			node.position=Vector2(598,420)
-			node.create_tween().tween_property(node,"position",end_pos,.42*pace()).set_delay(.065*i*pace()).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			var end_pos=slot.position
+			slot.position=STACK
+			var fan=slot.create_tween().set_parallel(true)
+			fan.tween_property(slot,"position",end_pos,.35*pace()).set_delay(.05*i*pace()).set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_OUT)
+			fan.tween_property(node,"rotation_degrees",node.rotation_degrees,.34*pace()).from(0.0).set_delay(.05*i*pace()).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	show_actions()
 
 func draw_card(i):
@@ -287,8 +303,11 @@ func reveal(i):
 	var highlight=special or c.finish=="holographic"
 	if pace():
 		busy=true
-		var t=node.create_tween()
-		t.tween_property(node,"scale:x",.01,.12*pace())
+		# Every back turns at the same speed. Special finishes only change
+		# the motion after the print is visible.
+		var t=node.create_tween().set_parallel(true)
+		t.tween_property(node,"scale",Vector2(.01,1.04),.12*pace()).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		t.tween_property(node,"modulate",Color(.60,.71,.88),.12*pace())
 		await t.finished
 		if not is_inside_tree(): return
 		busy=false
@@ -297,19 +316,20 @@ func reveal(i):
 			return
 		var turn=node.create_tween()
 		var size_peak=1.16 if top else 1.11 if special else 1.065 if rarity=="Rare" else 1.035
-		turn.tween_property(node,"scale",Vector2.ONE*size_peak,(.34 if special else .16)*pace()).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		turn.tween_property(node,"scale",Vector2.ONE,.18*pace())
+		turn.tween_property(node,"modulate",Color.WHITE,.08*pace())
+		turn.parallel().tween_property(node,"scale",Vector2.ONE*size_peak,(.34 if special else .16)*pace()).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		turn.tween_property(node,"scale",Vector2.ONE,.18*pace()).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	draw_card(i)
-	app.sound("ring_a" if special else "feature" if highlight or rarity=="Rare" else "score")
 	if pace() and highlight:
 		spotlight(node,c)
 		var count=18 if top else 12 if special else 7
 		var ink=reveal_ink(c)
 		for j in count:
 			var angle=j*TAU/count
-			var spark=app.txt(node,"✦",94,142,55,52,36,ink if j%2 else PAPER)
+			var edge=Vector2.from_angle(angle)*Vector2(123,171)
+			var spark=app.txt(node,"✦",94+edge.x,142+edge.y,55,52,27 if j%2 else 35,ink if j%2 else PAPER)
 			var tween=spark.create_tween().set_parallel(true)
-			tween.tween_property(spark,"position",spark.position+Vector2.from_angle(angle)*230,.68*pace())
+			tween.tween_property(spark,"position",spark.position+edge*.55,.68*pace()).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			tween.tween_property(spark,"modulate:a",0,.66*pace())
 			tween.chain().tween_callback(spark.queue_free)
 	show_actions()
@@ -359,6 +379,5 @@ func reveal_all():
 		skip_queued=true
 		return
 	if not secure(): return
-	app.sound("feature")
 	for i in 5: grant(i)
 	if app.persist(): open_screen()

@@ -20,6 +20,7 @@ var lift := 0.0
 var tilt := Vector2.ZERO
 var target_tilt := Vector2.ZERO
 var phase := 0.0
+var travel: Tween
 
 func setup(host, copy: Dictionary, member, lit: bool):
 	app=host
@@ -85,10 +86,32 @@ func highlight(active: bool):
 	else:
 		set_process(true)
 
-func flash():
-	# Give placement and hits a brief highlight without stretching the printed stats.
-	face.self_modulate=Color(1.8,1.8,1.8)
-	create_tween().tween_property(face,"self_modulate",Color.WHITE,.2)
+func stop_travel():
+	if travel and travel.is_valid(): travel.kill()
+
+func glide_from(start: Vector2, angle: float, duration: float, arc := 0.0):
+	# All parts of the print travel together, including the foil and badges.
+	stop_travel()
+	var end=position
+	var final_angle=rotation
+	position=start
+	rotation=angle
+	travel=create_tween()
+	travel.tween_method(func(t:float):
+		position=start.lerp(end,t)+Vector2.UP*(4.0*arc*t*(1.0-t))
+		rotation=lerpf(angle,final_angle,t)
+		,0.0,1.0,duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+func flash(tint := Color.WHITE):
+	face.self_modulate=tint*1.65
+	create_tween().tween_property(face,"self_modulate",Color.WHITE,.19)
+
+func recoil(direction: Vector2):
+	# The portrait reacts inside the stationary frame. The stats stay legible.
+	var rest=portrait.position
+	var hit=create_tween()
+	hit.tween_property(portrait,"position",rest+direction,.055).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	hit.tween_property(portrait,"position",rest,.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _process(delta):
 	if app.data.reduced or is_instance_valid(app.overlay) or not get_window().has_focus():

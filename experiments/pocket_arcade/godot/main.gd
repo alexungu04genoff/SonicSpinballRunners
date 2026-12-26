@@ -276,7 +276,6 @@ func resume_opening():
 
 func test_pack():
 	if not data.lab: load_profile(true)
-	sound("feature")
 	active_pack=""
 	go("open")
 
@@ -308,7 +307,7 @@ func inspect(uid):
 					lines+="Recruited after Act %s   /   Lv. %s\nBuddy points   %s\n"%[pick.act,pick.level,pick.score]
 		lines+="Original   /   "+finish_name(c)+"   •   "+c.uid.to_upper()
 	txt(panel,lines,575,382,509,200,18,INK,false)
-	btn(panel,"Flip",50,692,202,45,func():face.flip_side();sound("score"),MINT)
+	btn(panel,"Flip",50,692,202,45,face.flip_side,MINT)
 	btn(panel,"Keywords",267,692,243,45,keywords.bind(inspect.bind(uid)),BLUE)
 	if not uid.begins_with("loan-"):
 		btn(panel,"★ Favorite" if c.get("favorite",false) else "Favorite",552,625,243,59,mark.bind(uid,"favorite"),GOLD if c.get("favorite",false) else PAPER)
@@ -327,7 +326,7 @@ func mark(uid,key):
 	inspect(uid)
 
 func options():
-	var p=popup(830,610)
+	var p=popup(830,534)
 	txt(p,"OPTIONS",42,29,640,55,36,GOLD,false)
 	txt(p,"Opponent speed",52,120,308,46,20,PAPER,false)
 	choose(p,["Relaxed","Normal","Quick","Instant"],[1150,650,280,0].find(data.speed),378,120,390,46,func(i):data.speed=[1150,650,280,0][i];persist())
@@ -338,11 +337,6 @@ func options():
 	btn(p,"Import pinball run",51,345,348,54,choose_file.bind(true))
 	btn(p,"Playtest feedback",420,345,348,54,feedback,MINT)
 	txt(p,"Local only. Personal and sandbox profiles stay separate.\nImporting a profile replaces this profile after confirmation.",49,424,731,79,18,MINT)
-	btn(p,"Sound effects   /   "+("Off" if data.get("muted",false) else "On"),54,518,716,52,func():
-		data.muted=not data.get("muted",false)
-		persist()
-		sound("ring_a")
-		options(),MINT)
 
 func file_picker(save_mode,title,callback):
 	var f=FileDialog.new()

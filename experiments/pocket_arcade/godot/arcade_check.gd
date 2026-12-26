@@ -205,6 +205,7 @@ func check():
 	expect(app.data.lab and app.guest and app.catalog.size()==100,"Guest profile")
 	expect(app.heavy==app.theme.get_font("font","RaceHeading") and app.regular==app.theme.default_font,"Main game fonts")
 	expect(not FileAccess.file_exists("res://art/ui_title_scene.png") and not FileAccess.file_exists("res://art/feature.wav"),"No legacy scene art or sounds")
+	expect(not FileAccess.file_exists("res://cues.gd") and not app.has_method("sound"),"Card play stays silent")
 	await shot("home")
 	await check_prints()
 	await lesson()

@@ -110,7 +110,7 @@ func _mount(scene: PackedScene, reduced: bool, look: int) -> void:
  atmosphere.configure(zone, Lighting.for_board(zone, selected), environment.environment, sun)
  environment.environment = atmosphere.environment
  atmosphere.attach(board, true)
- # Keep card sound cues clear and avoid full-screen lightning flashes.
+ # Keep the card table silent and avoid full-screen lightning flashes.
  atmosphere.values["weather/thunder"] = 0.0
  preload("res://scripts/atmosphere/directional_fog.gd").apply(camera, atmosphere.values)
  Weather.apply_surface(camera, atmosphere.values, true)

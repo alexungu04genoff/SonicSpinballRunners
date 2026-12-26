@@ -87,6 +87,10 @@ func check_retry(entry):
 	await tap(918,501)
 	check(table.game.players[0].board[2]!=null and not table.guide.scripted,"Alternative placement must be legal")
 	check(table.lesson_focus()==table.end_button.get_rect(),"End turn highlighted")
+	var landed=table.on_table[2]
+	check(landed.travel!=null,"Normal motion must animate the placement")
+	await create_timer(.30).timeout
+	check(landed.position.is_equal_approx(table.lane_rect(0,2).position) and landed.scale==Vector2.ONE,"Card must settle in the chosen lane at its printed size")
 	await capture("end")
 	var previous=table.last
 	await tap(1328,38)
@@ -99,6 +103,7 @@ func check_retry(entry):
 	await check_crt(table.scenery)
 	check(table.game.players[0].board[2]!=null and not table.guide.scripted,"Resume a non-scripted board")
 	check(table.last==previous and not previous.is_empty(),"Last move must match the resumed board")
+	app.data.reduced=true
 	app.data.speed=0
 	table.rng.seed=1234
 	# Passing even while moves are available should eventually lose.
@@ -115,7 +120,7 @@ func check_retry(entry):
 	check(app.view.lesson_index==0 and app.view.guide.scripted and app.view.game.turn==1,"Retry starts a new guided match")
 
 func run():
-	for path in ["main.gd","boosters.gd","collection.gd","deck_builder.gd","rewards.gd","playtest_check.gd"]:
+	for path in ["main.gd","boosters.gd","collection.gd","deck_builder.gd","rewards.gd","playtest_check.gd","cues.gd"]:
 		check(not FileAccess.file_exists("res://"+path),"Workshop file shipped: "+path)
 	var entry=load("res://playtest.tscn")
 	app=entry.instantiate()
@@ -123,6 +128,7 @@ func run():
 	await capture("loading")
 	await check_crt(app.background)
 	await capture("home")
+	check(not app.has_method("sound") and not app.has_method("toggle_audio"),"Playtest must have no sound effects or audio toggle")
 	check(app.data.cards.is_empty() and not app.has_method("quick_cheats"),"Unexpected starting profile")
 	for zone in app.background.Zones.IDS:
 		check(ResourceLoader.exists("res://skyline/"+zone+".scn"),"Missing zone "+zone)
@@ -137,7 +143,6 @@ func run():
 	await capture("lesson")
 	check(table.scenery.ledge.has_node("BigTheCat"),"Missing tutorial visitor")
 	check(table.guide!=null and table.game.players[1].rings==12,"Full match tutorial")
-	app.data.reduced=true
 	await check_retry(entry)
 	table=app.view
 	var abilities={}

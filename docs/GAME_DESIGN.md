@@ -18,7 +18,9 @@ Hold Launch to cycle between zero and full power. Release on either stroke to fi
 
 ## Bumper Shot playtest
 
-[Bumper Shot](../experiments/pocket_arcade/README.md) is a standalone offline card experiment. It keeps its own progress. A required eight-round lesson uses the normal card rules and a fixed sequence of moves. It teaches all 12 abilities before awarding ten packs, two per reward level. The player can replay the lesson and toggle coaching in regular matches. Ten premade decks cover all 100 Buddies. Unlimited packs and an optional full-roster unlock support one custom 12-card deck. Special finishes only change presentation.
+[Bumper Shot](../experiments/pocket_arcade/README.md) is a standalone offline card experiment. It keeps its own progress. The tutorial suggests an eight-round route through all 12 abilities and accepts any legal move. Players can save and resume, retry after a loss or draw, and replay after winning. A first win unlocks regular matches and awards ten packs, two per reward level. The player can toggle coaching in regular matches. Ten premade decks cover all 100 Buddies. Unlimited packs and an optional full-roster unlock support one custom 12-card deck. Special finishes only change presentation.
+
+The Godot card game uses silent visual feedback. Shots follow the preview line, pause at a bank and show distinct reactions for shield breaks, damage, knockouts and Ring losses. Pack backs keep the rarity and finish hidden until the card turns.
 
 The playtest starts each side at 12 Rings and compares scores after 12 rounds if both sides survive. These are playtest values. A baked Zone runs behind each match with 480p CRT processing below the card UI. No pinball session, draft or reward balance changes.
 

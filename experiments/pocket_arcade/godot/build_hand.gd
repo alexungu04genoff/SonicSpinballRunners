@@ -143,7 +143,6 @@ func save_hand():
 		app.data.decks=[]
 		if app.data.selected>=app.starters.size(): app.data.selected=0
 	app.persist()
-	app.sound("score")
 	refresh()
 
 func start():

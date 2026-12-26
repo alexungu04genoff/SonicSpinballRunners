@@ -3,6 +3,7 @@ extends Control
 const BankRules = preload("res://bank_rules.gd")
 const BattleCard = preload("res://battle_card.gd")
 const ShotGuide = preload("res://shot_guide.gd")
+const TableMotion = preload("res://table_motion.gd")
 const INK = Color("0a162b")
 const PAPER = Color("d9eaf5")
 const GOLD = Color("ffda45")
@@ -42,6 +43,10 @@ var field: Control
 var overlay: Control
 var input_zone: Control
 var end_button: Button
+var turn_label: Label
+var ring_totals := [null,null]
+var score_icons := [null,null]
+var crystals := [[],[]]
 var rival_move := {}
 var rival_delay := 0.0
 var details: Control
@@ -199,12 +204,14 @@ func score(side: int):
 	var box = panel(field,45,108 if side else 524,287,154,GLASS,14)
 	if side: app.picture(box,"emerl",19,10,43,43)
 	app.txt(box,RIVAL if side else "You",72 if side else 22,4,92 if side else 142,58,29,AQUA if game.active==side else PAPER,false)
-	app.picture(box,"ui_score",165,13,38,38)
-	txt(box,p.rings,204,1,65,62,36,GOLD)
+	score_icons[side]=app.picture(box,"ui_score",165,13,38,38)
+	ring_totals[side]=txt(box,p.rings,204,1,65,62,36,GOLD)
 	panel(box,22,64,243,2,Color(PAPER,.18),0)
 	app.txt(box,"%d energy" % p.energy,22,70,110,40,19,PAPER,false)
+	crystals[side].clear()
 	for i in 5:
 		var crystal=app.picture(box,"ui_energy",134+i*27,76,27,27)
+		crystals[side].append(crystal)
 		if i >= p.energy: crystal.modulate.a=.2
 	app.txt(box,"%d in hand" % p.hand.size(),22,106,115,40,18,PAPER,false)
 	var deck=app.txt(box,"%d in deck" % p.deck.size(),150,106,115,40,18,PAPER)
@@ -271,7 +278,7 @@ func render():
 		print_card.rotation = clampf((i - (p.hand.size()-1)*0.5)*0.04,-.08,.08)
 	panel(field,1107,96,287,86,GLASS)
 	step_label=txt(field,"ROUND %d / 12" % ceili(game.turn*0.5),1107,102,287,28,16,app.QUIET)
-	txt(field,RIVAL+"’s turn" if game.active else "Your turn",1107,121,287,55,31,AQUA)
+	turn_label=txt(field,RIVAL+"’s turn" if game.active else "Your turn",1107,121,287,55,31,AQUA)
 	var lesson=scenario=="tutorial"
 	panel(field,1107,200,287,243 if lesson else 216,GLASS)
 	instruction = txt(field,"",1115,213,271,48,24,PAPER)
@@ -315,7 +322,13 @@ func render():
 	overlay.draw.connect(draw_aim)
 	update_hint()
 	if game.winner != null:
-		result()
+		if app.data.reduced:
+			result()
+		else:
+			# Let the last Ring land before covering the table.
+			var finish=field.create_tween()
+			finish.tween_interval(.42)
+			finish.tween_callback(result)
 
 func toggle_coach():
 	if busy: return
@@ -362,7 +375,7 @@ func hit(pos: Vector2) -> Dictionary:
 			if lane_rect(side,i).has_point(pos):
 				return {"side":side,"lane":i}
 	for i in range(game.players[0].hand.size()-1,-1,-1):
-		var rect=hand_rect(i)
+		var rect=hand_cards[i].get_rect() if i!=dragged_hand else hand_rect(i)
 		if rect.grow_side(SIDE_TOP,10).has_point(pos):
 			return {"hand":i}
 	return {}
@@ -421,7 +434,9 @@ func finish_drag():
 	dragging=false
 	if dragged_hand<0: return
 	var frame=hand_cards[dragged_hand]
+	var start=frame.position
 	frame.position=hand_rect(dragged_hand).position
+	if not app.data.reduced: frame.glide_from(start,frame.rotation,.15,9.0)
 	frame.z_index=3 if frame.highlighted else 0
 	dragged_hand=-1
 
@@ -451,6 +466,11 @@ func pointer(event):
 			dragging = not chosen.is_empty()
 			grab_position=pos
 		elif dragging:
+			# A legal drop starts its landing exactly where it was released.
+			var drop=action(hovered)
+			if dragged_hand>=0 and not rules.preview(game,drop).is_empty():
+				commit(drop)
+				return
 			finish_drag()
 			if hovered != chosen:
 				choose(hovered)
@@ -458,6 +478,7 @@ func pointer(event):
 		if dragged_hand<0:
 			if pos.distance_to(grab_position)<7: return
 			dragged_hand=chosen.hand
+			hand_cards[dragged_hand].stop_travel()
 			hand_cards[dragged_hand].z_index=4
 		# Keep the original card under the point where it was grabbed until release.
 		hand_cards[dragged_hand].position=hand_rect(dragged_hand).position+(pos-grab_position)
@@ -672,12 +693,9 @@ func draw_aim():
 		if m.get("kind") == "shot" and not rules.preview(game,m).is_empty():
 			path = path_for(m)
 	if not path: return
-	path.draw(overlay, GOLD if path.bank else AQUA)
-	if flight:
-		var ball=flight.point_at(progress)
-		overlay.draw_circle(ball,19,INK,true,-1,true)
-		overlay.draw_circle(ball,15,AQUA,true,-1,true)
-		overlay.draw_circle(ball-Vector2(4,5),5,Color.WHITE,true,-1,true)
+	var color=GOLD if path.bank else AQUA
+	if flight: path.draw_flight(overlay,color,progress)
+	else: path.draw(overlay,color)
 
 func move_summary(side,move,info) -> String:
 	var outcome=info.text
@@ -697,14 +715,24 @@ func commit(m: Dictionary):
 	chosen = {}
 	hovered = {}
 	var side = game.active
-	if m.kind == "shot" and not app.data.reduced and (not side or app.data.speed > 0):
+	var animate=not app.data.reduced and (not side or app.data.speed>0)
+	var motion=TableMotion.new(self,m,info) if animate else null
+	if m.kind=="shot" and animate:
 		flight = path_for(m)
 		progress = 0.0
-		on_table[side*3+m.from].flash()
+		var shooter=on_table[side*3+m.from]
+		shooter.flash()
+		shooter.recoil(-8.0*(flight.across if flight.bank else flight.forward))
 		if scenario=="tutorial": lesson_outline.queue_redraw()
 		overlay.queue_redraw()
 		var tween = create_tween()
-		tween.tween_method(fly.bind(m.lane),0.0,1.0,0.42 if info.bank else 0.25)
+		if flight.bank:
+			# The bend belongs to the actual relay on the preview curve.
+			tween.tween_method(fly.bind(m.lane),0.0,flight.bounce_at,.215).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tween.tween_interval(.043)
+			tween.tween_method(fly.bind(m.lane),flight.bounce_at,1.0,.165)
+		else:
+			tween.tween_method(fly.bind(m.lane),0.0,1.0,.245).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await tween.finished
 		flight=null
 	if not side and m.kind == "play":
@@ -726,16 +754,12 @@ func commit(m: Dictionary):
 					app.data.lesson_step=lesson_index
 					app.data.lesson_moves=guide.history
 					app.persist()
-	if not side or app.data.speed>0:
-		if m.kind=="shot": app.sound("ring_a" if info.direct else "enemy" if info.ko else "bumper")
-		elif m.kind=="play": app.sound("score")
 	if m.kind != "end": last=move_summary(side,m,info)
 	if guide and game.winner!=null: app.finish_tutorial(game.winner==0)
 	busy = false
 	prepare_rival()
 	render()
-	if not app.data.reduced and m.kind != "end" and (side == 0 or app.data.speed > 0):
-		impact(side,m,info)
+	if motion: motion.show(self,side,m,info)
 	if game.winner != null:
 		if scenario=="tutorial":
 			if not guide:
@@ -756,42 +780,12 @@ func commit(m: Dictionary):
 
 func fly(amount: float, lane: int):
 	if flight.bank and progress < flight.bounce_at and amount >= flight.bounce_at:
-		on_table[game.active*3+lane].flash()
-		app.sound("bumper")
+		var relay=on_table[game.active*3+lane]
+		relay.flash(GOLD)
+		relay.recoil(flight.across*8)
+		TableMotion.pulse(field,flight.point_at(flight.bounce_at),GOLD,50.0)
 	progress = amount
 	overlay.queue_redraw()
-
-func impact(side: int, m: Dictionary, info: Dictionary):
-	var placement = m.kind == "play"
-	var target = side if placement else 1-side
-	var frame = on_table.get(target*3+m.lane)
-	if frame: frame.flash()
-	var center = lane_rect(target,m.lane).get_center()
-	if placement:
-		return
-	if info.direct:
-		for i in mini(5,info.damage):
-			var ring = app.picture(field,"ui_ring",center.x-17,center.y-17,34,34)
-			ring.pivot_offset = Vector2(17,17)
-			var arc = ring.create_tween().set_parallel(true)
-			var offset = (i - (mini(5,info.damage)-1)*0.5)*41
-			arc.tween_property(ring,"position:x",ring.position.x+offset,0.46)
-			arc.tween_property(ring,"position:y",ring.position.y-81+absf(offset)*0.25,0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-			arc.tween_property(ring,"position:y",ring.position.y+7,0.22).set_delay(0.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-			arc.tween_property(ring,"modulate:a",0.0,0.18).set_delay(0.32)
-			arc.chain().tween_callback(ring.queue_free)
-	var message = "SHIELD BREAK!" if info.damage==0 else "−%d %s" % [info.damage,"RINGS" if info.direct else "HP"]
-	if info.ko:
-		message = "FINISH!" if info.direct else "KO!   −%d" % info.damage
-	if info.bank:
-		message = "BUMPER!  " + message
-	var pop = txt(field,message,center.x-160,center.y-22,320,58,32,GOLD if info.bank or info.direct else AQUA)
-	pop.add_theme_constant_override("outline_size",9)
-	pop.add_theme_color_override("font_outline_color",INK)
-	var tween = pop.create_tween().set_parallel(true)
-	tween.tween_property(pop,"position:y",pop.position.y-39,0.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(pop,"modulate:a",0.0,0.19).set_delay(0.44)
-	tween.chain().tween_callback(pop.queue_free)
 
 func glow_frame(rect: Rect2, color: Color, hot: bool):
 	var style = app.style(Color(color,0.08 if hot else 0.02),18)

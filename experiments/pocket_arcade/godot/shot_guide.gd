@@ -45,6 +45,28 @@ func _init(source: Rect2, target: Rect2, defended: bool, shield_in_path: bool):
 func point_at(fraction: float) -> Vector2:
 	return curve.sample_baked(curve.get_baked_length() * clampf(fraction,0,1))
 
+func draw_flight(canvas: Control, color: Color, progress: float):
+	# The solid aim arrow gives way to a short wake on the same curve.
+	# Sample by length so short straight shots stay as sharp as long banks.
+	var length=curve.get_baked_length()
+	var distance=progress*length
+	var head=point_at(progress)
+	var tint=color if not bank or progress>=bounce_at else Color("70e1ff")
+	canvas.draw_polyline(curve.get_baked_points(),Color(INK,.56),7,true)
+	canvas.draw_polyline(curve.get_baked_points(),Color(color,.7),3,true)
+	var tail=minf(80.0,distance)
+	if tail>0:
+		for i in 12:
+			var t=float(i+1)/12
+			var at=curve.sample_baked(distance-tail*(1.0-t))
+			canvas.draw_circle(at,2+11*t,Color(tint,.08+.74*t),true,-1,true)
+	canvas.draw_circle(head,23,Color(tint,.23),true,-1,true)
+	canvas.draw_circle(head,18,INK,true,-1,true)
+	canvas.draw_circle(head,15,tint,true,-1,true)
+	var spin=distance*.054
+	canvas.draw_arc(head,10,spin,spin+3.9,24,Color.WHITE,4,true)
+	canvas.draw_circle(head+Vector2(-3,-4),4,Color.WHITE,true,-1,true)
+
 func draw(canvas: Control, color: Color):
 	var line := curve.get_baked_points()
 	if bank:
