@@ -85,8 +85,7 @@ func start():
 	lesson_index = 0
 	rng.randomize()
 	var style = app.data.rival
-	rival = RIVALS.get(style,"Moss")
-	if scenario=="tutorial": rival="Moss"
+	rival = RIVAL
 	guide = app.guide if scenario=="tutorial" else null
 	var deck = {"aggressive":0,"defensive":1,"trickster":2}.get(style,rng.randi_range(0,app.starters.size()-1))
 	if style=="casual" and deck==app.data.selected and app.starters.size()>1:

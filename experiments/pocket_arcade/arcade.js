@@ -192,7 +192,6 @@ function readFile(callback) {
   const input=$('#file'),lab=state().lab
   input.value=''
   input.onchange=async()=>{
-    <p>Your practice rival is Emerl, the robot who learns other fighters’ techniques in Sonic Battle.</p>
     try {
       const file=input.files[0]
       if (!file) return
