@@ -165,9 +165,10 @@ static func build(table: TablePresentation, parent: Node3D, item: Dictionary) ->
   torus.ring_segments = table.Density.RING_TUBE_SIDES
   var gold := table.material(Color("ffd568"), 0.08)
   preload("res://scripts/atmosphere/hardware_palette.gd").ring_light(gold)
-  for i in 3:
-   var d := Path.LEAD + Path.ARC * (i + 1) * 0.25
+  for i in table.loop_marker_count:
+   var d := Path.LEAD + Path.ARC * (i + 1) / (table.loop_marker_count + 1)
    var point := Path.local_sample(d, clockwise) * size + Vector3.UP * radius
+   point += Path.local_frame(d, clockwise).y * table.loop_marker_inset_cells * table.authored_cell_size
    var marker := table.mesh_node(torus, gold, point * table.SCALE, root)
    marker.name = "RingInlay%d" % i
    marker.rotation.z = PI * 0.5

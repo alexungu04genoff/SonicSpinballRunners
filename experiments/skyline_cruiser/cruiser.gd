@@ -75,9 +75,16 @@ func _build_board() -> String:
  presentation.ball = ball
  presentation.ring_field = rings
  presentation.flippers = runtime.flippers
+ # The side view shows the entire arc. Match the spacing of the adjacent hill.
+ presentation.loop_marker_count = 13
+ # Leave the ring silhouettes clear of the near rim throughout the side pan.
+ presentation.loop_marker_inset_cells = 0.2
  presentation.set_theme_definition(Themes.create(theme_id))
  presentation.build_authored(runtime, PlayfieldData.from_authored(document, runtime).bounds, document.cell_size)
  presentation.set_process(false)
+ # Stand toruses upright before the first tick, even when opened for a paused still.
+ presentation.ring_spin_phase = PI * 0.5
+ presentation._spin_rings(0.0)
  presentation.ball_visual.hide()
  presentation.camera.projection = Camera3D.PROJECTION_PERSPECTIVE
  return ""

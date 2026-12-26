@@ -39,6 +39,16 @@ func _initialize() -> void:
  var offset := Vector2(0, -1600)
  var records := RingField.document_records(document, "act:2", offset)
  check(records.size() == samples.size() and records[0].position == samples[0].position + offset and records[0].rack.owner_id == "act:2", "Streaming offsets ring positions and owns the pattern per Act")
+ rail.properties.terrain_ramp = true
+ var hill := RailPath.build(control, true)
+ var hill_records := RingField.document_records(document, "act:2", offset)
+ var matches_hill := hill_records.size() == records.size()
+ for i in mini(records.size(), hill_records.size()):
+  var distance: float = records[i].rail_distance
+  matches_hill = matches_hill and hill_records[i].position == records[i].position and hill_records[i].rail_distance == distance
+  matches_hill = matches_hill and is_equal_approx(hill_records[i].height, RailPath.height(hill, distance, rail.properties.height))
+ check(matches_hill and hill_records[1].height < records[1].height, "Terrain rings follow the curved hill without changing pickup distances")
+ rail.properties.terrain_ramp = false
  var neighbor := RingField.document_records(document, "act:3", offset * 2)
  check(records[0].source_id != neighbor[0].source_id, "Repeated authored rails have distinct scoring identities in neighboring Acts")
  var field := RingField.new()

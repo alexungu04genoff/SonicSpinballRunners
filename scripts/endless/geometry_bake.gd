@@ -4,7 +4,8 @@ const VERSION := 9
 const ScenerySettings := preload("res://scripts/themes/scenery_settings.gd")
 const DEPENDENCIES := ["res://scripts/presentation.gd", "res://scripts/themes/themed_presentation.gd",
  "res://scripts/themes/terrain_border.gd", "res://scripts/endless/template_presenter.gd",
- "res://scripts/authored_act/act_runtime_compiler.gd", "res://scripts/act_dimensions.gd"]
+ "res://scripts/authored_act/act_runtime_compiler.gd", "res://scripts/act_dimensions.gd",
+ "res://scripts/authored_act/rail_rings.gd"]
 @export var version := VERSION
 @export var source_fingerprint := ""
 @export var scenery_fingerprint := ""

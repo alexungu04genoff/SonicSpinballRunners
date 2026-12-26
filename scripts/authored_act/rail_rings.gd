@@ -9,7 +9,7 @@ static func samples(placement: Dictionary, properties: Dictionary) -> Array[Dict
  var control: PackedVector2Array = properties.points.duplicate()
  var angle := deg_to_rad(float(placement.rotation_degrees))
  for i in control.size(): control[i] = placement.position + control[i].rotated(angle)
- var path := Path.build(control)
+ var path := Path.build(control, properties.get("terrain_ramp", false))
  if path.length <= 0.0: return result
  var spacing := clampf(float(properties.get("ring_spacing", 35.0)), 12.0, 200.0)
  # A centered sequence with at least half a spacing clear of each mouth.

@@ -20,6 +20,10 @@ func run() -> void:
  check(not board.runtime.root.is_inside_tree() and not board.presentation.ball.is_inside_tree(), "Physics must remain inactive")
  check(board.has_froggy == ("--froggy" in OS.get_cmdline_user_args()), "Deck handoff")
  check(board.presentation.decor_warnings.is_empty(), "Scenery should fit the Act")
+ var markers := board.presentation.find_children("RingInlay*", "MeshInstance3D", true, false)
+ check(markers.size() == 13, "Full arc of decorative markers in the side view")
+ var rings := board.presentation.ring_visuals
+ check(not rings.is_empty() and rings.all(func(ring): return is_zero_approx(ring.basis.y.y)), "Standing rings before the first tick")
  check(board.retro.uses_480p() and board.retro.crt_layer.visible, "Baseline display effects")
  var closeups: Array[Transform3D] = []
  for froggy in [true, false]:

@@ -54,6 +54,9 @@ var flipper_retracted_visuals: Array[Node3D] = []
 var ring_visuals: Array[MeshInstance3D] = []
 var ring_pickups: Dictionary = {}
 var ring_spin_phase := 0.0
+## Static loop inlays are scenery. The authored completion reward is independent.
+var loop_marker_count := 3
+var loop_marker_inset_cells := 0.0
 var physics_overlay: Node3D
 var construction_grid_overlay: Node3D
 var bumper_visuals: Dictionary = {}
