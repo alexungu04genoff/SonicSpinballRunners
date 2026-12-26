@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gimmick Factory • Spinball Runners</title>
+<link rel="stylesheet" href="workshop.css">
+</head>
+<body>
+<header>
+ <a class="brand" href="#inspect" aria-label="Gimmick Factory">
+  <svg width="51" height="48" viewBox="0 0 57 50" fill="none" aria-hidden="true">
+   <path fill="#ff5325" d="M25 2h24l7 11-2 17-17 17H13L5 35l4-16z"/>
+   <path d="M0 17h20l-5 5H0zm3 10h10l-4 5H3z" fill="#ffcf32"/>
+   <path d="M21 31a14 14 0 1 1 21-4L26 40" stroke="#fff9df" stroke-width="5"/>
+   <path fill="#fff9df" d="M27 29l6-14 3 6 8 1z"/>
+  </svg>
+  <div><small>SPINBALL RUNNERS</small><strong>GIMMICK FACTORY</strong></div>
+ </a>
+ <nav id="nav"></nav>
+ <div class="files"><button id="load">Import</button><button id="save">Export JSON ↓</button><input type="file" id="file" accept=".json" hidden></div>
+</header>
+<div id="shell">
+<aside id="rail">
+ <div class="progress"></div>
+ <input id="search" type="search" placeholder="Find a mechanic" aria-label="Find a mechanic">
+ <div class="filters"><select id="group" aria-label="Category"></select><select id="status" aria-label="Decision"></select></div>
+ <div id="roster"></div>
+ <button id="next">Next unreviewed  ›</button>
+</aside>
+<main id="desk"></main>
+</div>
+<dialog id="dialog"></dialog><div id="toast" role="status"></div>
+<script src="../../docs/art-review-20261219/measurements.js"></script>
+<script src="factory.js"></script><script src="render.js"></script><script src="scoring.js"></script>
+<script src="playfield.js"></script><script src="transit.js"></script>
+<script src="originals/meshes.js"></script><script src="originals/replay.js"></script>
+<script src="effects.js"></script><script src="workshop.js"></script></body></html>

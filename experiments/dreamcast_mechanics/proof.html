@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><title>Mechanical proofs</title>
+<style>body{margin:0;color:#e3efff;font:bold 13px Segoe UI;background:#152039;display:grid;grid-template-columns:repeat(var(--cols),1fr)}figure{margin:0;position:relative;background:radial-gradient(ellipse at 50% 40%,#415276,#213252);border:1px solid #131f34}canvas{display:block;width:100%}figcaption{position:absolute;bottom:5px;left:8px}</style>
+<body><script src="factory.js"></script><script src="render.js"></script>
+<script src="scoring.js"></script><script src="playfield.js"></script><script src="transit.js"></script>
+<script src="originals/meshes.js"></script><script src="originals/replay.js"></script><script src="effects.js"></script>
+<script>
+const q=new URLSearchParams(location.search),cols=+(q.get('cols')||3)
+document.body.style.setProperty('--cols',cols)
+for(const id of q.get('ids')?.split(',')||Object.keys(machines)){
+ const m=machines[id]
+ if(!m)continue
+ for(let v=q.has('old')?-1:0;v<m.variants.length;v++){
+  if(q.has('v')&&v!==+q.get('v'))continue
+  for(const time of (q.get('t')||'0').split(',')){
+   const tile=document.createElement('figure'),el=document.createElement('canvas'),txt=document.createElement('figcaption')
+   document.body.append(tile);tile.append(el,txt)
+   const opt={spec:m,zone:q.get('zone')||'studio',finish:'enamel',radius:7,power:1,motion:Math.max(v,0),entry:.35,repel:q.has('repel'),field:q.has('field'),tilt:+(q.get('tilt')||-.58),yaw:+(q.get('yaw')||-.29),zoom:+(q.get('zoom')||1),ball:q.has('ball'),fx:'burst',intensity:'Arcade',combo:2}
+   el.width=+(q.get('w')||385)*2;el.height=+(q.get('h')||250)*2
+   let count
+   if(typeof compose==='function'){
+    const stats=compose(m,v,+time,opt)
+    count=stats.solid
+    render(el.width,el.height,m.size,opt,stats.solid,stats.ballStart)
+   }else{
+    press.reset(opt.zone)
+    const ev=m.draw(press,Math.max(0,v),+time,opt)
+    if(v<0){press.reset(opt.zone);drawOriginal(press,id,+time,opt,ev)}
+    count=press.tris
+    render(el.width,el.height,m.size,opt,count,count)
+   }
+   el.getContext('2d').drawImage(stageCanvas,0,0)
+   txt.innerText=id+' / '+(m.variants[v]?.[1]||'Current')+' · '+count+' △'
+  }
+ }
+}
+</script>
