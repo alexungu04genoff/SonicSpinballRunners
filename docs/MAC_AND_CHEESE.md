@@ -1,6 +1,6 @@
 # Mac and Cheese
 
-These are two independent offline Mac playtests. Give Felix only the two verified ZIPs. Each contains one app and a short Romanian README. Extract each in its own folder and launch the app from Finder. Keep the ZIPs intact when sharing so the Unix permissions survive.
+These are two independent offline Mac playtests. Give Felix only the two verified ZIPs. Each contains a single app. Extract the ZIPs and launch the apps from Finder. Keep the ZIPs intact when sharing so the Unix permissions survive.
 
 ## Rebuild on Windows
 

@@ -68,14 +68,13 @@ def inspect(zip_path, game, title):
     from portable_check import verify_bundle
     with zipfile.ZipFile(zip_path) as archive:
         names = archive.namelist()
-        if len(names) != len(set(names)) or "README.txt" not in names:
-            raise ValueError("Duplicate members or missing instructions")
+        if not names or len(names) != len(set(names)):
+            raise ValueError("Empty ZIP or duplicate members")
         for name in names:
-            if name != "README.txt" and not name.startswith(title + ".app/"):
+            if not name.startswith(title + ".app/"):
                 raise ValueError(f"Extra file in ZIP: {name}")
             if ".." in PurePosixPath(name).parts:
                 raise ValueError("Invalid archive path")
-        archive.read("README.txt").decode("ascii")
         verify_bundle(archive, game)
         item, = [name for name in names if name.endswith(".pck")]
         pack = zip_path.with_suffix(".pck")

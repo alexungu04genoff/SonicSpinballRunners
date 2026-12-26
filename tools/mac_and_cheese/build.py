@@ -10,7 +10,6 @@ import subprocess
 import sys
 import tempfile
 import traceback
-import zipfile
 
 import templates
 from portable_check import NAMES
@@ -205,9 +204,6 @@ def package(project, game, godot, env, logs):
     zip_path = logs / (NAMES[game] + " - macOS.zip")
     run(main + ["--export-release", "Felix", zip_path, "--quiet"], logs, env, logs / "export.log",
         timeout=1800)
-    # Append only a sibling README. Keep Godot's ZIP modes and signed contents intact.
-    with zipfile.ZipFile(zip_path, "a") as archive:
-        archive.writestr("README.txt", (HERE / "README_RO.txt").read_bytes())
     pack = verify.inspect(zip_path, game, NAMES[game])
     check_pack(pack, tests, game, godot, env, logs)
     destination = OUTPUT / zip_path.name
