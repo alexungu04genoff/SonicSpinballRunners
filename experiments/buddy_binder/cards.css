@@ -1,0 +1,73 @@
+.binder-print,.card-size {
+  width:100%; aspect-ratio:63/88; position:relative; container-type:inline-size;
+  border-radius:4.76190476% / 3.40909091%; pointer-events:none; display:block;
+}
+.print {
+  --beam:37%; position:absolute; inset:0; border-radius:inherit; overflow:hidden;
+  color:#fff; font:900 8cqw/1 "Arial Black",Arial,sans-serif; text-align:center;
+  background:linear-gradient(123deg,#fff3bf,#ffdb48 27%,#fff5b0 38%,#e59620 71%,#ffed86);
+  box-shadow:inset 0 0 0 .7cqw #31133569, inset .6cqw .6cqw .8cqw #fffe;
+}
+.print.metallic,.print.holographic,.print.full_art,.print.secret {
+  background:linear-gradient(128deg,#aebcd7,#f9fefe 17%,#9091b3 30%,#eeffff 48%,#94a9c5 71%,#fdfafe,#918dae);
+}
+.print .artburst {
+  position:absolute; inset:3cqw; border-radius:3cqw; overflow:hidden;
+  background:
+    repeating-conic-gradient(from 25deg at 50% 43%,#fff3 1deg,transparent 7deg 17deg),
+    radial-gradient(circle at 50% 42%,white,var(--spot) 56%,color-mix(in srgb,var(--spot),#051050 63%));
+  box-shadow:inset 0 0 0 1.8cqw #131E56,inset 0 0 0 2.4cqw #fff;
+}
+.print .artburst:before {
+  content:""; position:absolute; inset:3%; background:radial-gradient(#fff6 .65cqw,transparent .8cqw) 0 0/3.2cqw 3.2cqw;
+  mask-image:linear-gradient(137deg,#000 5%,transparent 42% 60%,#000 82%);
+}
+.print .artburst:after {
+  content:"✦"; position:absolute; left:12%; top:53%; font-size:11cqw; color:white;
+  text-shadow:55cqw -43cqw,63cqw -39cqw,8cqw -48cqw,56cqw 7cqw;
+}
+.portrait {position:absolute;width:82%;aspect-ratio:1;left:9%;top:12%;pointer-events:none}
+.portrait img,.portrait svg {position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.print .portrait {filter:drop-shadow(0 2cqw .6cqw #14134160)}
+.print .serial,.print .pips {
+  position:absolute; top:5cqw; background:#142050; color:#fff; letter-spacing:.3cqw;
+  padding:1.9cqw 4cqw 2.1cqw;font-size:8cqw;line-height:1;
+}
+.print .serial {left:5cqw; border-radius:1cqw 0 5cqw 0;}
+.print .pips {right:5cqw; border-radius:0 1cqw 0 5cqw;color:var(--tier);font:900 8cqw/1 Arial;}
+.print .nameband {
+  position:absolute; left:5%; right:5%; bottom:5cqw; height:33cqw; background:#121e4a;
+  border-radius:0 0 2cqw 2cqw; display:grid;place-content:center; gap:3cqw;
+}
+.print .nameband:before {
+  content:""; position:absolute; left:0; right:0; bottom:99%; height:9cqw;
+  background:linear-gradient(176deg,transparent 0 47%,#fff 48% 56%,#121e4a 58%);
+}
+.print .nameband b {
+  display:block; font-size:var(--type-size); font-style:italic; letter-spacing:-.4cqw; white-space:nowrap; transform:scaleX(.92);
+}
+.print .nameband small {text-transform:uppercase; font:900 6.8cqw/1 Arial; letter-spacing:1cqw; color:var(--tier)}
+.print .topcoat {
+  position:absolute; inset:0; background:linear-gradient(126deg,transparent 39%,#fff6 49%,transparent 60%) var(--beam) 0/230% 100%;
+  opacity:.32;
+}
+.print:is(.holographic,.secret,.full_art) .topcoat {
+  opacity:.6; mix-blend-mode:screen;
+  background:linear-gradient(121deg,transparent 24%,#00ffda90,#993bffff,#ff617e99,#fff741ab,#68ffef83,transparent 76%) var(--beam) 0/270% 100%,repeating-linear-gradient(45deg,#fff1,transparent .65cqw 1.3cqw);
+}
+.print.secret .artburst {background:radial-gradient(circle,#fe55dc,#421971 40%,#031046 70%)}
+.print.full_art .artburst {inset:.8cqw}
+.print.metallic .topcoat {opacity:.85}
+.print:is(.collection,.play) .portrait {width:68%;left:16%;top:6%}
+.print:is(.collection,.play) .nameband {bottom:39cqw;height:22cqw;gap:1cqw;border-radius:0}
+.print:is(.collection,.play) .nameband small {font-size:4cqw}
+.print .rules {position:absolute;bottom:6cqw;left:6cqw;right:6cqw;height:33cqw;background:#fff9dc;color:#131945;font:700 4.1cqw/1.18 Arial;display:grid;place-content:center;padding:1.6cqw}
+.print.play .serial {font-size:17cqw; background:#d92b3f}
+.print.reverse {
+  display:grid;place-content:center;background:repeating-conic-gradient(#2c57c7 0 9deg,#133798 10deg 17deg);
+  box-shadow:inset 0 0 0 3cqw #101f5c, inset 0 0 0 4cqw #ffe77b; font-style:italic;
+}
+.print.reverse i {position:absolute;inset:10cqw; transform:rotate(21deg)}
+.print.reverse b,.print.reverse strong,.print.reverse small {position:relative; font-size:14cqw;letter-spacing:-.8cqw;text-shadow:0 2cqw #10153d;-webkit-text-stroke:2cqw #10153d;paint-order:stroke}
+.print.reverse strong {color:#ffd641}
+.print.reverse small {position:absolute;bottom:12cqw;left:0;right:0;font-size:6cqw;letter-spacing:.7cqw}

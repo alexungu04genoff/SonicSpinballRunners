@@ -1,0 +1,85 @@
+/* The surrounding page stack, elastic and stickers belong to the book. */
+.bc-cover {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3.8% / 3%;
+  background-color: var(--shell);
+  background-image: linear-gradient(115deg, #fff4, transparent 26%, #100c500a 58%, #11042d42);
+  box-shadow:
+    inset .25cqw .15cqw .3cqw #fff9,
+    inset -.4cqw -.55cqw .45cqw #12052069,
+    inset 0 0 0 .85cqw #fff1;
+  pointer-events: none;
+  isolation: isolate;
+  color: #fff;
+}
+.bc-cover svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font: 900 10px "Arial Black", Arial, sans-serif;
+  text-anchor: middle;
+}
+.bc-cover::before, .bc-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.bc-cover::before {
+  z-index: -1;
+  background: linear-gradient(90deg, #16052d44, #ffffff35 2%, transparent 6.5%, #08051d55 8%,
+    #fff5 8.6%, #0e113d34 9%, transparent 11%);
+}
+.bc-cover::after {
+  background: linear-gradient(127deg, #fff2 0 7%, transparent 14% 64%, #fff1 77%, transparent 84%);
+  box-shadow: inset .25cqw .3cqw .35cqw #fff5, inset -.35cqw -.35cqw .25cqw #01002630;
+}
+.bc-cover.bc-purple {
+  background-color: color-mix(in srgb, var(--shell) 82%, transparent);
+  background-image:
+    radial-gradient(ellipse at 68% 52%, #36189477, #5721cb1a 56%, #f8d4ff33 85%),
+    linear-gradient(112deg, #ffd8fb36 0 13%, #ffd8fb10 28%, transparent 57%, #46238150);
+  box-shadow: inset 0 0 .5cqw .32cqw #fff9, inset 0 0 .9cqw 1.3cqw #38127599,
+    inset 0 0 .25cqw 1.65cqw #fce8ff70, inset 0 0 2cqw 2.5cqw #d896ff47;
+}
+.bc-cover.bc-purple::after {
+  background: linear-gradient(121deg, #fff2 0 10%, transparent 15% 29%, #fff1 39%, transparent 40% 72%, #d2e8ff20 73%, transparent 89%);
+}
+.bc-cover.bc-blue {
+  background-image:
+    repeating-linear-gradient(133deg, transparent 0 .44cqw, #0b127216 .48cqw .68cqw),
+    linear-gradient(115deg, #51eaff5c 0, transparent 35%, #02094280);
+}
+.bc-cover.bc-white {
+  border-radius: 8% / 6.25%;
+  background-image: linear-gradient(145deg, #fffc 0, transparent 38%, #91400c0b 88%, #78342026 99%);
+  box-shadow: inset .7cqw .8cqw .95cqw #fff, inset -.7cqw -1.2cqw .8cqw #6628004f, inset 0 0 2.5cqw #44220421;
+}
+.bc-cover.bc-white::before {
+  background: linear-gradient(90deg, #fff1 6%, #5d300d30 8%, #fff8 8.4%, transparent 10%);
+}
+.bc-cover.bc-casino {
+  background-image:
+    radial-gradient(ellipse at 50% 40%, #af409550, transparent 65%),
+    linear-gradient(38deg, #070422bd, transparent, #17083285);
+}
+.bc-cover.bc-black {
+  border-radius: 2%;
+  background-image:
+    linear-gradient(110deg, #bdb1b73a, transparent 38%, #0006),
+    repeating-linear-gradient(45deg, #0003 0 .26cqw, transparent .3cqw .65cqw),
+    repeating-linear-gradient(-45deg, #0004 0 .21cqw, transparent .25cqw .72cqw);
+}
+.bc-cover.bc-black::after {
+  background: linear-gradient(125deg, #fff1, transparent 23% 82%, #fff1);
+}
+.bc-cover.bc-garden {
+  border-radius: 5.2% / 4.1%;
+  background-image: radial-gradient(ellipse at 50% 38%, #fbffb77a 9%, transparent 66%);
+}
+.bc-cover.bc-garden::after {
+  box-shadow: inset .3cqw .2cqw .5cqw #fff9, inset -.45cqw -.45cqw .5cqw #19443464, inset 0 0 0 1.3cqw #0a6b432d;
+}

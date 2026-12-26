@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Lane · Spinball Runners Buddy Binder</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="desk.css">
+  <link rel="stylesheet" href="covers.css">
+  <link rel="stylesheet" href="cards.css">
+  <link rel="stylesheet" href="binder.css">
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <div id="desk" aria-hidden="true"></div>
+  <main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 84 70" role="img" aria-label="Shooting star">
+          <path fill="#21cff2" d="M56 17H28L9 28h23L0 41h42L19 55h32Z"/>
+          <path stroke="#17214a" stroke-width="4" stroke-linejoin="round" fill="#ffb519" d="M54 5 62 25 80 29 62 44 61 64 46 53 24 61 32 41 21 24 43 23Z"/>
+          <path fill="#ffed53" d="M53 10 60 27 75 30 55 38 29 56 35 40 26 26 45 25Z"/>
+          <path d="M50 28l-3 8M58 29l-3 8" stroke="#1b2453" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div><small>SPINBALL RUNNERS</small><strong>Memory Lane</strong></div>
+      </div>
+      <nav id="tools" aria-label="Desk"></nav>
+    </header>
+    <section id="stage" aria-label="Buddy binder">
+      <div id="book"></div>
+      <div id="trade"></div>
+    </section>
+    <footer></footer>
+  </main>
+  <aside id="studio" hidden aria-label="Art director"></aside>
+  <dialog id="panel"></dialog>
+  <dialog id="viewer" aria-label="Inspect card">
+    <div id="display"><div id="lift"><div id="face"></div></div></div>
+    <div id="caption"></div>
+    <div id="inspectTools"></div>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <input id="import" type="file" accept=".json,application/json" hidden>
+  <script src="desk.js"></script>
+  <script src="covers.js"></script>
+  <script src="stationery.js"></script>
+  <script src="../buddy_cards/catalog.js"></script>
+  <script src="catalog.js"></script>
+  <script src="../buddy_cards/kit.js"></script>
+  <script src="model.js"></script>
+  <script src="cards.js"></script>
+  <script src="binder.js"></script>
+  <script src="inspect.js"></script>
+  <script src="studio.js"></script>
+  <script src="controls.js"></script>
+</body>
+</html>

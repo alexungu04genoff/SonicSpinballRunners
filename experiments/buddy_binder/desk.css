@@ -1,0 +1,110 @@
+/* The grain is a small, repeating two-scale texture. The light spans the whole table. */
+#desk {
+    overflow: hidden;
+    background: #e1e0df;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='540' height='232'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.008 .16' numOctaves='3' stitchTiles='stitch' result='fiber'/%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.003 .04' numOctaves='2' stitchTiles='stitch' result='warp'/%3E%3CfeDisplacementMap in='fiber' in2='warp' scale='3' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeColorMatrix values='0 0 0 0 .30 0 0 0 0 .075 0 0 0 0 0 -1.5 .4 0 0 1.1'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23w)' d='M0 0h540v232H0z'/%3E%3C/svg%3E");
+    --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='113' height='113'%3E%3Cfilter id='s'%3E%3CfeTurbulence baseFrequency='.79' numOctaves='2' type='fractalNoise' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23s)' d='M0 0h113v113H0z'/%3E%3C/svg%3E");
+    --inset: clamp(-7cqh, 50cqw - 77cqh, 3.2cqw);
+    --prop: min(15cqh, 14cqw);
+}
+#desk[data-desk="wood"] {
+    background:
+        radial-gradient(ellipse 52% 85% at 15% 26%, #ffedb648, transparent 98%),
+        linear-gradient(154deg, #f3c087, #d69254 73%, #b87240);
+}
+#desk[data-desk="picnic"] {
+    background:
+        repeating-linear-gradient(#37533f 0, #537560 2px, #d3efe0 4px, #eefff21a 6px, #2555541a 171px, #406d5b 174px),
+        linear-gradient(145deg, #b2dfc2, #7ec6ad);
+}
+#desk[data-desk="arcade"] {
+    background:
+        radial-gradient(circle at 78% 79%, #6f40b2, transparent 55%),
+        radial-gradient(ellipse at 4% 12%, #19808e, transparent 57%),
+        #212047;
+}
+#desk[data-desk="studio"] {
+    background: linear-gradient(150deg, #f6f7f9, #dbe0e6 50%, #b8c0cb);
+}
+#desk::before, #desk::after, #desk .bd-figure {
+    position: absolute;
+    content: "";
+    inset: 0;
+}
+#desk::before { background: var(--speckle); opacity: .13; }
+#desk:is([data-desk="wood"], [data-desk="picnic"])::before {
+    background: var(--grain), var(--speckle);
+    opacity: .27;
+}
+#desk[data-desk="picnic"]::before { opacity: .16; }
+#desk[data-desk="arcade"]::before {
+    background:
+        linear-gradient(#91eef9 1px, transparent 1px) center / 38px 38px,
+        linear-gradient(90deg, #91eef9 1px, transparent 1px) center / 38px 38px,
+        var(--speckle);
+    opacity: .12;
+}
+#desk .bd-figure { opacity: .12; }
+#desk[data-desk="picnic"] .bd-figure { opacity: .055; }
+#desk::after {
+    background:
+        radial-gradient(ellipse 83% 86% at 47% 42%, transparent 48%, #22112440),
+        linear-gradient(119deg, transparent 11%, #fff4bc1f 14% 20%, transparent 23% 24%, #fff4bc11 27% 32%, transparent 35%);
+}
+#desk[data-desk="studio"]::after { background: linear-gradient(150deg, #fff4, transparent 60%); }
+
+/* Accessory artwork is scaled to the physical size of the binder. */
+#desk .bd-prop {
+    position: absolute;
+    overflow: visible;
+    display: block;
+    height: auto;
+    filter: drop-shadow(.11cqh .28cqh .18cqh #1a091676) drop-shadow(.7cqh 1.3cqh .84cqh #20142a52);
+}
+#desk .bd-memory { left: var(--inset); top: 58%; width: var(--prop); transform: rotate(-17deg); }
+#desk .bd-stack { right: var(--inset); top: 19%; width: var(--prop); transform: rotate(13deg); }
+#desk .bd-pencil {
+    width: calc(var(--prop) * .17);
+    right: max(2%, var(--inset) + var(--prop) * .48);
+    top: 49%;
+    transform: rotate(24deg);
+    filter: drop-shadow(.1cqh .3cqh .11cqh #36170c75) drop-shadow(.35cqh .65cqh .31cqh #4111205e);
+}
+#desk .bd-plant {
+    width: calc(var(--prop) * 2.45);
+    top: calc(var(--prop) * -1.23);
+    left: calc(var(--prop) * -1.13);
+    filter: drop-shadow(1.5cqh 2.5cqh 1.13cqh #17270e68);
+}
+#desk .bd-cable { width: calc(var(--prop) * 2); top: 8%; left: -6%; }
+#desk .bd-bloom { width: calc(var(--prop) * .65); left: max(2%, var(--inset)); top: 63%; transform: rotate(12deg); }
+#desk .bd-cloth {
+    position: absolute;
+    width: 52cqh;
+    height: 52cqh;
+    right: -34cqh;
+    bottom: -27cqh;
+    border-radius: 2cqh;
+    background:
+        repeating-linear-gradient(90deg, #f9404780 0 2cqh, transparent 2cqh 4cqh),
+        repeating-linear-gradient(#ec494c80 0 2cqh, transparent 2cqh 4cqh),
+        var(--speckle), #fffce9;
+    box-shadow: inset 0 0 1px 5px #fff3, 0 0 .7cqh #42161c88;
+    transform: rotate(29deg);
+}
+#desk .bd-sleeve {
+    position: absolute;
+    width: calc(var(--prop) * 1.05);
+    aspect-ratio: 67/93;
+    right: var(--inset);
+    top: 28%;
+    transform: rotate(19deg);
+    border: 2px solid #fff9;
+    background: linear-gradient(122deg, #fff3 7%, #fffb 9%, #fff4 10%, transparent 60%, #fff9 78%, #fff2 84%);
+    box-shadow: .2cqh .3cqh .6cqh #19213129, inset 0 0 0 2px #53678e26;
+}
+#desk .bd-sleeve + .bd-sleeve { transform: translate(-15%, 11%) rotate(-7deg); }
+@container (aspect-ratio < 5/4) {
+    #desk .bd-memory, #desk .bd-stack, #desk .bd-sleeve { --inset: calc(var(--prop) * -.5); }
+    #desk .bd-pencil { right: -1%; }
+}
