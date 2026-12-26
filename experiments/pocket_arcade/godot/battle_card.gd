@@ -1,5 +1,5 @@
 extends Control
-## The outer control stays on its hit rectangle. Only the artwork floats.
+## The outer control stays on its hit rectangle. Light and shadow give the card depth.
 const PrintFace = preload("res://card.gd")
 const INK := Color("0a162b")
 const PAPER := Color("e6f1ff")
@@ -7,6 +7,8 @@ const AQUA := Color("70e1ff")
 
 var app
 var face: Control
+var backdrop: Control
+var rim: Control
 var shadow: Control
 var portrait: Control
 var film: ShaderMaterial
@@ -29,10 +31,15 @@ func setup(host, copy: Dictionary, member, lit: bool):
 		resting_tint=Color(.62,.67,.79)
 		modulate=resting_tint
 	pivot_offset=size*.5
-	shadow=app.box(self,1,6,146,204,Color("030d2399"),15)
+	shadow=app.box(self,1,5,146,204,Color("030d2399"),15)
+	rim=app.box(self,-3,-3,152,210,PAPER,17)
+	rim.modulate.a=0
 	face=app.box(self,0,0,146,204,AQUA if lit else Color("476183"),14)
-	face.pivot_offset=pivot_offset
-	app.box(face,3,3,140,198,Color("274265"),11)
+	var tint=Color(buddy.accent)
+	backdrop=app.box(face,3,3,140,198,tint,11)
+	app.box(face,12,10,122,122,tint.lightened(.27),61)
+	app.box(face,16,14,114,114,tint.darkened(.13),57)
+	app.box(face,19,17,108,108,tint.lightened(.14),54)
 	film=PrintFace.foil_material(copy.finish)
 	if film:
 		var sheen=app.place(face,ColorRect.new(),0,0,146,204)
@@ -56,7 +63,8 @@ func setup(host, copy: Dictionary, member, lit: bool):
 	set_process(film!=null and not app.data.reduced)
 
 func track(pointer_position: Vector2):
-	# Pointer and hit testing use the same board space. Keyboard picks stay level.
+	# Pointer and hit testing use the same board space. Only the foil lamp follows it.
+	if not film: return
 	var local := get_transform().affine_inverse()*pointer_position
 	target_tilt=(local/size*2-Vector2.ONE).clamp(-Vector2.ONE,Vector2.ONE)
 
@@ -65,9 +73,17 @@ func highlight(active: bool):
 	highlighted=active
 	if not active: target_tilt=Vector2.ZERO
 	modulate=Color.WHITE if active else resting_tint
-	# Raised hands cover the selection outline. The aiming path stays above the board.
+	# Keep the selected print in front of overlapping cards in a large hand.
 	z_index=(3 if in_hand else 1) if active else 0
-	if not app.data.reduced: set_process(true)
+	if app.data.reduced:
+		rim.modulate.a=float(active)
+	else:
+		set_process(true)
+
+func flash():
+	# Give placement and hits a brief highlight without stretching the printed stats.
+	face.self_modulate=Color(1.8,1.8,1.8)
+	create_tween().tween_property(face,"self_modulate",Color.WHITE,.2)
 
 func _process(delta):
 	if app.data.reduced or is_instance_valid(app.overlay) or not get_window().has_focus():
@@ -83,10 +99,6 @@ func _process(delta):
 			tilt=Vector2.ZERO
 			if not film: set_process(false)
 		phase=fmod(phase+delta*(.85+lift),TAU*10)
-	var rise=lift*((16.0 if in_hand else 5.0)+1.4*sin(phase*2))
-	face.position.y=-rise
-	face.rotation=tilt.x*.045
-	face.scale=Vector2(cos(.21*tilt.x),cos(.17*tilt.y))*(1.0+lift*(.08 if in_hand else .035))
-	portrait.position=Vector2(12,9)+tilt*4
-	shadow.position=Vector2(1,6+rise*.35)-tilt*4
+	rim.modulate.a=lift
+	shadow.position.y=5+lift*(8 if in_hand else 4)
 	if film: film.set_shader_parameter("lamp",Vector3(tilt.x,tilt.y,phase))

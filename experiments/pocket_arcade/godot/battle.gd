@@ -39,9 +39,7 @@ var rival: String
 var field: Control
 var overlay: Control
 var input_zone: Control
-var ghost: Control
 var scout: Label
-var legend: Control
 var details: Control
 var detail_name: Label
 var detail_finish: Label
@@ -58,6 +56,8 @@ var chosen := {}
 var hovered := {}
 var busy := false
 var dragging := false
+var grab_position := Vector2.ZERO
+var dragged_hand := -1
 var last: String
 var flight := PackedVector2Array()
 var progress := 1.0
@@ -169,7 +169,7 @@ func render():
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	ghost = null
+	dragged_hand = -1
 	field = Control.new()
 	add_child(field)
 	field.mouse_filter = MOUSE_FILTER_IGNORE
@@ -221,19 +221,15 @@ func render():
 	hint = txt(field,"",1123,267,255,133,19,Color.WHITE)
 	panel(field,1107,433,287,203,INK)
 	scout = txt(field,"",1121,440,259,188,18,PAPER)
-	legend=app.place(field,Control.new(),1107,433,287,203)
-	txt(legend,"READ A CARD",0,7,287,37,17,AQUA)
-	for i in 3:
-		app.picture(legend,["ui_energy","ui_attack","ui_health"][i],47,45+49*i,47,47)
-		app.txt(legend,["Energy cost","Attack","Health"][i],111,45+49*i,162,47,20,PAPER,false)
 	details=app.place(field,Control.new(),1107,433,287,203)
-	detail_name=txt(details,"",6,4,275,37,21,Color.WHITE)
-	detail_finish=txt(details,"",6,41,275,24,16,AQUA)
+	detail_name=txt(details,"",6,3,275,35,21,Color.WHITE)
+	detail_finish=txt(details,"",6,35,275,24,16,AQUA)
 	detail_stats.clear()
 	for i in 3:
-		detail_stats.append(app.stat(details,["energy","attack","health"][i],0,39+92*i,92,47))
-		txt(details,["EN","ATK","HP"][i],64+92*i,75,35,34,15,PAPER)
-	detail_power=txt(details,"",12,116,263,78,17,PAPER)
+		var cx=51+92*i
+		detail_stats.append(app.stat(details,["energy","attack","health"][i],0,cx,86,48))
+		txt(details,["Energy cost","Attack","Health"][i],cx-46,109,92,27,15,PAPER)
+	detail_power=txt(details,"",10,138,267,59,17,PAPER)
 	panel(field,45,683,287,166,INK)
 	var opening = game.turn==1 and (lesson_index==0 if scenario=="tutorial" else p.board.count(null)==3)
 	txt(field,"YOUR GOAL" if opening else "LAST MOVE",56,694,265,36,17,AQUA)
@@ -290,8 +286,7 @@ func hit(pos: Vector2) -> Dictionary:
 				return {"side":side,"lane":i}
 	for i in range(game.players[0].hand.size()-1,-1,-1):
 		var rect=hand_rect(i)
-		var rise=10+26*hand_cards[i].lift
-		if rect.grow_side(SIDE_TOP,rise).has_point(pos):
+		if rect.grow_side(SIDE_TOP,10).has_point(pos):
 			return {"hand":i}
 	return {}
 
@@ -343,6 +338,14 @@ func card_at(place: Dictionary):
 	if place.has("side"): return on_table.get(place.side*3+place.lane)
 	return null
 
+func finish_drag():
+	dragging=false
+	if dragged_hand<0: return
+	var frame=hand_cards[dragged_hand]
+	frame.position=hand_rect(dragged_hand).position
+	frame.z_index=3 if frame.highlighted else 0
+	dragged_hand=-1
+
 func pointer(event):
 	if busy or game.winner != null:
 		return
@@ -364,21 +367,18 @@ func pointer(event):
 		if event.pressed:
 			choose(hovered)
 			dragging = not chosen.is_empty()
+			grab_position=pos
 		elif dragging:
-			dragging = false
-			if ghost:
-				ghost.queue_free()
-				ghost = null
+			finish_drag()
 			if hovered != chosen:
 				choose(hovered)
 	elif dragging and chosen.has("hand"):
-		if not ghost:
-			ghost = card(self,chosen,true)
-			ghost.z_index=4
-			ghost.modulate.a = 0.85
-		ghost.position = pos - Vector2(73,102)
-		if not rules.preview(game,action(hovered)).is_empty():
-			ghost.position = lane_rect(0,hovered.lane).position
+		if dragged_hand<0:
+			if pos.distance_to(grab_position)<7: return
+			dragged_hand=chosen.hand
+			hand_cards[dragged_hand].z_index=4
+		# Keep the original card under the point where it was grabbed until release.
+		hand_cards[dragged_hand].position=hand_rect(dragged_hand).position+(pos-grab_position)
 	update_hint()
 
 func print_at(place: Dictionary) -> String:
@@ -393,6 +393,9 @@ func _unhandled_key_input(event):
 	if not event.pressed or event.echo or busy or game.winner != null or is_instance_valid(app.overlay):
 		return
 	var key = event.keycode
+	if dragging:
+		if key!=KEY_ESCAPE: return
+		finish_drag()
 	if key == KEY_I:
 		inspect_hovered()
 	elif key == KEY_SPACE:
@@ -415,10 +418,14 @@ func update_hint():
 	var id = id_at(focus)
 	var p = game.players[0]
 	var board = p.board
-	legend.visible=id.is_empty() and scenario!="tutorial"
 	scout.visible=scenario=="tutorial"
-	details.visible=not id.is_empty() and not scout.visible
-	if details.visible:
+	details.visible=not scout.visible
+	if id.is_empty():
+		detail_name.text="Card stats"
+		detail_finish.text=""
+		for number in detail_stats: number.text=""
+		detail_power.text="Hover over a Buddy to see its ability."
+	elif details.visible:
 		var d=app.catalog[id].stats
 		var hp=game.players[focus.side].board[focus.lane].hp if focus.has("side") else d.hp
 		var title=app.catalog[id].name
@@ -507,9 +514,6 @@ func draw_aim():
 	if not chosen.is_empty():
 		var side = int(chosen.has("lane"))
 		var origin = lane_rect(0,chosen.lane) if side else hand_rect(chosen.hand)
-		if chosen.has("hand") and not app.data.reduced and scenario!="tutorial":
-			origin.position.y-=16
-			origin=origin.grow(7)
 		glow_frame(origin,PAPER,true)
 		for i in 3:
 			var info = rules.preview(game,action({"side":side,"lane":i}))
@@ -562,6 +566,11 @@ func draw_aim():
 		for i in 4:
 			var axis = Vector2.RIGHT.rotated(i*PI*0.5)
 			overlay.draw_line(end+axis*16,end+axis*36,PAPER,4,true)
+	else:
+		var ball=shot_point(progress)
+		overlay.draw_circle(ball,19,INK,true,-1,true)
+		overlay.draw_circle(ball,15,AQUA,true,-1,true)
+		overlay.draw_circle(ball-Vector2(4,5),5,Color.WHITE,true,-1,true)
 
 func commit(m: Dictionary):
 	var info = rules.preview(game,m)
@@ -576,12 +585,10 @@ func commit(m: Dictionary):
 	if m.kind == "shot" and not app.data.reduced and (not side or app.data.speed > 0):
 		flight = path_for(m)
 		progress = 0.0
-		bump(side,m.from)
-		var spin=app.picture(overlay,"ui_attack",flight[0].x-29,flight[0].y-29,58,58)
-		spin.pivot_offset=spin.size*.5
+		on_table[side*3+m.from].flash()
 		overlay.queue_redraw()
 		var tween = create_tween()
-		tween.tween_method(fly.bind(spin),0.0,1.0,0.42 if info.bank else 0.25)
+		tween.tween_method(fly,0.0,1.0,0.42 if info.bank else 0.25)
 		await tween.finished
 		flight.clear()
 	if not side and m.kind == "play":
@@ -617,24 +624,21 @@ func commit(m: Dictionary):
 		if is_inside_tree() and game.active and game.winner == null:
 			commit(LESSON[lesson_index] if scenario=="tutorial" else rules.bot(rules.view(game),app.data.rival,rng))
 
-func fly(amount: float, spin: Control):
+func fly(amount: float):
 	if flight.size()==3 and progress < 0.5 and amount >= 0.5:
 		for i in 3:
 			if lane_rect(game.active,i).has_point(flight[1]):
-				bump(game.active,i)
+				on_table[game.active*3+i].flash()
 				break
 		app.sound("bumper")
 	progress = amount
-	spin.position=shot_point(amount)-spin.pivot_offset
-	spin.rotation=amount*TAU*(1.0 if flight.size()==3 else .65)
+	overlay.queue_redraw()
 
 func impact(side: int, m: Dictionary, info: Dictionary):
 	var placement = m.kind == "play"
 	var target = side if placement else 1-side
 	var frame = on_table.get(target*3+m.lane)
-	if frame:
-		frame.scale = Vector2.ONE * (1.19 if placement else 0.86)
-		frame.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(frame,"scale",Vector2.ONE,0.28)
+	if frame: frame.flash()
 	var center = lane_rect(target,m.lane).get_center()
 	if placement:
 		return
@@ -666,13 +670,6 @@ func shot_point(t: float) -> Vector2:
 	var distance = t*(flight.size()-1)
 	var index = mini(floori(distance),flight.size()-2)
 	return flight[index].lerp(flight[index+1],distance-index)
-
-func bump(side: int, lane: int):
-	var frame = on_table.get(side*3+lane)
-	if frame:
-		var spring = frame.create_tween()
-		spring.tween_property(frame,"scale",Vector2(1.09,0.92),0.055)
-		spring.tween_property(frame,"scale",Vector2.ONE,0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func glow_frame(rect: Rect2, color: Color, hot: bool):
 	var style = app.style(Color(color,0.08 if hot else 0.02),18)

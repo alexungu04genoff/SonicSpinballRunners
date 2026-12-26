@@ -34,14 +34,17 @@ func expect(condition,detail):
 		failed=true
 		push_error(detail)
 
+func mouse_button(at: Vector2,pressed: bool):
+	var event=InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_LEFT
+	event.position=at
+	event.global_position=at
+	event.pressed=pressed
+	root.push_input(event,true)
+
 func tap(at: Vector2):
-	for pressed in [true,false]:
-		var event=InputEventMouseButton.new()
-		event.button_index=MOUSE_BUTTON_LEFT
-		event.position=at
-		event.global_position=at
-		event.pressed=pressed
-		root.push_input(event,true)
+	mouse_button(at,true)
+	mouse_button(at,false)
 	await process_frame
 	await process_frame
 
@@ -73,17 +76,34 @@ func check_battle_print(preferred,uid):
 	var card=table.hand_cards[0]
 	expect(table.hand_refs[0]==uid and card.film!=null,"Hand shows the chosen foil")
 	expect(table.slot_icons[1].key=="ui_add","Friendly lane uses the plus icon")
+	var orbot=table.on_table[0]
+	expect(orbot.backdrop.get_theme_stylebox("panel").bg_color.is_equal_approx(Color(app.catalog.orbot.accent)),"Orbot retains his own color")
+	expect(card.backdrop.get_theme_stylebox("panel").bg_color.is_equal_approx(Color(app.catalog.cheese.accent)),"Cheese retains his own color under the foil")
+	var face_transform=card.face.get_global_transform()
+	var portrait_transform=card.portrait.get_global_transform()
+	var stat_positions=table.detail_stats.map(func(n):return n.get_parent().global_position)
+	expect(table.details.visible and table.detail_stats.all(func(n):return n.text.is_empty()),"Idle stat row shows the symbols without numbers")
 	var center=table.hand_rect(0).get_center()
 	point_at(center)
 	point_at(center+Vector2(45,-25))
 	await shot("foil-hand")
 	expect(card.highlighted and table.detail_finish.text==app.finish_name(app.resolve(uid)),"Hover identifies the finish")
+	expect(card.face.get_global_transform()==face_transform and card.portrait.get_global_transform()==portrait_transform,"Hover leaves the entire printed face stationary")
+	expect(table.detail_stats.map(func(n):return n.get_parent().global_position)==stat_positions and table.detail_stats.all(func(n):return not n.text.is_empty()),"Hover fills the same stat row in place")
 	if visual and root.has_focus() and not reduced:
-		expect(card.lift>.5 and card.tilt.x>.3,"Hover lifts the card and tracks movement across its face")
-	await tap(center+Vector2(45,-25))
+		expect(card.lift>.5 and card.tilt.x>.3 and card.film.get_shader_parameter("lamp").x>.3,"Hover raises the shadow and tracks foil light across the face")
+	var grip=center+Vector2(45,-25)
+	mouse_button(grip,true)
+	point_at(grip+Vector2(2,1))
+	expect(card.face.get_global_transform()==face_transform,"Tiny hand movements during clicks leave the card in place")
 	expect(table.hit(Vector2(720,368)).is_empty(),"No hidden placement target above an empty slot")
-	await tap(table.lane_rect(0,1).get_center())
+	var drop=table.lane_rect(0,1).get_center()
+	point_at(drop)
+	expect(card.face.global_position.is_equal_approx(face_transform.origin+drop-grip),"Drag follows the grab point even over a legal slot")
+	mouse_button(drop,false)
+	await process_frame
 	expect(table.board_refs[1]==uid and table.on_table[1].film!=null,"Played Buddy retains its foil")
+	expect(table.on_table[1].scale==Vector2.ONE,"Placement keeps the stats at their printed size")
 	await shot("foil-table")
 	app.data.decks.pop_back()
 	app.data.selected=0
