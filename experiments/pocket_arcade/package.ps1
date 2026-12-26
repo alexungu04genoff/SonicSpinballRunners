@@ -67,9 +67,6 @@ try {
     [IO.File]::WriteAllText($packer, @'
 extends SceneTree
 
-const UI := ["ring", "star_medallion", "sky", "title_scene", "gift", "trophy",
-	"result_pattern", "buddy_plate", "flag", "play", "speed", "power", "fly"]
-
 func _init() -> void:
 	quit(1)
 	var work := OS.get_cmdline_user_args()[0].replace("\\", "/")
@@ -103,10 +100,11 @@ func _init() -> void:
 			return
 		var folder := "pilot" if cards[id].pool == "pilot" else "rumble_party"
 		files["art/" + id + ".png"] = assets.path_join("buddies/" + folder + "/" + id + ".png")
-	for name in UI:
-		files["art/ui_" + name + ".png"] = assets.path_join("runners/" + name + ".png")
-	for cue in ["ring_a","enemy","bumper","score","feature"]:
-		files["art/" + cue + ".wav"] = assets.get_base_dir().path_join("audio/runners/"+cue+".wav")
+	var theme_path=assets.path_join("runners/runners_theme.tres")
+	if not FileAccess.file_exists(theme_path) or "[ext_resource" in FileAccess.get_file_as_string(theme_path):
+		push_error("The current menu style must be a self-contained theme.")
+		return
+	files["menu_theme.tres"]=theme_path
 	var pack := PCKPacker.new()
 	if pack.pck_start(output.path_join("Pocket Arcade.pck")) != OK:
 		push_error("Unable to create the release PCK.")
@@ -129,7 +127,7 @@ func _init() -> void:
 	for name in licenses:
 		notices.store_line("\n" + name + "\n" + licenses[name])
 	notices.close()
-	print("Packed %d files including 100 Buddy portraits and %d interface images." % [files.size(), UI.size()])
+	print("Packed %d files including 100 Buddy portraits and the current menu theme." % files.size())
 	quit(0)
 '@, $utf8)
     [IO.File]::WriteAllText((Join-Path $work 'felix.txt'), 'Felix playtest', $utf8)

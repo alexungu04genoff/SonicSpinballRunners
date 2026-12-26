@@ -1,0 +1,101 @@
+extends Control
+
+# The icons share a 100-unit square. The two printed backgrounds fill any size.
+const INK := Color("0a162b")
+const BLUE := Color("124bc3")
+const CYAN := Color("70e1ff")
+const GOLD := Color("ffda45")
+const AMBER := Color("ff9c18")
+const WHITE := Color.WHITE
+
+var key: String:
+	set(value):
+		key = value
+		queue_redraw()
+
+func _ready():
+	mouse_filter = MOUSE_FILTER_IGNORE
+	resized.connect(queue_redraw)
+
+func _draw():
+	var unit := minf(size.x,size.y)/100.0
+	if unit <= 0:
+		return
+	draw_set_transform(size*0.5,0,Vector2.ONE*unit)
+	match key:
+		"ui_ring": _track(38,15)
+		"ui_star_medallion": _halo()
+		"ui_gift": _cards(unit)
+		"ui_trophy": _cup()
+		"ui_result_pattern": _checks()
+		"ui_sky": _sky()
+
+func _track(radius: float, width: float):
+	draw_arc(Vector2.ZERO,radius,0,TAU,96,INK,width+4,true)
+	draw_arc(Vector2.ZERO,radius,-0.56,4.1,84,AMBER,width,true)
+	draw_arc(Vector2.ZERO,radius+width*0.13,-0.56,4.1,84,GOLD,width*0.72,true)
+	draw_arc(Vector2.ZERO,radius+width*0.35,2.7,3.98,24,Color("fff9b7"),width*0.18,true)
+	draw_arc(Vector2.ZERO,radius,4.24,4.89,20,CYAN,width*0.84,true)
+	var ball := Vector2.from_angle(5.35)*radius
+	draw_circle(ball,width*0.65+1,INK,true,-1,true)
+	draw_circle(ball,width*0.64,CYAN,true,-1,true)
+	draw_circle(ball-Vector2.ONE*width*0.09,width*0.53,WHITE,true,-1,true)
+
+func _halo():
+	draw_circle(Vector2.ZERO,46,BLUE,true,-1,true)
+	draw_circle(Vector2.ZERO,39,Color("1975ef"),true,-1,true)
+	for i in 12:
+		var ray := Vector2.from_angle(TAU*i/12.0)
+		draw_colored_polygon([Vector2.ZERO,ray*40,ray.rotated(0.21)*40],Color(1,1,1,0.12))
+	draw_arc(Vector2.ZERO,39,0,TAU,96,CYAN,1.3,true)
+	_track(45,5)
+
+func _cards(unit: float):
+	for side in [-1,1,0]:
+		var center := Vector2(17*side,abs(side)*3-2)
+		draw_set_transform(size*0.5+center*unit,side*0.32,Vector2.ONE*unit)
+		for i in 4:
+			var shape := StyleBoxFlat.new()
+			shape.bg_color = [INK,WHITE,BLUE,Color("1975ef")][i]
+			shape.set_corner_radius_all(5-i)
+			draw_style_box(shape,Rect2(-23,-32,46,64).grow(-2*i))
+		for sign_y in [-1,1]:
+			draw_line(Vector2(-12,21*sign_y),Vector2(12,21*sign_y),CYAN,2,true)
+		_track(11,3.8)
+
+func _cup():
+	for side in [-1,1]:
+		var center := Vector2(28*side,-17)
+		var start: float = -PI*0.5*side
+		draw_arc(center,16,start,start+PI,32,INK,10,true)
+		draw_arc(center,16,start,start+PI,32,GOLD,5,true)
+	draw_rect(Rect2(-7,10,14,24),AMBER)
+	draw_rect(Rect2(-5,10,6,24),GOLD)
+	var bowl := PackedVector2Array([Vector2(-30,-37),Vector2(30,-37),Vector2(23,-1),
+		Vector2(9,13),Vector2(-9,13),Vector2(-23,-1)])
+	draw_polygon(bowl,PackedColorArray([WHITE,GOLD,AMBER,AMBER,GOLD,GOLD]))
+	draw_rect(Rect2(-34,-43,68,9),GOLD)
+	draw_rect(Rect2(-34,-43,68,3),WHITE)
+	draw_rect(Rect2(-22,29,44,6),GOLD)
+	draw_rect(Rect2(-29,35,58,12),INK)
+	draw_rect(Rect2(-17,38,34,6),CYAN)
+	var star := PackedVector2Array()
+	for i in 10:
+		star.append(Vector2(0,-14)+Vector2.UP.rotated(PI*i/5.0)*(7 if i%2 else 15))
+	draw_colored_polygon(star,BLUE)
+
+func _checks():
+	draw_set_transform(Vector2.ZERO)
+	var tile := size.y/6
+	for y in 6:
+		for x in range(y%2,ceili(size.x/tile),2):
+			var at := Vector2(x,y)*tile
+			draw_rect(Rect2(at,Vector2(minf(tile,size.x-at.x),tile)),Color(1,1,1,0.26))
+
+func _sky():
+	draw_set_transform(Vector2.ZERO)
+	var top := Vector2(size.x*0.78,0)
+	var bottom := Vector2(size.x*0.29,size.y)
+	draw_polygon([Vector2.ZERO,top,bottom,Vector2(0,size.y)],PackedColorArray([BLUE,Color("127af9"),CYAN,Color("127af9")]))
+	draw_polygon([top,Vector2(size.x,0),size,bottom],PackedColorArray([Color("127af9"),Color("102663"),BLUE,CYAN]))
+	draw_line(top,bottom,Color(1,1,1,0.38),size.x*0.011,true)

@@ -46,7 +46,7 @@ func tap(at: Vector2):
 	await process_frame
 
 func lesson():
-	await tap(Vector2(369,640))
+	await tap(Vector2(1055,368))
 	expect(app.scenario=="tutorial","First play loads the tutorial")
 	if app.scenario!="tutorial": return
 	var table=app.view
@@ -86,6 +86,8 @@ func check():
 	app=load("res://main.tscn").instantiate()
 	root.add_child(app)
 	expect(app.data.lab and app.felix and app.catalog.size()==100,"Felix profile")
+	expect(app.heavy==app.theme.get_font("font","RaceHeading") and app.regular==app.theme.default_font,"Main game fonts")
+	expect(not FileAccess.file_exists("res://art/ui_title_scene.png") and not FileAccess.file_exists("res://art/feature.wav"),"No legacy scene art or sounds")
 	await shot("home")
 	await lesson()
 	app.go("lab")

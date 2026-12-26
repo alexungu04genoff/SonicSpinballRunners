@@ -1,10 +1,11 @@
 extends Control
 ## Pocket Arcade runs in its own project. All live card data belongs to this project.
-const INK = Color("101e43")
-const GOLD = Color("ffdb43")
-const PAPER = Color("fff7de")
-const MINT = Color("55efd5")
-const BLUE = Color("15386a")
+const INK = Color("0a162b")
+const GOLD = Color("ffda45")
+const PAPER = Color("e6f1ff")
+const MINT = Color("70e1ff")
+const BLUE = Color("192b48")
+const QUIET = Color("b8cce8")
 const LAB = Color("ff9258")
 const FAMILIES = {"circuit":"Star Circuit", "coast":"Sun Coast", "shift":"Bit Shift", "lunar":"Moon Archive", "wave":"Airwave"}
 const FINISHES = {"standard":"Standard", "metallic":"Metallic", "holographic":"Holographic", "rainbow":"Rainbow Foil", "secret":"Secret"}
@@ -24,8 +25,8 @@ var overlay: Control
 var notice: Label
 var textures = {}
 var sounds = {}
-var heavy = SystemFont.new()
-var regular = SystemFont.new()
+var heavy: Font = ThemeDB.fallback_font
+var regular: Font = ThemeDB.fallback_font
 var active_pack = ""
 var one_shot := {}
 var profile_path = ""
@@ -35,10 +36,13 @@ func _ready():
 	Engine.max_fps = 60
 	var args = OS.get_cmdline_user_args()
 	felix = "--felix" in args or FileAccess.file_exists("res://felix.txt")
-	heavy.font_names = PackedStringArray(["Arial Black","Segoe UI Black","Arial"])
-	heavy.font_weight = 900
-	regular.font_names = PackedStringArray(["Segoe UI","Arial"])
-	regular.font_weight = 650
+	# Only the live menu's style definitions and system fonts are shared.
+	var theme_path="res://menu_theme.tres"
+	if not FileAccess.file_exists(theme_path):
+		theme_path=ProjectSettings.globalize_path("res://").path_join("../../../assets/ui/runners/runners_theme.tres").simplify_path()
+	theme=load(theme_path)
+	heavy=theme.get_font("font","RaceHeading")
+	regular=theme.default_font
 	var table = JSON.parse_string(FileAccess.get_file_as_string("res://catalog.json"))
 	catalog = table.cards
 	starters = table.starters
@@ -51,22 +55,46 @@ func _ready():
 	print("Pocket Arcade ready / 100 Buddies / "+("Felix" if felix else "Personal"))
 
 func _draw():
-	draw_rect(Rect2(0,0,1440,900),Color("075772"))
-	for y in range(13):
-		for x in range(20):
-			if (x+y)%2: draw_rect(Rect2(x*76,y*76,76,76),Color(1,1,1,0.026))
-	draw_line(Vector2(0,79),Vector2(1440,79),MINT,4)
+	draw_rect(Rect2(0,0,1440,900),INK)
+	if page=="home":
+		# Same racing stripe, checks and loop as the current run setup.
+		var top=Vector2(717,77)
+		var bottom=Vector2(604,900)
+		draw_polygon(PackedVector2Array([Vector2(0,77),top,bottom,Vector2(0,900)]),
+			PackedColorArray([Color("127af9"),Color("1046c9"),INK,Color("102663")]))
+		var step=(bottom-top)/52
+		var across=Vector2(16,0)
+		for i in 52:
+			var at=top+i*step-across*(1+i%2)
+			draw_colored_polygon([at,at+step,at+step+across,at+across],Color("70e1ff37"))
+		draw_line(top,bottom,Color("377cef"),2,true)
+		var center=Vector2(333,471)
+		for i in 3:
+			var radius=270+i*21
+			var color=Color(MINT,.28-.08*i)
+			draw_arc(center,radius,-2.61,1.08,125,color,2,true)
+			var end=center+Vector2.from_angle(2.23)*radius
+			draw_line(end-Vector2(490,303),end,color,2,true)
+		draw_circle(center,246,Color("1975ef"),true,-1,true)
+		draw_arc(center,238,-.74,4.12,144,Color("ff9c18"),15,true)
+		draw_arc(center,251,-.74,4.12,144,GOLD,19,true)
+		draw_arc(center,251,4.25,4.81,30,MINT,19,true)
+		draw_circle(center+Vector2.from_angle(-1.11)*251,21,Color.WHITE,true,-1,true)
+	else:
+		draw_rect(Rect2(0,77,1440,823),Color("102663"))
+		var radius=335 if page=="battle" else 230
+		var corner=Vector2(64,127) if page=="battle" else Vector2(-85,76)
+		draw_circle(corner,radius,Color("124bc3"),true,-1,true)
+		draw_arc(corner,radius,0,PI,92,GOLD if page=="battle" else Color("377cef"),14,true)
+		draw_arc(Vector2(1440,900),236,PI,1.5*PI,80,Color("2154a4"),17,true)
+	draw_line(Vector2(0,78),Vector2(1440,78),Color("29456b"),2)
 
 func sound(cue):
 	if data.get("muted",false) or not get_window().has_focus() or DisplayServer.get_name()=="headless" or OS.get_environment("POCKET_REVIEW")!="": return
 	if not sounds.has(cue):
-		var path="res://art/"+cue+".wav"
-		if not FileAccess.file_exists(path):
-			path=ProjectSettings.globalize_path("res://").path_join("../../../assets/audio/runners/"+cue+".wav").simplify_path()
-		if not FileAccess.file_exists(path): return
 		var player=AudioStreamPlayer.new()
-		player.stream=AudioStreamWAV.load_from_buffer(FileAccess.get_file_as_bytes(path))
-		player.volume_db=-14
+		player.stream=preload("res://cues.gd").build(cue)
+		player.volume_db=-10
 		add_child(player)
 		sounds[cue]=player
 	sounds[cue].play()
@@ -79,7 +107,7 @@ func asset(key):
 		image.load_png_from_buffer(FileAccess.get_file_as_bytes(local))
 	else:
 		var root = ProjectSettings.globalize_path("res://").path_join("../../../assets/ui").simplify_path()
-		var path = root.path_join("runners/"+key.trim_prefix("ui_")+".png") if key.begins_with("ui_") else root.path_join("buddies/"+("pilot/" if catalog[key].pool=="pilot" else "rumble_party/")+key+".png")
+		var path = root.path_join("buddies/"+("pilot/" if catalog[key].pool=="pilot" else "rumble_party/")+key+".png")
 		if FileAccess.file_exists(path): image.load(path)
 	if image.is_empty():
 		textures[key] = null
@@ -124,6 +152,7 @@ func txt(parent,text,x,y,w,h,font_size=18,color=Color.WHITE,center=true):
 		y-=(height-h)*.5
 		h=height
 	var label = place(parent,Label.new(),x,y,w,h)
+	if font==heavy: label.theme_type_variation=&"RaceHeading"
 	label.text = str(text)
 	label.add_theme_font_override("font",font)
 	label.add_theme_color_override("font_color",color)
@@ -139,24 +168,30 @@ func btn(parent,text,x,y,w,h,callback,color=PAPER,font_size=18):
 	b.text = str(text)
 	b.mouse_filter = Control.MOUSE_FILTER_STOP
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_override("font",heavy if font_size>=22 else regular)
-	b.add_theme_font_size_override("font_size",font_size)
+	var primary=color==GOLD or color==MINT
+	var font=heavy if primary and font_size>=22 else regular
+	b.theme_type_variation=&"SetupPlay" if primary else &"SetupChoice"
+	b.add_theme_font_override("font",font)
+	var width=font.get_string_size(str(text),HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x
+	b.add_theme_font_size_override("font_size",mini(font_size,maxi(11,int(font_size*(w-14)/maxf(1,width)))))
 	b.clip_text = true
+	if color==PAPER: color=BLUE
 	var ink = INK if color.get_luminance()>.37 else Color.WHITE
-	for k in ["font_color","font_pressed_color","font_hover_color","font_focus_color"]:
+	for k in ["font_color","font_pressed_color","font_hover_color","font_focus_color","font_hover_pressed_color"]:
 		b.add_theme_color_override(k,ink)
-	for k in ["normal","hover","pressed","disabled","focus"]:
-		var s = style(color.lightened(.18) if k=="hover" else color,12,3 if k=="normal" else 0)
-		if k=="disabled": s.bg_color=Color("476178")
-		if k=="focus":
-			s.bg_color=Color.TRANSPARENT
-			s.set_border_width_all(2)
-			s.border_color=LAB
-		b.add_theme_stylebox_override(k,s)
+	if color!=GOLD and color!=BLUE:
+		b.add_theme_stylebox_override("normal",style(color,10))
+		b.add_theme_stylebox_override("hover",style(color.lightened(.18),10))
+		b.add_theme_stylebox_override("pressed",style(color,10))
+	if color==BLUE: b.add_theme_color_override("font_pressed_color",INK)
 	b.pressed.connect(callback)
 	return b
 
 func picture(parent,key,x,y,w,h,stretch=false):
+	if key.begins_with("ui_"):
+		var icon=preload("res://arcade_art.gd").new()
+		icon.key=key
+		return place(parent,icon,x,y,w,h)
 	var img = place(parent,TextureRect.new(),x,y,w,h)
 	img.texture = asset(key)
 	img.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -179,10 +214,6 @@ func choose(parent,items,index,x,y,w,h,callback):
 	menu.fit_to_longest_item=false
 	menu.clip_text=true
 	menu.add_theme_font_size_override("font_size",18)
-	menu.add_theme_stylebox_override("normal",style(BLUE,9))
-	menu.add_theme_stylebox_override("hover",style(BLUE.lightened(.1),9))
-	menu.get_theme_stylebox("normal").content_margin_left=11
-	menu.get_theme_stylebox("hover").content_margin_left=11
 	menu.get_popup().add_theme_font_size_override("font_size",18)
 	for item in items: menu.add_item(str(item))
 	menu.select(maxi(0,index))
@@ -328,6 +359,7 @@ func go(next,practice=""):
 		view.queue_free()
 	if is_instance_valid(nav): nav.queue_free()
 	page=next
+	queue_redraw()
 	scenario=practice
 	if page=="lab" and not data.lab: load_profile(true)
 	nav=box(self,0,0,1440,77,INK,0)
@@ -414,42 +446,32 @@ func match_setup():
 	btn(panel,"PLAY BANK SHOT",272,295,361,80,play_match,GOLD,24)
 
 func home():
-	picture(view,"ui_title_scene",0,80,1440,820,true)
-	box(view,0,80,1440,820,Color(0.025,0.064,0.22,.33),0)
-	box(view,56,138,652,686,Color("101e43ee"),34)
-	txt(view,"SPINBALL  RUNNERS     /     "+("FELIX  PLAYTEST" if felix else "CARD  CLUB"),96,155,563,36,19,MINT)
-	var heading=txt(view,"POCKET",86,200,594,114,97,GOLD)
-	heading.add_theme_color_override("font_shadow_color",Color("923e23"))
-	heading.add_theme_constant_override("shadow_offset_y",6)
-	heading.rotation_degrees=-3
-	var sub=txt(view,"ARCADE",86,292,594,109,91,PAPER)
-	sub.add_theme_color_override("font_shadow_color",Color("126897"))
-	sub.add_theme_constant_override("shadow_offset_y",6)
-	sub.rotation_degrees=-3
-	txt(view,"★    B U D D Y    C A R D S    ★",115,397,530,48,24,MINT)
-	txt(view,"Play a Buddy. Line up a shot.\nTake all 12 of your rival’s Rings to win.",92,466,577,103,23,PAPER)
-	btn(view,"PLAY BANK SHOT",101,598,558,83,play_match,GOLD,33)
-	btn(view,"How to play",101,708,272,60,how,BLUE,20)
-	btn(view,"Deck & rival",387,708,272,60,match_setup,BLUE,20)
-	var halo=place(view,Control.new(),1065,414,0,0)
-	halo.draw.connect(func():
-		for i in 28:
-			var angle=i*TAU/28
-			var length=338 if i%2 else 365
-			halo.draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2.from_angle(angle)*length,Vector2.from_angle(angle+.095)*length]),PackedColorArray([Color("ffef97ad"),Color.TRANSPARENT,Color.TRANSPARENT])))
-	if not data.reduced:
-		halo.create_tween().set_loops().tween_property(halo,"rotation",TAU,92.0).from(0.0)
-	for i in 3:
-		var id=["froggy","chao","cheese"][i]
+	txt(view,"BUDDY CARDS",58,117,549,78,50,Color.WHITE)
+	for i in [0,2,1]:
+		var id=["froggy","cheese","chao"][i]
 		var print_copy=resolve("loan-"+id)
-		print_copy.finish=["holographic","secret","rainbow"][i]
-		print_copy.family=["coast","lunar","circuit"][i]
-		var face=card(view,print_copy,810+i*126,196+abs(i-1)*29,292)
-		face.rotation_degrees=(i-1)*15
+		print_copy.finish=["holographic","rainbow","secret"][i]
+		print_copy.family=["coast","circuit","lunar"][i]
+		var face=card(view,print_copy,74+i*131,275+abs(i-1)*42,255)
+		face.rotation_degrees=(i-1)*17
+	var ids={}
+	for c in data.cards: ids[c.id]=true
+	txt(view,"%d / 100 Buddies"%ids.size(),65,752,515,53,27,Color.WHITE)
+	box(view,151,818,343,9,BLUE,4)
+	if ids.size()>0: box(view,151,818,3.43*ids.size(),9,MINT,4)
+	var first=felix and not data.get("tutorial_done",false)
+	txt(view,"BANK SHOT",765,159,426,74,44,Color.WHITE,false)
+	txt(view,"Tutorial Act" if first else "12 Rings",1190,177,167,40,20,MINT)
+	txt(view,"Learn the game one click at a time." if first else "Pick a Buddy and shoot through the gaps to take Rings.",767,241,592,58,21,QUIET,false)
+	btn(view,"Play Bank Shot",765,329,595,78,play_match,GOLD,29)
+	btn(view,"How to play",765,425,289,54,how,BLUE,19)
+	btn(view,"Deck & rival",1070,425,290,54,match_setup,BLUE,19)
+	box(view,765,534,595,2,Color("29456b"),0)
+	txt(view,"BOOSTER PACKS",765,576,514,65,35,Color.WHITE,false)
 	var resume=not data.resume.is_empty()
-	btn(view,"RESUME PACK" if resume else "OPEN A PACK" if data.lab else "MY PACKS",795,696,536,74,resume_opening if resume else test_pack if data.lab else go.bind("packs"),MINT,30)
-	box(view,845,787,436,45,INK,22)
-	txt(view,"5 cards    •    Unlimited free packs" if data.lab else "Welcome pack & earned rewards",845,787,436,45,19,PAPER)
+	var note="Pick up where you left off." if resume else "Five surprise cards per pack. Open as many as you like." if data.lab else "Open your welcome pack and earned rewards."
+	txt(view,note,767,646,591,55,21,QUIET,false)
+	btn(view,"Resume pack" if resume else "Open a pack" if data.lab else "My packs",765,731,595,77,resume_opening if resume else test_pack if data.lab else go.bind("packs"),MINT,28)
 
 func resume_opening():
 	active_pack=data.resume

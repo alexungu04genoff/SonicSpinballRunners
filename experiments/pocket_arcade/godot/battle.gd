@@ -1,11 +1,12 @@
 extends Control
 
 const BankRules = preload("res://bank_rules.gd")
-const INK = Color("101d40")
-const PAPER = Color("fff8df")
-const GOLD = Color("ffda3b")
-const AQUA = Color("55efd5")
-const TEAL = Color("08726f")
+const INK = Color("0a162b")
+const PAPER = Color("d9eaf5")
+const GOLD = Color("ffda45")
+const AQUA = Color("70e1ff")
+const FIELD = Color("192b48")
+const BLUE = Color("2154a4")
 const RIVALS = {"casual":"Moss","aggressive":"Poppy","defensive":"Pip","trickster":"Felix"}
 const LESSON = [
 	{"kind":"play","hand":0,"lane":0},
@@ -109,7 +110,7 @@ func hand_rect(index: int) -> Rect2:
 	var gap = minf(160,700.0/maxi(1,count-1))
 	return Rect2(647+gap*n,664+absf(n)*3,146,204)
 
-func panel(parent, x, y, w, h, color, radius = 16):
+func panel(parent, x, y, w, h, color, radius = 10):
 	var box = app.box(parent,x,y,w,h,color,radius)
 	box.mouse_filter = MOUSE_FILTER_IGNORE
 	return box
@@ -125,8 +126,8 @@ func score(side: int):
 	var x = 46
 	var y = 98 if side else 438
 	var h = 258 if side else 205
-	panel(field,x-3,y-3,292,h+6,AQUA if game.active == side else Color("678eb1"))
-	panel(field,x,y,286,h,INK)
+	panel(field,x-3,y-3,292,h+6,AQUA if game.active == side else BLUE,16)
+	panel(field,x,y,286,h,INK,14)
 	txt(field,rival if side else "You",x+5,y+10,138,33,26)
 	txt(field,("RIVAL" if side else "PLAYER") if scenario=="tutorial" else app.data.rival.to_upper() if side else "PLAYER 1",x+138,y+10,135,33,16,AQUA)
 	app.picture(field,"ui_ring",x+31,y+54,52,52)
@@ -134,13 +135,13 @@ func score(side: int):
 	txt(field,"RINGS",x+173,y+60,85,40,17,GOLD)
 	txt(field,"%d energy" % p.energy,x+14,y+116,110,34,19,AQUA)
 	for i in 5:
-		panel(field,x+135+i*25,y+124,21,17,AQUA if i < p.energy else Color("354d6c"),5)
+		panel(field,x+135+i*25,y+124,21,17,AQUA if i < p.energy else Color("29456b"),4)
 	txt(field,"%d in hand    ·    %d in deck" % [p.hand.size(),p.deck.size()],x,y+154,286,38,17)
 	if side:
 		for i in p.hand.size():
 			var n = i - (p.hand.size()-1)*0.5
 			var back = panel(field,x+125+n*minf(24,207.0/p.hand.size()),y+195,36,51,PAPER,5)
-			panel(back,2,2,32,47,Color("15509a"),4)
+			panel(back,2,2,32,47,BLUE,4)
 			txt(back,"★",0,0,36,51,19,GOLD)
 			back.rotation = n * 0.06
 
@@ -151,8 +152,8 @@ func card(parent, id, rect: Rect2, member = null, glowing = false):
 	frame.pivot_offset = Vector2(73,102)
 	if glowing:
 		var edge=app.style(AQUA,14)
-		edge.shadow_color=Color(AQUA,.64)
-		edge.shadow_size=12
+		edge.shadow_color=Color(AQUA,.5)
+		edge.shadow_size=9
 		frame.add_theme_stylebox_override("panel",edge)
 	panel(frame,4,4,138,196,PAPER,11)
 	panel(frame,7,7,132,142,Color(c.accent).lightened(0.18),10)
@@ -162,12 +163,12 @@ func card(parent, id, rect: Rect2, member = null, glowing = false):
 	txt(frame,c.name,6,135,134,34,15 if c.name.length()<16 else 12,PAPER)
 	if not member or member.shield:
 		panel(frame,-4,-4,42,42,INK,21)
-		panel(frame,-1,-1,36,36,Color("1677d9"),18)
-		txt(frame,"◆" if member else int(d.cost),-1,-1,36,36,22)
-	panel(frame,-3,166,40,40,Color("eb7614"),20)
-	panel(frame,109,166,40,40,Color("e92c55"),20)
-	txt(frame,int(d.atk),-3,166,40,40,22)
-	txt(frame,member.hp if member else int(d.hp),109,166,40,40,22)
+		panel(frame,-1,-1,36,36,Color("4cafff"),18)
+		txt(frame,"◆" if member else int(d.cost),-1,-1,36,36,22,INK)
+	panel(frame,-3,166,40,40,Color("ff9c18"),20)
+	panel(frame,109,166,40,40,Color("ff5966"),20)
+	txt(frame,int(d.atk),-3,166,40,40,22,INK)
+	txt(frame,member.hp if member else int(d.hp),109,166,40,40,22,INK)
 	var badge = d.ability
 	if member:
 		badge = "READY" if glowing else "SHIELD" if member.shield else "REST"
@@ -191,15 +192,14 @@ func render():
 	input_zone.size = Vector2(1440,820)
 	add_child(input_zone)
 	input_zone.gui_input.connect(pointer)
-	app.picture(field,"ui_title_scene",0,80,1440,820,true)
-	panel(field,0,80,1440,820,Color("061332d8"),0)
-	panel(field,363,93,714,561,INK,84)
-	panel(field,368,98,704,546,Color("98ceea"),80)
-	panel(field,376,106,688,530,INK,74)
-	panel(field,381,111,678,520,Color("145467"),69)
-	panel(field,392,369,656,257,Color("126c70"),62)
+	# Two blue halves share the menu's cyan track and finish-line checks.
+	panel(field,363,93,714,561,INK,42)
+	panel(field,368,98,704,546,AQUA,38)
+	panel(field,372,102,696,538,INK,34)
+	panel(field,381,111,678,520,Color("102663"),26)
+	panel(field,392,369,656,257,BLUE,20)
 	for i in 40:
-		panel(field,400+i*16,353+(i%2)*16,16,16,Color("56a09f"),0)
+		panel(field,400+i*16,353+(i%2)*16,16,16,Color("70e1ff48"),0)
 	center_badge=panel(field,607,347,226,43,INK)
 	txt(center_badge,"BANK SHOT",0,0,226,43,24,GOLD)
 	for x in [393,1047]:
@@ -216,7 +216,11 @@ func render():
 				if scenario=="tutorial" and not side and suggestion.get("from")!=i: frame.modulate=Color(.74,.8,.86)
 				on_table[side*3+i] = frame
 			else:
-				var slot = panel(field,rect.position.x,rect.position.y,146,204,Color("123c51"))
+				var slot = panel(field,rect.position.x,rect.position.y,146,204,FIELD,12)
+				var border = app.style(FIELD,12)
+				border.set_border_width_all(2)
+				border.border_color=Color(AQUA,.34)
+				slot.add_theme_stylebox_override("panel",border)
 				if side:
 					app.picture(slot,"ui_ring",47,50,52,52).modulate.a=.78
 				else:
@@ -225,7 +229,7 @@ func render():
 				if scenario=="tutorial":
 					if suggestion.get("lane")!=i or side!=int(suggestion.has("from")): slot.modulate.a=.4
 				else:
-					txt(slot,("QWE" if side else "ASD")[i],0,159,146,26,14,Color("7eacbb"))
+					txt(slot,("QWE" if side else "ASD")[i],0,159,146,26,14,Color("c9e8ff"))
 	var p = game.players[0]
 	for i in p.hand.size():
 		var id = p.hand[i]
@@ -239,12 +243,13 @@ func render():
 			txt(print_card,"PLAY",41,-10,89,29,17,AQUA)
 		elif not ok:
 			print_card.modulate = Color(0.62,0.67,0.79)
-	panel(field,1107,96,287,86,GOLD if not game.active else Color("ff987c"))
+	panel(field,1107,96,287,86,GOLD if not game.active else AQUA)
 	step_label=txt(field,"ROUND %d / 12" % ceili(game.turn*0.5),1107,102,287,28,16,INK)
 	txt(field,rival+"’s turn" if game.active else "Your turn",1107,121,287,55,31,INK)
-	panel(field,1107,200,287,216,PAPER)
-	instruction = txt(field,"",1115,213,271,48,24,INK)
-	hint = txt(field,"",1123,267,255,133,19,TEAL)
+	panel(field,1107,200,287,216,INK)
+	instruction = txt(field,"",1115,213,271,48,24,GOLD)
+	panel(field,1126,261,249,2,BLUE,0)
+	hint = txt(field,"",1123,267,255,133,19,Color.WHITE)
 	panel(field,1107,433,287,203,INK)
 	scout = txt(field,"",1121,440,259,188,18,PAPER)
 	panel(field,45,683,287,166,INK)
@@ -252,11 +257,11 @@ func render():
 	txt(field,"YOUR GOAL" if opening else "LAST MOVE",56,694,265,36,17,AQUA)
 	txt(field,last,60,732,257,108,17)
 	if not suggestion.is_empty() and scenario!="tutorial":
-		app.btn(self,"Show me",1110,662,280,56,show_move,Color("19467c"),20).focus_mode=FOCUS_NONE
+		app.btn(self,"Show me",1110,662,280,56,show_move,BLUE,20).focus_mode=FOCUS_NONE
 	if scenario=="tutorial":
-		app.btn(self,"Keywords",1110,662,280,56,app.keywords,Color("19467c"),20)
+		app.btn(self,"Keywords",1110,662,280,56,app.keywords,BLUE,20)
 	var done = suggestion.is_empty() and not game.active
-	var button = app.btn(self,"Waiting…" if game.active else "End turn  ›",1110,741,280,78,pass_turn,GOLD if done else PAPER,26)
+	var button = app.btn(self,"Waiting…" if game.active else "End turn  ›",1110,741,280,78,pass_turn,GOLD if done else AQUA,26)
 	button.disabled = game.active == 1 or game.winner != null or (scenario=="tutorial" and not done)
 	button.visible = scenario!="tutorial" or done
 	if done and not button.disabled and not app.data.reduced:
@@ -746,24 +751,24 @@ func placement_hint(lane: int) -> String:
 
 func result():
 	app.nav.hide()
-	var shade = panel(self,0,0,1440,900,Color(0,0.05,0.13,0.7),0)
+	var shade = panel(self,0,0,1440,900,Color("061229b8"),0)
 	shade.mouse_filter = MOUSE_FILTER_STOP
 	if scenario=="tutorial":
-		var trophy=panel(self,388,238,664,427,INK,33)
+		var trophy=panel(self,388,238,664,427,INK,16)
 		app.picture(trophy,"ui_trophy",268,-58,129,130)
 		txt(trophy,"ACT CLEAR!",26,79,612,78,52,GOLD)
 		txt(trophy,"You bounced a shot off Cheese and took all 5 Rings.",38,163,588,75,22,PAPER)
 		txt(trophy,"In a full game you both start with 12 Rings.",32,249,600,48,20,AQUA)
-		app.btn(trophy,"Home",45,317,167,71,app.go.bind("home"),PAPER,21)
+		app.btn(trophy,"Home",45,317,167,71,app.go.bind("home"),FIELD,21)
 		app.btn(trophy,"Play a full match",228,317,389,71,app.go.bind("battle"),GOLD,25)
 		if not app.data.reduced:
 			trophy.pivot_offset=trophy.size*.5
 			trophy.scale=Vector2.ONE*.68
 			trophy.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(trophy,"scale",Vector2.ONE,.32)
 		return
-	panel(self,435,310,570,290,PAPER,26)
-	txt(self,"BANK SHOT",435,327,570,36,22,TEAL)
-	txt(self,["Victory!","Defeat","Draw!"][game.winner],435,365,570,80,56,INK)
-	txt(self,"You   %d  :  %d   %s" % [game.players[0].rings,game.players[1].rings,rival],435,447,570,42,26,INK)
+	panel(self,435,310,570,290,INK,16)
+	txt(self,"BANK SHOT",435,327,570,36,22,AQUA)
+	txt(self,["Victory!","Defeat","Draw!"][game.winner],435,365,570,80,56,GOLD)
+	txt(self,"You   %d  :  %d   %s" % [game.players[0].rings,game.players[1].rings,rival],435,447,570,42,26,PAPER)
 	app.btn(self,"Rematch",489,514,216,57,start,GOLD)
-	app.btn(self,"Main menu",735,514,216,57,app.go.bind("home"))
+	app.btn(self,"Main menu",735,514,216,57,app.go.bind("home"),FIELD)

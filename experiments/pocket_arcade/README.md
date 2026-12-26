@@ -54,7 +54,9 @@ A sealed pack contains five fixed prints. A reveal persists before its animation
 
 ## Implementation and checks
 
-The HTML page loads the existing Buddy Cards V1 catalogue and kit, Memory Lane components and Buddy Clash starter records and seeded random stream. The print adapter preserves the 630 × 880 master and separates layout, face family, surface and game values. Native Godot reads `godot/catalog.json` from `native-catalog.mjs`. Run the latter with `--write` after changing the JS catalogue or table definitions. The native renderer uses the project's original portraits, Runners interface images and short sound effects. Pilot portraits may only exist locally. Missing images receive a placeholder in development. Packaging requires the full art set.
+The HTML page loads the existing Buddy Cards V1 catalogue and kit, Memory Lane components and Buddy Clash starter records and seeded random stream. The print adapter preserves the 630 × 880 master and separates layout, face family, surface and game values. Native Godot reads `godot/catalog.json` from `native-catalog.mjs`. Run the latter with `--write` after changing the JS catalogue or table definitions.
+
+The Godot build shares the current main menu’s self-contained theme, including its RaceHeading and SetupPlay type styles, Segoe UI body text and system font fallbacks. The playtest draws its own backgrounds, icons, frames and foil in Godot and synthesizes short effects locally. The only packaged images are the 100 supplied Buddy portraits. Pilot portraits may only exist locally. Missing images receive a placeholder in development. Packaging requires the full art set.
 
 Run from this directory in PowerShell with Node 22+ and Godot 4.7.2.
 

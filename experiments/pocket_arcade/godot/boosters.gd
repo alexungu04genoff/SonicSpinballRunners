@@ -1,10 +1,10 @@
 extends Control
 
-const INK=Color("101e43")
-const BLUE=Color("163966")
-const PAPER=Color("fff7de")
-const MINT=Color("55efd5")
-const GOLD=Color("ffdb43")
+const INK=Color("0a162b")
+const BLUE=Color("192b48")
+const PAPER=Color("e6f1ff")
+const MINT=Color("70e1ff")
+const GOLD=Color("ffda45")
 const LAB=Color("ff9258")
 const ZONES=[7,10,14,20,30]
 const PRINTS=["Coast Circuit","Sky Sprint","Solar Flare","Moon Chase","Prism Rush"]
@@ -499,7 +499,7 @@ func secure():
 
 func tear():
 	if busy or p.opened!="" or not secure(): return
-	app.sound("bumper")
+	app.sound("tear")
 	tearing=false
 	busy=true
 	if pace():

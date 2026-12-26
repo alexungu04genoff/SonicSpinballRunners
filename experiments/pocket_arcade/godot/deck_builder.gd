@@ -1,9 +1,9 @@
 extends Control
 
-const INK := Color("132147")
-const PAPER := Color("fff7de")
-const GOLD := Color("ffdb43")
-const AQUA := Color("57efd8")
+const INK := Color("0a162b")
+const PAPER := Color("e6f1ff")
+const GOLD := Color("ffda45")
+const AQUA := Color("70e1ff")
 const LIMIT := 15
 
 # Only the binder or a loan ticket can supply a card. Drop targets receive

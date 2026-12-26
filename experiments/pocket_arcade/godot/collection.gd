@@ -1,10 +1,10 @@
 extends Control
 
 const DeckBuilder = preload("res://deck_builder.gd")
-const INK := Color("132147")
-const PAPER := Color("fff7de")
-const GOLD := Color("ffdb43")
-const AQUA := Color("57efd8")
+const INK := Color("0a162b")
+const PAPER := Color("e6f1ff")
+const GOLD := Color("ffda45")
+const AQUA := Color("70e1ff")
 const COVERS := ["7848d6", "175ebe", "dbcfa8", "502979", "353845", "209a83"]
 const DESKS := ["bb7743", "164d66", "638d57", "865563"]
 const KINDS := ["One per Buddy", "All copies", "Favorites", "In decks", "Full Art"]

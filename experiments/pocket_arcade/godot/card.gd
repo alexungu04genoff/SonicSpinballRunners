@@ -1,8 +1,8 @@
 extends Control
 ## Artwork is a separate, unshaded layer. Foil only affects the printed field and rim.
-const INK=Color("0c1842")
-const GOLD=Color("ffcf34")
-const PAPER=Color("fff7df")
+const INK=Color("0a162b")
+const GOLD=Color("ffda45")
+const PAPER=Color("e6f1ff")
 const FAMILIES={"circuit":"1354b7","shift":"eb4551","coast":"079fac","wave":"493ec8","lunar":"181947"}
 const TIER={"Common":"72f6b6","Rare":"59d8ff","Epic":"e29cff","Legendary":"ffda4e"}
 const FILM = """
@@ -169,7 +169,6 @@ func render():
 			for x in range(7):
 				if (x+y)%2: app.box(stock,34+x*80,39+y*80,80,80,Color("09277a66"),1)
 		app.picture(stock,"ui_star_medallion",43,167,545,545)
-		app.picture(stock,"ui_ring",165,288,300,300)
 		stamp("POCKET",42,298,546,143,108)
 		stamp("ARCADE",43,405,544,141,108,GOLD)
 		stamp("B U D D Y    C A R D S",34,746,562,68,31)
@@ -209,6 +208,8 @@ func render():
 	app.box(stock,44,509,542,102,INK,20).rotation_degrees=-2
 	stamp(c.name.to_upper(),53,496,524,109,66,GOLD).rotation_degrees=-2
 	var stats=c.stats
-	app.txt(stock,"%d EN   •   %d ATK   •   %d HP"%[stats.cost,stats.atk,stats.hp],50,615,530,61,34,GOLD if full else INK)
-	app.txt(stock,stats.ability+"   /   "+stats.text,55,680,520,98,28,PAPER if full else INK)
+	var numbers=app.txt(stock,"%d EN   •   %d ATK   •   %d HP"%[stats.cost,stats.atk,stats.hp],50,615,530,61,34,GOLD if full else INK)
+	var ability=app.txt(stock,stats.ability+"   /   "+stats.text,55,680,520,98,30,PAPER if full else INK)
+	numbers.add_theme_font_override("font",app.get_theme_font("bold_font","RichTextLabel"))
+	ability.add_theme_font_override("font",app.regular)
 	stamp(app.finish_name(copy).to_upper(),35,800,560,55,28)
