@@ -1,0 +1,37 @@
+extends SceneTree
+## Reuse a complete theme only when every Board passes the runtime checks.
+const Bake = preload("res://scripts/endless/geometry_bake.gd")
+const Plan = preload("res://scripts/prototype/run_plan.gd")
+
+func _initialize() -> void:
+ var boards := {}
+ for path: String in Plan.StreamPlan.ROTATION_PATHS:
+  boards[path] = Plan.Document.load_document(path).document
+  if boards[path] == null:
+   push_error("Could not read " + path)
+   quit(1)
+   return
+ var ready := 0
+ for theme: String in Plan.Configuration.Profile.theme_ids():
+  if _verified(theme, boards):
+   ready += 1
+  else:
+   print("BAKE_REQUIRED ", theme)
+ print("CACHE_CHECK_COMPLETE | %d Board/theme pairs verified" % (ready * boards.size()))
+ quit()
+
+func _verified(id: String, boards: Dictionary) -> bool:
+ if not FileAccess.file_exists(Bake.theme_path(id)): return false
+ var fingerprint := Bake.pipeline_hash(id)
+ var theme := load(Bake.theme_path(id)) as Bake
+ if theme == null or theme.kind != "theme" or not theme.matches_pipeline(id, fingerprint): return false
+ if theme.visual_recipe == null or not theme.visual_recipe.has_warm_manifest(): return false
+ if theme.preload_recipe == null or not theme.preload_recipe.has_warm_manifest(): return false
+ for path: String in boards:
+  var sidecar := Bake.path_for(path, id)
+  if not FileAccess.file_exists(sidecar): return false
+  var board := load(sidecar) as Bake
+  if board == null or not board.matches(boards[path], id, fingerprint): return false
+  if not board.has_validated_collisions(boards[path]): return false
+  if board.visual_recipe == null or not board.visual_recipe.has_warm_manifest(): return false
+ return true

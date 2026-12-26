@@ -1,0 +1,119 @@
+extends SceneTree
+## Run from the isolated build directory against the actual exported resources.
+const Session = preload("res://scripts/prototype/session.gd")
+const Plan = Session.Run.RunPlan
+const Buddies = Session.Run.Buddies
+const Graphics = preload("res://scripts/rendering_options.gd")
+const PHYSICS := {"fall_speed":100, "gravity":120, "roll_speed":100, "bumper_boost":50,
+ "flipper_boost":50, "loop_boost":100, "scale_with_combo":true, "combo_boost":10}
+var checks := 0
+var failures := 0
+
+func _initialize() -> void:
+ run.call_deferred()
+
+func check(valid: bool, label: String) -> void:
+ checks += 1
+ if not valid:
+  failures += 1
+  push_error("Felix Edition | " + label)
+
+func run() -> void:
+ check(Buddies.Catalog.pilot_enabled and Buddies.CATALOG.size() == 100, "Playtest catalogue")
+ check(Session.felix_desktop_default("Apple M4 Pro") and Graphics.preset("desktop").scale_percent == 100, "M4 Pro graphics")
+ check(not Session.felix_desktop_default("Intel Iris"), "Intel graphics keep normal detection")
+ var paths := Plan.source_paths()
+ check(paths.size() == 30 and paths.all(func(path): return path in Plan.StreamPlan.ROTATION_PATHS), "Curated Boards only")
+ for number in range(1, 31):
+  check("res://data/acts/Authored/Board %d.tres" % number in paths, "Board %d" % number)
+ for index in 24:
+  check(Plan.target(index) == 1000 + 500 * index, "Score progression %d" % index)
+ var menu := Session.new()
+ menu.settings_path = "user://felix-menu-test-%d.cfg" % OS.get_process_id()
+ menu.collection = Session.Compendium.Collection.new("")
+ root.add_child(menu)
+ await process_frame
+ check(not menu.start_button.disabled and menu.run_configuration.physics == PHYSICS, "Playable Felix defaults")
+ check(not menu.practice_mode and not menu.run_configuration.endless, "Challenge available")
+ check(menu.overlay_root.find_child("OpenCompendium", true, false) != null, "Compendium button")
+ var setup: Node = menu.setup_menu
+ var themes := Session.Profile.theme_ids()
+ check(themes.size() == 16 and menu.run_configuration.selected_theme_ids == themes, "All Zone themes enabled")
+ var catalog := Plan.Configuration.Variants.new()
+ var count := 0
+ for theme: String in themes:
+  var appearances := catalog.authored_records(theme)
+  var selected: Array = menu.run_configuration.selected_variants(theme)
+  check(catalog.error.is_empty() and appearances.size() == selected.size(), "Authored variants for " + theme)
+  for record: Dictionary in appearances:
+   var resolved := catalog.choose(theme, 42, 0, record.id, true)
+   check(record.id in selected and resolved == record, "Selectable %s/%s" % [theme, record.id])
+   count += 1
+ print("FELIX | %d themes | %d selectable appearances" % [themes.size(), count])
+ var roster := menu.overlay_root.find_child("RunnerRoster", true, false)
+ for id: String in CharacterSpecials.CHARACTER_IDS:
+  var button := roster.get_node(id) as Button
+  button.button_pressed = true
+  button.pressed.emit()
+  check(menu.selected_character == id and button.icon != null, "Select " + id)
+  var scene := load("res://assets/ui/runners/idle/%s.res" % id) as PackedScene
+  check(scene != null and scene.can_instantiate(), "Preview rig for " + id)
+ var practice := menu.overlay_root.find_child("Practice", true, false) as Button
+ practice.button_pressed = true
+ check(menu.practice_mode, "Practice available")
+ var challenge := menu.overlay_root.find_child("Challenge", true, false) as Button
+ challenge.button_pressed = true
+ setup.zones.value = 0
+ check(not menu.practice_mode and menu.run_configuration.endless and not menu.start_button.disabled, "Scored Endless")
+ var physics: Node = menu.setup_menu.advanced.physics.get_child(0)
+ physics.sliders.gravity.value = 125
+ check(menu.run_configuration.physics.gravity == 125, "Physics remains adjustable")
+ var saved := ConfigFile.new()
+ check(saved.load(menu.settings_path) == OK and saved.get_value("run_setup", "physics").gravity == 125, "Slider preference saved")
+ DirAccess.remove_absolute(ProjectSettings.globalize_path(menu.settings_path))
+ menu.free()
+ _buddies()
+ _telemetry(paths[0])
+ print("RESULT | Spinball Felix Edition | %d checks | %d failures" % [checks, failures])
+ quit(1 if failures else 0)
+
+func _buddies() -> void:
+ for id: String in Buddies.CATALOG:
+  var entry := Buddies.Catalog.definition(id)
+  var texture := Session.BuddyCards.portrait_texture(entry.art_path)
+  check(texture != null and texture.get_width() > 0 and texture.get_height() > 0, "Portrait " + id)
+  var build := Buddies.new()
+  if id in ["lock_on_cartridge", "dreamcast"]: build.choose("chao")
+  for rank in int(entry.max_level):
+   check(build.choose(id) and build.levels[id] == rank + 1, "Acquire %s Lv.%d" % [id, rank + 1])
+  build.begin_act(3, false, 1)
+  var scoring := Scorecraft.new()
+  scoring.award_bonuses = build.modifiers()
+  scoring.resolve_buddy_award = func(details, built): build.resolve_award(details, built, scoring.award_bonuses, "", false)
+  var bumper := Node.new()
+  scoring.award_bumper(bumper)
+  if id == "death_egg":
+   check(scoring.last_award.total == 90, "Death Egg's Ring choice reduces bumper points by 10%")
+  else:
+   check(scoring.last_award.total >= 100, "Score with " + id)
+  if id == "chao": check(scoring.last_award.buddy_bonuses == {"chao":6}, "Level two Chao scoring bonus")
+  bumper.free()
+  scoring.free()
+ check(Buddies.CATALOG.has_all(["chao", "dark_chao", "hero_chao", "nutcracker_chao", "basket_chao"]), "Live and Pilot Chao")
+
+func _telemetry(source: String) -> void:
+ var build := Buddies.new()
+ var hand := build.draft_cards()
+ check(build.choose(hand.front().id), "Actual draft choice")
+ var recorder := Session.Telemetry.new()
+ recorder.begin_act(0.0, null, "sonic", PHYSICS)
+ recorder.record_score({"kind":"bumper", "normal_total":100, "multiplier":1, "combo_sensitive":true, "combo_score":100})
+ recorder.combo_advanced(&"bumper", "one", 2, true, 1.0)
+ var row := recorder.finish_act({"buddy_contributions":{}, "cleared":false, "zone":1, "zone_act":1,
+  "act":1, "title":"Board", "source":source, "target":Plan.target(0), "score":100, "drains":0, "character":"sonic"}, 3.0)
+ var report := Session.Telemetry.export_run({"buddy_contributions":{}, "buddies":build.levels,
+  "buddy_drafts":build.draft_history, "acts":[{"telemetry":row}], "seed":1, "practice":false,
+  "character":"sonic", "won":false, "score":100, "normal_score":100, "seconds":3.0, "drains":0})
+ check(report.buddy_drafts[0].pick.id == hand.front().id and report.character == "sonic", "Draft and character telemetry")
+ check(report.acts[0].physics_at_start == PHYSICS and report.acts[0].combo_advances_by_source.bumper == 1
+  and report.acts[0].total_time_seconds == 3.0 and report.acts[0].final_score == 100, "Physics, combo, time and score telemetry")

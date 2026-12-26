@@ -10,7 +10,10 @@ class BoardContent extends EditorExportPlugin:
 
 	func _export_begin(_features: PackedStringArray, _debug: bool, _path: String, _flags: int) -> void:
 		var repo := OS.get_environment("POCKET_SOURCE").replace("\\","/")
-		var manifest := repo.path_join("test-results/pocket-arcade/Skyline.json")
+		# An isolated build can pin its own bake instead of the workshop preview.
+		var manifest := "res://addons/playtest_export/Skyline.manifest"
+		if not FileAccess.file_exists(manifest):
+			manifest = repo.path_join("test-results/pocket-arcade/Skyline.json")
 		var files: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(manifest))
 		var cards: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://catalog.json")).cards
 		if cards.size()!=100 or not files.has("res://experiments/skyline_cruiser/match_view.gd"):

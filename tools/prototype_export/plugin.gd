@@ -82,9 +82,9 @@ class SourceAssets extends EditorExportPlugin:
    # Emerald Coast loads both swatch sets by name at runtime.
    if not path.match("res://experiments/emerald_coast_texture_*/swatches/*.png"): skip()
    return
-  # Godot exports imported textures, but bake validation hashes original PNGs.
-  # Keep both representations so the packaged pipeline verifies identically.
-  if path.begins_with("res://assets/") and path.ends_with(".png"):
+  # Bake validation hashes original PNGs and the hardware print SVGs.
+  # Keep those bytes alongside Godot's imported textures.
+  if path.match("res://assets/textures/hardware/*.svg") or (path.begins_with("res://assets/") and path.ends_with(".png")):
    add_file(path, FileAccess.get_file_as_bytes(path), false)
 
 func _enter_tree() -> void:

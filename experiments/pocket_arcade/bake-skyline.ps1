@@ -1,8 +1,12 @@
 [CmdletBinding()]
-param([string]$GodotPath = 'C:\Program Files\Godot\Godot.exe')
+param(
+    [string]$GodotPath = 'C:\Program Files\Godot\Godot.exe',
+    [string]$OutputPath
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$out = (New-Item -ItemType Directory -Force -Path (Join-Path $root 'test-results\pocket-arcade')).FullName
+if (-not $OutputPath) { $OutputPath = Join-Path $root 'test-results\pocket-arcade' }
+$out = (New-Item -ItemType Directory -Force -Path $OutputPath).FullName
 $work = (New-Item -ItemType Directory -Path (Join-Path $out ('skyline-' + [guid]::NewGuid().ToString('N')))).FullName
 $previous = @($env:APPDATA, $env:LOCALAPPDATA)
 function Invoke-SceneryStep([string]$Step, [string]$Flags) {
@@ -24,7 +28,7 @@ try {
     if (-not (Test-Path -LiteralPath (Join-Path $root '.godot\global_script_class_cache.cfg'))) {
         Invoke-SceneryStep 'import' '--import'
     }
-    Invoke-SceneryStep 'bake' '--script res://experiments/skyline_cruiser/bake_boards.gd'
+    Invoke-SceneryStep 'bake' ('--script res://experiments/skyline_cruiser/bake_boards.gd -- --skyline-output "{0}"' -f $out)
 } finally {
     $env:APPDATA, $env:LOCALAPPDATA = $previous
 }

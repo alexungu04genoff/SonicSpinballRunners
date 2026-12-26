@@ -4,8 +4,6 @@ extends SceneTree
 const Studio = preload("res://experiments/skyline_cruiser/cruiser.gd")
 const Flicky = preload("res://scripts/decor/island_flicky.gd")
 const Recipe = preload("res://scripts/endless/visual_recipe.gd")
-const OUT := "res://test-results/pocket-arcade/"
-const BOARDS := OUT + "boards/"
 const ENTRY := "res://experiments/skyline_cruiser/match_view.gd"
 var files := {}
 var includes := RegEx.new()
@@ -14,13 +12,23 @@ func _initialize() -> void:
  _run.call_deferred()
 
 func _run() -> void:
- if DirAccess.make_dir_recursive_absolute(BOARDS) != OK:
-  push_error("Could not create " + BOARDS)
+ var output := "res://test-results/pocket-arcade"
+ var args := OS.get_cmdline_user_args()
+ var index := args.find("--skyline-output")
+ if index >= 0 and index + 1 < args.size():
+  output = ProjectSettings.localize_path(args[index + 1].replace("\\", "/"))
+ if not output.begins_with("res://test-results/"):
+  push_error("Skyline output must be under test-results in this project.")
+  quit(1)
+  return
+ var boards := output.path_join("boards")
+ if DirAccess.make_dir_recursive_absolute(boards) != OK:
+  push_error("Could not create " + boards)
   quit(1)
   return
  includes.compile('(?:preload\\(|#include\\s+)"(res://[^"]+)"')
  for zone: String in Studio.Themes.IDS:
-  var path := BOARDS + zone + ".scn"
+  var path := boards.path_join(zone + ".scn")
   if "--repack" not in OS.get_cmdline_user_args():
    var error := await _bake(zone, path)
    if not error.is_empty():
@@ -37,7 +45,7 @@ func _run() -> void:
   var path := Flicky.ASSET_PATH % id
   files[path] = path
  var pack := PCKPacker.new()
- var cache := OUT + "Skyline.tmp.pck"
+ var cache := output.path_join("Skyline.tmp.pck")
  if pack.pck_start(cache) != OK:
   push_error("Could not open " + cache)
   quit(1)
@@ -47,12 +55,12 @@ func _run() -> void:
    push_error("Could not pack " + files[target])
    quit(1)
    return
- if pack.flush() != OK or DirAccess.rename_absolute(cache, OUT + "Skyline.pck") != OK:
+ if pack.flush() != OK or DirAccess.rename_absolute(cache, output.path_join("Skyline.pck")) != OK:
   push_error("Could not publish Skyline.pck")
   quit(1)
   return
  # The single-file Windows build embeds these same resources directly.
- var manifest := FileAccess.open(OUT + "Skyline.json", FileAccess.WRITE)
+ var manifest := FileAccess.open(output.path_join("Skyline.json"), FileAccess.WRITE)
  if not manifest:
   push_error("Could not write Skyline export manifest")
   quit(1)

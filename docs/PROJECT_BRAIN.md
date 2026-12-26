@@ -1,5 +1,9 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Mac and Cheese — 2026-12-26
+
+**Build Mac and Cheese.cmd** makes [Felix's two offline Mac playtests](MAC_AND_CHEESE.md). Spinball uses the 100-Buddy Pilot, numbered Boards and Felix's adjustable physics. Bumper Shot opens straight into the native workshop Sandbox. Each has a separate temporary home and a local data ZIP. Keep the standard 52-Buddy roster and the Windows teaching build separate.
+
 ## Loading from Play
 
 Alex noticed that even a slow run still had to wait at the third Goal. The December 19 workaround below did that on purpose after a bad first-use shader stall. Now the player build and scored Endless [load one Act ahead per Act played](GAME_DESIGN.md#loading-during-a-run), starting with the next theme in Act 1. The Goal still protects the Ball if the loader falls behind. Watch for cold shader stalls when testing a new theme.
