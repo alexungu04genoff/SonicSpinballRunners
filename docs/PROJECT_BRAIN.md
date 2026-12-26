@@ -124,6 +124,12 @@ The [scenery review](dreamcast-art-audit/scenery.md) pairs the serve with a wide
 
 The five original motion comparisons still have their own roster. Emerald Coast and Egg Fleet use the same Zone clock for scenery. Keep a moving part under its own pivot when batching. The hull, pier and pole should stay still. Rebuild both local bake pools after pulling these changes.
 
+## Hardware picks at play height — 2026-12-26
+
+The [hardware roster](../experiments/dreamcast_surface/review/roster/index.html) is the design reference. The game uses its own Godot builders. Look for Crown Mint’s reel strips, the Thunderwing spinner, matching Checkmate switches, Bell Buoys with one light per lane and Jump Jet’s raised blue cap. Both tube styles share the Grid Start spring and charge lights. The Zone still supplies the track and its edges.
+
+The [printed graphics](../assets/textures/hardware/) include the bumper marks, state icons, reel symbols and arrows. Keep the dash arrows in the belt’s emission texture so the boost pulse survives palette changes. Gate arms, Gyro Relay docks and the Loose Screws burst follow existing game events. The 2D mechanics still own every contact.
+
 ## Model details at play height — 2026-12-14
 
 The [model inventory](dreamcast-art-audit/models.md) covers 60 named scenery variants across the 16 Zones, including models that share parts. The ice bridge finally has a flat span of its own. Look for loose yarn, a book on the garden bench and a crank on the brass valve. The hardware pass keeps the rubber outlines and moving parents intact. The four pairs of marks at a free serve disappear on launch. Tube starts use their own dock. The goal clasps follow the existing lock state. No new gameplay captures for this pass.

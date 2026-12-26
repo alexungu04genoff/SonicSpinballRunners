@@ -88,7 +88,19 @@ func run() -> void:
   check(registry.save(theme, records, registry.revision(theme)) and registry.read(theme) == records, theme + " cosmetic palette saves and reloads")
   for entry: Dictionary in entries:
    Gimmicks.update(entry)
-   if entry.kind == "switch": check(entry.material.albedo_color == Color(entry.color).darkened(0.3), "Authored switch identity survives")
+   if entry.kind == "switch":
+    check(entry.material.albedo_color == Color(entry.color).darkened(0.3), "Authored switch identity survives")
+    check(entry.power.visible and not entry.check.visible, "Idle switch shows only the power icon")
+    entry.item.active = true
+    Gimmicks.update(entry)
+    check(not entry.power.visible and entry.check.visible, "Active switch shows only the check mark")
+   if entry.kind == "gate":
+    entry.item.open = true
+    Gimmicks.update(entry, 0.06)
+    check(entry.arms[0].rotation.y > 0 and entry.arms[1].rotation.y < 0 and not entry.panel.visible, "Gate arms open in opposite directions")
+    entry.item.open = false
+    Gimmicks.update(entry, 0.15)
+    check(entry.panel.visible and is_zero_approx(entry.arms[0].rotation.y) and is_zero_approx(entry.arms[1].rotation.y), "Gate returns to its closed pose")
    if entry.kind == "diverter":
     check(entry.indicator.albedo_color == Color("5af1cb"), "Normal diverter identity")
     entry.item.pending_state = "b"
@@ -101,7 +113,8 @@ func run() -> void:
    if entry.kind == "dash_panel":
     entry.item.pulse = 0.1
     Gimmicks.update(entry)
-    check(is_equal_approx(entry.emitters[0].get_active_material(0).emission_energy_multiplier, 3.5), "Edited dash chevrons still pulse")
+    var belt := entry.emitters[0].get_active_material(0) as StandardMaterial3D
+    check(belt != null and belt.emission_texture == Gimmicks.Print.DASH and is_equal_approx(belt.emission_energy_multiplier, 3.5), "Edited dash chevrons keep their print and pulse")
   bindings.restore()
   fixture.free()
  for i in 6: await process_frame

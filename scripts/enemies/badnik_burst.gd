@@ -25,7 +25,7 @@ static func prepare() -> void:
 static func frame(progress: float) -> ArrayMesh:
  return frames[clampi(int(progress * COUNT), 0, COUNT - 1)]
 
-# Pointed stars, tapered sparks and smoke lobes use the same gradient fan.
+# Pointed stars, sparks and screws use the same gradient fan.
 # Depth separates their overlapping edges without alpha sorting.
 static func _fan(surface: SurfaceTool, at: Vector2, size: Vector2, depth: float,
     core: Color, rim: Color, angle: float, count: int, notch := 1.0) -> void:
@@ -42,39 +42,32 @@ static func _fan(surface: SurfaceTool, at: Vector2, size: Vector2, depth: float,
   surface.add_vertex(start + Vector3(previous.x, previous.y, 0))
   previous = point
 
+# An open winding key and four tumbling screws share the same opaque cel.
+static func _key(surface: SurfaceTool, at: Vector2, angle: float, size: float) -> void:
+ var gold := Color("ffb311")
+ var bright := Color("ffe854")
+ _fan(surface, at+Vector2(0,-6).rotated(angle)*size, Vector2(2.4,8)*size, 3.1, bright, gold, angle, 4)
+ for side: float in [-1,1]:
+  var center := at + Vector2(side*4.8,0).rotated(angle)*size
+  for i in 8:
+   var a := Vector2.from_angle(angle+i*TAU/8) * size
+   var b := Vector2.from_angle(angle+(i+1)*TAU/8) * size
+   surface.set_color(bright if a.y > .0 else gold)
+   for point: Vector2 in [a*5.8, a*3.1, b*5.8, b*5.8, a*3.1, b*3.1]:
+    surface.add_vertex(Vector3(center.x+point.x,center.y+point.y,3.2))
+
 static func _draw(s: SurfaceTool, t: float) -> void:
- var warm := Color("fff7a4")
- var fire := Color("ff9826")
- var red := Color("dc3820")
- var hot := 1.0 - smoothstep(.19, .68, t)
- var flare := (11.0 + 26.0 * smoothstep(0, .23, t)) * hot
- # Stagger the puffs and leave an open center as the smoke rises.
- for i in 6:
-  var a := i * TAU / 6 + .18 + .19 * sin(4*i)
-  var age := clampf((t - .06 - .034 * (i % 3)) / (.75 + .09 * (i % 2)), 0, 1)
-  var life := sin(PI * age)
-  var p := Vector2.from_angle(a) * (10 + (18 + 5*cos(3*i)) * age) + Vector2(0,16) * age * age
-  var size := Vector2.ONE * (13 + 3 * (i % 2)) * life
-  var smoke := smoothstep(.32, .64, age)
-  var shade := red.lerp(Color("323045"), smoke)
-  var light := warm.lerp(Color("aea0a1"), smoke)
-  _fan(s, p, size, i * .24, fire.lerp(Color("64596d"), smoke), shade, a, 9)
-  _fan(s, p + size * Vector2(-.14,.18), size * .72, i * .24 + .12, light, fire.lerp(Color("766c82"), smoke), a, 8)
-  _fan(s, p + size * Vector2(.42,.54), size * .46, i * .24 + .18, light, shade, a, 7)
- # Hot impact and a short secondary flash.
- _fan(s, Vector2.ZERO, Vector2(1.08,.94)*flare, 2, fire, red, .25, 16, .43)
- _fan(s, Vector2.ZERO, Vector2.ONE*flare*.81, 2.2, Color.WHITE, Color("ffcd24"), .25, 16, .39)
- _fan(s, Vector2.ZERO, Vector2(.48,.65)*flare, 2.4, Color.WHITE, warm, -.18, 8, .36)
- # Sparks travel beyond the fireball. The last glints disappear individually.
- for i in 9:
-  var a := i * TAU / 9 + .09 * (i % 3)
-  var axis := Vector2.from_angle(a)
-  var distance := (38 + (i*7)%17) * (1.0 - pow(1.0-t, 3))
-  var travel := axis * distance - Vector2(0,16) * t * t
-  var trail := smoothstep(.0,.11,t) * (1.0 - smoothstep(.19,.62,t))
-  _fan(s, travel, Vector2(12,2.1)*trail, 3, warm, fire, a, 4)
-  var glint := sin(PI*clampf((t-.18-.034*(i%4))/.74,0,1))
-  _fan(s, travel, Vector2(3.2,5.1)*glint, 3.2, Color.WHITE, Color("ffd455"), t*2.7+a, 8, .23)
-  if i % 2 == 0:
-   var chip := travel.rotated(.25) * .81 - Vector2(0, 9) * t*t
-   _fan(s, chip, Vector2(3.1, 4.9)*glint, 3.4, Color("b8e4ed"), Color("292b46"), a+t*8, 5)
+ var flare := (13.0 + 29.0 * smoothstep(0,.2,t)) * (1.0 - smoothstep(.18,.73,t))
+ _fan(s, Vector2.ZERO, Vector2(1.09,.92)*flare, 1, Color("ff7c20"), Color("f33535"), .23, 16, .43)
+ _fan(s, Vector2.ZERO, Vector2.ONE*flare*.75, 2, Color.WHITE, Color("fff3a0"), .23, 16, .42)
+ var travel := 1.0 - pow(1.0-t, 2.45)
+ var size := 1.0 - smoothstep(.68,1.0,t)
+ _key(s,Vector2(9*t,14 + travel*40 - 16*t*t),.37-t*1.14,size)
+ for i in 4:
+  var direction := Vector2.from_angle(i*PI*.5+.63)
+  var at := direction * (10+travel*39) + Vector2(0,14*t-25*t*t)
+  var angle := i + t * (8.5 if i%2 else -7.5)
+  var radius := Vector2(5.3,4.6+.9*sin(angle)) * size
+  _fan(s,at,radius,3.4,Color("729cd0"),Color("314676"),angle,6)
+  _fan(s,at+Vector2(-.5,1.2)*size,radius*.92,3.5,Color("e9ffff"),Color("a7c7ed"),angle,6)
+  _fan(s,at+Vector2(-.5,1.2)*size,Vector2(3.2,1.1)*size,3.6,Color("274267"),Color("39547c"),angle,4)

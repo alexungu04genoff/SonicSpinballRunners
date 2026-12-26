@@ -47,25 +47,81 @@ static func validation_error(runtime: Dictionary, bounds: Rect2, radius: float) 
   if not hardware_clear(exit, radius + 2.0, runtime.objects, runtime.cell_size): return "Teleporter %s: exit overlaps gameplay hardware or a flipper sweep." % item.object_id
  return ""
 
-static func build(table: TablePresentation, parent: Node3D, item: Dictionary) -> void:
+const Print = preload("res://scripts/authored_act/hardware_print.gd")
+
+static func build(table: TablePresentation, parent: Node3D, item: Dictionary) -> Dictionary:
+ var docks := []
+ var ink := Print.enamel(table, Print.INK)
+ var steel := Print.enamel(table, Print.STEEL)
+ var gold := Print.enamel(table, Print.GOLD)
+ var ivory := Print.enamel(table, Print.PEARL)
  for endpoint in 2:
   var at: Vector2 = item.position if endpoint == 0 else Objects.teleporter_exit(item)
-  var color := Color("bf81ee") if endpoint == 0 else Color("70ddc9")
-  var radius := float(item.properties.radius) if endpoint == 0 else 10.0
+  var color := Color("ea65ed") if endpoint == 0 else Color("21e6d1")
+  var paint := Print.enamel(table, color)
+  var radius := (float(item.properties.radius) if endpoint == 0 else 10.0) * table.SCALE
+  var dock := Node3D.new()
+  dock.name = "TeleporterEntrance" if endpoint == 0 else "TeleporterExit"
+  dock.position = table.map_point(at)
+  dock.scale = Vector3.ONE * radius
+  parent.add_child(dock)
+  var hub := table.cylinder(.82,.11)
+  hub.radial_segments = 12
+  table.mesh_node(hub,ink,Vector3.UP*.06,dock)
+  var well := TorusMesh.new()
+  well.rings = 12
+  well.ring_segments = 4
+  well.inner_radius = .49
+  well.outer_radius = .76
+  table.mesh_node(well,paint,Vector3.UP*.112,dock)
+  var rotor := Node3D.new()
+  dock.add_child(rotor)
+  var fins := []
+  var blade := table.cylinder(.48,.16)
+  blade.radial_segments = 6
+  var stripe := BoxMesh.new()
+  stripe.size = Vector3(.43,.025,.095)
+  for i in 3:
+   var pivot := Node3D.new()
+   pivot.rotation.y = TAU * i / 3.0
+   rotor.add_child(pivot)
+   var fin := Node3D.new()
+   fin.position = Vector3(0,.213,.885)
+   fin.scale.x = 1.24
+   pivot.add_child(fin)
+   table.mesh_node(blade,steel,Vector3.ZERO,fin)
+   var inset := table.mesh_node(blade,paint,Vector3.UP*.066,fin)
+   inset.scale = Vector3(.78,.45,.75)
+   table.mesh_node(stripe,ivory,Vector3.UP*.111,fin)
+   fins.append(fin)
+  var bow := Node3D.new()
+  bow.position.y = .445
+  dock.add_child(bow)
   var ring := TorusMesh.new()
-  ring.inner_radius = (radius - 3.0) * table.SCALE
-  ring.outer_radius = radius * table.SCALE
-  ring.rings = 16
+  ring.inner_radius = .47
+  ring.outer_radius = .659
+  ring.rings = 10
   ring.ring_segments = 4
-  table.mesh_node(ring, table.material(color), table.map_point(at, 0.025), parent).name = "TeleporterEntrance" if endpoint == 0 else "TeleporterExit"
+  table.mesh_node(ring,gold,Vector3.ZERO,bow)
+  for side: float in [-1,1]:
+   table.mesh_node(table.cylinder(.114,.178),ivory,Vector3.RIGHT*.565*side,bow)
+  docks.append({"root": dock, "rotor": rotor, "fins": fins, "bow": bow})
   if endpoint == 1:
    var direction := Objects.teleporter_direction(item)
-   var across := Vector2(-direction.y, direction.x)
-   var mesh := SurfaceTool.new()
-   mesh.begin(Mesh.PRIMITIVE_TRIANGLES)
-   for point: Vector2 in [at + direction * 24.0, at + direction * 12.0 + across * 6.0, at + direction * 12.0 - across * 6.0]:
-    mesh.set_normal(Vector3.UP)
-    mesh.add_vertex(table.map_point(point, 0.035))
-   var material := table.material(color)
-   material.cull_mode = BaseMaterial3D.CULL_DISABLED
-   table.mesh_node(mesh.commit(), material, Vector3.ZERO, parent).name = "TeleporterExitDirection"
+   var arrow := Print.label(table,parent,table.map_point(at+direction*20,.02),Vector2(.146,.115),
+       Print.CHEVRON,color,"TeleporterExitDirection")
+   arrow.rotation.y = -direction.angle() - PI*.5
+ var entry := {"item": item, "kind": "teleporter", "docks": docks, "transfer": 0.0, "phase": 0.0}
+ animate(entry, 0)
+ return entry
+
+static func animate(entry: Dictionary, delta: float) -> void:
+ entry.transfer = maxf(0, entry.transfer - delta)
+ var open := smoothstep(.0,.28,entry.transfer)
+ entry.phase = fposmod(entry.phase + delta * (.85 + 6.0 * open), TAU)
+ for i in entry.docks.size():
+  var dock: Dictionary = entry.docks[i]
+  var angle := float(entry.phase) * (1 if i == 0 else -1)
+  dock.rotor.rotation.y = angle
+  dock.bow.rotation = Vector3(.53*(1.0-open),-angle,0)
+  for fin: Node3D in dock.fins: fin.rotation.x = -.17 - open*.44

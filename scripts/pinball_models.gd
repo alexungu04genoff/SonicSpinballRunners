@@ -1,5 +1,6 @@
 extends RefCounted
 ## Collisionless Sonic-inspired hardware. All colours are replaceable palette slots.
+const Print = preload("res://scripts/authored_act/hardware_print.gd")
 const SURFACE = preload("res://scripts/pinball_surface.gdshader")
 const MeshBatch = preload("res://scripts/pinball_mesh_batch.gd")
 const Density = preload("res://scripts/presentation_density.gd")
@@ -41,10 +42,8 @@ static func round_bumper(p, parent: Node3D, radius: float, height_scale: float, 
  disc(p, parent, radius, 0.07 * height_scale, 0.28 * height_scale, m.rubber, 0.91)
  disc(p, parent, radius * 0.89, 0.035 * height_scale, 0.35 * height_scale, m.trim, .94)
  disc(p, parent, radius * 0.72, 0.025 * height_scale, 0.385 * height_scale, m.face, .94)
- var star := PackedVector2Array()
- for i in 10:
-  star.append(Vector2.from_angle(-PI / 2.0 + i * TAU / 10.0) * radius / p.SCALE * (0.57 if i % 2 == 0 else 0.25))
- p.mesh_node(p._prism(star, 0.009 * height_scale, m.mark, m.mark), null, Vector3(0, 0.413 * height_scale, 0), parent)
+ Print.label(p, parent, Vector3.UP * .413 * height_scale, Vector2.ONE * radius * 1.18,
+     Print.STAR, m.mark.get_shader_parameter("paint"), "StarPrint", "hardware_mark")
  # Four broad keys stay visible around the inset star at table scale.
  parent.add_child(index_marks(radius*.878,.389*height_scale,m.mark,false))
  MeshBatch.combine(parent, p.has_method("stream_checkpoint"))
@@ -66,9 +65,7 @@ static func triangle_bumper(p, parent: Node3D, points: PackedVector2Array, heigh
      var neighbor := center.lerp(points[(i+step)%points.size()],float(layer.scale))
      inset.append(point.lerp(neighbor,.095))
   p.mesh_node(p._prism(inset, height * 0.12, layer.mat, layer.mat), null, Vector3(0, height * float(layer.y), 0), parent)
- var mark := PackedVector2Array()
- for point in points: mark.append(center + (point - center) * 0.35)
- p.mesh_node(p._prism(mark, height * 0.025, m.mark, m.mark), null, Vector3(0, height * 1.01, 0), parent)
+ Print.triangle(p, parent, points, center, height * 1.02, m.mark.get_shader_parameter("paint"))
  MeshBatch.combine(parent, p.has_method("stream_checkpoint"))
  MeshBatch.combine_shadows(parent)
 

@@ -1,5 +1,6 @@
 extends Node3D
 ## Collisionless pinball visuals; theme materials never alter the shared rail geometry.
+const Print = preload("res://scripts/authored_act/hardware_print.gd")
 const Hardware := preload("res://scripts/atmosphere/hardware_palette.gd")
 const RailPath = preload("res://scripts/authored_act/rail_path.gd")
 const Gimmicks = preload("res://scripts/authored_act/gimmick_models.gd")
@@ -20,7 +21,7 @@ func build(presenter: TablePresentation, runtime: Dictionary, live := true) -> v
   var item: Dictionary = descriptor.mechanic
   match item.type:
    "sonic_loop": preload("res://scripts/authored_act/loop_visual.gd").build(table, self, item)
-   "teleporter": preload("res://scripts/authored_act/teleporter.gd").build(table, self, item)
+   "teleporter": gimmicks.append(preload("res://scripts/authored_act/teleporter.gd").build(table, self, item))
    "buzz_bomber": enemies.append(BuzzModel.build(table, self, item))
    "spinner": _spinner(item)
    "magnetic_field": _field(item)
@@ -32,42 +33,60 @@ func build(presenter: TablePresentation, runtime: Dictionary, live := true) -> v
     gimmicks.append(entry)
     Gimmicks.update(entry)
 
- if live: bind_enemy_models()
+ if live: bind_models(runtime.get("mechanics"))
 
-func bind_enemy_models() -> void:
+func bind_models(mechanics: Node) -> void:
  for entry: Dictionary in enemies: BuzzModel.bind(entry, table)
+ if mechanics and gimmicks.any(func(entry): return entry.kind == "teleporter"):
+  if not mechanics.traversal_event.is_connected(_on_traversal):
+   mechanics.traversal_event.connect(_on_traversal)
 
-func _box(size: Vector3, color: Color, at: Vector3, parent: Node3D, palette_key := "", source_key := "") -> MeshInstance3D:
- var mesh := BoxMesh.new()
- mesh.size = size
- return table.mesh_node(mesh, table.material(color) if palette_key.is_empty() else Hardware.fixed(table, palette_key, 0.0, false, source_key), at, parent)
+func _on_traversal(kind: StringName, id: String, phase: StringName) -> void:
+ if kind != &"teleporter" or phase != &"used": return
+ for entry: Dictionary in gimmicks:
+  if entry.kind == "teleporter" and entry.item.object_id == id:
+   entry.transfer = .35
+   break
 
 func _spinner(item: Dictionary) -> void:
  var frame := Node3D.new()
- frame.position = table.map_point(item.position, 0.20)
+ frame.name = "Thunderwing"
+ frame.position = table.map_point(item.position, .18)
  frame.rotation.y = -deg_to_rad(float(item.rotation_degrees))
  add_child(frame)
  var width := float(item.properties.width) * table.SCALE
- var rim := Hardware.fixed(table, "spinner_frame")
- var ink := Hardware.fixed(table, "spinner_accent")
- for side: float in [-1.0, 1.0]:
-  var x := side * width / 2
-  _box(Vector3(0.035, 0.21, 0.045), Color.WHITE, Vector3(x, -0.095, 0), frame, "spinner_frame")
-  Gimmicks._disc(table, frame, .048, .038, Vector3(x,-.18,0), ink, "Anchor", 8)
-  var bearing := Gimmicks._disc(table, frame, .041, .047, Vector3(x,0,0), ink, "Bearing", 8)
-  bearing.rotation.z = PI / 2
- _box(Vector3(width + 0.08, 0.025, 0.025), Color.WHITE, Vector3.ZERO, frame, "spinner_frame", "spinner_crossbar")
+ var unit := minf(1.0, width / .4)
+ var blue := Hardware.material(table, "spinner_frame", Print.BLUE)
+ var gold := Hardware.material(table, "spinner_accent", Print.GOLD)
+ var red := Hardware.material(table, "spinner_paddle", Print.RED)
+ var ink := Print.enamel(table,Print.INK)
+ for side: float in [-1, 1]:
+  var x := side * width * .5
+  Gimmicks._box(table,frame,Vector3(.034*unit,.17,.052),Vector3(x,-.084,0),blue,"Stanchion")
+  Gimmicks._disc(table,frame,.044*unit,.034,Vector3(x,-.16,0),ink,"Anchor",8)
+  Gimmicks._box(table,frame,Vector3(.049,.064,.073)*unit,Vector3(x,-.008,0),red,"Journal")
+  var bearing := Gimmicks._disc(table,frame,.045*unit,.066*unit,Vector3(x,0,0),gold,"Bearing",10)
+  bearing.rotation.z = PI*.5
+  var cap := Gimmicks._disc(table,frame,.026*unit,.012*unit,Vector3(x+side*.037*unit,0,0),ink,"Nut",8)
+  cap.rotation.z = PI*.5
+ Gimmicks._box(table, frame, Vector3(width, .02 * unit, .02 * unit), Vector3.ZERO,
+     Hardware.fixed(table, "spinner_crossbar"), "Axle")
  var paddle := Node3D.new()
  frame.add_child(paddle)
- var span := minf(width * .81, width - .052)
- _box(Vector3(span, .16, .035), Color.WHITE, Vector3.ZERO, paddle, "spinner_paddle")
- _box(Vector3(span * .86, .112, .039), Color.WHITE, Vector3.ZERO, paddle, "spinner_accent")
- # Both sides of the rotating vane carry the same raised diamond.
- var badge := minf(.068, span * .37)
- var mark := Gimmicks._box(table, paddle, Vector3(badge,badge,.045), Vector3.ZERO, rim, "Diamond")
- mark.rotation.z = PI * .25
- for side: float in [-1.0,1.0]:
-  Gimmicks._box(table, paddle, Vector3(span*.17,.018,.043), Vector3(side*span*.292,0,0), rim, "Stripe")
+ var span := width - .083 * unit
+ var depth := minf(.178, span*.56)
+ var outline := PackedVector2Array([Vector2(-.5,-.25),Vector2(-.28,-.38),Vector2(-.14,-.38),
+     Vector2(0,-.55), Vector2(.14,-.38),Vector2(.28,-.38),Vector2(.5,-.25),Vector2(.42,0),
+     Vector2(.5,.25),Vector2(.28,.38),Vector2(.14,.38),Vector2(0,.55),Vector2(-.14,.38),
+     Vector2(-.28,.38),Vector2(-.5,.25),Vector2(-.42,0)])
+ for i in outline.size(): outline[i] *= Vector2(span, depth) / table.SCALE
+ var shell := table._prism(outline,.016*unit,red,red)
+ for side: float in [-1,1]:
+  var face := Node3D.new()
+  paddle.add_child(face)
+  if side < 0: face.rotation.x = PI
+  table.mesh_node(shell, null, Vector3.ZERO, face)
+  Print.label(table,face,Vector3.UP*.017*unit,Vector2(span*.9,depth*.83),Print.WING)
  Gimmicks.Shadows.combine(frame, table.has_method("stream_checkpoint"))
  spinners.append({"item": item, "paddle": paddle})
 
@@ -344,7 +363,7 @@ func _rail_strip(parent: Node3D, path: Dictionary, width: float, peak: float, ed
 func _process(delta: float) -> void:
  elapsed += delta
  for entry: Dictionary in enemies: BuzzModel.update(entry, elapsed, table)
- for entry: Dictionary in gimmicks: Gimmicks.update(entry)
+ for entry: Dictionary in gimmicks: Gimmicks.update(entry, delta)
  for entry: Dictionary in spinners: entry.paddle.rotation.x = float(entry.item.angle)
  for field: Dictionary in fields:
   for i in field.arcs.get_child_count():

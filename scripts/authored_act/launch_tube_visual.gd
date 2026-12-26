@@ -1,5 +1,6 @@
 extends RefCounted
 ## Faceted, collisionless hardware. Fixed mesh feedback; no lights or particles.
+const Print = preload("res://scripts/authored_act/hardware_print.gd")
 const Path = preload("res://scripts/authored_act/rail_path.gd")
 const Hardware = preload("res://scripts/atmosphere/hardware_palette.gd")
 ## Visible timber or paving at the back of the dock, inside the physical pocket.
@@ -15,7 +16,9 @@ static func build(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
  root.add_child(mount)
  _place(mount, path, 0.0, TablePresentation.ROUTE_DECK_HEIGHT)
  var steel := Hardware.fixed(p, "spinner_crossbar")
- var frame := Hardware.fixed(p, "spinner_frame")
+ var red := Print.enamel(p, Print.RED)
+ var gold := Print.enamel(p, Print.GOLD)
+ var blue := Print.enamel(p, Print.BLUE)
  var gunmetal := Hardware.fixed(p, "lane_chassis")
  var rear := width * (DECK_REAR_WIDTHS - 0.065)
  var length := rear - width * 0.16
@@ -23,37 +26,46 @@ static func build(p, root: Node3D, item: Dictionary, style: Dictionary) -> Dicti
  seat.name = "SpringSeat"
  mount.add_child(seat)
  seat.position = Vector3(0, width * 0.125, -rear)
- var foot: MeshInstance3D = p.mesh_node(p.cylinder(width * 0.16, width * 0.066), gunmetal, Vector3.DOWN * width * 0.093, seat)
- foot.scale.z = 0.38
- _axial_part(p, seat, width * 0.114, width * 0.078, 0.0, frame)
- _axial_part(p, seat, width * 0.080, width * 0.032, -width * 0.039, gunmetal)
+ var brace := BoxMesh.new()
+ brace.size = Vector3(width*.405, width*.245, width*.083)
+ p.mesh_node(brace, red, Vector3.ZERO, seat).name = "GridStartBrace"
+ _axial_part(p, seat, width * 0.080, width * 0.032, -width * 0.053, gold)
+ _axial_part(p, seat, width * 0.047, width * 0.012, -width * 0.072, gunmetal)
  var coil := Node3D.new()
  coil.name = "CompressionSpring"
  seat.add_child(coil)
  _axial_part(p, coil, width * 0.032, length, length * 0.5, gunmetal)
- p.mesh_node(coil_mesh(width*.093, length, width*.017), steel, Vector3.ZERO, coil)
+ p.mesh_node(coil_mesh(width*.11, length, width*.022), steel, Vector3.ZERO, coil)
  var head := Node3D.new()
  head.name = "PlungerHead"
  seat.add_child(head)
  head.position.z = length
- _axial_part(p, head, width * 0.137, width * 0.045, -width * 0.023, frame)
+ _axial_part(p, head, width * .162, width * .045, -width * .023, gold)
  _axial_part(p, head, width * 0.145, width * 0.075, width * 0.031, gunmetal)
  var lights: Array[Node3D] = []
  var strip := BoxMesh.new()
- strip.size = Vector3(width * 0.061, width * 0.025, width * 0.61)
+ strip.size = Vector3(width * .138, width * .063, width * .676)
  var lens := BoxMesh.new()
- lens.size = Vector3(width * 0.044, width * 0.014, width * 0.093)
- var shoe: CylinderMesh = p.cylinder(width*.061,width*.053)
- shoe.radial_segments = 8
+ lens.size = Vector3(width * .098, width * .014, width * .11)
+ var base := BoxMesh.new()
+ base.size = Vector3(.168,.052,.75) * width
+ var dim := Print.enamel(p, Color("b64532"))
+ var lit: StandardMaterial3D = p.material(Color("ffc34a"), .72)
+ Hardware.protect(lit)
  for side: float in [-1.0, 1.0]:
   p.mesh_node(strip, gunmetal, Vector3(side * width * 0.34, strip.size.y * 0.5, -width * 0.38), mount)
-  p.mesh_node(shoe,frame,Vector3(side*width*.34,width*.027,-width*.735),mount)
+  p.mesh_node(base,blue,Vector3(side*width*.34,width*.012,-width*.398),mount)
+  var arrow := PrismMesh.new()
+  arrow.size = Vector3(.125,.127,.256)*width
+  var fin: MeshInstance3D = p.mesh_node(arrow,red,Vector3(side*.34,.068,.025)*width,mount)
+  fin.rotation.y = PI*.5
  for row in 4:
   for side: float in [-1.0, 1.0]:
    var light := Node3D.new()
    mount.add_child(light)
    light.position = Vector3(side * width * 0.34, strip.size.y + lens.size.y * 0.5, -width * (0.16 + row * 0.145))
-   p.mesh_node(lens, style.light, Vector3.ZERO, light).name = "ChargeIndicator"
+   p.mesh_node(lens, dim, light.position - Vector3.UP*width*.009, mount)
+   p.mesh_node(lens, lit, Vector3.ZERO, light).name = "ChargeIndicator"
    lights.append(light)
  if item.properties.presentation == "tunnel":
   _collar(p, root, path, 0.0, radius * 1.13, style.trim, "TunnelMouth", hub_height)

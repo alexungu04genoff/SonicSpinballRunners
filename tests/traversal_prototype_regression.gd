@@ -44,6 +44,12 @@ func run() -> void:
    check(not game.finished and game.telemetry.goal_at == null, "Teleporter cannot sweep-complete an intermediate Goal")
    check(game.ring_field.rings[ring_index].active, "Teleporter cannot sweep-collect intermediate Rings")
    check(game.telemetry.teleporters.transfers == 1 and game.ball.position.x > 500.0, "Streamed Teleporter transfers once and records passive telemetry")
+   var relay := {}
+   for node: Node in game.active.visual.find_children("*", "Node3D", true, false):
+    if node.get_script() != preload("res://scripts/authored_act/mechanics_presentation.gd"): continue
+    for entry: Dictionary in node.gimmicks:
+     if entry.kind == "teleporter": relay = entry
+   check(not relay.is_empty() and relay.docks.size() == 2 and relay.transfer > 0, "Both relay docks react to the resident Act's transfer")
    check(game.ball.linear_velocity.x > 210.0, "Streamed exit preserves reasonable speed along its direction")
    var data: Dictionary = game._act_result(false).telemetry
    check(data.teleporters.transfers == 1 and data.drop_targets.hits == 0 and data.slingshots.activations == 0, "Export adds transfer counters without changing existing mechanic counters")

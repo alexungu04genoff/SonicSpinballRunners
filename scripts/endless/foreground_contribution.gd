@@ -40,6 +40,10 @@ func capture(act: RefCounted) -> void:
       var travel := maxf(-float(entry.item.properties.patrol_left), float(entry.item.properties.patrol_right)) * TablePresentation.SCALE
       _motion(entry.puck, 1.0, Vector3(travel, 0, travel))
      "diverter": _planar_motion(entry.arm)
+     "gate":
+      for arm: Node3D in entry.arms: _planar_motion(arm)
+     "teleporter":
+      for dock: Dictionary in entry.docks: _motion(dock.root)
      "slingshot": _scaled_motion(entry.rubber, Vector3(1, 3, 1))
      "spring": _include(_subtree_bounds(entry.pad).grow(0.1))
      "switch": _include(_subtree_bounds(entry.pad).grow(0.1))
