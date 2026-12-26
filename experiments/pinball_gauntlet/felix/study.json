@@ -1,0 +1,41 @@
+{
+  "evidence": "7d3188b02627fae4597837fe86781827d283b47cb482ce9f2d3499cd08f179d8",
+  "verdict": [
+    {
+      "title": "Felix has a case",
+      "body": "Sonic with Bro on the fixed route won both stock seeds with zero rerolls. Random won both too, spending 60 Rings each time. Felix finished 21 seconds behind on seed 18 and 40 ahead on 1234. Two seeds support trying rarity first. They cannot crown a winner."
+    },
+    {
+      "title": "Try 3,000 and +10% together",
+      "body": "Keep the live defaults intact. Test 3,000 at the start, rising to 4,000 in Act 7, then +500 per Act. Change only combo speed by +10% per tier. With this combo setting, raising the opening target increased successful shots across Zone 1 from 6 to 15 and 6 to 32 on the two seeds. Neither higher-target opening drained."
+    },
+    {
+      "title": "Three shots for a whole Zone",
+      "body": "The Fast preset swept Zone 1 in 25.9 seconds on seed 18 with just three successful shots. The 3,000 / +10% opening lasted 101.4 seconds, including 39.7 seconds looking for Goals. On seed 1234 it lasted 118.5 seconds, with 100.2 spent reaching targets. Ask which seconds players value."
+    },
+    {
+      "title": "The middle took longer",
+      "body": "Median clears took 25.8 seconds early, 49.4 in the middle and 41.6 late. Only 12 of 68 late clears landed in 60–90 seconds. Time at ×4 nearly doubled from middle to late. Compare the same Boards at different slots before raising late targets. Strong builds and survivor selection travel together."
+    },
+    {
+      "title": "Watch Tails after the bell",
+      "body": "Tails finished 347 seconds ahead of Sonic on the seed-18 stock demo. About 291 of those seconds came after unlocking Goals. With the same build on Board 11, Sonic took 142.2 seconds to finish after unlock, Tails 2.9 and Knuckles 8.0. Have people try that approach."
+    },
+    {
+      "title": "Keep the 21, inspect two exits",
+      "body": "Boards 25 and 26 consumed about 19.6 minutes of combined play after unlock, including unfinished attempts. All three primary timeouts happened there. Test approach visibility and steering with people. In both shuffled runs Bro spent two Balls on retries on Board 27 with zero physical drains. Review his retry rule separately."
+    },
+    {
+      "title": "The accidental engine",
+      "body": "Hero Chaos, Dark Chaos and Master King Koco paid 41,918 points together in run #003. Of all 47,601 Buddy points in that run, 12,303 arrived after unlock. Compare pre-unlock returns at similar exposure before tuning these cards. A build can inflate the scoreboard while doing little for the finish."
+    },
+    {
+      "title": "Rerolls cut both ways",
+      "body": "Rerolls cost 650 Rings across 32 purchases. The best visible rarity rose 10 times, held 12 times and fell 10 times. Most runs could already afford a reroll at draft two. Ask players to explain one replacement and one keep. The receipt alone cannot establish decision quality."
+    },
+    {
+      "title": "What would change our minds?",
+      "body": "Run a counterbalanced human comparison of stock and the proposed opening. Track first Special, deliberate shots, saves and time from unlock to Goal. Repeat across Types and fresh shuffled seeds. These 19 starts share trajectories, four were censored, and no archived settings could be reliably attributed to Felix."
+    }
+  ]
+}
