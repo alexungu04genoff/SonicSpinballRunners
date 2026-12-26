@@ -4,6 +4,14 @@ Double-click **[Play Pocket Arcade.cmd](Play%20Pocket%20Arcade.cmd)** for the na
 
 [Open the HTML prototype](index.html) directly in a modern browser for the original workshop renderers. It uses sibling folders in the checkout. The HTML and native builds have separate versioned JSON backups. They share the catalogue, pack rules and Bumper Shot design. They do not share saves. This experiment never loads a pinball save or scans a telemetry directory.
 
+## Skyline Cruiser
+
+Double-click **[Watch Skyline.cmd](Watch%20Skyline.cmd)** in the checkout to preview the Green Hill board with the selected Felix sandbox deck. Press **F8** in Pocket Arcade to use the current profile's selected deck instead. The cruiser opens in a separate Godot window and leaves the match and collection unchanged. It uses the parent project's renderer and is available only in the checkout.
+
+The camera crosses Demo Skyline and returns in 2 minutes and 30 seconds. On the first pass, it moves in for ten seconds at the fishing ledge. A deck containing Froggy brings Big to the ledge. Otherwise a local prop takes his place and the camera looks up toward the sunset.
+
+**J** jumps to the approach. **F** toggles the two views for this preview only. **Space** pauses camera travel, **← / →** seek five seconds, **Home** restarts the loop and **Esc** closes the preview.
+
 ## Your first Bumper Shot
 
 Choose **Play Bumper Shot** on the native Home screen. Your first game opens a playable Tutorial Act. Choose **Skip tutorial** to jump into a match. To return to the lesson, open **How to play** on Home and choose **Play tutorial** or **Replay tutorial**. The lesson stays out of match statistics.

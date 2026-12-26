@@ -51,6 +51,9 @@ func _ready():
 	rewards = preload("res://rewards.gd").new(catalog)
 	get_window().title = "Pocket Arcade  /  Spinball Runners" + ("  /  Felix Playtest" if felix else "")
 	load_profile(felix or "--lab" in args)
+	if OS.has_feature("editor") and "--skyline" in args:
+		get_tree().quit(0 if watch_skyline() else 1)
+		return
 	go("open" if active_pack != "" else "home")
 	print("Pocket Arcade ready / 100 Buddies / "+("Felix" if felix else "Personal"))
 
@@ -353,6 +356,22 @@ func decks():
 
 func deck_ids():
 	return decks()[int(data.selected)].refs.map(func(uid):return resolve(uid).id)
+
+func watch_skyline() -> bool:
+	# The checkout has the full 3D renderer. Only the fishing decision crosses
+	# the project boundary, leaving profiles and card instances in Pocket Arcade.
+	var root_path := ProjectSettings.globalize_path("res://").path_join("../../..").simplify_path()
+	var scene := "experiments/skyline_cruiser/cruiser.tscn"
+	if not FileAccess.file_exists(root_path.path_join(scene)): return false
+	var args := PackedStringArray(["--path", root_path, "--windowed"])
+	for screen in DisplayServer.get_screen_count():
+		if screen == DisplayServer.get_primary_screen(): continue
+		var pos := DisplayServer.screen_get_position(screen) + Vector2i(32, 50)
+		args.append_array(["--screen", str(screen), "--position", "%d,%d" % [pos.x, pos.y]])
+		break
+	args.append_array(["--resolution", "1600x900", "res://" + scene, "--"])
+	if "froggy" in deck_ids(): args.append("--froggy")
+	return OS.create_process(OS.get_executable_path(), args) != -1
 
 func toast(message):
 	if is_instance_valid(notice): notice.queue_free()
@@ -681,4 +700,6 @@ func _unhandled_key_input(event):
 	if event.keycode==KEY_ESCAPE and page=="battle": leave_match()
 	elif event.keycode==KEY_ESCAPE and page!="home": go("home")
 	elif event.keycode==KEY_F1: how()
+	elif event.keycode==KEY_F8 and OS.has_feature("editor"):
+		if not watch_skyline(): toast("Skyline Cruiser needs the full project checkout.")
 	elif view.has_method("shortcut"): view.shortcut(event.keycode)
