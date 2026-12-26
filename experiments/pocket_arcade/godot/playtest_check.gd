@@ -78,6 +78,42 @@ func check_decks():
 	check(roster.size()==100,"The premades must showcase all 100 Buddies")
 	print("100 deck pairings complete / %.2f turns" % (turns/100.0))
 
+func check_retry(entry):
+	var table=app.view
+	check(table.lesson_focus()==table.hand_rect(0),"First card highlighted")
+	await tap(456,762)
+	check(table.lesson_focus()==table.lane_rect(0,0),"Suggested lane highlighted")
+	await capture("place")
+	await tap(918,501)
+	check(table.game.players[0].board[2]!=null and not table.guide.scripted,"Alternative placement must be legal")
+	check(table.lesson_focus()==table.end_button.get_rect(),"End turn highlighted")
+	await capture("end")
+	var previous=table.last
+	await tap(1328,38)
+	check(app.page=="home" and not app.data.tutorial_done,"Save & exit must keep the tutorial gate")
+	app.free()
+	app=entry.instantiate()
+	root.add_child(app)
+	app.go("battle")
+	table=app.view
+	await check_crt(table.scenery)
+	check(table.game.players[0].board[2]!=null and not table.guide.scripted,"Resume a non-scripted board")
+	check(table.last==previous and not previous.is_empty(),"Last move must match the resumed board")
+	app.data.speed=0
+	table.rng.seed=1234
+	# Passing even while moves are available should eventually lose.
+	for frame in 200:
+		if table.game.winner!=null: break
+		if not table.game.active: table.pass_turn()
+		await process_frame
+	check(table.game.winner==1 and not app.data.tutorial_done and app.data.gifts.is_empty(),"Defeat cannot unlock rewards")
+	check(app.data.played==0 and app.data.lesson_step==0,"Defeat clears the attempt without counting a match")
+	await capture("defeat")
+	app.data.speed=650
+	await tap(838,578)
+	await check_crt(app.view.scenery)
+	check(app.view.lesson_index==0 and app.view.guide.scripted and app.view.game.turn==1,"Retry starts a new guided match")
+
 func run():
 	for path in ["main.gd","boosters.gd","collection.gd","deck_builder.gd","rewards.gd","playtest_check.gd"]:
 		check(not FileAccess.file_exists("res://"+path),"Workshop file shipped: "+path)
@@ -102,6 +138,8 @@ func run():
 	check(table.scenery.ledge.has_node("BigTheCat"),"Missing tutorial visitor")
 	check(table.guide!=null and table.game.players[1].rings==12,"Full match tutorial")
 	app.data.reduced=true
+	await check_retry(entry)
+	table=app.view
 	var abilities={}
 	for i in table.guide.moves.size():
 		if table.game.winner!=null: break
@@ -111,12 +149,29 @@ func run():
 		if move.kind=="play":
 			var buddy=table.game.players[side].hand[move.hand]
 			abilities[app.catalog[buddy].stats.ability]=true
-		if side or move.kind=="end":
-			await tap(1213,778)
+		if side:
+			check(not table.end_button.visible and not table.lesson_focus().has_area(),"Rival turns require no input")
+			if step==2:
+				await capture("rival")
+				await tap(963,38)
+				check(is_instance_valid(app.overlay),"Tutorial glossary in top bar")
+				table.pass_turn()
+				await create_timer(2.1).timeout
+				check(table.lesson_index==step,"Rival waits behind the glossary")
+				app.close_popup()
+			var deadline=Time.get_ticks_msec()+6000
+			while table.lesson_index==step and Time.get_ticks_msec()<deadline:
+				await process_frame
+		elif move.kind=="end":
+			check(table.lesson_focus()==table.end_button.get_rect(),"End turn cue")
+			await tap(1213,750)
 		else:
 			var origin=table.hand_rect(move.hand) if move.kind=="play" else table.lane_rect(0,move.from)
 			var target=table.lane_rect(0 if move.kind=="play" else 1,move.lane)
+			check(table.lesson_focus()==origin,"Suggested source at step "+str(step))
 			await tap(int(origin.get_center().x),int(origin.get_center().y))
+			check(table.lesson_focus()==target,"Suggested target at step "+str(step))
+			if move.kind=="shot" and move.from!=move.lane and table.game.turn==9: await capture("bounce")
 			await tap(int(target.get_center().x),int(target.get_center().y))
 		if table.lesson_index<=step:
 			check(false,"Guided input stalled at step "+str(step))

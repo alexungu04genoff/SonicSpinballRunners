@@ -166,9 +166,9 @@ func lesson():
 	if visual:
 		expect(background != null and background.zone=="green_hill" and background.ledge.has_node("BigTheCat"),"The lesson opens on Green Hill with Froggy and Big")
 		expect(background.world.size.y==480 and background.mouse_filter==Control.MOUSE_FILTER_IGNORE,"CRT stays under the UI and never takes clicks")
-	await tap(Vector2(640,641))
+	await tap(Vector2(632,741))
 	await shot("tutorial-place")
-	await tap(Vector2(522,368))
+	await tap(Vector2(522,482))
 	await tap(Vector2(918,500))
 	await tap(Vector2(918,234))
 	await create_timer(.48).timeout
@@ -185,7 +185,8 @@ func lesson():
 	await tap(Vector2(521,501))
 	expect(table.lesson_index==6 and table.chosen.has("lane"),"Ready for final bank")
 	await shot("tutorial-bank")
-	await tap(Vector2(1236,687))
+	await tap(Vector2(963,38))
+	expect(is_instance_valid(app.overlay),"Tutorial glossary opens from the top bar")
 	await shot("keywords")
 	await tap(Vector2(1096,108))
 	await shot("terms")

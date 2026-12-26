@@ -102,7 +102,7 @@ func home():
 	picture(bar,"ui_gift",41,26,90,90)
 	if not data.tutorial_done:
 		txt(bar,"Earn 10 booster packs",146,21,523,55,31,GOLD,false)
-		txt(bar,"Finish the guided match to unlock all 10 decks and unlimited packs.",147,73,725,56,19,PAPER,false)
+		txt(bar,"Win the tutorial match to unlock all 10 decks and unlimited packs.",147,73,725,56,19,PAPER,false)
 		btn(bar,"Resume tutorial" if data.lesson_step>0 else "Start tutorial",922,34,467,86,go.bind("battle","tutorial"),GOLD,30)
 		return
 	txt(bar,"%d / 100 Buddies" % owned().size(),143,23,257,49,26,PAPER,false)
@@ -208,18 +208,35 @@ func owned():
 	for copy in data.cards: ids[copy.id]=true
 	return ids
 
-func graduate():
+func finish_tutorial(won):
 	data.lesson_step=0
+	data.erase("lesson_moves")
+	if won: graduate()
+	persist()
+
+func graduate():
 	if not data.tutorial_done:
 		# Two complete sets, one pack at each of the five reward levels.
 		for cycle in 2:
 			for level in 5: data.gifts.append(level)
+		data.tutorial_done=true
 
 func lesson_result(table):
+	var score="You   %d  –  %d   %s" % [table.game.players[0].rings,table.game.players[1].rings,Match.RIVAL]
+	if table.game.winner!=0:
+		var retry=box(table,366,244,708,412,INK,24)
+		txt(retry,"Draw" if table.game.winner==-1 else "Defeat",36,30,636,75,46,GOLD)
+		txt(retry,score,36,109,636,52,29,MINT)
+		var tip="The gold highlight suggests a move. Try blocking open lanes and bouncing shots around defenders."
+		if not data.tutorial_done: tip+=" One win unlocks matches and packs."
+		txt(retry,tip,54,170,600,108,21,PAPER)
+		btn(retry,"Save & exit",45,300,222,72,go.bind("home"),BLUE,22)
+		btn(retry,"Retry",286,300,377,72,go.bind("battle","tutorial"),GOLD,28)
+		return
 	var menu=box(table,238,106,964,705,INK,26)
 	picture(menu,"ui_trophy",400,-51,164,152)
 	txt(menu,"TUTORIAL CLEAR!",48,111,869,78,49,GOLD)
-	txt(menu,"Orbot bounced off Cheese and took all 5 Rings. In a regular match, aim for an open lane or finish ahead after 12 rounds.",76,193,810,89,22,PAPER)
+	txt(menu,score+"\n"+("You took the last Ring!" if table.game.players[1].rings==0 else "You led after 12 rounds!"),76,193,810,89,22,PAPER)
 	txt(menu,"%d prize packs waiting" % data.gifts.size() if data.gifts else "Your deck is ready",63,290,838,59,32,MINT)
 	for i in 5:
 		var chip=box(menu,46+i*176,369,163,86,Color(Packs.FOIL[i]),10)

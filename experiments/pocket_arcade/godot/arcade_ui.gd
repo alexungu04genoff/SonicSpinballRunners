@@ -60,12 +60,12 @@ func go(next,practice=""):
 		if scenario=="tutorial" and guide:
 			if data.get("tutorial_done",false): btn(nav,"End lesson",1068,14,164,48,go.bind("home"),BLUE)
 		elif scenario=="tutorial":
-			txt(nav,"TUTORIAL ACT     ★     Take Emerl’s last 7 Rings",288,0,753,77,22,MINT)
+			txt(nav,"TUTORIAL ACT     ★     Take Emerl’s last 7 Rings",288,0,574,77,22,MINT)
 			btn(nav,"Skip tutorial",1068,14,164,48,finish_lesson,BLUE)
 		else:
 			txt(nav,"BUMPER SHOT",570,0,300,77,25,PAPER)
-			btn(nav,"Keywords",878,14,177,48,keywords,BLUE)
 			btn(nav,"How to play",1068,14,164,48,how,BLUE)
+		btn(nav,"Keywords",878,14,177,48,keywords,BLUE)
 		btn(nav,"Save & exit" if guide and scenario=="tutorial" else "Leave match",1244,14,165,48,leave_match,BLUE)
 
 func sound(cue):

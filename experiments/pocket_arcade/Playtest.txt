@@ -6,10 +6,10 @@ All progress stays on this PC.
 
 Learn to play
 
-Start tutorial walks you through an eight-round game. Follow the highlighted
-cards. Click Watch play or Watch shot to see what Emerl does next. Save & exit
-lets you finish later. You can replay the lesson and turn Coach on or off
-in regular matches.
+Gold highlights suggest a move. Try any legal play or end your turn early.
+Emerl plays automatically. Keywords at the top pauses play while you read.
+Save & exit remembers both sides of the match. Win once to unlock matches
+and packs. After a loss or draw, Retry starts a fresh game.
 
 Your goal is to take all 12 of Emerl's Rings or have more after 12 rounds.
 The crystal is the energy cost, the spin is attack and the heart is health.
