@@ -206,7 +206,7 @@ func play_match():
 func more():
 	var p=popup(730,540)
 	txt(p,"My arcade",43,26,561,62,36,GOLD,false)
-	btn(p,"Deck & rival",45,117,302,66,match_setup,MINT,20)
+	btn(p,"Match setup",45,117,302,66,match_setup,MINT,20)
 	btn(p,"Build a deck",369,117,315,66,go.bind("decks"),PAPER,20)
 	btn(p,"Pack history",45,202,302,66,go.bind("history"),PAPER,20)
 	btn(p,"Best pulls",369,202,315,66,go.bind("history","best"),PAPER,20)
@@ -234,12 +234,12 @@ func bonus_pack(jackpot: bool):
 
 func match_setup():
 	var panel=popup(680,441)
-	txt(panel,"Match setup",42,20,525,65,35,GOLD,false)
+	txt(panel,"Match setup · Emerl",42,20,525,65,35,GOLD,false)
 	txt(panel,"Your deck",45,110,174,52,21,PAPER,false)
 	choose(panel,decks().map(func(d):return d.name),int(data.selected),224,110,408,52,func(i):data.selected=i;persist())
 	var rivals=["casual","aggressive","defensive","trickster"]
-	txt(panel,"Rival",45,190,174,52,21,PAPER,false)
-	choose(panel,["Moss / Casual","Poppy / Aggressive","Pip / Defensive","Rook / Trickster"],rivals.find(data.rival),224,190,408,52,func(i):data.rival=rivals[i];persist())
+	txt(panel,"Play style",45,190,174,52,21,PAPER,false)
+	choose(panel,["Casual","Aggressive","Defensive","Trickster"],rivals.find(data.rival),224,190,408,52,func(i):data.rival=rivals[i];persist())
 	btn(panel,"Build a deck",45,295,212,80,go.bind("decks"),BLUE,20)
 	btn(panel,"PLAY BUMPER SHOT",272,295,361,80,play_match,GOLD,24)
 
@@ -263,7 +263,7 @@ func home():
 	txt(view,"Learn the game one click at a time." if first else "Pick a Buddy and shoot through the gaps to take Rings.",767,241,592,58,21,QUIET,false)
 	btn(view,"Play Bumper Shot",765,329,595,78,play_match,GOLD,29)
 	btn(view,"How to play",765,425,289,54,how,BLUE,19)
-	btn(view,"Deck & rival",1070,425,290,54,match_setup,BLUE,19)
+	btn(view,"Match setup",1070,425,290,54,match_setup,BLUE,19)
 	box(view,765,534,595,2,Color("29456b"),0)
 	txt(view,"BOOSTER PACKS",765,576,514,65,35,Color.WHITE,false)
 	var resume=not data.resume.is_empty()

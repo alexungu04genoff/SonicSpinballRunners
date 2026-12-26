@@ -8,7 +8,8 @@ const opt = (values,value) => Object.entries(values).map(([v,n])=>
   `<option value="${esc(v)}" ${String(value)===v?'selected':''}>${esc(n)}</option>`).join('')
 const options = (values,value) => opt(Object.fromEntries(values.map(v=>[v,v])),value)
 const stage = $('#stage'), modal = $('#modal')
-const rivals = {casual:'Moss · Casual',aggressive:'Poppy · Aggressive',defensive:'Pip · Defensive',trickster:'Rook · Trickster'}
+const rivalName = 'Emerl'
+const playStyles = {casual:'Casual',aggressive:'Aggressive',defensive:'Defensive',trickster:'Trickster'}
 const speeds = {1150:'Relaxed',650:'Normal',280:'Quick',0:'Instant'}
 const state = () => Profile.data
 const save = Profile.update
@@ -143,7 +144,7 @@ function home() {
       <button class="gold jumbo" data-go="battle">${icon('play')} PLAY NOW</button>
       <div class="row choices">
         <label>My deck<select id="chooseDeck">${opt(Profile.decks().map(d=>d.name),s.selected)}</select></label>
-        <label>Rival<select id="rival">${opt(rivals,s.rival)}</select></label>
+        <label>Emerl’s play style<select id="rival">${opt(playStyles,s.rival)}</select></label>
       </div>
       <button class="plain" id="how">How to play</button>
     </div>
@@ -177,6 +178,7 @@ function readFile(callback) {
   const input=$('#file'),lab=state().lab
   input.value=''
   input.onchange=async()=>{
+    <p>Your practice rival is Emerl, the robot who learns other fighters’ techniques in Sonic Battle.</p>
     try {
       const file=input.files[0]
       if (!file) return

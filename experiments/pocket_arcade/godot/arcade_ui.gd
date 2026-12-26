@@ -60,7 +60,7 @@ func go(next,practice=""):
 		if scenario=="tutorial" and guide:
 			if data.get("tutorial_done",false): btn(nav,"End lesson",1068,14,164,48,go.bind("home"),BLUE)
 		elif scenario=="tutorial":
-			txt(nav,"TUTORIAL ACT     ★     Take Moss’s last 7 Rings",288,0,753,77,22,MINT)
+			txt(nav,"TUTORIAL ACT     ★     Take Emerl’s last 7 Rings",288,0,753,77,22,MINT)
 			btn(nav,"Skip tutorial",1068,14,164,48,finish_lesson,BLUE)
 		else:
 			txt(nav,"BUMPER SHOT",570,0,300,77,25,PAPER)
@@ -86,7 +86,7 @@ func asset(key):
 		image.load_png_from_buffer(FileAccess.get_file_as_bytes(local))
 	else:
 		var root = ProjectSettings.globalize_path("res://").path_join("../../../assets/ui").simplify_path()
-		var path = root.path_join("buddies/"+("pilot/" if catalog[key].pool=="pilot" else "rumble_party/")+key+".png")
+		var path = root.path_join("runners/guests/emerl.png" if key=="emerl" else "buddies/"+("pilot/" if catalog[key].pool=="pilot" else "rumble_party/")+key+".png")
 		if FileAccess.file_exists(path): image.load(path)
 	if image.is_empty():
 		textures[key] = null
@@ -94,6 +94,8 @@ func asset(key):
 	if catalog.has(key):
 		var r = catalog[key].crop
 		image = image.get_region(Rect2i(int(r[0]),int(r[1]),int(r[2]),int(r[3])))
+	elif key=="emerl":
+		image = image.get_region(image.get_used_rect())
 	image.generate_mipmaps()
 	textures[key] = ImageTexture.create_from_image(image)
 	return textures[key]
@@ -298,7 +300,7 @@ func keywords(back=Callable()):
 	preload("res://keywords.gd").show(self,back)
 
 func how():
-	var panel=popup(881,615)
+	var panel=popup(881,680)
 	txt(panel,"BUMPER SHOT",49,28,720,61,40,GOLD,false)
 	txt(panel,"Take all your rival’s Rings, or lead after 12 rounds.",50,96,760,51,23,PAPER,false)
 	var tips=[
@@ -310,10 +312,11 @@ func how():
 		portrait(line,tips[i][0],10,5,80)
 		txt(line,tips[i][1],103,0,211,91,22,MINT,false)
 		txt(line,tips[i][2],323,0,442,91,18,PAPER,false)
-	btn(panel,"Full rules",48,496,182,75,full_rules,BLUE,21)
-	btn(panel,"Keywords",246,496,183,75,keywords.bind(how),BLUE,21)
-	if page=="battle": btn(panel,"Back to match",445,496,385,75,close_popup,MINT,24)
-	else: btn(panel,"Replay tutorial" if data.get("tutorial_done",false) else "Play tutorial",445,496,385,75,go.bind("battle","tutorial"),GOLD,25)
+	txt(panel,"Practice with Emerl, the robot who learns other fighters’ techniques in Sonic Battle.",50,478,760,62,20,MINT,false)
+	btn(panel,"Full rules",48,560,182,75,full_rules,BLUE,21)
+	btn(panel,"Keywords",246,560,183,75,keywords.bind(how),BLUE,21)
+	if page=="battle": btn(panel,"Back to match",445,560,385,75,close_popup,MINT,24)
+	else: btn(panel,"Replay tutorial" if data.get("tutorial_done",false) else "Play tutorial",445,560,385,75,go.bind("battle","tutorial"),GOLD,25)
 
 func full_rules():
 	var panel=popup(875,690)

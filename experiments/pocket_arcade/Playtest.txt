@@ -7,11 +7,11 @@ All progress stays on this PC.
 Learn to play
 
 Start tutorial walks you through an eight-round game. Follow the highlighted
-cards. Click Watch play or Watch shot to see what Moss does next. Save & exit
+cards. Click Watch play or Watch shot to see what Emerl does next. Save & exit
 lets you finish later. You can replay the lesson and turn Coach on or off
 in regular matches.
 
-Your goal is to take all 12 of Moss's Rings or have more after 12 rounds.
+Your goal is to take all 12 of Emerl's Rings or have more after 12 rounds.
 The crystal is the energy cost, the spin is attack and the heart is health.
 Click a card, then a + in your bottom row. On your next turn, pick a READY
 Buddy. Aim above it for a straight shot or above a neighbor for a bounce.
@@ -26,7 +26,7 @@ Packs are unlimited. Special finishes are cosmetic.
 
 Try a deck
 
-Choose deck offers ten ready-made lineups. Play vs Moss starts a match.
+Choose deck offers ten ready-made lineups. Play vs Emerl starts a match.
 Build my deck saves your own 12 cards. Click to add or remove a card.
 Right-click to inspect it. Auto-fill can finish your lineup.
 Unlock all cards adds any missing Buddies without replacing your pulls.

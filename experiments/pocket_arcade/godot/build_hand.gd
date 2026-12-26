@@ -87,7 +87,7 @@ func refresh():
 	app.btn(desk,"Clear",23,621,128,45,clear,app.BLUE).disabled=hand.is_empty()
 	app.btn(desk,"Auto-fill",162,621,254,45,fill,app.MINT).disabled=hand.size()==12 or hand.size()>=copies.size()
 	var complete=hand.size()==12
-	app.btn(desk,"Play vs Moss" if complete else "Add %d more" % (12-hand.size()),23,677,393,59,start,app.GOLD if complete else app.BLUE,23).disabled=not complete
+	app.btn(desk,"Play vs Emerl" if complete else "Add %d more" % (12-hand.size()),23,677,393,59,start,app.GOLD if complete else app.BLUE,23).disabled=not complete
 
 func show_tip(id):
 	var info=app.catalog[id]

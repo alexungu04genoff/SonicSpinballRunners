@@ -20,6 +20,7 @@ class BoardContent extends EditorExportPlugin:
 			var folder := "pilot" if cards[id].pool=="pilot" else "rumble_party"
 			var source := "res://assets/ui/buddies/%s/%s.png" % [folder,id]
 			files["res://art/"+id+".png"] = source
+		files["res://art/emerl.png"]="res://assets/ui/runners/guests/emerl.png"
 		files["res://menu_theme.tres"]="res://assets/ui/runners/runners_theme.tres"
 		for target: String in files:
 			var source: String = files[target]

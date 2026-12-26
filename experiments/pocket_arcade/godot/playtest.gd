@@ -91,6 +91,9 @@ func home():
 		tag.add_theme_constant_override("outline_size",19)
 		tag.add_theme_color_override("font_shadow_color",Color("153c85"))
 		tag.add_theme_constant_override("shadow_offset_y",11)
+	picture(view,"emerl",90,331,148,166)
+	txt(view,"YOUR RIVAL · EMERL",260,362,496,47,28,MINT,false)
+	txt(view,"Sonic Battle’s skill-copying robot",261,409,496,39,20,PAPER,false)
 	show_deck()
 	var bar=box(view,0,724,1440,176,Color(INK,.95),0)
 	picture(bar,"ui_gift",41,26,90,90)
@@ -151,7 +154,7 @@ func show_deck():
 		txt(deck_panel,"Tutorial first",997,42,322,54,26,MINT)
 		txt(deck_panel,"Preview any deck now",997,96,322,35,18,PAPER)
 		return
-	btn(deck_panel,"PLAY VS MOSS",997,44,322,87,go.bind("battle"),GOLD,31)
+	btn(deck_panel,"PLAY VS EMERL",997,44,322,87,go.bind("battle"),GOLD,31)
 
 func cycle(direction):
 	select_deck(posmod(int(data.selected)+direction,decks().size()))
@@ -216,7 +219,7 @@ func lesson_result(table):
 		txt(chip,["1 Holo+","2 Holos+","3 Holos+","Full Art","Rainbow"][i],6,36,151,41,20,PAPER)
 	txt(menu,"Five cards per pack. Click to flip, then use 12 cards to build a deck. Special finishes change the art. Every copy plays the same.",69,468,826,98,21,PAPER)
 	btn(menu,"Home",48,592,169,72,go.bind("home"),BLUE,22)
-	btn(menu,"Play vs Moss",232,592,269,72,go.bind("battle"),MINT,23)
+	btn(menu,"Play vs Emerl",232,592,269,72,go.bind("battle"),MINT,23)
 	btn(menu,"Open my packs",517,592,399,72,open_pack,GOLD,27)
 
 func pack_title():

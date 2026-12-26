@@ -4,9 +4,13 @@
 
 Run **Bumper Shot.exe** on a Windows x64 PC. The single file includes the Godot runtime, 100 portraits, 16 live boards and the card game. It runs offline and saves under its own Bumper Shot user directory. The first visit to a zone can take a little longer while the graphics driver prepares shaders. A loading screen covers the board until the CRT has rendered.
 
-**Start tutorial** teaches all 12 abilities across eight rounds. Use **Watch play** and **Watch shot** to advance Moss at your own pace. **Save & exit** remembers the last completed move. Clear the tutorial once to unlock ten premade decks, custom deck building, normal matches and ten prize packs. Replays are optional. **Coach** toggles guidance during regular matches.
+**Start tutorial** teaches all 12 abilities across eight rounds. Use **Watch play** and **Watch shot** to advance Emerl at your own pace. **Save & exit** remembers the last completed move. Clear the tutorial once to unlock ten premade decks, custom deck building, normal matches and ten prize packs. Replays are optional. **Coach** toggles guidance during regular matches.
 
 The first ten packs give two of each level. Levels 1–3 guarantee at least one, two or three holographic cards or better. Level 4 adds Full Art and level 5 adds Rainbow. Packs stay unlimited after the ten prizes. **Build my deck** uses 12 collected copies. **Unlock all cards** fills missing identities with standard prints and preserves existing pulls. See the [quick guide](Playtest.txt).
+
+Emerl is the sole practice rival in the tutorial and regular matches. His existing portrait comes from the project’s guest artwork. The workshop’s Casual, Aggressive, Defensive and Trickster options are play styles for the same opponent. Saved style selections remain compatible.
+
+For the character reference, [Sega’s Sonic Battle page](https://sonic.sega.jp/SonicChannel/gametitle/SonicBattle.html) describes Emerl learning other fighters’ techniques. Gemerl is a different robot: [Sega’s Sonic Advance 3 page](https://sonic.sega.jp/advance3/) identifies him as Eggman’s creation based on Emerl’s data. Bumper Shot uses Emerl’s identity; it does not simulate skill capture or claim these card-game play styles are canonical.
 
 ## Local workshop
 
@@ -42,7 +46,7 @@ Choose **Play Bumper Shot** on the native Home screen. Your first game opens a p
 2. Choose **End turn**. Your rival blocks the left lane.
 3. Place Cheese in the bottom middle. Aim Orbot at the top middle. The Ball bounces off Cheese past the blocker. Orbot's 2 attack, the Bumper bonus, Bounce Boost and Bounce Assist add up to 5 Rings and the win.
 
-Choose **Deck & rival** to try another starter or opponent. In a regular match, each side starts with 12 Rings. Drag a lit card to a **+** in your row, or click the card and then the **+**. Pick a READY Buddy and aim at **crossed swords** for a clear shot at Rings. Hover over a target to preview the shot before firing.
+Choose **Match setup** to try another starter or change Emerl’s play style. In a regular match, each side starts with 12 Rings. Drag a lit card to a **+** in your row, or click the card and then the **+**. Pick a READY Buddy and aim at **crossed swords** for a clear shot at Rings. Hover over a target to preview the shot before firing.
 
 The blue crystal shows energy cost, the spin symbol shows attack and the red heart shows health. Most Buddies fire starting next turn. A resting neighbor can still help a bounce. A defender takes the entire shot and a shield stops one hit. At the end of round 12, more Rings wins and equal totals draw.
 

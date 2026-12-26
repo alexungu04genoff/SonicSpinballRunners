@@ -7,7 +7,7 @@ globalThis.Battle = (() => {
   const lane = (side, i) => $(`.bs-lane[data-side="${side}"][data-lane="${i}"]`, root)
   const card = i => $(`.bs-card[data-hand="${i}"]`, root)
   const title = id => Catalog[id].name
-  const seat = i => i ? rivals[state().rival].split(' · ')[0] : 'You'
+  const seat = i => i ? rivalName : 'You'
   const idAt = el => el?.dataset.id
   const targetAt = e => document.elementFromPoint(e.clientX, e.clientY)?.closest('.bs-lane')
   const source = el => el?.closest('.bs-lane,.bs-card')

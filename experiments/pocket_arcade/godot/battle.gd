@@ -10,7 +10,7 @@ const AQUA = Color("70e1ff")
 const FIELD = Color("192b48")
 const GLASS = Color(INK,.78)
 const BLUE = Color("2154a4")
-const RIVALS = {"casual":"Moss","aggressive":"Poppy","defensive":"Pip","trickster":"Rook"}
+const RIVAL = "Emerl"
 const LESSON = [
 	{"kind":"play","hand":0,"lane":0},
 	{"kind":"shot","from":2,"lane":2},
@@ -25,7 +25,7 @@ const STEPS = [
 	["Place Orbot","Click the glowing + on the left.","Orbot will rest until your next turn. He can still block shots."],
 	["Pick Froggy","Click Froggy on the right. He’s ready to shoot.","READY means a Buddy can fire once this turn. Froggy is already on the table."],
 	["Shoot straight","Click the Ring above Froggy.","No defender is in the way. Froggy’s 1 attack plus 1 for the edge lane takes 2 Rings."],
-	["Recharge","Click End turn.","Moss has 5 Rings left. It’s his turn to play. Your energy refills next turn."],
+	["Recharge","Click End turn.","Emerl has 5 Rings left. It’s his turn to play. Your energy refills next turn."],
 	["Pick Cheese","Click Cheese, the blue Buddy at the bottom.","Cubot blocks Orbot’s lane. Let’s find a way around him."],
 	["Place Cheese","Click the middle + next to Orbot.","Even while resting, Cheese can bounce a shot into the open lane above."],
 	["Pick Orbot","Click Orbot on the left.","A Bumper shot bounces off a neighbor and goes up their lane. It adds 1 damage."],
@@ -123,7 +123,7 @@ func start():
 				break
 		hand_refs.append(showcase.get(id,uid))
 	last = "Bring your rival’s score down to zero." if scenario.is_empty() else "Practice table · Round 5"
-	if scenario=="tutorial": last="Take all 12 Rings from Moss." if guide else "Bring Moss from 7 to zero to win."
+	if scenario=="tutorial": last="Take all 12 Rings from Emerl." if guide else "Bring Emerl from 7 to zero to win."
 	chosen.clear()
 	hovered.clear()
 	busy = false
@@ -178,7 +178,8 @@ func txt(parent, value, x, y, w, h, px = 18, ink = Color.WHITE) -> Label:
 func score(side: int):
 	var p = game.players[side]
 	var box = panel(field,45,108 if side else 524,287,154,GLASS,14)
-	app.txt(box,rival if side else "You",22,4,142,58,29,AQUA if game.active==side else PAPER,false)
+	if side: app.picture(box,"emerl",19,10,43,43)
+	app.txt(box,rival if side else "You",72 if side else 22,4,92 if side else 142,58,29,AQUA if game.active==side else PAPER,false)
 	app.picture(box,"ui_score",165,13,38,38)
 	txt(box,p.rings,204,1,65,62,36,GOLD)
 	panel(box,22,64,243,2,Color(PAPER,.18),0)
@@ -554,8 +555,8 @@ func update_hint():
 		var step=STEP_START[lesson_index]+int(not chosen.is_empty())
 		step_label.text="STEP %d OF 9" % (step+1)
 		if game.active:
-			instruction.text="Watch Moss"
-			hint.text="Moss puts Cubot in front of Orbot to block your next shot."
+			instruction.text="Watch Emerl"
+			hint.text="Emerl puts Cubot in front of Orbot to block your next shot."
 			scout.text="A defender takes the hit instead of the player’s Rings."
 		else:
 			instruction.text=STEPS[step][0]
@@ -650,7 +651,7 @@ func commit(m: Dictionary):
 	if scenario=="tutorial":
 		lesson_index+=1
 		if guide and game.winner==null:
-			# Moss's last action closes his turn. Every other move waits for the player.
+			# Emerl's last action closes his turn. Every other move waits for the player.
 			if game.active and guide.moves[lesson_index].kind=="end":
 				rules.apply(game,guide.moves[lesson_index])
 				lesson_index+=1
