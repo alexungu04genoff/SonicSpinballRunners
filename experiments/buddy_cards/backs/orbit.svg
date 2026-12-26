@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="630" height="880" viewBox="0 0 630 880" role="img">
+  <title>Orbit · Buddy Cards</title>
+  <desc>A winged arcade wordmark spins inside a gilded ring and twin pinball rails.</desc>
+  <defs>
+    <linearGradient id="edge" x2=".28" y2="1">
+      <stop stop-color="#1333a8"/><stop offset=".22" stop-color="#091d6d"/>
+      <stop offset=".84" stop-color="#060f51"/><stop offset="1" stop-color="#173ca5"/>
+    </linearGradient>
+    <radialGradient id="felt" r=".69" gradientTransform="rotate(-15 .5 .5)">
+      <stop stop-color="#36c8ff"/><stop offset=".37" stop-color="#067bea"/>
+      <stop offset=".72" stop-color="#1645c3"/><stop offset="1" stop-color="#121781"/>
+    </radialGradient>
+    <linearGradient id="foil" x1=".2" y1=".15" x2=".88" y2=".84">
+      <stop stop-color="#f38a0b"/><stop offset=".14" stop-color="#ffce2d"/>
+      <stop offset=".25" stop-color="#fff5a2"/><stop offset=".32" stop-color="#fffcdc"/>
+      <stop offset=".35" stop-color="#ffec4e"/><stop offset=".53" stop-color="#ffbe14"/>
+      <stop offset=".58" stop-color="#f07316"/><stop offset=".76" stop-color="#ffda16"/>
+      <stop offset=".86" stop-color="#fff788"/><stop offset="1" stop-color="#ffb02d"/>
+    </linearGradient>
+    <linearGradient id="bevel" x2="0" y2="1">
+      <stop stop-color="#fff3a1"/><stop offset=".49" stop-color="#ffbd15"/>
+      <stop offset=".5" stop-color="#ac3e0c"/><stop offset="1" stop-color="#ee7a04"/>
+    </linearGradient>
+    <linearGradient id="sky" x2="0" y2=".97">
+      <stop stop-color="#302fa3"/><stop offset=".5" stop-color="#0e76d2"/><stop offset="1" stop-color="#46e7fc"/>
+    </linearGradient>
+    <linearGradient id="logo" x2="0" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".52" stop-color="#fffff1"/>
+      <stop offset=".53" stop-color="#d0fcff"/><stop offset=".83" stop-color="#80ebff"/>
+      <stop offset="1" stop-color="#55c9ff"/>
+    </linearGradient>
+    <radialGradient id="chrome" cx=".28" cy=".2" r=".79">
+      <stop stop-color="#fff"/><stop offset=".25" stop-color="#cafaff"/>
+      <stop offset=".59" stop-color="#5a9ede"/><stop offset=".6" stop-color="#1735a2"/>
+      <stop offset=".84" stop-color="#207ce1"/><stop offset="1" stop-color="#91f4ff"/>
+    </radialGradient>
+    <pattern id="check" width="92" height="92" patternUnits="userSpaceOnUse" patternTransform="rotate(-18) skewX(9)">
+      <path d="M0 0H46V46H0ZM46 46H92V92H46Z" fill="#050059" opacity=".22"/>
+    </pattern>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 3H6M6 9H12" stroke="#92fffb" stroke-width="1.5"/>
+    </pattern>
+    <clipPath id="board"><rect x="17" y="17" width="596" height="846" rx="18"/></clipPath>
+    <path id="glint" d="M0 -33Q3 -3 25 0Q3 3 0 33Q-3 3 -25 0Q-3 -3 0 -33Z" fill="#fffef0"/>
+    <path id="star" d="M0 -37L10 -12L36 -11L16 6L22 30L0 16L-22 30L-16 6L-36 -11L-10 -12Z"/>
+    <g id="ball">
+      <circle r="24" fill="#091653" stroke="#59e9ff" stroke-width="2"/>
+      <circle r="20" fill="url(#chrome)"/>
+      <ellipse cx="-5" cy="-11" rx="10" ry="5" fill="#fff" transform="rotate(-17)"/>
+    </g>
+    <g id="corner" fill="none" stroke-linecap="round">
+      <path d="M19 266V35Q19 19 35 19H261L195 66H150Q65 66 65 150V197Z" fill="#112389" stroke="#081461" stroke-width="6"/>
+      <path d="M20 249L55 194V150Q55 56 150 56H194L245 20" stroke="#2cf3fb" stroke-width="5"/>
+      <path d="M29 211L40 193V146Q40 41 147 41H192L211 29" stroke="#4d90f8" stroke-width="4"/>
+      <path d="M36 97Q51 46 96 36H42Q36 36 36 42Z" fill="url(#foil)"/>
+      <path d="M18 399L110 308Q133 284 106 255Q64 207 91 142Q106 106 151 94" stroke="#081469" stroke-width="17"/>
+      <path d="M18 399L110 308Q133 284 106 255Q64 207 91 142Q106 106 151 94" stroke="#4ed9ff" stroke-width="9"/>
+      <path d="M18 397L108 307Q130 284 104 256Q63 210 88 143" stroke="#e1ffff" stroke-width="3"/>
+      <path d="M25 295L55 265L56 280L27 310ZM25 322L62 286L63 301L27 337Z" fill="#06a8ff"/>
+      <use xlink:href="#ball" transform="translate(95 230) scale(.8)"/>
+    </g>
+    <g id="bank">
+      <use xlink:href="#corner"/><use xlink:href="#corner" transform="translate(630) scale(-1 1)"/>
+      <path d="M129 92H501" stroke="#091c71" stroke-width="18" stroke-linecap="round"/>
+      <path d="M129 92H501" stroke="#56deff" stroke-width="7" stroke-linecap="round"/>
+      <path d="M282 18L228 73L250 106H380L402 73L348 18Z" fill="#0b1c75"/>
+      <path d="M258 98L238 74L270 42H360L392 74L372 98Z" fill="#ff3251" stroke="#ff9764" stroke-width="2"/>
+      <path d="M255 73H375" stroke="#ff7171" stroke-width="28" stroke-dasharray="4 5"/>
+      <path d="M197 111L227 148H264L235 111ZM245 111L275 148H301L275 111ZM433 111L403 148H366L395 111ZM385 111L355 148H329L355 111Z" fill="#a2fbff"/>
+      <circle cx="315" cy="93" r="52" fill="#0a185f"/>
+      <circle cx="315" cy="89" r="46" fill="url(#foil)" stroke="#ffef7a" stroke-width="2"/>
+      <circle cx="315" cy="89" r="37" fill="#112d95" stroke="#be5607" stroke-width="3"/>
+      <use xlink:href="#star" fill="url(#foil)" transform="translate(315 90) scale(.84)"/>
+      <path d="M145 168L164 187L183 168M145 190L164 209L183 190M447 168L466 187L485 168M447 190L466 209L485 190"
+            fill="none" stroke="#42baff" stroke-width="8"/>
+      <use xlink:href="#glint" transform="translate(167 94) scale(.55)"/>
+      <use xlink:href="#glint" transform="translate(405 180) scale(.53)"/>
+      <use xlink:href="#glint" transform="translate(294 55) scale(.5)"/>
+    </g>
+    <g id="buddy" fill-rule="evenodd">
+      <path d="M0 0H55Q94 0 94 32Q94 51 79 58Q100 63 100 87Q100 123 58 123H0Z
+               M32 26V47H49Q60 47 60 36Q60 26 49 26ZM32 72V96H52Q65 96 65 84Q65 72 52 72Z"/>
+      <path d="M107 0H141V76Q141 94 157 94Q174 94 174 76V0H208V77Q208 126 157 126Q107 126 107 77Z"/>
+      <path id="d" d="M218 0H262Q319 0 319 60Q319 123 263 123H218ZM252 29V94H261Q284 94 284 60Q284 29 261 29Z"/>
+      <use xlink:href="#d" x="109"/>
+      <path d="M411 0H449L469 46L489 0H526L486 79V123H451V79Z"/>
+    </g>
+    <path id="cards" fill-rule="evenodd" d="M36 0V10H13V29H36V39H7L1 33V6L7 0Z
+      M44 39L55 0H77L88 39H75L73 31H59L57 39ZM61 22H71L66 8Z
+      M97 0H128L135 6V21L129 26L137 39H123L116 27H109V39H97ZM109 10V18H123V10Z
+      M146 0H173L184 10V29L173 39H146ZM158 10V29H168L172 25V14L168 10Z
+      M230 0V10H205V15H224L231 21V33L225 39H193V29H218V24H200L193 18V6L199 0Z"/>
+  </defs>
+  <rect width="630" height="880" rx="30" fill="url(#edge)"/>
+  <rect x="9" y="9" width="612" height="862" rx="23" fill="none" stroke="url(#foil)" stroke-width="3"/>
+  <g clip-path="url(#board)">
+    <rect width="630" height="880" fill="url(#felt)"/>
+    <rect width="630" height="880" fill="url(#check)"/>
+    <use xlink:href="#bank"/><use xlink:href="#bank" transform="rotate(180 315 440)"/>
+    <g transform="translate(315 440)" fill="none">
+      <circle r="253" stroke="#57c3ff" stroke-width="5" stroke-dasharray="2 7"/>
+      <circle r="241" stroke="#82f7ff" stroke-dasharray="30 7 9 7" stroke-width="6"/>
+      <ellipse rx="306" ry="160" transform="rotate(-31)" stroke="#07166c" stroke-width="23"/>
+      <ellipse rx="306" ry="160" transform="rotate(-31)" stroke="#27e9f9" stroke-width="14"/>
+      <ellipse rx="305" ry="157" transform="rotate(-31)" stroke="#bfffff" stroke-width="4"/>
+      <circle r="219" cy="8" fill="#041354" stroke="#151a6a" stroke-width="16"/>
+      <circle r="216" fill="url(#bevel)" stroke="#fff499" stroke-width="4"/>
+      <circle r="207" fill="url(#foil)" stroke="#ffee62" stroke-width="2"/>
+      <circle r="178" fill="url(#bevel)"/>
+      <circle r="166" fill="url(#sky)" stroke="#ffdd48" stroke-width="3"/>
+      <circle r="158" fill="url(#dots)" opacity=".5"/>
+      <path d="M-163 -153A223 223 0 0 1 43 -218" stroke="#fffced" stroke-width="5"/>
+      <path d="M-129 -128A182 182 0 0 1 -12 -182M48 173A180 180 0 0 0 139 114" stroke="#fffced" stroke-width="3"/>
+      <g transform="rotate(-31)">
+        <path d="M-306 0A306 160 0 0 0 306 0" stroke="#090e65" stroke-width="23"/>
+        <path d="M-306 0A306 160 0 0 0 306 0" stroke="#26cdfa" stroke-width="14"/>
+        <path d="M-305 0A305 157 0 0 0 305 0" stroke="#d6ffff" stroke-width="4"/>
+        <use xlink:href="#ball" transform="translate(240 99) scale(1.33)"/>
+      </g>
+      <use xlink:href="#star" transform="translate(-18 -111) scale(.99)" fill="url(#foil)" stroke="#161c74" stroke-width="4"/>
+      <use xlink:href="#star" transform="translate(-91 -78) scale(.52)" fill="#fffbc4"/>
+      <use xlink:href="#star" transform="translate(57 -104) scale(.52)" fill="#fffbc4"/>
+    </g>
+    <g transform="translate(315 440) rotate(-8) skewX(-11)" stroke-linejoin="round">
+      <path d="M-252 30H252L209 94H137L120 133H-120L-137 94H-209Z" fill="#0a1259" stroke="#c1fbff" stroke-width="10"/>
+      <path d="M-256 37H256L209 94H137L120 133H-120L-137 94H-209Z" fill="#0a1259" stroke="#0a1259" stroke-width="5"/>
+      <path d="M-140 53H140L117 119H-117Z" fill="#fc2750"/>
+      <path d="M-119 115H119L116 122H-116Z" fill="#c10742"/>
+      <path d="M-229 65H-150L-147 73H-222ZM-213 79H-144L-141 87H-206ZM229 65H150L147 73H222ZM213 79H144L141 87H206Z" fill="url(#foil)"/>
+      <use xlink:href="#cards" transform="translate(-103 79) scale(.89 .78)" fill="#fffde7"/>
+      <g transform="translate(-244 -67) scale(.94 .93)">
+        <use xlink:href="#buddy" y="7" stroke="#a9fbff" stroke-width="33"/>
+        <use xlink:href="#buddy" y="9" stroke="#0a135d" stroke-width="25"/>
+        <use xlink:href="#buddy" stroke="#0a135d" stroke-width="25"/>
+        <use xlink:href="#buddy" y="8" fill="#2063d2" stroke="#2063d2" stroke-width="4"/>
+        <use xlink:href="#buddy" fill="url(#logo)" stroke="#fff" stroke-width="3"/>
+      </g>
+    </g>
+    <use xlink:href="#glint" transform="translate(194 288) scale(1.32)"/>
+    <use xlink:href="#glint" transform="translate(159 273) scale(.48)"/>
+    <use xlink:href="#glint" transform="translate(441 588) scale(1.23)"/>
+    <use xlink:href="#glint" transform="translate(409 611) scale(.59)"/>
+    <use xlink:href="#glint" transform="translate(555 311) scale(.91)"/>
+    <use xlink:href="#glint" transform="translate(70 567) scale(.67)"/>
+  </g>
+  <rect x="17" y="17" width="596" height="846" rx="18" stroke="#4eb9ff" stroke-width="2" fill="none"/>
+</svg>

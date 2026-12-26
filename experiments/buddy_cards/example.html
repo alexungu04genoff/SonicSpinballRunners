@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buddy Cards V1 compatibility example</title>
+<style>
+  body { margin: 0; background: #10152a; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; padding: 20px }
+  div { width: min(300px, 85vw) }
+</style>
+<div id="front"></div><div id="play"></div><div id="back"></div>
+<script src="kit.js"></script>
+<script>
+  const sample = {
+    schemaVersion: 1, id: "sample_buddy", number: 1, name: "Sample Buddy", rarity: "Common",
+    finish: "holographic", art: null, level: 1, pinballText: "Get a 3% score bonus on everything.",
+    flavorText: "", game: { strength: 3, type: "Speed", abilityId: null, abilityText: "" }
+  }
+  const front = BuddyCardsV1.mount(document.querySelector("#front"), sample, {view:"collection", interactive:true})
+  const play = BuddyCardsV1.mount(document.querySelector("#play"), sample, {view:"play", reducedMotion:true})
+  const back = BuddyCardsV1.mount(document.querySelector("#back"), null, {view:"back"})
+  front.setTilt(0.1, -0.15)
+  // Call front.destroy(), play.destroy() and back.destroy() when discarding the hosts.
+</script>
+</html>

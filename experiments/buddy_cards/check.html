@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Buddy Cards V1 checks</title>
+<style>
+  body { background:#11152d; color:#f0f3ff; font:16px/1.6 "Segoe UI",sans-serif }
+  main { width:630px; position:absolute; left:-1000px; top:0; visibility:hidden }
+</style>
+<h1>Buddy Cards V1 checks</h1>
+<pre>Checking the collection…</pre>
+<main><span></span></main>
+<script src="kit.js"></script>
+<script src="catalog.js"></script>
+<script>
+  const output = document.querySelector('pre')
+  const host = document.querySelector('main')
+  const sentinel = host.firstChild
+  function assert(test,message) {
+    if (!test) throw new Error(message)
+  }
+  async function check() {
+    const {mount,families,finishes,patterns}=BuddyCardsV1
+    let layouts=0, back
+    // A concealed print must work even when no card properties are accessible.
+    const unreadable=new Proxy({},{get(){throw Error('Concealed card read')}})
+    for (const card of [unreadable,...BuddyCatalog]) {
+      const live=mount(host,card,{view:'back'})
+      const node=host.lastChild
+      const print=node.outerHTML+node.shadowRoot.innerHTML
+      back ??= print
+      assert(back===print,'Different gameplay backs')
+      live.destroy()
+      assert(host.firstChild===sentinel && host.childNodes.length===1,'Host cleanup')
+    }
+    const first=BuddyCatalog[0]
+    for (const pattern of Object.keys(patterns)) {
+      const live=mount(host,{...first,finish:'holographic'},{pattern,reducedMotion:true})
+      const root=host.lastChild.shadowRoot
+      const light=()=>root.querySelector('#light1').getAttribute('gradientTransform')
+      live.setTilt(-1,-1)
+      const before=light()
+      live.setTilt(1,1)
+      assert(before!==light() && root.querySelector('svg').style.transform==='none','Reduced tilt '+pattern)
+      live.destroy()
+    }
+    for (const px of [126,160,189,252,630]) {
+      host.style.width=px+'px'
+      const live=mount(host,{...first,art:null},{view:'play'})
+      const box=host.lastChild.getBoundingClientRect()
+      assert(Math.abs(box.width-px)<.02 && Math.abs(box.height-px*88/63)<.02,'Card size '+px)
+      assert(host.lastChild.shadowRoot.querySelector('[data-placeholder]'),'Missing fallback')
+      live.destroy()
+    }
+    for (const family of Object.keys(families)) for (const view of ['collection','play']) {
+      const editions=Object.keys(finishes)
+      for (const card of BuddyCatalog) {
+        const finish=editions[card.number%editions.length]
+        const live=mount(host,{...card,finish},{view,family,reducedMotion:true,thumbnail:true})
+        const bounds=host.lastChild.getBoundingClientRect()
+        const root=host.lastChild.shadowRoot
+        for (const text of root.querySelectorAll('text')) {
+          if (text.hasAttribute('opacity')) continue // Oversized decorative background numerals.
+          const box=text.getBoundingClientRect()
+          const inset=Math.min(box.left-bounds.left,bounds.right-box.right,box.top-bounds.top,bounds.bottom-box.bottom)
+          assert(inset>=29.99,[family,view,card.id,text.textContent,'margin',inset].join(' '))
+        }
+        live.destroy()
+        layouts++
+        if (layouts%25===0) await new Promise(resolve=>setTimeout(resolve,0))
+      }
+    }
+    return 'PASS · '+layouts+' layouts with 30-unit text margins, five sizes, eight foil patterns, identical backs and clean teardown.'
+  }
+  check().then(message=>output.textContent=message).catch(error=>{output.textContent='FAIL · '+error.message})
+</script>
+</html>

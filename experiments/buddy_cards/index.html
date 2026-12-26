@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pocket Treasures · Buddy Cards</title>
+  <link rel="stylesheet" href="workshop.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 58" width="56" aria-hidden="true">
+        <path d="M10 22 17 10 54 3 62 12 50 42 13 54 5 46Z" fill="#435df7"/>
+        <path d="M8 16 21 5 57 8 61 19 46 50 12 46Z" fill="#ffb02c"/>
+        <path d="M11 5H43Q49 5 51 10L58 42Q59 48 53 48H21Q15 48 14 42L6 11Q5 5 11 5" fill="#ffdb4f" stroke="#10142b" stroke-width="3"/>
+        <path d="M30 11 36 21 48 22 41 30 45 42 33 35 23 41 24 30 13 22 26 21Z" fill="#172558"/>
+        <path d="M0 26H21L25 30H3ZM4 34H18L19 37H7Z" fill="#fff"/>
+        <path d="M54 0 56 7 63 9 56 11 54 18 52 11 45 9 52 7Z" fill="#fff"/>
+      </svg>
+      <div><strong>BUDDY <em>CARDS</em></strong><small>POCKET TREASURES</small></div>
+    </div>
+    <nav id="modes" aria-label="Workspace"></nav>
+    <div class="tools">
+      <button id="openPack" class="packBtn" data-icon="pack">Open pack</button>
+      <button id="saved" data-icon="heart" title="Saved designs" aria-label="Saved designs"><span id="count">0</span></button>
+      <button id="files" data-icon="file" aria-label="Import or export decisions" title="Import or export decisions"></button>
+    </div>
+  </header>
+  <div id="shell">
+    <aside id="collection">
+      <div class="shelfTop">
+        <div class="row"><h2>Buddies</h2><select id="pool" aria-label="Collection filter"></select></div>
+        <div class="search" data-icon="search"><input id="find" type="search" aria-label="Search by name or number" placeholder="Search Buddies"></div>
+      </div>
+      <div id="shelf"></div>
+    </aside>
+    <main>
+      <div class="sky" aria-hidden="true">
+        <svg viewBox="0 0 900 840" preserveAspectRatio="xMidYMid slice" id="stars"></svg>
+      </div>
+      <div id="bar"></div>
+      <div id="stage"></div>
+      <div id="actions"></div>
+    </main>
+    <aside id="controls">
+      <nav id="tabs" aria-label="Card tools"></nav>
+      <div id="panel"></div>
+    </aside>
+  </div>
+  <dialog id="dialog"></dialog>
+  <input id="json" type="file" hidden accept="application/json,.json">
+  <div id="notice" role="status"></div>
+  <script src="kit.js"></script>
+  <script src="catalog.js"></script>
+  <script src="workshop.js"></script>
+</body>
+</html>
