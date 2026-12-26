@@ -2,18 +2,18 @@ extends RefCounted
 
 ## Each pictured Buddy is a starter with the named ability.
 const ABILITIES := [
-	["Boost", "orbot", "When this Buddy fires a bank shot, add 1 extra damage."],
+	["Bounce Boost", "orbot", "When this Buddy fires a Bumper shot, add 1 extra damage."],
 	["Center", "chao", "Play this Buddy in the middle lane to give it 1 extra HP."],
 	["Cover", "hero_chaos", "When played, shield each ally already next to this Buddy."],
-	["Quickshot", "cyan_wisp", "This Buddy can fire on the turn you play it."],
-	["Rail", "froggy", "Fire from the left or right lane to deal 1 extra damage."],
-	["Rally", "wizard_chao", "Deal 1 extra damage while you have fewer Rings than your rival."],
-	["Relay", "cheese", "When a teammate banks through this Buddy, add 1 extra damage."],
+	["Haste", "cyan_wisp", "This Buddy can fire on the turn you play it."],
+	["Side", "froggy", "Fire from the left or right lane to deal 1 extra damage."],
+	["Comeback", "wizard_chao", "Deal 1 extra damage while you have fewer Rings than your rival."],
+	["Bounce Assist", "cheese", "When a teammate bounces a shot off this Buddy, add 1 extra damage."],
 	["Rescue", "chip", "When played, restore 2 of your Rings, up to 12."],
 	["Scout", "dreamcast", "When played, draw another card if your deck has one left."],
 	["Shield", "cubot", "Start with a shield. It stops one whole shot, then breaks."],
-	["Smash", "dark_chaos", "Deal 1 extra damage when hitting a defending Buddy."],
-	["Sprint", "ricky", "Deal 1 extra damage when hitting your rival’s Rings."]
+	["Smash", "dark_chaos", "Deal 1 extra damage to a defending Buddy. No bonus against Rings."],
+	["Face", "ricky", "Deal 1 extra damage when hitting your rival’s Rings."]
 ]
 
 const TABLE := [
@@ -22,9 +22,9 @@ const TABLE := [
 	["Attack", "ui_attack", "The spin symbol shows how much damage a shot deals before bonuses."],
 	["Health", "ui_health", "The red heart shows how much damage a Buddy can still take."],
 	["Ready", "GO", "This Buddy can fire once this turn. Pick it to see targets."],
-	["Rest", "…", "This Buddy can still block and pass a bank shot along. It can fire next turn."],
+	["Rest", "…", "This Buddy can still block and help bounce a Bumper shot. It can fire next turn."],
 	["Straight", "↑", "Fire into the lane directly opposite your Buddy."],
-	["Bank shot", "+1", "Aim above a neighboring Buddy. The Ball bounces off them for 1 extra damage."],
+	["Bumper", "+1", "Aim above a neighboring Buddy. The Ball bounces off them for 1 extra damage."],
 	["Defender", "DEF", "A rival Buddy in the target lane takes the whole shot. No damage spills through."],
 	["Open lane", "ui_target", "Aim at the crossed swords in an empty lane to take Rings directly."],
 	["Knockout", "KO", "At zero HP a Buddy leaves the table. The next shot can hit the open lane."],
@@ -62,8 +62,8 @@ static func _page(app, back: Callable, abilities: bool) -> void:
 		var description=app.txt(row, entry[2], 91, 31, 475, 56, 17, app.PAPER, false)
 		description.add_theme_constant_override("line_spacing", -2)
 
-	app.txt(panel, "Orbot through Cheese     •     2 attack + 1 bank + 1 Boost + 1 Relay = 5 damage",
-		40, 696, 943, 57, 20, app.PAPER, false)
+	app.txt(panel, "Orbot bounces off Cheese  •  2 attack + 1 Bumper + 1 Bounce Boost + 1 Bounce Assist = 5 damage",
+		40, 696, 943, 57, 18, app.PAPER, false)
 	if back.is_valid():
 		app.btn(panel, "‹   Back", 1005, 693, 210, 59, func():
 			app.close_popup()

@@ -216,7 +216,7 @@ func roster_popup():
 func cheats():
 	var panel=app.popup(852,518)
 	app.txt(panel,"Battle cheats",49,26,595,59,37,GOLD,false)
-	app.btn(panel,"Bank through Cheese",49,113,360,61,app.go.bind("battle","banks"),MINT,19)
+	app.btn(panel,"Bounce off Cheese",49,113,360,61,app.go.bind("battle","banks"),MINT,19)
 	app.btn(panel,"Shield challenge",431,113,372,61,app.go.bind("battle","shield"),MINT,19)
 	app.txt(panel,"Try a Buddy with 5 energy",50,214,674,40,20,PAPER,false)
 	var ids=app.catalog.keys()

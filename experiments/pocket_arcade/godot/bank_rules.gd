@@ -109,12 +109,12 @@ func preview(s: Dictionary, m: Dictionary) -> Dictionary:
 	var d = catalog[p.board[origin].id].stats
 	var damage = int(d.atk) + int(bank)
 	match d.ability:
-		"Rail": damage += int(origin != 1)
-		"Boost": damage += int(bank)
+		"Side": damage += int(origin != 1)
+		"Bounce Boost": damage += int(bank)
 		"Smash": damage += int(target != null)
-		"Sprint": damage += int(target == null)
-		"Rally": damage += int(p.rings < q.rings)
-	if bank and catalog[p.board[lane].id].stats.ability == "Relay":
+		"Face": damage += int(target == null)
+		"Comeback": damage += int(p.rings < q.rings)
+	if bank and catalog[p.board[lane].id].stats.ability == "Bounce Assist":
 		damage += 1
 	if target and target.shield:
 		damage = 0
@@ -125,7 +125,7 @@ func preview(s: Dictionary, m: Dictionary) -> Dictionary:
 	elif ko:
 		effect += " · KO" if target else " · WIN"
 	return {"damage":damage, "bank":bank, "ko":ko, "direct":target == null,
-		"text":("Bank · " if bank else "Straight · ") + effect}
+		"text":("Bumper · " if bank else "Straight · ") + effect}
 
 func moves(s: Dictionary) -> Array:
 	if s.winner != null:
@@ -160,7 +160,7 @@ func apply(s: Dictionary, m: Dictionary) -> Dictionary:
 		var id = p.hand.pop_at(m.hand)
 		var d = catalog[id].stats
 		p.energy -= int(d.cost)
-		p.board[lane] = unit(id,d.ability == "Quickshot")
+		p.board[lane] = unit(id,d.ability == "Haste")
 		match d.ability:
 			"Center": p.board[lane].hp += int(lane == 1)
 			"Rescue": p.rings = mini(12,p.rings+2)
@@ -242,9 +242,9 @@ func rate(v: Dictionary, m: Dictionary, style: String) -> float:
 	if target:
 		score += 3 if guard else 0 if attack else 1
 	match d.ability:
-		"Rail": score += int(m.lane != 1)
+		"Side": score += int(m.lane != 1)
 		"Center": score += int(m.lane == 1)
 		"Rescue": score += mini(12-p.rings,2)
-		"Quickshot": score += 2
-		"Relay","Boost": score += 2 if trick else 0.5
+		"Haste": score += 2
+		"Bounce Assist","Bounce Boost": score += 2 if trick else 0.5
 	return score

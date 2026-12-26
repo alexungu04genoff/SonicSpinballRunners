@@ -139,7 +139,7 @@ function home() {
   stage.innerHTML=`<section class="home">
     <div class="launch">
       <img class="logo" src="logo.svg" alt="Pocket Arcade · Spinball Runners">
-      <div class="kicker">★ &nbsp; BANK SHOT &nbsp; ★</div>
+      <div class="kicker">★ &nbsp; BUMPER SHOT &nbsp; ★</div>
       <button class="gold jumbo" data-go="battle">${icon('play')} PLAY NOW</button>
       <div class="row choices">
         <label>My deck<select id="chooseDeck">${opt(Profile.decks().map(d=>d.name),s.selected)}</select></label>
@@ -162,7 +162,7 @@ function home() {
   ;['froggy','chao','cheese'].forEach((id,i)=>print($$('.fan>div')[i],{id,family:['coast','circuit','lunar'][i],finish:i===2?'secret':'holographic'}).setTilt(i/3-.4,.2))
 }
 function how() {
-  dialog(`<div class="kicker">Pocket Arcade</div><h2>Bank Shot</h2><ol>${Bank.help.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
+  dialog(`<div class="kicker">Pocket Arcade</div><h2>Bumper Shot</h2><ol>${Bank.help.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
     <p>Drag or select a card, then choose a glowing lane. Hover to predict the shot. Right-click or press I to inspect.</p>
     <p>Use 1–9 for your hand, A / S / D for your lanes, Q / W / E for targets and Space to pass. Esc cancels aim.</p>`)
 }

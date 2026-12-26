@@ -2,23 +2,23 @@
 
 Double-click **[Play Pocket Arcade.cmd](Play%20Pocket%20Arcade.cmd)** for the native Godot 4 playtest in this checkout. It opens Felix's sandbox on the second display when present. Choose **More** and **Exit sandbox** for a separate personal collection. For a guest PC, extract the complete Windows ZIP and double-click the same launcher. The ZIP includes the standalone x64 runtime, game data, [Felix's guide](Felix.txt) and engine notices. No editor, account or network is needed.
 
-[Open the HTML prototype](index.html) directly in a modern browser for the original workshop renderers. It uses sibling folders in the checkout. The HTML and native builds have separate versioned JSON backups. They share the catalogue, pack rules and Bank Shot design. They do not share saves. This experiment never loads a pinball save or scans a telemetry directory.
+[Open the HTML prototype](index.html) directly in a modern browser for the original workshop renderers. It uses sibling folders in the checkout. The HTML and native builds have separate versioned JSON backups. They share the catalogue, pack rules and Bumper Shot design. They do not share saves. This experiment never loads a pinball save or scans a telemetry directory.
 
-## Your first Bank Shot
+## Your first Bumper Shot
 
-Choose **Play Bank Shot** on the native Home screen. Your first game opens a playable Tutorial Act. Choose **Skip tutorial** to jump into a match. To return to the lesson, open **How to play** on Home and choose **Play tutorial** or **Replay tutorial**. The lesson stays out of match statistics.
+Choose **Play Bumper Shot** on the native Home screen. Your first game opens a playable Tutorial Act. Choose **Skip tutorial** to jump into a match. To return to the lesson, open **How to play** on Home and choose **Play tutorial** or **Replay tutorial**. The lesson stays out of match statistics.
 
 1. Drag Orbot from your hand to the bottom left. Fire Froggy from the bottom right into the top right for 2 Rings.
 2. Choose **End turn**. Your rival blocks the left lane.
-3. Place Cheese in the bottom middle. Aim Orbot at the top middle. The Ball banks through Cheese past the blocker. Orbot's 2 attack, the bank bonus, Boost and Relay add up to 5 Rings and the win.
+3. Place Cheese in the bottom middle. Aim Orbot at the top middle. The Ball bounces off Cheese past the blocker. Orbot's 2 attack, the Bumper bonus, Bounce Boost and Bounce Assist add up to 5 Rings and the win.
 
 Choose **Deck & rival** to try another starter or opponent. In a regular match, each side starts with 12 Rings. Drag a lit card to a **+** in your row, or click the card and then the **+**. Pick a READY Buddy and aim at **crossed swords** for a clear shot at Rings. Hover over a target to preview the shot before firing.
 
-The blue crystal shows energy cost, the spin symbol shows attack and the red heart shows health. Most Buddies fire starting next turn. A resting neighbor can still relay. A defender takes the entire shot and a shield stops one hit. At the end of round 12, more Rings wins and equal totals draw.
+The blue crystal shows energy cost, the spin symbol shows attack and the red heart shows health. Most Buddies fire starting next turn. A resting neighbor can still help a bounce. A defender takes the entire shot and a shield stops one hit. At the end of round 12, more Rings wins and equal totals draw.
 
 Hover over a card in your hand or on the table to see its finish and stats. In Godot, starter decks show your binder display copy when available, then a collected foil, then the loan. Custom decks use the exact prints you chose. Reduced motion keeps the foil still.
 
-Open **Keywords** during the lesson, in a match or on an inspected card. **At the table** explains the basic terms, including a bank shot. **Buddy abilities** explains each special effect. Close the guide to continue aiming.
+Open **Keywords** during the lesson, in a match or on an inspected card. **At the table** explains the basic terms, including a Bumper shot. **Buddy abilities** explains each special effect. Close the guide to continue aiming.
 
 Use **1–9** for your hand, **A / S / D** for your lanes, **Q / W / E** for targets and **Space** to pass. Press **I** to inspect a Buddy.
 
@@ -38,7 +38,7 @@ Choose **Cheats** in Godot for a one-off **5 Holographics** or **Jackpot Pack**.
 
 Open **All cheats & pack settings** for the full sandbox, or **Playtest Lab** in HTML. **Natural** samples the standard roster without replacement with 50 / 30 / 16 / 4 rarity weights. Stock five sealed boosters or adjust extra upgrades in **Drop rates**. **Controlled** offers any of the 100 Buddies, rarity filters, duplicate and exceptional packs, independent layouts, surfaces and editions. Explicit overrides take priority. **99 / 100** replaces the sandbox after confirmation and makes a completing pack available. Export a backup first.
 
-In the native settings, **Battle cheats** includes **Bank through Cheese** for the original demo, **Shield challenge** and **Try ability** for an individual Buddy.
+In the native settings, **Battle cheats** includes **Bounce off Cheese** for the original demo, **Shield challenge** and **Try ability** for an individual Buddy.
 
 ## Rewards and data
 
@@ -79,4 +79,4 @@ $engine = 'C:\Program Files\Godot\Godot.exe'
 
 The visual check uses the secondary display and writes captures to the ignored `review` folder. The packaging script accepts `-WindowsTemplate` or reuses the locally archived matching Godot runtime. Output is `test-results/pocket-arcade/Felix - Pocket Arcade.zip` at the repository root. The ZIP includes no player data, production scenes or test harnesses.
 
-The 360-game native sample averaged 16.13 individual turns. The opener earned 49.9% of result points and 67.3% of shots used banks. One game drew, 40 reached turn 24 and all finished. Fort Knox earned 56.3%, Hot Lap 48.5% and Double Loop 45.2%. Random play earned 6.9% in its 72 games against heuristic rivals. Draws count half. The browser's independent seeded sample averaged 15.78 turns with 53.8% opener share. Bot results do not measure human play time or fun. Check hand readability, whether a bank feels predictable and how reveal pacing holds up after repeated packs. Desktop pointer and keyboard are the primary controls. Physical gamepads and touch devices have not been verified.
+The 360-game native sample averaged 16.13 individual turns. The opener earned 49.9% of result points and 67.3% of shots used Bumper shots. One game drew, 40 reached turn 24 and all finished. Fort Knox earned 56.3%, Hot Lap 48.5% and Double Loop 45.2%. Random play earned 6.9% in its 72 games against heuristic rivals. Draws count half. The browser's independent seeded sample averaged 15.78 turns with 53.8% opener share. Bot results do not measure human play time or fun. Check hand readability, whether a Bumper shot feels predictable and how reveal pacing holds up after repeated packs. Desktop pointer and keyboard are the primary controls. Physical gamepads and touch devices have not been verified.

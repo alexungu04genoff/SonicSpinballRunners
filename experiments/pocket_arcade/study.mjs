@@ -29,7 +29,7 @@ for (const { id } of BuddyCatalog) {
   assert(apply(s, play(0, 1)))
   assert.equal(p.energy, 5 - d.cost)
   assert.equal(p.board[1].id, id)
-  assert.equal(p.board[1].ready, d.ability === 'Quickshot')
+  assert.equal(p.board[1].ready, d.ability === 'Haste')
   if (d.ability === 'Rescue') assert.equal(p.rings, 11)
   if (d.ability === 'Cover') assert(p.board[0].shield)
   if (d.ability === 'Scout') assert.equal(p.hand.length, 4)
@@ -107,7 +107,7 @@ function act(state, move) {
     const b = p.board[from], d = defs[b.id]
     if (entered.get(b) === turn) credit(b)
     if (!outcome.damage && defs[target.id].ability === 'Shield') credit(target)
-    const relay = outcome.bank && defs[p.board[lane].id].ability === 'Relay'
+    const relay = outcome.bank && defs[p.board[lane].id].ability === 'Bounce Assist'
     if (relay && outcome.damage) credit(p.board[lane])
     if (outcome.damage > d.atk + Number(outcome.bank) + Number(relay)) credit(b)
     if (outcome.direct) records[b.id].hits += rivalRings - q.rings
@@ -161,7 +161,7 @@ for (const a of decks.keys()) for (const b of decks.keys()) {
 }
 const percent = (n, d) => (100 * n / d).toFixed(1) + '%'
 const result = x => percent(x.wins, x.games)
-console.log('Bank Shot checks passed.', games, 'games,', (turns / games).toFixed(2), 'turns per game.')
+console.log('Bumper Shot checks passed.', games, 'games,', (turns / games).toFixed(2), 'turns per game.')
 console.log('Opener', percent(first, games), '· banks', percent(banks, shots), '· draws', draws, '· reached turn 24', caps)
 console.log('Deck shares', starters.map((d, i) => [d.name, result(byDeck[i])]))
 console.log('Cross-style shares (each rival vs random)', Object.entries(byStyle).map(([k, v]) => [k, result(v)]))

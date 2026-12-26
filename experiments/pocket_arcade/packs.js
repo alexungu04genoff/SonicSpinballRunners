@@ -169,7 +169,7 @@ globalThis.Packs = (() => {
   }
   function trial() {
     dialog(`<div class="kicker">Practice table</div><h2>Test battle</h2>
-      <div class="row"><button id="banks">Bank combo</button><button id="shield">Break a shield</button></div>
+      <div class="row"><button id="banks">Bumper combo</button><button id="shield">Break a shield</button></div>
       <label>Try a Buddy<select id="which">${opt(Object.fromEntries(BuddyCatalog.map(c=>[c.id,c.name+' · '+Bank.defs[c.id].ability])),'cheese')}</select></label>
       <button class="gold" id="try">Play with 5 energy</button>`)
     $('#banks').onclick=()=>go('battle','banks')

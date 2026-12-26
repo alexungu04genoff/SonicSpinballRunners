@@ -380,7 +380,7 @@ func go(next,practice=""):
 			txt(nav,"TUTORIAL ACT     ★     Take Moss’s last 7 Rings",288,0,753,77,22,MINT)
 			btn(nav,"Skip tutorial",1068,14,164,48,finish_lesson,BLUE)
 		else:
-			txt(nav,"BANK SHOT",570,0,300,77,25,PAPER)
+			txt(nav,"BUMPER SHOT",570,0,300,77,25,PAPER)
 			btn(nav,"Keywords",878,14,177,48,keywords,BLUE)
 			btn(nav,"How to play",1068,14,164,48,how,BLUE)
 		btn(nav,"Leave match",1244,14,165,48,leave_match,BLUE)
@@ -452,7 +452,7 @@ func match_setup():
 	txt(panel,"Rival",45,190,174,52,21,PAPER,false)
 	choose(panel,["Moss / Casual","Poppy / Aggressive","Pip / Defensive","Felix / Trickster"],rivals.find(data.rival),224,190,408,52,func(i):data.rival=rivals[i];persist())
 	btn(panel,"Build a deck",45,295,212,80,go.bind("decks"),BLUE,20)
-	btn(panel,"PLAY BANK SHOT",272,295,361,80,play_match,GOLD,24)
+	btn(panel,"PLAY BUMPER SHOT",272,295,361,80,play_match,GOLD,24)
 
 func home():
 	txt(view,"BUDDY CARDS",58,117,549,78,50,Color.WHITE)
@@ -469,10 +469,10 @@ func home():
 	box(view,151,818,343,9,BLUE,4)
 	if ids.size()>0: box(view,151,818,3.43*ids.size(),9,MINT,4)
 	var first=felix and not data.get("tutorial_done",false)
-	txt(view,"BANK SHOT",765,159,426,74,44,Color.WHITE,false)
+	txt(view,"BUMPER SHOT",765,159,426,74,44,Color.WHITE,false)
 	txt(view,"Tutorial Act" if first else "12 Rings",1190,177,167,40,20,MINT)
 	txt(view,"Learn the game one click at a time." if first else "Pick a Buddy and shoot through the gaps to take Rings.",767,241,592,58,21,QUIET,false)
-	btn(view,"Play Bank Shot",765,329,595,78,play_match,GOLD,29)
+	btn(view,"Play Bumper Shot",765,329,595,78,play_match,GOLD,29)
 	btn(view,"How to play",765,425,289,54,how,BLUE,19)
 	btn(view,"Deck & rival",1070,425,290,54,match_setup,BLUE,19)
 	box(view,765,534,595,2,Color("29456b"),0)
@@ -511,12 +511,12 @@ func keywords(back=Callable()):
 
 func how():
 	var panel=popup(881,615)
-	txt(panel,"BANK SHOT",49,28,720,61,40,GOLD,false)
+	txt(panel,"BUMPER SHOT",49,28,720,61,40,GOLD,false)
 	txt(panel,"Take all your rival’s Rings, or lead after 12 rounds.",50,96,760,51,23,PAPER,false)
 	var tips=[
 		["orbot","Play a Buddy","The blue crystal shows the cost. Pick a lit card, then a + in your row."],
 		["froggy","Take a shot","Pick a READY Buddy. Aim at crossed swords to take Rings. A defender in the way takes the hit."],
-		["cheese","Bank for more","Aim above a neighbor to bounce off them. A bank adds at least 1 damage."]]
+		["cheese","Bounce for more","Aim above a neighbor to bounce off them. A Bumper shot adds 1 damage."]]
 	for i in tips.size():
 		var line=box(panel,48,163+i*103,782,91,BLUE,18)
 		portrait(line,tips[i][0],10,5,80)
@@ -529,7 +529,7 @@ func how():
 
 func full_rules():
 	var panel=popup(875,690)
-	txt(panel,"BANK SHOT",42,22,754,68,42,GOLD,false)
+	txt(panel,"BUMPER SHOT",42,22,754,68,42,GOLD,false)
 	for i in help.size():
 		txt(panel,str(i+1)+".   "+help[i],48,112+i*80,776,74,21,PAPER,false)
 	btn(panel,"Back",190,605,495,59,how,MINT,22)

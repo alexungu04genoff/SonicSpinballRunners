@@ -27,8 +27,8 @@ const STEPS = [
 	["Recharge","Click End turn.","Moss has 5 Rings left. It’s his turn to play. Your energy refills next turn."],
 	["Pick Cheese","Click Cheese, the blue Buddy at the bottom.","Cubot blocks Orbot’s lane. Let’s find a way around him."],
 	["Place Cheese","Click the middle + next to Orbot.","Even while resting, Cheese can bounce a shot into the open lane above."],
-	["Pick Orbot","Click Orbot on the left.","A bank shot bounces off a neighbor and goes up their lane. It adds 1 damage."],
-	["Bank to win!","Click the Ring above Cheese. Follow the gold line.","2 attack + 1 for banking + 1 from Orbot’s Boost + 1 from Cheese’s Relay = 5 Rings!"]
+	["Pick Orbot","Click Orbot on the left.","A Bumper shot bounces off a neighbor and goes up their lane. It adds 1 damage."],
+	["Bounce to win!","Click the Ring above Cheese. Follow the gold line.","2 attack + 1 Bumper + 1 Bounce Boost + 1 Bounce Assist = 5 Rings!"]
 ]
 const STEP_START = [0,2,4,4,4,5,7]
 
@@ -460,15 +460,15 @@ func update_hint():
 		instruction.text=lanes[hovered.lane].capitalize()+" lane"
 		var d = app.catalog[id].stats
 		var hp = int(d.hp) + int(d.ability=="Center" and hovered.lane==1)
-		var ready = "Ready now" if d.ability=="Quickshot" else "Ready next turn"
+		var ready = "Ready now" if d.ability=="Haste" else "Ready next turn"
 		hint.text = "%s the %s + slot.\n%d HP · %s\n%d energy left" % ["Release on" if dragging else "Click",lanes[hovered.lane],hp,ready,p.energy-d.cost]
 	elif not info.is_empty():
-		instruction.text="Bank shot!" if info.bank else "Straight shot"
+		instruction.text="Bumper shot!" if info.bank else "Straight shot"
 		hint.text = "%s the top %s lane.\n%s" % ["Release on" if dragging else "Click",lanes[hovered.lane],info.text]
 	elif (scenario == "banks" and game.turn == 9 and board[0] and board[0].ready
 			and board[0].id == "orbot" and board[1] and board[1].id == "cheese"
 			and (chosen.is_empty() or chosen.get("lane") == 0)):
-		instruction.text="Try a bank"
+		instruction.text="Try a Bumper shot"
 		hint.text = "Click Orbot, then the top middle lane. The shot bounces off Cheese for 5 Rings!"
 	elif chosen.has("hand"):
 		instruction.text="Place a Buddy"
@@ -525,7 +525,7 @@ func draw_aim():
 			glow_frame(rect,color,hot)
 			var msg = ""
 			if side:
-				var verb = "BANK" if info.bank else "SHOT"
+				var verb = "BUMPER" if info.bank else "SHOT"
 				var goal = "HP"
 				if info.direct:
 					goal = "RING" if info.damage==1 else "RINGS"
@@ -577,7 +577,7 @@ func commit(m: Dictionary):
 	if m.kind != "end":
 		var outcome=info.text
 		if info.get("direct",false):
-			outcome="%s · %d damage" % ["Bank shot" if info.bank else "Straight shot",info.damage]
+			outcome="%s · %d damage" % ["Bumper shot" if info.bank else "Straight shot",info.damage]
 		last = (rival if side else "You") + " · " + outcome
 	busy = false
 	render()
@@ -630,7 +630,7 @@ func impact(side: int, m: Dictionary, info: Dictionary):
 	if info.ko:
 		message = "FINISH!" if info.direct else "KO!   −%d" % info.damage
 	if info.bank:
-		message = "BANK!  " + message
+		message = "BUMPER!  " + message
 	var pop = txt(field,message,center.x-160,center.y-22,320,58,32,GOLD if info.bank or info.direct else AQUA)
 	pop.add_theme_constant_override("outline_size",9)
 	pop.add_theme_color_override("font_outline_color",INK)
@@ -661,7 +661,7 @@ func placement_hint(lane: int) -> String:
 	match ability:
 		"Center":
 			if lane==1: return "CENTER +1 HP"
-		"Rail":
+		"Side":
 			if lane!=1: return "EDGE +1 ATK"
 		"Cover":
 			var count = 0
@@ -669,7 +669,7 @@ func placement_hint(lane: int) -> String:
 				if absi(lane-i)==1 and p.board[i] and not p.board[i].shield:
 					count += 1
 			if count: return "SHIELD +%d" % count
-		"Quickshot": return "FIRE NOW"
+		"Haste": return "FIRE NOW"
 		"Shield": return "SHIELD UP"
 		"Rescue":
 			if p.rings < 12: return "+%d RINGS" % mini(2,12-p.rings)
@@ -695,7 +695,7 @@ func result():
 			trophy.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(trophy,"scale",Vector2.ONE,.32)
 		return
 	panel(self,435,310,570,290,INK,16)
-	txt(self,"BANK SHOT",435,327,570,36,22,AQUA)
+	txt(self,"BUMPER SHOT",435,327,570,36,22,AQUA)
 	txt(self,["Victory!","Defeat","Draw!"][game.winner],435,365,570,80,56,GOLD)
 	txt(self,"You   %d  :  %d   %s" % [game.players[0].rings,game.players[1].rings,rival],435,447,570,42,26,PAPER)
 	app.btn(self,"Rematch",489,514,216,57,start,GOLD)

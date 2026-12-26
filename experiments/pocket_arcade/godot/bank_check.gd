@@ -45,7 +45,7 @@ func _init():
 		print("%s · %.1f%% cross-style share" % [style,style_wins[style]*100/(72 if style=="random" else 18)])
 	for id in plays:
 		print("%s · %d plays · %.2f Rings per play" % [id,plays[id],float(damage.get(id,0))/plays[id]])
-	print("PASS: native Bank Shot legal moves, scenarios, all 100 cards, privacy, 360 completed matches")
+	print("PASS: native Bumper Shot legal moves, scenarios, all 100 cards, privacy, 360 completed matches")
 	quit(0)
 
 # UI checks use an isolated headless profile and bypass the normal save loader.
@@ -129,7 +129,7 @@ func ui_test():
 	drag(table.hand_rect(0).get_center(),table.lane_rect(0,1).get_center())
 	check(p.board[1]!=null and p.board[1].id=="cheese","Tutorial Cheese placement")
 	drag(table.lane_rect(0,0).get_center(),table.lane_rect(1,1).get_center())
-	check(table.game.winner==0 and rival.rings==0,"Tutorial winning bank through Cheese")
+	check(table.game.winner==0 and rival.rings==0,"Tutorial winning Bumper shot off Cheese")
 	check(app.data.played==1 and app.data.get("tutorial_done",false),"Tutorial completion leaves match count unchanged")
 	if FileAccess.file_exists(app.profile_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(app.profile_path))
@@ -161,7 +161,7 @@ func regression(cards):
 		var p = trial.players[0]
 		rules.apply(trial,{"kind":"play","hand":0,"lane":1})
 		check(p.board[1].id==id and p.energy==5-cards[id].stats.cost,"Play "+id)
-		check(p.board[1].ready==(cards[id].stats.ability=="Quickshot"),"Timing "+id)
+		check(p.board[1].ready==(cards[id].stats.ability=="Haste"),"Timing "+id)
 	var s = rules.create(a,b,42,"banks")
 	var prior = s.duplicate(true)
 	for m in [{},{"kind":"play","hand":0,"lane":1},{"kind":"shot","from":0,"lane":2},

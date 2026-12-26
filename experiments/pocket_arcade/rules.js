@@ -7,44 +7,44 @@ globalThis.Bank = (() => {
   const help = [
     'Drop a Buddy in an empty lane. Pay its energy cost. Each side starts with 12 Rings and four cards, including a 1-cost Buddy if possible.',
     'After the opening round, draw one if available. Energy refills from 1 to 5 as rounds advance. Going second gives +1 energy in rounds 1 and 2.',
-    'Each Buddy can fire once per turn, starting next turn. Quickshot fires right away.',
-    'Shoot straight across or bank through a neighboring ally for +1 damage into their lane. Even a resting ally can relay.',
+    'Each Buddy can fire once per turn, starting next turn. Haste fires right away.',
+    'Shoot straight across or bounce off a neighboring ally for +1 damage into their lane. Even a resting ally can help the bounce.',
     'A defender takes the entire hit. A shield stops one shot. At zero health, the Buddy leaves. Nobody fires back.',
     'Clear a lane, then fire through it to hit Rings. Reach zero Rings and you lose. After 12 rounds, most Rings wins. Equal scores draw.'
   ]
   const abilities = {
     Center: 'Play in the middle for +1 health.',
-    Rail: 'On either edge, deal +1 damage.',
-    Relay: 'Shots through me get +1 more.',
-    Boost: 'My bank shots get +1 more.',
+    Side: 'On either side, deal +1 damage.',
+    'Bounce Assist': 'Shots that bounce off me get +1 more.',
+    'Bounce Boost': 'My Bumper shots get +1 more.',
     Shield: 'Block the first incoming shot.',
     Cover: 'On play, shield adjacent allies.',
     Rescue: 'On play, restore 2 Rings, up to 12.',
     Scout: 'On play, draw one more card.',
-    Quickshot: 'Can fire the turn I arrive.',
-    Smash: 'Deal +1 against defenders.',
-    Sprint: 'Deal +1 against Rings.',
-    Rally: 'Deal +1 while behind on Rings.'
+    Haste: 'Can fire the turn I arrive.',
+    Smash: 'Deal +1 damage to a defending Buddy. No bonus against Rings.',
+    Face: 'Deal +1 against Rings.',
+    Comeback: 'Deal +1 while behind on Rings.'
   }
   // Cost, attack, health and skill are table values. No rarity or cosmetics.
   const roster = {
     chao: [1, 1, 2, 'Center'],
-    cheese: [1, 1, 2, 'Relay'],
+    cheese: [1, 1, 2, 'Bounce Assist'],
     cubot: [1, 1, 1, 'Shield'],
     chip: [1, 1, 2, 'Rescue'],
-    froggy: [2, 1, 4, 'Rail'],
-    orbot: [2, 2, 3, 'Boost'],
-    chocola: [2, 2, 3, 'Relay'],
+    froggy: [2, 1, 4, 'Side'],
+    orbot: [2, 2, 3, 'Bounce Boost'],
+    chocola: [2, 2, 3, 'Bounce Assist'],
     dreamcast: [2, 2, 3, 'Scout'],
     master_king_koco: [2, 1, 4, 'Smash'],
     hero_chaos: [3, 2, 3, 'Cover'],
-    wizard_chao: [3, 2, 4, 'Rally'],
+    wizard_chao: [3, 2, 4, 'Comeback'],
     blue_wisp: [3, 2, 3, 'Shield'],
-    cyan_wisp: [3, 2, 2, 'Quickshot'],
-    orange_wisp: [3, 2, 4, 'Boost'],
+    cyan_wisp: [3, 2, 2, 'Haste'],
+    orange_wisp: [3, 2, 4, 'Bounce Boost'],
     dark_chaos: [4, 3, 4, 'Smash'],
-    ricky: [4, 3, 4, 'Sprint'],
-    flicky: [4, 3, 3, 'Quickshot'],
+    ricky: [4, 3, 4, 'Face'],
+    flicky: [4, 3, 3, 'Haste'],
     koco: [5, 3, 5, 'Shield']
   }
   // Map the remaining V1 sample skills onto the same playable templates.
@@ -72,7 +72,7 @@ globalThis.Bank = (() => {
         'hero_chaos', 'blue_wisp', 'wizard_chao', 'cyan_wisp', 'dark_chaos', 'koco']
     },
     {
-      name: 'Double Loop', description: 'Bank through Cheese or Chocola for extra punch.',
+      name: 'Double Loop', description: 'Bounce off Cheese or Chocola for extra punch.',
       ids: ['cheese', 'cubot', 'chip', 'orbot', 'chocola', 'dreamcast',
         'orange_wisp', 'hero_chaos', 'blue_wisp', 'cyan_wisp', 'flicky', 'ricky']
     }
@@ -146,16 +146,16 @@ globalThis.Bank = (() => {
     if (bank && (Math.abs(lane - from) !== 1 || !p.board[lane])) return null
     const { atk, ability } = defs[p.board[from].id]
     const target = q.board[lane]
-    const bonus = (ability === 'Rail' && from !== 1) || (ability === 'Boost' && bank) ||
-      (ability === 'Smash' && !!target) || (ability === 'Sprint' && !target) ||
-      (ability === 'Rally' && p.rings < q.rings)
-    const relay = bank && defs[p.board[lane].id].ability === 'Relay'
+    const bonus = (ability === 'Side' && from !== 1) || (ability === 'Bounce Boost' && bank) ||
+      (ability === 'Smash' && !!target) || (ability === 'Face' && !target) ||
+      (ability === 'Comeback' && p.rings < q.rings)
+    const relay = bank && defs[p.board[lane].id].ability === 'Bounce Assist'
     const damage = target?.shield ? 0 : atk + Number(bank) + Number(bonus) + Number(relay)
     const ko = damage >= (target ? target.hp : q.rings)
     const effect = target?.shield ? 'Break shield' : target
       ? damage + ' to ' + name(target.id) + (ko ? ' · KO' : '')
       : damage + ' to Rings' + (ko ? ' · WIN' : '')
-    return { damage, direct: !target, bank, ko, text: (bank ? 'Bank' : 'Straight') + ' · ' + effect }
+    return { damage, direct: !target, bank, ko, text: (bank ? 'Bumper' : 'Straight') + ' · ' + effect }
   }
   function moves(s) {
     if (s.winner !== null) return []
@@ -184,7 +184,7 @@ globalThis.Bank = (() => {
       const [id] = p.hand.splice(hand, 1)
       const { cost, ability } = defs[id]
       p.energy -= cost
-      p.board[lane] = unit(id, ability === 'Quickshot')
+      p.board[lane] = unit(id, ability === 'Haste')
       if (ability === 'Center' && lane === 1) p.board[lane].hp++
       if (ability === 'Rescue') p.rings = Math.min(12, p.rings + 2)
       if (ability === 'Scout') draw(p)
@@ -240,10 +240,10 @@ globalThis.Bank = (() => {
       n += allies.length * (trick ? 2 : .8) + (lane === 1 ? .5 : 0)
       if (target) n += guard ? 3 : attack ? 0 : 1
       if (d.ability === 'Cover') n += allies.filter(a => !a.shield).length * 3
-      if (d.ability === 'Rail' && lane !== 1 || d.ability === 'Center' && lane === 1) n += 1
+      if (d.ability === 'Side' && lane !== 1 || d.ability === 'Center' && lane === 1) n += 1
       if (d.ability === 'Rescue') n += Math.min(12 - p.rings, 2)
-      if (d.ability === 'Quickshot') n += 2
-      if (d.ability === 'Relay' || d.ability === 'Boost') n += trick ? 2 : .5
+      if (d.ability === 'Haste') n += 2
+      if (d.ability === 'Bounce Assist' || d.ability === 'Bounce Boost') n += trick ? 2 : .5
       return n + allies.filter(a => a.ready).length * 2
     }
     let best, high = -Infinity

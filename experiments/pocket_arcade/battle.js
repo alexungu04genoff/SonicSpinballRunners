@@ -38,10 +38,10 @@ globalThis.Battle = (() => {
     busy = false
     last = player.hand.some(id=>Bank.defs[id].cost===1) ? 'Open with a 1-cost Buddy.' : 'Pass to build energy.'
     if (scenario) last = 'Practice table · Round 5'
-    stage.innerHTML = `<section class="bs" aria-label="Bank Shot">
+    stage.innerHTML = `<section class="bs" aria-label="Bumper Shot">
       <div class="bs-scores"></div>
       <div class="bs-field">
-        <div class="bs-line"><em>BANK <span>SHOT</span></em></div>
+        <div class="bs-line"><em>BUMPER <span>SHOT</span></em></div>
         <div class="bs-lanes"></div>
         <div class="bs-flight"></div>
       </div>
@@ -143,7 +143,7 @@ globalThis.Battle = (() => {
     const left = p.energy - d.cost
     const neighbors = [p.board[a.lane-1], p.board[a.lane+1]].filter(Boolean)
     const bonus = d.ability === 'Center' && a.lane === 1
-    let detail = d.ability === 'Quickshot' ? 'Ready now' : 'Ready next turn'
+    let detail = d.ability === 'Haste' ? 'Ready now' : 'Ready next turn'
     if (d.ability === 'Cover') detail = 'New shields +'+neighbors.filter(b=>!b.shield).length
     if (d.ability === 'Shield') detail = 'Shield up'
     if (d.ability === 'Rescue') detail = 'Rings +'+Math.min(2,12-p.rings)
@@ -166,7 +166,7 @@ globalThis.Battle = (() => {
     else if (selection) message = selection.kind === 'shot' ? 'Aim at a marked rival lane.' : 'Pick a glowing pocket.'
     else if (game.active) message = seat(1) + ' is lining up a move…'
     else if (d && el.dataset.hand !== undefined && d.cost > p.energy) message = 'Need ' + (d.cost-p.energy) + ' more energy.'
-    else if (p.board.some(b => b?.ready)) message = 'Drag a ready Buddy toward the rival row. Bank through an ally for +1.'
+    else if (p.board.some(b => b?.ready)) message = 'Drag a ready Buddy toward the rival row. Bounce off an ally for +1.'
     else if (p.hand.some(id=>Bank.defs[id].cost <= p.energy) && p.board.includes(null)) message = 'Drag a lit card from your hand to your row.'
     else message = 'No moves left. End your turn to recharge.'
     $('.bs-scout').innerHTML = d ? `
@@ -186,7 +186,7 @@ globalThis.Battle = (() => {
       const hint = a && Bank.preview(game, a)
       el.classList.toggle('valid', !!hint)
       $('.bs-tag',el).textContent = !hint ? '' : a.kind === 'play' ? 'DROP' :
-        !hint.damage ? 'BREAK' : (hint.bank?'BANK ':'') + '−' + hint.damage + (hint.ko?' ★':'')
+        !hint.damage ? 'BREAK' : (hint.bank?'BUMPER ':'') + '−' + hint.damage + (hint.ko?' ★':'')
     }
     hover(origin)
   }
@@ -316,7 +316,7 @@ globalThis.Battle = (() => {
             knockedOut.classList.add('bs-out')
             target.append(knockedOut)
           }
-          const label = !info.damage ? 'SHIELD!' : (info.bank?'BANK ':'')+'−'+info.damage+(info.ko?' ★':'')
+          const label = !info.damage ? 'SHIELD!' : (info.bank?'BUMPER ':'')+'−'+info.damage+(info.ko?' ★':'')
           target.insertAdjacentHTML('beforeend', `<b class="bs-pop">${label}</b>`)
         }
       }
@@ -330,7 +330,7 @@ globalThis.Battle = (() => {
   function result() {
     const win = game.winner === 0, [p,q] = game.players
     root.insertAdjacentHTML('beforeend', `<div class="bs-finish"><div class="panel">
-      <div class="kicker">★ &nbsp; BANK SHOT &nbsp; ★</div>
+      <div class="kicker">★ &nbsp; BUMPER SHOT &nbsp; ★</div>
       <h1>${win?'Victory!':game.winner===-1?'Draw!':'Defeat'}</h1>
       <p>You <b>${p.rings} : ${q.rings}</b> ${seat(1)} · Round ${Math.ceil(game.turn/2)}</p>
       <button class="gold" id="bsRematch">Rematch</button> <button data-go="home">Main menu</button>

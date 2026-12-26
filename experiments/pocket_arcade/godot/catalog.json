@@ -22,8 +22,8 @@
         "atk": 2,
         "hp": 4,
         "type": "Fly",
-        "ability": "Boost",
-        "text": "My bank shots get +1 more."
+        "ability": "Bounce Boost",
+        "text": "My Bumper shots get +1 more."
       },
       "maxLevel": 2
     },
@@ -49,8 +49,8 @@
         "atk": 1,
         "hp": 4,
         "type": "Speed",
-        "ability": "Rail",
-        "text": "On either edge, deal +1 damage."
+        "ability": "Side",
+        "text": "On either side, deal +1 damage."
       },
       "maxLevel": 2
     },
@@ -130,8 +130,8 @@
         "atk": 2,
         "hp": 3,
         "type": "Speed",
-        "ability": "Boost",
-        "text": "My bank shots get +1 more."
+        "ability": "Bounce Boost",
+        "text": "My Bumper shots get +1 more."
       },
       "maxLevel": 2
     },
@@ -238,8 +238,8 @@
         "atk": 1,
         "hp": 2,
         "type": "Fly",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 2
     },
@@ -265,7 +265,7 @@
         "atk": 3,
         "hp": 4,
         "type": "Speed",
-        "ability": "Sprint",
+        "ability": "Face",
         "text": "Deal +1 against Rings."
       },
       "maxLevel": 2
@@ -292,7 +292,7 @@
         "atk": 2,
         "hp": 2,
         "type": "Speed",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 1
@@ -346,8 +346,8 @@
         "atk": 2,
         "hp": 4,
         "type": "Fly",
-        "ability": "Boost",
-        "text": "My bank shots get +1 more."
+        "ability": "Bounce Boost",
+        "text": "My Bumper shots get +1 more."
       },
       "maxLevel": 1
     },
@@ -373,7 +373,7 @@
         "atk": 3,
         "hp": 3,
         "type": "Fly",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 2
@@ -454,7 +454,7 @@
         "atk": 3,
         "hp": 4,
         "type": "Speed",
-        "ability": "Sprint",
+        "ability": "Face",
         "text": "Deal +1 against Rings."
       },
       "maxLevel": 1
@@ -508,7 +508,7 @@
         "atk": 2,
         "hp": 4,
         "type": "Fly",
-        "ability": "Rally",
+        "ability": "Comeback",
         "text": "Deal +1 while behind on Rings."
       },
       "maxLevel": 1
@@ -536,7 +536,7 @@
         "hp": 4,
         "type": "Fly",
         "ability": "Smash",
-        "text": "Deal +1 against defenders."
+        "text": "Deal +1 damage to a defending Buddy. No bonus against Rings."
       },
       "maxLevel": 1
     },
@@ -562,7 +562,7 @@
         "atk": 3,
         "hp": 4,
         "type": "Power",
-        "ability": "Sprint",
+        "ability": "Face",
         "text": "Deal +1 against Rings."
       },
       "maxLevel": 2
@@ -589,8 +589,8 @@
         "atk": 2,
         "hp": 3,
         "type": "Power",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 2
     },
@@ -616,8 +616,8 @@
         "atk": 2,
         "hp": 3,
         "type": "Power",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 2
     },
@@ -644,7 +644,7 @@
         "hp": 4,
         "type": "Fly",
         "ability": "Smash",
-        "text": "Deal +1 against defenders."
+        "text": "Deal +1 damage to a defending Buddy. No bonus against Rings."
       },
       "maxLevel": 2
     },
@@ -670,7 +670,7 @@
         "atk": 2,
         "hp": 2,
         "type": "Speed",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 1
@@ -724,7 +724,7 @@
         "atk": 2,
         "hp": 2,
         "type": "Speed",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 2
@@ -832,7 +832,7 @@
         "atk": 3,
         "hp": 3,
         "type": "Speed",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 2
@@ -859,8 +859,8 @@
         "atk": 2,
         "hp": 4,
         "type": "Fly",
-        "ability": "Boost",
-        "text": "My bank shots get +1 more."
+        "ability": "Bounce Boost",
+        "text": "My Bumper shots get +1 more."
       },
       "maxLevel": 2
     },
@@ -886,7 +886,7 @@
         "atk": 2,
         "hp": 4,
         "type": "Fly",
-        "ability": "Rally",
+        "ability": "Comeback",
         "text": "Deal +1 while behind on Rings."
       },
       "maxLevel": 2
@@ -967,8 +967,8 @@
         "atk": 1,
         "hp": 2,
         "type": "Fly",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 1
     },
@@ -994,7 +994,7 @@
         "atk": 3,
         "hp": 4,
         "type": "Speed",
-        "ability": "Sprint",
+        "ability": "Face",
         "text": "Deal +1 against Rings."
       },
       "maxLevel": 1
@@ -1021,8 +1021,8 @@
         "atk": 2,
         "hp": 3,
         "type": "Power",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 1
     },
@@ -1049,7 +1049,7 @@
         "hp": 4,
         "type": "Power",
         "ability": "Smash",
-        "text": "Deal +1 against defenders."
+        "text": "Deal +1 damage to a defending Buddy. No bonus against Rings."
       },
       "maxLevel": 1
     },
@@ -1102,7 +1102,7 @@
         "atk": 2,
         "hp": 4,
         "type": "Speed",
-        "ability": "Rally",
+        "ability": "Comeback",
         "text": "Deal +1 while behind on Rings."
       },
       "maxLevel": 1
@@ -1184,7 +1184,7 @@
         "hp": 4,
         "type": "Power",
         "ability": "Smash",
-        "text": "Deal +1 against defenders."
+        "text": "Deal +1 damage to a defending Buddy. No bonus against Rings."
       },
       "maxLevel": 2
     },
@@ -1292,7 +1292,7 @@
         "hp": 4,
         "type": "Fly",
         "ability": "Smash",
-        "text": "Deal +1 against defenders."
+        "text": "Deal +1 damage to a defending Buddy. No bonus against Rings."
       },
       "maxLevel": 2
     },
@@ -1318,7 +1318,7 @@
         "atk": 2,
         "hp": 4,
         "type": "Power",
-        "ability": "Rally",
+        "ability": "Comeback",
         "text": "Deal +1 while behind on Rings."
       },
       "maxLevel": 1
@@ -1345,8 +1345,8 @@
         "atk": 2,
         "hp": 3,
         "type": "Speed",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 1
     },
@@ -1373,7 +1373,7 @@
         "hp": 4,
         "type": "Power",
         "ability": "Smash",
-        "text": "Deal +1 against defenders."
+        "text": "Deal +1 damage to a defending Buddy. No bonus against Rings."
       },
       "maxLevel": 1
     },
@@ -1453,8 +1453,8 @@
         "atk": 2,
         "hp": 4,
         "type": "Fly",
-        "ability": "Boost",
-        "text": "My bank shots get +1 more."
+        "ability": "Bounce Boost",
+        "text": "My Bumper shots get +1 more."
       },
       "maxLevel": 2
     },
@@ -1480,7 +1480,7 @@
         "atk": 3,
         "hp": 3,
         "type": "Speed",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 2
@@ -1507,7 +1507,7 @@
         "atk": 2,
         "hp": 4,
         "type": "Power",
-        "ability": "Rally",
+        "ability": "Comeback",
         "text": "Deal +1 while behind on Rings."
       },
       "maxLevel": 1
@@ -1535,7 +1535,7 @@
         "hp": 4,
         "type": "Fly",
         "ability": "Smash",
-        "text": "Deal +1 against defenders."
+        "text": "Deal +1 damage to a defending Buddy. No bonus against Rings."
       },
       "maxLevel": 2
     },
@@ -1615,7 +1615,7 @@
         "atk": 2,
         "hp": 2,
         "type": "Speed",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 2
@@ -1642,8 +1642,8 @@
         "atk": 1,
         "hp": 2,
         "type": "Speed",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 2
     },
@@ -1669,7 +1669,7 @@
         "atk": 3,
         "hp": 4,
         "type": "Power",
-        "ability": "Sprint",
+        "ability": "Face",
         "text": "Deal +1 against Rings."
       },
       "maxLevel": 1
@@ -1696,8 +1696,8 @@
         "atk": 2,
         "hp": 3,
         "type": "Fly",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 1
     },
@@ -1777,8 +1777,8 @@
         "atk": 2,
         "hp": 4,
         "type": "Power",
-        "ability": "Boost",
-        "text": "My bank shots get +1 more."
+        "ability": "Bounce Boost",
+        "text": "My Bumper shots get +1 more."
       },
       "maxLevel": 1
     },
@@ -1804,7 +1804,7 @@
         "atk": 3,
         "hp": 3,
         "type": "Speed",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 2
@@ -1939,7 +1939,7 @@
         "atk": 2,
         "hp": 2,
         "type": "Fly",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 2
@@ -2020,7 +2020,7 @@
         "atk": 2,
         "hp": 4,
         "type": "Power",
-        "ability": "Rally",
+        "ability": "Comeback",
         "text": "Deal +1 while behind on Rings."
       },
       "maxLevel": 1
@@ -2047,8 +2047,8 @@
         "atk": 2,
         "hp": 4,
         "type": "Speed",
-        "ability": "Boost",
-        "text": "My bank shots get +1 more."
+        "ability": "Bounce Boost",
+        "text": "My Bumper shots get +1 more."
       },
       "maxLevel": 1
     },
@@ -2128,8 +2128,8 @@
         "atk": 1,
         "hp": 2,
         "type": "Fly",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 2
     },
@@ -2156,7 +2156,7 @@
         "hp": 4,
         "type": "Speed",
         "ability": "Smash",
-        "text": "Deal +1 against defenders."
+        "text": "Deal +1 damage to a defending Buddy. No bonus against Rings."
       },
       "maxLevel": 1
     },
@@ -2182,7 +2182,7 @@
         "atk": 3,
         "hp": 4,
         "type": "Fly",
-        "ability": "Sprint",
+        "ability": "Face",
         "text": "Deal +1 against Rings."
       },
       "maxLevel": 1
@@ -2209,8 +2209,8 @@
         "atk": 2,
         "hp": 3,
         "type": "Fly",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 2
     },
@@ -2290,7 +2290,7 @@
         "atk": 3,
         "hp": 3,
         "type": "Fly",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 2
@@ -2398,8 +2398,8 @@
         "atk": 2,
         "hp": 3,
         "type": "Speed",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 1
     },
@@ -2452,7 +2452,7 @@
         "atk": 2,
         "hp": 2,
         "type": "Power",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 1
@@ -2507,7 +2507,7 @@
         "hp": 4,
         "type": "Speed",
         "ability": "Smash",
-        "text": "Deal +1 against defenders."
+        "text": "Deal +1 damage to a defending Buddy. No bonus against Rings."
       },
       "maxLevel": 1
     },
@@ -2533,7 +2533,7 @@
         "atk": 2,
         "hp": 4,
         "type": "Speed",
-        "ability": "Rally",
+        "ability": "Comeback",
         "text": "Deal +1 while behind on Rings."
       },
       "maxLevel": 2
@@ -2560,8 +2560,8 @@
         "atk": 1,
         "hp": 2,
         "type": "Speed",
-        "ability": "Relay",
-        "text": "Shots through me get +1 more."
+        "ability": "Bounce Assist",
+        "text": "Shots that bounce off me get +1 more."
       },
       "maxLevel": 1
     },
@@ -2614,7 +2614,7 @@
         "atk": 3,
         "hp": 4,
         "type": "Power",
-        "ability": "Sprint",
+        "ability": "Face",
         "text": "Deal +1 against Rings."
       },
       "maxLevel": 1
@@ -2668,8 +2668,8 @@
         "atk": 2,
         "hp": 4,
         "type": "Power",
-        "ability": "Boost",
-        "text": "My bank shots get +1 more."
+        "ability": "Bounce Boost",
+        "text": "My Bumper shots get +1 more."
       },
       "maxLevel": 1
     },
@@ -2695,7 +2695,7 @@
         "atk": 3,
         "hp": 3,
         "type": "Speed",
-        "ability": "Quickshot",
+        "ability": "Haste",
         "text": "Can fire the turn I arrive."
       },
       "maxLevel": 1
@@ -2740,7 +2740,7 @@
     },
     {
       "name": "Double Loop",
-      "description": "Bank through Cheese or Chocola for extra punch.",
+      "description": "Bounce off Cheese or Chocola for extra punch.",
       "ids": [
         "cheese",
         "cubot",
@@ -2780,8 +2780,8 @@
   "help": [
     "Drop a Buddy in an empty lane. Pay its energy cost. Each side starts with 12 Rings and four cards, including a 1-cost Buddy if possible.",
     "After the opening round, draw one if available. Energy refills from 1 to 5 as rounds advance. Going second gives +1 energy in rounds 1 and 2.",
-    "Each Buddy can fire once per turn, starting next turn. Quickshot fires right away.",
-    "Shoot straight across or bank through a neighboring ally for +1 damage into their lane. Even a resting ally can relay.",
+    "Each Buddy can fire once per turn, starting next turn. Haste fires right away.",
+    "Shoot straight across or bounce off a neighboring ally for +1 damage into their lane. Even a resting ally can help the bounce.",
     "A defender takes the entire hit. A shield stops one shot. At zero health, the Buddy leaves. Nobody fires back.",
     "Clear a lane, then fire through it to hit Rings. Reach zero Rings and you lose. After 12 rounds, most Rings wins. Equal scores draw."
   ]

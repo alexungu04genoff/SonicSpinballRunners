@@ -88,7 +88,7 @@ globalThis.Collection = (() => {
         <h2>${esc(buddy.name)}</h2>
         <div class="print-grade">${buddy.rarity} · ${loaned ? d.type : esc(label(c))}</div>
         <section class="table-values">
-          <div>Bank Shot &nbsp;·&nbsp; ${d.type} &nbsp;·&nbsp; ${d.cost} Energy &nbsp;·&nbsp; ${d.atk} ATK &nbsp;·&nbsp; ${d.hp} HP</div>
+          <div>Bumper Shot &nbsp;·&nbsp; ${d.type} &nbsp;·&nbsp; ${d.cost} Energy &nbsp;·&nbsp; ${d.atk} ATK &nbsp;·&nbsp; ${d.hp} HP</div>
           <p><b>${d.ability}</b> &nbsp;${d.text}</p>
         </section>
         ${loaned ? `<p>${esc(buddy.flavorText)}</p><p><b>Pinball</b> &nbsp;${esc(buddy.pinballText)}</p>` : `
@@ -102,7 +102,7 @@ globalThis.Collection = (() => {
           </select></label>` : ''}
           ${receipt(c)}`}
         <p class="deck-note"><b>My decks</b> &nbsp;${decks.length ? esc(decks.join(' · ')) : 'None'}</p>
-        <div class="serial-strip">${loaned ? 'BANK SHOT' : esc(c.uid.toUpperCase())}</div>
+        <div class="serial-strip">${loaned ? 'BUMPER SHOT' : esc(c.uid.toUpperCase())}</div>
       </article>
     </div>`, 'collector')
     const host = $('#collectorPrint')
