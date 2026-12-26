@@ -80,12 +80,13 @@ func _draw():
 		draw_arc(center,251,-.74,4.12,144,GOLD,19,true)
 		draw_arc(center,251,4.25,4.81,30,MINT,19,true)
 		draw_circle(center+Vector2.from_angle(-1.11)*251,21,Color.WHITE,true,-1,true)
+	elif page=="battle":
+		draw_rect(Rect2(0,77,1440,823),Color("10213b"))
 	else:
 		draw_rect(Rect2(0,77,1440,823),Color("102663"))
-		var radius=335 if page=="battle" else 230
-		var corner=Vector2(64,127) if page=="battle" else Vector2(-85,76)
-		draw_circle(corner,radius,Color("124bc3"),true,-1,true)
-		draw_arc(corner,radius,0,PI,92,GOLD if page=="battle" else Color("377cef"),14,true)
+		var corner=Vector2(-85,76)
+		draw_circle(corner,230,Color("124bc3"),true,-1,true)
+		draw_arc(corner,230,0,PI,92,Color("377cef"),14,true)
 		draw_arc(Vector2(1440,900),236,PI,1.5*PI,80,Color("2154a4"),17,true)
 	draw_line(Vector2(0,78),Vector2(1440,78),Color("29456b"),2)
 
@@ -206,10 +207,9 @@ func portrait(parent,id,x,y,side):
 func stat(parent,kind,value,cx,cy,diameter):
 	var badge=picture(parent,"ui_"+kind,cx-diameter*.5,cy-diameter*.5,diameter,diameter)
 	var number=txt(badge,int(value),0,-diameter*.03 if kind=="health" else 0,
-		diameter,diameter,roundi(diameter*.47),Color.WHITE)
+		diameter,diameter,roundi(diameter*.46),INK)
 	number.add_theme_font_override("font",heavy)
-	number.add_theme_color_override("font_outline_color",INK)
-	number.add_theme_constant_override("outline_size",maxi(3,roundi(diameter*.095)))
+	number.add_theme_constant_override("outline_size",0)
 	return number
 
 func card(parent,copy,x,y,width):
@@ -380,7 +380,7 @@ func go(next,practice=""):
 			txt(nav,"TUTORIAL ACT     ★     Take Moss’s last 7 Rings",288,0,753,77,22,MINT)
 			btn(nav,"Skip tutorial",1068,14,164,48,finish_lesson,BLUE)
 		else:
-			txt(nav,"Shoot through gaps to take Rings.",286,0,562,77,21,PAPER)
+			txt(nav,"BANK SHOT",570,0,300,77,25,PAPER)
 			btn(nav,"Keywords",878,14,177,48,keywords,BLUE)
 			btn(nav,"How to play",1068,14,164,48,how,BLUE)
 		btn(nav,"Leave match",1244,14,165,48,leave_match,BLUE)

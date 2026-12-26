@@ -4,7 +4,6 @@ const PrintFace = preload("res://card.gd")
 const INK := Color("0a162b")
 const PAPER := Color("e6f1ff")
 const AQUA := Color("70e1ff")
-const GOLD := Color("ffda45")
 
 var app
 var face: Control
@@ -31,19 +30,9 @@ func setup(host, copy: Dictionary, member, lit: bool):
 		modulate=resting_tint
 	pivot_offset=size*.5
 	shadow=app.box(self,1,6,146,204,Color("030d2399"),15)
-	face=app.box(self,0,0,146,204,INK,14)
+	face=app.box(self,0,0,146,204,AQUA if lit else Color("476183"),14)
 	face.pivot_offset=pivot_offset
-	if lit:
-		var edge=app.style(AQUA,14)
-		edge.shadow_color=Color(AQUA,.5)
-		edge.shadow_size=9
-		face.add_theme_stylebox_override("panel",edge)
-	app.box(face,3,3,140,198,PAPER if not lit else Color.WHITE,11)
-	var tint=Color(buddy.accent)
-	app.box(face,6,6,134,144,tint,10)
-	app.box(face,12,10,122,122,tint.lightened(.27),61)
-	app.box(face,16,14,114,114,tint.darkened(.13),57)
-	app.box(face,19,17,108,108,tint.lightened(.14),54)
+	app.box(face,3,3,140,198,Color("274265"),11)
 	film=PrintFace.foil_material(copy.finish)
 	if film:
 		var sheen=app.place(face,ColorRect.new(),0,0,146,204)
@@ -51,11 +40,10 @@ func setup(host, copy: Dictionary, member, lit: bool):
 		phase=sin(float(buddy.number)*1.6)*.56
 		film.set_shader_parameter("lamp",Vector3(0,0,phase))
 	portrait=app.portrait(face,copy.id,12,9,122)
-	app.box(face,5,131,136,68,INK,9)
-	app.box(face,39,164,68,2,Color("365479"),1)
+	app.box(face,3,131,140,70,INK,10)
 	app.txt(face,buddy.name,7,132,132,30,17,Color.WHITE)
 	var status=stats.ability if in_hand else "READY" if lit else "SHIELD" if member.shield else "REST"
-	app.txt(face,status,39,168,68,28,14,AQUA if lit else GOLD)
+	app.txt(face,status,39,168,68,28,14,AQUA if lit else PAPER)
 	if in_hand:
 		if lit and app.scenario!="tutorial":
 			app.box(face,47,-8,81,27,INK,12)

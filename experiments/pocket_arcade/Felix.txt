@@ -19,9 +19,9 @@ Cheese for 5 Rings! Click Keywords for help without losing your turn.
 
 In a match, drag a lit card onto a + in your row. Pick a READY Buddy
 and aim at crossed swords to take Rings. A defender takes the hit if
-it blocks that lane. Take all 12 Rings to win. Show me suggests a move.
+it blocks that lane. Take all 12 Rings to win.
 
-Blue crystal = energy cost. Orange burst = attack. Red heart = health.
+Blue crystal = energy cost. Spin = attack. Red heart = health.
 A shield blocks one hit. Hover over a card to tilt it in the light.
 Pick a display copy in My cards to show off a foil in a starter deck.
 

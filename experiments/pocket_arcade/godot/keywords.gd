@@ -19,7 +19,7 @@ const ABILITIES := [
 const TABLE := [
 	["Rings", "12", "Start with 12. Take your rival’s last Ring to win."],
 	["Energy", "ui_energy", "The blue crystal shows the card’s cost. Energy refills each turn."],
-	["Attack", "ui_attack", "The orange burst shows shot damage before bonuses."],
+	["Attack", "ui_attack", "The spin symbol shows how much damage a shot deals before bonuses."],
 	["Health", "ui_health", "The red heart shows how much damage a Buddy can still take."],
 	["Ready", "GO", "This Buddy can fire once this turn. Pick it to see targets."],
 	["Rest", "…", "This Buddy can still block and pass a bank shot along. It can fire next turn."],

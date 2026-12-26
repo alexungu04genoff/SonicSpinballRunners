@@ -45,6 +45,12 @@ func tap(at: Vector2):
 	await process_frame
 	await process_frame
 
+func point_at(at: Vector2):
+	var motion=InputEventMouseMotion.new()
+	motion.position=at
+	motion.global_position=at
+	root.push_input(motion,true)
+
 func check_battle_print(preferred,uid):
 	# A starter can show an owned foil. A custom deck keeps its chosen print.
 	app.go("battle","banks")
@@ -67,18 +73,14 @@ func check_battle_print(preferred,uid):
 	var card=table.hand_cards[0]
 	expect(table.hand_refs[0]==uid and card.film!=null,"Hand shows the chosen foil")
 	expect(table.slot_icons[1].key=="ui_add","Friendly lane uses the plus icon")
-	var motion=InputEventMouseMotion.new()
-	motion.position=table.hand_rect(0).get_center()
-	motion.global_position=motion.position
-	root.push_input(motion,true)
-	motion.position+=Vector2(45,-25)
-	motion.global_position=motion.position
-	root.push_input(motion,true)
+	var center=table.hand_rect(0).get_center()
+	point_at(center)
+	point_at(center+Vector2(45,-25))
 	await shot("foil-hand")
 	expect(card.highlighted and table.detail_finish.text==app.finish_name(app.resolve(uid)),"Hover identifies the finish")
 	if visual and root.has_focus() and not reduced:
 		expect(card.lift>.5 and card.tilt.x>.3,"Hover lifts the card and tracks movement across its face")
-	await tap(motion.position)
+	await tap(center+Vector2(45,-25))
 	expect(table.hit(Vector2(720,368)).is_empty(),"No hidden placement target above an empty slot")
 	await tap(table.lane_rect(0,1).get_center())
 	expect(table.board_refs[1]==uid and table.on_table[1].film!=null,"Played Buddy retains its foil")
@@ -191,16 +193,23 @@ func check():
 	app.go("decks")
 	await shot("decks")
 	app.go("battle","banks")
-	app.view.show_move()
-	expect(app.view.chosen.get("lane")==0 and app.view.hovered.get("lane")==1 and app.view.game.players[1].rings==12,"Guided bank without firing")
+	await tap(app.view.lane_rect(0,0).get_center())
+	point_at(app.view.lane_rect(1,1).get_center())
+	expect(app.view.chosen.get("lane")==0 and app.view.hovered.get("lane")==1 and app.view.game.players[1].rings==12,"Preview a bank without firing")
 	await shot("battle")
 	app.go("battle")
 	await shot("first-turn")
-	app.view.show_move()
-	expect(app.view.chosen.has("hand") and app.view.game.players[0].hand.size()==4,"Guided first turn")
+	var table=app.view
+	expect(table.find_children("*","Button",true,false).all(func(b):return b.text!="Show me"),"No hint button during a match")
+	expect(table.find_children("*","Label",true,false).all(func(l):return l.text!="RINGS" and l.text!="★"),"Compact scores without extra labels or card backs")
+	var hand=table.game.players[0].hand
+	var index=hand.find_custom(func(id):return app.catalog[id].stats.cost==1)
+	await tap(table.hand_rect(index).get_center())
+	point_at(table.lane_rect(0,1).get_center())
+	expect(table.chosen.get("hand")==index and hand.size()==4,"Preview the first placement")
 	await shot("placement")
-	app.view.choose(app.view.hovered)
-	expect(app.view.game.players[0].hand.size()==3,"Guided placement")
+	await tap(table.lane_rect(0,1).get_center())
+	expect(hand.size()==3 and table.game.players[0].board[1]!=null,"Click to place in the middle")
 	await shot("after-play")
 	var prior_settings=app.data.settings.duplicate(true)
 	app.go("home")
