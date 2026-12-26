@@ -5,6 +5,7 @@ const GOLD=Color("ffda45")
 const PAPER=Color("e6f1ff")
 const FAMILIES={"circuit":"1354b7","shift":"eb4551","coast":"079fac","wave":"493ec8","lunar":"181947"}
 const TIER={"Common":"72f6b6","Rare":"59d8ff","Epic":"e29cff","Legendary":"ffda4e"}
+const Scenery=preload("res://card_scenery.gd")
 const FILM = """
 shader_type canvas_item;
 uniform vec3 lamp = vec3(0.0);
@@ -20,7 +21,7 @@ void fragment() {
 	vec2 xy = UV * vec2(630.0,880.0);
 	vec2 q = abs(xy - vec2(315.0,440.0)) - vec2(285.0,410.0);
 	float inset = 30.0 - length(max(q,vec2(0.0))) - min(max(q.x,q.y),0.0);
-	float rim = smoothstep(1.0,4.0,inset) * (1.0 - smoothstep(16.0,19.0,inset));
+	float rim = smoothstep(20.0,22.0,inset) * (1.0 - smoothstep(25.0,27.0,inset));
 	float field = smoothstep(26.0,31.0,inset) * (1.0 - smoothstep(field_end-4.0,field_end,xy.y));
 	if (rim + field < 0.001) { discard; }
 
@@ -76,6 +77,17 @@ void fragment() {
 """
 static var foil_shader: Shader
 
+static func rarity_marks(host,parent,rarity,x,y,diameter,vertical=false):
+	var count=TIER.keys().find(rarity)+1
+	var color=Color(TIER[rarity])
+	var marks=host.place(parent,Control.new(),x,y,0,0)
+	marks.draw.connect(func():
+		for i in count:
+			var center=(Vector2.DOWN*i if vertical else Vector2.RIGHT*(i-(count-1)*.5))*diameter*1.14
+			for scale_factor in [1.0,.62]:
+				var r=diameter*.5*scale_factor
+				marks.draw_colored_polygon([center+Vector2.UP*r,center+Vector2.RIGHT*r,center+Vector2.DOWN*r,center+Vector2.LEFT*r],INK if scale_factor==1 else color))
+
 # The battle face and the printed card share a shader, but each copy has its own lamp.
 static func foil_material(finish: String, full := false) -> ShaderMaterial:
 	var grade := ["metallic","holographic","rainbow","secret"].find(finish)
@@ -100,6 +112,7 @@ var tilt=Vector2.ZERO
 var lift := 0.0
 var shadow: Control
 var portrait: Control
+var border: Control
 var art_origin: Vector2
 var phase := 0.0
 var lamp_elapsed := 0.0
@@ -173,6 +186,7 @@ func render():
 	if is_instance_valid(stock): stock.queue_free()
 	film=null
 	portrait=null
+	border=null
 	tilt=Vector2.ZERO
 	lift=0.0
 	hover=false
@@ -181,10 +195,10 @@ func render():
 	stock.pivot_offset=stock.size*.5
 	stock.position=size*.5-stock.pivot_offset
 	shadow=app.box(stock,3,14,630,880,Color("06102ca8"),33)
-	app.box(stock,0,6,630,880,Color("b1aac3"),30)
-	app.box(stock,0,0,630,880,Color("fff7dc"),30)
-	app.box(stock,6,6,618,868,INK,26)
 	if back:
+		app.box(stock,0,6,630,880,Color("b1aac3"),30)
+		app.box(stock,0,0,630,880,Color("fff7dc"),30)
+		app.box(stock,6,6,618,868,INK,26)
 		app.box(stock,17,17,596,846,GOLD,22)
 		app.box(stock,22,22,586,836,Color("1543b8"),21)
 		for y in range(10):
@@ -201,24 +215,27 @@ func render():
 	var full=copy.get("layout")=="full_art"
 	var tint=Color(FAMILIES.get(family,"1252b2"))
 	if special=="secret": tint=Color("240e49")
-	app.box(stock,16,16,598,848,GOLD if special=="metallic" else tint,21)
-	app.box(stock,23,23,584,834,tint,16)
-	var bg=app.box(stock,29,30,572,793 if full else 535,tint,16)
-	bg.clip_contents=true
-	if family=="coast": app.picture(bg,"ui_sky",0,0,572,570,true)
-	app.picture(bg,"ui_result_pattern",-10,82,700,221,true).modulate=Color(1,1,1,.48)
-	var emblem=app.picture(bg,"ui_star_medallion",18,46,536,536)
-	emblem.modulate=Color(1,1,1,.55)
+	var rarity_color=Color(TIER[c.rarity])
+	app.box(stock,0,6,630,880,rarity_color.darkened(.5),30)
+	app.box(stock,0,0,630,880,INK,30)
+	border=app.box(stock,4,4,622,872,rarity_color,27)
+	app.box(stock,20,20,590,840,INK,17)
+	app.box(stock,28,28,574,824,tint,11)
+	var window=app.box(stock,29,30,572,535,tint,10)
+	window.clip_children=CanvasItem.CLIP_CHILDREN_AND_DRAW
+	app.place(window,Scenery.new(family),0,0,572,535)
 	film=foil_material(special,full)
 	if film:
 		phase = sin(float(c.number)*1.6)*0.56
 		_update_lamp()
 		var sheen=app.place(stock,ColorRect.new(),0,0,630,880)
 		sheen.material=film
+		sheen.modulate.a=.84
 	var art_size=503 if full else 412
 	portrait=app.portrait(stock,c.id,(630-art_size)*.5,72 if full else 104,art_size)
 	art_origin=portrait.position
 	stamp("NO. %03d"%c.number,36,32,175,59,32)
+	rarity_marks(app,stock,c.rarity,273,61,24)
 	stamp(c.rarity.to_upper(),337,32,246,59,30,Color(TIER[c.rarity]))
 	app.box(stock,29,553,572,250,Color("0b153edb") if full else PAPER,15)
 	app.box(stock,44,509,542,102,INK,20).rotation_degrees=-2

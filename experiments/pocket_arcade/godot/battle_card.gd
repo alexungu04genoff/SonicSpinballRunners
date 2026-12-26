@@ -4,6 +4,17 @@ const PrintFace = preload("res://card.gd")
 const INK := Color("0a162b")
 const PAPER := Color("e6f1ff")
 const AQUA := Color("70e1ff")
+## Print the small illustration in the Buddy's own ink. Keeping the color
+## mapping on vertices avoids a per-card viewport or a second set of images.
+const TINT = """
+shader_type canvas_item;
+uniform vec3 ink;
+void vertex() {
+	float value = dot(COLOR.rgb, vec3(.26,.64,.10));
+	COLOR.rgb = mix(ink*.73, mix(ink,vec3(1.),.36),value);
+}
+"""
+static var ink_shader: Shader
 
 var app
 var face: Control
@@ -34,12 +45,19 @@ func setup(host, copy: Dictionary, member, lit: bool):
 	shadow=app.box(self,1,5,146,204,Color("030d2399"),15)
 	rim=app.box(self,-3,-3,152,210,PAPER,17)
 	rim.modulate.a=0
-	face=app.box(self,0,0,146,204,AQUA if lit else Color("476183"),14)
+	face=app.box(self,0,0,146,204,Color(PrintFace.TIER[buddy.rarity]),14)
 	var tint=Color(buddy.accent)
-	backdrop=app.box(face,3,3,140,198,tint,11)
-	app.box(face,12,10,122,122,tint.lightened(.27),61)
-	app.box(face,16,14,114,114,tint.darkened(.13),57)
-	app.box(face,19,17,108,108,tint.lightened(.14),54)
+	app.box(face,4,4,138,196,INK,10)
+	backdrop=app.box(face,6,6,134,132,tint,8)
+	backdrop.clip_children=CanvasItem.CLIP_CHILDREN_AND_DRAW
+	var scene=app.place(backdrop,PrintFace.Scenery.new(copy.family),0,0,134,132)
+	if not ink_shader:
+		ink_shader=Shader.new()
+		ink_shader.code=TINT
+	var ink=ShaderMaterial.new()
+	ink.shader=ink_shader
+	ink.set_shader_parameter("ink",Vector3(tint.r,tint.g,tint.b))
+	scene.material=ink
 	film=PrintFace.foil_material(copy.finish)
 	if film:
 		var sheen=app.place(face,ColorRect.new(),0,0,146,204)
@@ -47,7 +65,8 @@ func setup(host, copy: Dictionary, member, lit: bool):
 		phase=sin(float(buddy.number)*1.6)*.56
 		film.set_shader_parameter("lamp",Vector3(0,0,phase))
 	portrait=app.portrait(face,copy.id,12,9,122)
-	app.box(face,3,131,140,70,INK,10)
+	app.box(face,4,131,138,69,INK,9)
+	PrintFace.rarity_marks(app,face,buddy.rarity,132,27,10,true)
 	app.txt(face,buddy.name,7,132,132,30,17,Color.WHITE)
 	var status=stats.ability if in_hand else "READY" if lit else "SHIELD" if member.shield else "REST"
 	app.txt(face,status,39,168,68,28,14,AQUA if lit else PAPER)

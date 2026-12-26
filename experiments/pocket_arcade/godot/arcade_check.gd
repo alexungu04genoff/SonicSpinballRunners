@@ -54,6 +54,26 @@ func point_at(at: Vector2):
 	motion.global_position=at
 	root.push_input(motion,true)
 
+func check_prints():
+	var stage=app.box(app,0,0,1440,900,app.INK,0)
+	stage.z_index=52
+	var colors=["72f6b6","59d8ff","e29cff","ffda4e","ffda4e"]
+	for i in 5:
+		var stock=app.resolve("loan-"+["cheese","wizard_chao","chip","king_arthur","merlina"][i])
+		stock.family=["circuit","shift","coast","wave","lunar"][i]
+		for row in 2:
+			if row:
+				stock=stock.duplicate()
+				stock.finish=["holographic","metallic","rainbow","secret","holographic"][i]
+				stock.layout="full_art"
+			var card=app.card(stage,stock,28+i*280,44+435*row,260)
+			card.set_process(false)
+			expect(card.border.get_theme_stylebox("panel").bg_color==Color(colors[i]),"Rarity stays visible across finishes")
+	await shot("card-art")
+	var hidden=app.card(stage,{"back":true},0,0,245)
+	expect(hidden.border==null and hidden.portrait==null and hidden.film==null,"Unrevealed cards give no rarity or finish hints")
+	stage.queue_free()
+
 func check_battle_print(preferred,uid):
 	# A starter can show an owned foil. A custom deck keeps its chosen print.
 	app.go("battle","banks")
@@ -74,6 +94,7 @@ func check_battle_print(preferred,uid):
 	app.go("battle","try:cheese")
 	table=app.view
 	var card=table.hand_cards[0]
+	expect(card.face.get_theme_stylebox("panel").bg_color==Color("72f6b6"),"Foil in hand keeps its Common border")
 	expect(table.hand_refs[0]==uid and card.film!=null,"Hand shows the chosen foil")
 	expect(table.slot_icons[1].key=="ui_add","Friendly lane uses the plus icon")
 	var orbot=table.on_table[0]
@@ -152,6 +173,7 @@ func check():
 	expect(app.heavy==app.theme.get_font("font","RaceHeading") and app.regular==app.theme.default_font,"Main game fonts")
 	expect(not FileAccess.file_exists("res://art/ui_title_scene.png") and not FileAccess.file_exists("res://art/feature.wav"),"No legacy scene art or sounds")
 	await shot("home")
+	await check_prints()
 	await lesson()
 	app.go("lab")
 	app.view.stock()

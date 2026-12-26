@@ -28,6 +28,8 @@ Choose **Open a Pack** in the native sandbox or **Open Test Pack** in HTML. Clic
 
 Move the pointer across an inspected native card to see brushed Metallic, faceted Holographic, Rainbow Foil bands or the engraved gold eclipse on a Secret. Full Art is a separate layout. The reflective rim and field leave the supplied portrait intact. Use **More** and **Options & saves** for reduced motion.
 
+Each Godot print family has its own illustration. The outer border and diamonds show the Buddy’s rarity across all finishes. Common has one mint diamond, Rare has two blue diamonds, Epic has three violet diamonds and Legendary has four gold diamonds. Card backs hide these cues until the reveal. At the table, the illustration takes on the Buddy’s color and the diamonds run down the right edge.
+
 - **My cards** opens the native binder. Choose **All copies** to compare duplicates and pick a display copy. Standard and Pilot progress count distinct identities. Each print has its own serial, favorite, history and deck membership. The native binder has six cover colors and a draggable sticker. The HTML **My Binder** embeds Memory Lane's original desk, sleeves, covers, custom order and sticker studio.
 - **More** includes **Pack history**, **Best pulls**, **Build a deck** and **Leave feedback**. Notes stay local. **Export notes** creates a JSON file for voluntary sharing.
 - **Build a deck** or **My Decks** in HTML offers three starters. Drag a card onto a slot to swap. Right-click to inspect. Choose twelve distinct physical cards or loans. The personal profile has one loan per Clash starter and the sandbox has all 100. Loans never count toward the binder. The 18 starters have individual tuning and the other 82 use ability templates. Cosmetics never change combat.

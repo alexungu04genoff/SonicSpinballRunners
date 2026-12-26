@@ -563,8 +563,6 @@ func draw_card(i):
 		var c=app.resolve(p.key+"-"+str(i))
 		var premium=c.finish in ["secret","rainbow"] or c.layout=="full_art"
 		var tint=GOLD if premium else MINT if c.finish=="holographic" else PAPER
-		if premium or c.finish=="holographic":
-			app.box(node,-6,-6,257,355,tint,16)
 		app.card(node,c,0,0,245)
 		if c.get("favorite",false):
 			app.box(node,202,-7,50,50,INK,25)
