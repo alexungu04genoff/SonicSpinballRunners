@@ -1,6 +1,16 @@
 # Authored-style Act candidates
 
-[Starfall Alley](starfall-alley/README.md) is the later Easy plunger-table candidate. Its review includes the complete run, individual shots and all five base themes.
+## Tidal Ribbon
+
+Open [Tidal Ribbon](<../data/acts/Candidates/Tidal Ribbon.tres>) in Act Geometry Editor and choose **Play Act**. This [16 × 28 board](images/tidal-ribbon.jpg) uses six islands and rounded banks inspired by Demo Skyline. It stays outside the numbered rotation while we test longer climbs.
+
+Try **82% launch power** and tap left to find the raised rail. Try a full launch and steer right to play the inside lane. The upper flippers give missed shots another chance at the spinner. Reach 1,000 points and touch the Goal Ring at the top.
+
+Check whether the rail leaves both upper flippers easy to read and whether the inside lane rewards a well-timed shot. The middle dash is tuned to reach the upper court without reliably feeding the last dash on its own.
+
+## Starfall Alley
+
+The [Starfall Alley review](starfall-alley/README.md) covers the Easy plunger table, individual shots and all five base themes.
 
 ## Original three trials
 
