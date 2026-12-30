@@ -6,11 +6,11 @@ Implemented 2026-10-25 in the existing Act Editor and main gameplay engine. Thes
 
 ## Try the objective
 
-Open **Act Geometry Editor.cmd → Pinball Example** for an editable copy of [Switch Court — Open the Sky Lane](../data/acts/switch_gate_spring.tres). Save it, then open **Play Green Hill.cmd → Level source: Authored Act → Load Act…**. Alternatively load the supplied `.tres` directly in the game.
+Load [Switch Court — Open the Sky Lane](../data/acts/switch_gate_spring.tres) in **Act Geometry Editor.cmd** and choose **Play Act**.
 
-Hit the three colored switches in the lower chamber. Each awards 25 points once per ball attempt. Completing the bank retracts the center gate. Shoot through the opening into the red spring, which immediately sends the ball through the upper ring pool toward the physical Exit. Small and large bumpers shape shots; flippers and return slopes provide recovery. This is a Free Play mechanic objective, not a new victory mode or permanent unlock.
+Hit the three colored switches in the lower chamber. Completing the bank retracts the center gate. Shoot through the opening into the red spring to reach the upper ring pool. Use the flippers and return slopes to recover missed shots.
 
-Save edits and press **F5 / Reload Act** in the main game. The remembered path reloads without another file picker. Invalid replacements preserve the current playable Act and its state.
+After editing, save the Act and choose **Pause → Restart run** in the Act test.
 
 ![Switch Court in the main game](gimmick-captures/example.png)
 

@@ -1,4 +1,6 @@
-# Current-main closure — 18 November 2026
+# Historical main branch review — 18 November 2026
+
+This report covers the November checkout. See the [content inventory](CONTENT_INVENTORY.md) for today's roster and Act pools.
 
 ## Scope and starting state
 

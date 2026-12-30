@@ -1,5 +1,7 @@
 # Lighting Lab — Atmosphere authoring
 
+Choose a theme from the [active roster](../scripts/themes/theme_roster.gd) and an appearance from that theme's [saved variants](ATMOSPHERE_VARIANTS.md#saved-appearances). Use **Play Prototype** to try unsaved changes.
+
 The default Act is `data/acts/Experiments/atmosphere_review.tres`: four familiar
 First Try Smooth Decor courts with all 22 mechanic types and all Green Hill and
 Casino Night decor variants. It includes two starting plungers (left closed
@@ -138,9 +140,8 @@ The toggle defaults off, applies immediately in the Lab, and persists in `user:/
 
 The Sky tab adapts to the active theme's actual Environment and sky material:
 
-- **Green Hill, Sky Sanctuary, Rooftop Run, Chemical Plant, Casino Night and Aquarium Park:** four procedural-sky colors and two horizon blends. Edits use private Sky/material copies. Ground colors matter in the downward-looking gameplay camera; top/horizon colors matter when the sky above the horizon is visible.
-- **Lava Reef:** background color and brightness, without procedural-sky fields.
-- **Ice Cap:** background brightness in Sky, with custom gradient, glow and star controls in Palette. The existing static radiance technique remains.
+- Procedural skies expose sky and ground colors and horizon blends. Ground colors matter in the downward-looking gameplay camera. Edits use private sky and material copies.
+- Themes with a plain background expose its color and brightness. Custom skies have theme-specific controls. For example, Ice Cap places its gradient, glow and star controls in Palette.
 
 **Show far environment** and **Show local framing** independently toggle the existing scenery children. Both are inspection-only and survive theme switches in the session. Hide far scenery to inspect sky while retaining Act-owned landmarks. Palette now controls theme-owned water, clouds and accents as well.
 
@@ -166,7 +167,7 @@ Optional launches from PowerShell at the repository root:
 
 ```powershell
 & '.\Lighting Lab.cmd' -Theme aquarium_park
-& '.\Lighting Lab.cmd' -Renderer Mobile -Theme chemical_plant
+& '.\Lighting Lab.cmd' -Renderer Mobile -Theme egg_fleet
 & '.\Lighting Lab.cmd' -Renderer Angle -Theme sky_sanctuary
 & '.\Lighting Lab.cmd' -Act 'res://data/acts/Authored/RampMania.tres'
 # If Godot is not found automatically:

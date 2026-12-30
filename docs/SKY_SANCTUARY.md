@@ -1,6 +1,6 @@
-# Sky Sanctuary visual theme
+# Sky Sanctuary — retired Zone
 
-Implemented 2026-10-25. Select **Sky Sanctuary** in the existing Theme dropdown in Play Green Hill. The Act Editor also lists the library through its existing theme preview selector. The same authored Act, collision geometry, rings, gameplay objects, camera settings and decor slots are retained. No external assets are required.
+Sky Sanctuary left the [active roster](../scripts/themes/theme_roster.gd). Use Egg Fleet for a current cloud-bank review. The visuals, commands and checks below describe the October 25 study.
 
 ## Visual research
 

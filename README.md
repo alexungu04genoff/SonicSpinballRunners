@@ -4,11 +4,15 @@ Sonic momentum, pinball physics and a configurable roguelite run, built with God
 
 ## Current state
 
+See the [content inventory](docs/CONTENT_INVENTORY.md) for active Zones, Act pools, editor examples and names that survive in older saves.
+
 - **Play the current game** by opening `Play Prototype.cmd` in the shared `main` checkout. Godot F5 opens the same [Run Setup menu](docs/runners-ui/README.md). Choose Challenge or Practice, then select 1–7 Zones or Endless. Each Zone has three Acts. The player rotation includes 30 numbered boards.
-- **Themes and variants** are in Settings. Choose from 16 player themes grouped by era and select one or more authored variants for each. The game, Act editor and Atmosphere Lab share one catalogue of 16 environments and 131 saved appearances.
-- **Characters and progression** include [21 runners across seven Teams](docs/CHARACTER_TYPES_AND_TEAMS.md). The three Types share their icons between Run Setup and the Special meter. Reach the target and enter the Goal Ring to draft from [44 Buddies](docs/ADVENTURE_BUDDIES_AND_BUZZ.md). Cleared Acts deposit physical Rings into the run's Ring Bank for rerolls.
+- **Themes and variants** are in Settings. The game, Act editor and Atmosphere Lab share [16 active Zones](scripts/themes/theme_roster.gd) and [96 authored appearances](data/atmospheres). Each Zone has one Default and five named alternatives. The selected look lasts all three Acts.
+- **Characters and progression** include [21 runners across seven Teams](docs/CHARACTER_TYPES_AND_TEAMS.md). The three Types share their icons between Run Setup and the Special meter. Reach the target and enter the Goal Ring to draft from [52 standard Buddies](scripts/prototype/buddy_catalog.gd) between Acts. Cleared Acts deposit physical Rings into the run's Ring Bank for rerolls. The separate [Buddy Pilot](docs/BUDDY_PILOT.md) tests 100 Buddies.
 - **Telemetry.** Prototype archives **v6** run data locally with separate Team and Buddy contributions, including Team charge and combo-window attribution. Results offer **Copy run data**, **Open telemetry folder** and optional **Run feel** notes.
-- **Experiments and review.** Editor Play can open the [Loop Workshop](docs/LOOP_WORKSHOP.md) and other experimental Acts. Atmosphere Lab previews unsaved lighting, and Endless serves as a separate streaming and graphics stress test. Opt-in Zone content and manually selected atmosphere drafts can be reviewed through Prototype.
+- **Experiments and review.** Editor Play can open the [Loop Workshop](docs/LOOP_WORKSHOP.md) and other experimental Acts. Atmosphere Lab previews unsaved lighting in Prototype. **Play Endless.cmd** runs the separate streaming and graphics stress test.
+
+The [Zone roster](scripts/themes/theme_roster.gd) defines the available environments. Its `IDS` list covers the whole game and `DEFAULT_IDS` selects the five used by the standard graphics test. Sky Sanctuary, Chemical Plant and Lava Reef are retired. Older reports and captures document the builds they reviewed.
 
 ## Two workflows
 
@@ -27,7 +31,9 @@ For scored Endless with Buddy drafts, open **[Play Main Game.cmd](Play%20Main%20
 
 ### Authored Act inventory
 
-Run setup discovers the **nine production Acts** in [data/acts/Authored](data/acts/Authored). Entries below use source filenames. **Bake Prototype.cmd** builds their recipes for the five default Zones. For an opt-in Zone, use the same [Act baker](scenes/act_baker.tscn) with `-- --prototype --theme=<zone_id>` to prepare that Zone's recipes for the production pool.
+Standard Prototype [discovers](scripts/prototype/run_plan.gd) all **39 Acts** in [data/acts/Authored](data/acts/Authored). **Bake Prototype.cmd** prepares all 39 across 16 Zones for 624 Act/Zone combinations. Changing a lighting variant reuses the same bake.
+
+**Play Endless Rotation.cmd** uses [Board 1 through Board 30](scripts/endless/endless_plan.gd) in the scored player profile. The nine additional Acts available in standard Prototype are listed below.
 
 - [Clover Scoop](data/acts/Authored/Clover%20Scoop.tres) — Easy. Shoot the yellow spring for the 1,000-point Loop and finish at the Goal Ring on the high right bank.
 - [DropTarget-SW-SP-DT](data/acts/Authored/DropTarget-SW-SP-DT.tres)
@@ -51,7 +57,7 @@ Run setup discovers the **nine production Acts** in [data/acts/Authored](data/ac
 
 ### Rendering on Windows
 
-The project defaults to **Forward+ / Vulkan**. For a smaller PC, use **Play Prototype.cmd → Customize → Graphics profile → Low power · 75%**. To select OpenGL Compatibility and Low power from PowerShell, run `& ".\Play Prototype.cmd" -Renderer compatibility -GraphicsProfile low`. The same switches apply to **Play Act.cmd** and **Play Endless.cmd**. Compatibility has a dedicated lighting and color response for comparable court readability. Native lighting and post-processing can still differ by renderer. [Backend comparison and measurements](docs/backend-lighting-20261201/README.md)
+The project defaults to **Forward+ / Vulkan**. To select OpenGL Compatibility and Low power from PowerShell, run `& ".\Play Prototype.cmd" -Renderer compatibility -GraphicsProfile low`. The same switches apply to **Play Act.cmd** and **Play Endless.cmd**. Compatibility has a dedicated lighting and color response for comparable court readability. Native lighting and post-processing can still differ by renderer. [Backend comparison and measurements](docs/backend-lighting-20261201/README.md)
 
 ## Controls
 
@@ -89,7 +95,7 @@ Run focused checks with `godot --headless --path . --script res://tests/<test>.g
 | Project context | [Shared project brain](docs/PROJECT_BRAIN.md) for decisions and development history. [Living game design](docs/GAME_DESIGN.md) for confirmed direction and open questions. |
 | Gameplay | [Prototype workflow](docs/PLAYABLE_PROTOTYPE.md), [Act scoring](docs/ACT_SCORING.md) and [telemetry v6 schema](docs/PROTOTYPE_TELEMETRY.md). |
 | Authoring | [Act Geometry Editor](docs/ACT_GEOMETRY_EDITOR.md), [playfield sources and runtime](docs/PLAYFIELD_SOURCES.md) and [atmosphere authoring](docs/ATMOSPHERE_AUTHORING.md). |
-| Rendering | [Production appearance workflow](docs/PRODUCTION_APPEARANCE.md), [current Zone and appearance audit](docs/environment-integration-20261201/README.md) and [Compatibility correction](docs/backend-lighting-20261201/README.md). Judge production visuals in Prototype. Older captures describe their recorded snapshots. |
+| Rendering | [Production appearance workflow](docs/PRODUCTION_APPEARANCE.md), [active Zone roster](scripts/themes/theme_roster.gd) and [Compatibility correction](docs/backend-lighting-20261201/README.md). Judge production visuals in Prototype. The [December 1 integration report](docs/environment-integration-20261201/README.md) documents a previous roster. |
 | Characters | [Implemented Types and Teams](docs/CHARACTER_TYPES_AND_TEAMS.md) and [Special actions](docs/TYPE_ACTIONS.md). |
-| Buddies | [Live catalog](scripts/prototype/buddy_catalog.gd) and [draft/runtime logic](scripts/prototype/buddies.gd). [Overhaul research](docs/BUDDY_CATALOG.md) and [candidate inventory](docs/buddy_candidates.json) describe future options. |
+| Buddies | [Live catalog](scripts/prototype/buddy_catalog.gd), [draft rules](docs/ADVENTURE_BUDDIES_AND_BUZZ.md) and [runtime logic](scripts/prototype/buddies.gd). The [earlier research](docs/BUDDY_CATALOG.md) and [candidate inventory](docs/buddy_candidates.json) record the roster's development. |
 | Performance | [Graphics profiles](docs/DEVICE_SHADOW_QUALITY.md#graphics-profiles), [Endless stress test](docs/ENDLESS_MODE.md) and [profiling notes](docs/PERFORMANCE.md). |

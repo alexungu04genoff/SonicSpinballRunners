@@ -1,8 +1,8 @@
-# Chemical Plant and the shared theme pipeline
+# Chemical Plant — retired Zone
 
-Chemical Plant is a selectable presentation skin in the same main game as Green Hill. Open **Play Green Hill.cmd**, choose **THEME → Chemical Plant**, then load any authored Act. The same selector also works with generated Free Play, Score Attack and the existing Zone. A theme is independent of the gameplay mode; Chemical Plant does not add a second Zone campaign.
+Chemical Plant left the [active roster](../scripts/themes/theme_roster.gd). The notes below document an earlier presentation experiment and retired game modes.
 
-The selector changes materials, lighting, scenery and semantic decor resolution. It retains the current Act, actual 2D collision objects, ball position/velocity, character, physics tuning, score, collected rings, camera and transient pickup/bumper feedback. Selection is temporarily unavailable during a level build, source picker or character close-up. The selection lasts for the current session. For direct launch, pass `-- --theme=chemical_plant` to Godot after the normal main scene.
+The original selector changed materials, lighting, scenery and semantic decor while preserving collision objects, ball motion, character, tuning, score, collected rings and camera.
 
 ## Matched authored examples
 

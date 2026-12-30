@@ -110,7 +110,7 @@ Only twelve score properties and eight enemy respawn properties changed from nor
 - All racks, Ring geometry, object transforms, patrols, terrain, gates and Goals remain unchanged.
 - Rail spacing remains RampMania 35/45 px and Secret Entry 30 px.
 
-The unrelated local deletion of `Second Simple.tres` is outside this milestone.
+The graphics tour retains [Second Simple](../data/endless/second_simple.tres) in its own pool.
 
 ## Historical normalization baseline — 2026-10-30
 

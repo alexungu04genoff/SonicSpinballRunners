@@ -4,11 +4,11 @@ When asking what the current game looks like, use **Prototype**. Visual Lab and 
 
 ## Canonical comparison
 
-The latest [theme identity pass](THEME_IDENTITY.md) uses this fixture and provides [full-resolution matched comparisons](theme-identity/README.md). The snapshot below is the earlier [geometric density baseline](GEOMETRIC_DENSITY.md); its before/after and 64/24/16 loop comparisons also use this fixture.
+Choose a Zone from the [current roster](../scripts/themes/theme_roster.gd) and follow the capture procedure below. See the [art guide](THEME_IDENTITY.md) for camera choices. The [matched comparisons](theme-identity/README.md) and [geometric density baseline](GEOMETRIC_DENSITY.md) below are historical snapshots that include retired Zones.
 
 ![Matched Prototype appearances at the geometry-density milestone](production-appearance/eight-themes.png)
 
-[Capture receipts](production-appearance/manifest.json) — 2026-11-04, current working-tree art, Godot 4.7.2, Forward+/Vulkan on RTX 4060. This snapshot includes uncommitted selected artwork; rerun the command below to inspect newer source.
+[Capture receipts](production-appearance/manifest.json) record the November 4 build on Godot 4.7.2 with Forward+/Vulkan on an RTX 4060. The snapshot includes uncommitted artwork from that review.
 
 Run from the repository on Windows. Set `-Screen` to the verified non-primary Godot display index. This example assumes display 0 is secondary.
 
@@ -58,7 +58,7 @@ Inventory covers current tracked tests/scenes/tools, inherited fixtures and loca
 | `experiments/lighting_lab/lighting_lab.tscn`, Atmosphere Lab and Lighting Lab; `lighting_lab_smoke.gd`, `portable_atmosphere_smoke.gd`, `atmosphere_profile.gd`, `scenery_profile.gd`, `scenery_regression.gd`, `foliage_regression.gd` | Atmosphere/scenery authoring and specialized Lab benchmarks. Play Prototype hands off to the real session; the preview itself is not production evidence. |
 | `tests/atmosphere_{defaults,glow,lab,picker,surface,variants}_regression.gd`, `fog_regression.gd` | Authoring controls/persistence or component-level atmosphere diagnostics; some also inspect shared streaming. Not a substitute for Prototype captures. |
 | `scenes/theme_examples/*_{curves,terraces}.tscn`, `scripts/themes/theme_example.gd` | Visual Lab examples for Green Hill, Chemical, Rooftop, Casino and Aquarium. Authoring preview, explicitly labeled. |
-| `tests/{aquarium_park,casino,rooftop,ice_cap,lava_reef,sanctuary}_capture.gd` | Visual Lab source-theme/decor/water/animation studies. These also had misleading production/main-engine descriptions. Preserved and explicitly labeled SOURCE_LAB. |
+| `tests/{aquarium_park,casino,rooftop,ice_cap}_capture.gd` | Visual Lab studies of source themes, decor, water and animation. |
 | `tests/{green_hill,rooftop}_texture_scene.gd`, `casino_emitter_capture.gd`, `ice_aurora_benchmark.gd` | Visual Lab material/reference close-ups, emission inspection and aurora A/B. Previously “actual game”/“production-game” wording was misleading. Remain source diagnostics. |
 | `tests/source_theme_runtime_regression.gd` (formerly the body of `theme_runtime_regression.gd`) | Live Visual Lab theme switching, state preservation and deterministic prop variants. Retained with a source-specific name, log and manifest. Prototype does not expose the same theme-switching HUD. |
 | `tests/authored_main_game_regression.gd`, `decor_runtime_smoke.gd`, `composite_terrain_regression.gd` | Visual Lab source replacement, slot placement, terrain topology and collision separation. Historical “main_game” filename is now explicitly documented as source diagnostics. |
@@ -79,7 +79,7 @@ Inventory covers current tracked tests/scenes/tools, inherited fixtures and loca
 
 No standalone path was deleted: the remaining Green Hill alias and diagnostic player still have concrete low-level test coverage. The redundant production-capture implementations were replaced with small canonical delegates.
 
-## Material and bake findings
+## Historical material and bake findings
 
 1. Visual Lab constructs `themed_presentation.gd` directly. Prototype consumes visual recipes, batching, warm manifests, streamed atmosphere/backgrounds and the production camera. Lab close-ups can also override lights, projection and reference materials.
 2. The shared bake path applies `flat_surfaces.gd`: recognized relief/normal mapping is removed while current albedo, emission and surface maps remain. This intentional production policy explains some source-versus-baked differences; this consolidation does not change it or the art direction.
@@ -88,7 +88,7 @@ No standalone path was deleted: the remaining Green Hill alias and diagnostic pl
 5. Historical `docs/all-theme-textures/` images and older Compatibility/ANGLE commands are not current production baselines. Current selected art for Green Hill, Chemical, Rooftop and Casino exists as uncommitted work; captures include it without committing or replacing it.
 6. No separate old Green Hill implementation was found behind the legacy alias. No missing-texture fallback was accepted in the canonical capture. Pixel receipts verify current source artwork in loaded bake resources rather than assuming a successful scene launch proves freshness.
 
-## Verification record
+## Historical verification record
 
 Executed on 2026-11-04:
 

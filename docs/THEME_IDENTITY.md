@@ -1,5 +1,11 @@
 # Theme identity: one imaginary SEGA game
 
+## Which Zones are in the game?
+
+Check the [active roster](../scripts/themes/theme_roster.gd) before proposing a Zone for play or review. Its `IDS` and `NAMES` define the 16 selectable environments. `DEFAULT_IDS` is the five-theme starting pool. The [saved atmosphere files](../data/atmospheres) define the available looks for each environment.
+
+Sky Sanctuary, Chemical Plant, Lava Reef and Space Colony ARK are retired as standalone Zones. Their names can still occur in historical studies or as the inspiration for a look in a different Zone. For cloud banks use **Egg Fleet**. For a gravity lab with artificial lighting use **Crazy Gadget**. Check [current Prototype captures](PRODUCTION_APPEARANCE.md) against the active roster before using a dated comparison.
+
 The [geometry guide and camera comparisons](GEOMETRY_STYLE.md) cover the December 19 pass on Rooftop Run, Aquarium Park and Meridian Garden. The [interactive review](geometry-study/index.html) includes a 16-Zone snapshot, a searchable prop library and two synchronized camera checks.
 
 ## Scenery at the gameplay camera
@@ -79,7 +85,7 @@ The original selected/approved images remain available. Their new albedos live i
 `assets/textures/dreamcast/`, authored by the [procedural texture pass](../experiments/dreamcast_texture_pass/README.md).
 This newer direction supersedes earlier decisions to keep the source artwork flat.
 
-## Current art scope — 2026-11-21
+## Historical art scope — 2026-11-21
 
 The five base-game stages are Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park. Their [terrain ramps and Loops](LOOP_WORKSHOP.md) carry the local construction into the shot. Casino Night uses printed cards in a pinball cabinet, Ice Cap has an upright crystal face, Rooftop Run has a cut-stone arch, and Aquarium Park has a timber bridge. Earlier comparison sheets below preserve their original roster.
 
@@ -93,7 +99,7 @@ Subsequent user review also requested more Green Hill side/background variety. L
 
 Alex reopened model polish and background scale, excluding Lava Reef. The [model/depth pass](MODEL_DEPTH.md) reviews all seven other prop libraries and adds layered Ice mountain ranges, staggered Rooftop districts, low Chemical factory blocks, dark Casino hotels and varied distant Sky ruins. Green Hill rocks gain chipped facets, Ice firs gain notched snow boughs, and Aquarium coral gains tapered forks. Strong existing heroes and selected textures remain. The November 9 sufficiency judgment below is historical, not a restriction against this newly requested composition work. Matched wide views supplement ordinary gameplay captures; the default camera is unchanged.
 
-## Current visual-strength review — 2026-11-09
+## Historical visual-strength review — 2026-11-09
 
 The [fresh post-texture audit](visual-strength-20261109/README.md) re-evaluates all eight current production themes from two canonical gameplay positions each, with production Retro and current Default atmospheres. **All eight remain unchanged.** Materials, playable-surface separation and existing mid-scale/hero shapes provide enough identity; no extra scenery or landmark removal is justified by this set. Sky's pale constructed stone/green accents, Ice's snow/ice/dark-wall separation, Lava's broad volcanic facets and Aquarium's red architecture/pale stone/blue-inset hierarchy are authoritative. The normal comparison, label-free thumbnails, native frames, verification and limited motion questions live in that audit. Earlier sections below preserve historical decisions, not standing instructions to strengthen those themes again.
 

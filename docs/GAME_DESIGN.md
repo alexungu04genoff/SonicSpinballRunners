@@ -1,5 +1,13 @@
 # Sonic Spinball Runners — Living Game Design
 
+## Current game
+
+[Run Setup](PLAYABLE_PROTOTYPE.md) offers Challenge and Practice across 1–7 Zones or scored Endless. Pick a pool of Acts and themes. Each Zone groups three different Acts under one theme and one authored atmosphere. Each Act has its own score target and Goal Ring. Clearing the Goal leads to a Buddy draft when another Act follows.
+
+The [shared roster](../scripts/themes/theme_roster.gd) defines 16 active Zones with six [authored appearances](../data/atmospheres) each. Standard Prototype can use all 39 authored Acts. The player rotation uses 30 numbered boards. The [separate graphics test](ENDLESS_MODE.md) normally uses seven snapshots across five themes.
+
+Check the [current inventory](../README.md#current-state) before using a dated design entry. Sky Sanctuary, Chemical Plant and Lava Reef are retired. Earlier milestones preserve the choices and tests from each build.
+
 ## Loading during a run
 
 The player build and scored Endless prepare the first three Acts before launch. While the player tackles Act 1, the game loads the next Zone’s theme and first Act. Acts 2 and 3 each bring in one more Act. This keeps at most three Acts ahead of the player.
@@ -137,7 +145,7 @@ The current tuning uses a circular fade out to six Ball radii. Terrain squares s
 
 ## Shared Types and permanent Teams — 2026-12-01
 
-**Confirmed and implemented:** The ten existing characters reference one shared Type and one Team. Speed uses Sonic's Balanced movement and Target Boost; Fly uses Tails' movement and Flight; Power uses Knuckles' movement and Table Smash. Characters within a Type have identical base physics, meter rules and Special behavior. Team supplies a configurable permanent passive. Team and Buddy score bonuses independently round from the same normal award. Selection shows affiliation and passive; telemetry v6 separates contributions. Chaotix and Ancients have passive resources without adding missing characters. [Assignments, categories, lifecycle decisions, checks and balance questions](CHARACTER_TYPES_AND_TEAMS.md).
+Each of the [21 runners](CHARACTER_TYPES_AND_TEAMS.md) belongs to one Type and one Team. Speed uses Sonic's Balanced movement and Target Boost. Fly uses Tails' movement and Flight. Power uses Knuckles' movement and Table Smash. Characters within a Type share base physics, meter rules and Special behavior. Each Team supplies a configurable permanent passive. Team and Buddy score bonuses independently round from the same normal award. Selection shows affiliation and passive. Telemetry v6 separates their contributions.
 
 Initial Team rates remain provisional: Sonic +5% all score, Dark +15% enemy, Rose +15% gimmick, Chaotix +30% physical Ring, Eggman +20% Special charge, Sol +20% combo duration, Ancients +25% bumper. Gimmicks explicitly cover switches/banks, spinner ticks/goals, lanes/sets, rack completion, score chutes and Loops. Virtual Rings remain counter-only. This supersedes historical character-specific profile/passive concepts below.
 
@@ -197,7 +205,7 @@ Power characters use **Table Smash**. The Ball holds its position on the playfie
 
 ## Base-game roster and authored traversal — 2026-11-21
 
-Green Hill (Sonic 1), Casino Night (Sonic 2), Ice Cap (Sonic 3), Rooftop Run (Unleashed) and Aquarium Park (Colors) form the base game. Both run modes use these five themes. The [Loop Workshop](LOOP_WORKSHOP.md) pairs a terrain ramp with an upright Loop, alongside separate flipper shots. Authors set uniform size, direction, entry speed, Ring reward and completion score. A loose Ball can cross the opening and rebound off either ground-level bank. A full Loop ride takes two seconds at every authored scale. The Ball regains its captured speed on release. The routes are experimental pending a feel review.
+Green Hill (Sonic 1), Casino Night (Sonic 2), Ice Cap (Sonic 3), Rooftop Run (Unleashed) and Aquarium Park (Colors) formed the November base roster. These five remain the default graphics test pool. The [Loop Workshop](LOOP_WORKSHOP.md) pairs a terrain ramp with an upright Loop, alongside separate flipper shots. Authors set uniform size, direction, entry speed, Ring reward and completion score. A loose Ball can cross the opening and rebound off either ground-level bank. A full Loop ride takes two seconds at every authored scale. The Ball regains its captured speed on release. The routes are experimental pending a feel review.
 
 ## Optional Launch Tube — 2026-11-18
 
@@ -207,7 +215,7 @@ A ball that falls back to the active shooter lane can settle onto its plunger an
 
 ## Environmental motion review contract — 2026-11-18
 
-Seven included themes share a Zone-owned motion controller and a disk-backed Prototype Motion Lab. The November 21 production review selected Casino Night B for its rotating large star signs. The other six themes use C. Diagnostic overrides remain process-local. Each theme can have one primary environmental signal, optional secondary ambience and stable architecture. Lava Reef stays outside this system. See [Theme Life](THEME_LIFE.md) and the [matched gameplay comparisons](THEME_LIFE_PRODUCTION_REVIEW.md).
+The [motion registry](../scripts/theme_motion/registry.gd) compares five themes. Casino Night uses B for its rotating large star signs. The other four use C. Egg Fleet and Emerald Coast also use the scenery clock. Diagnostic overrides remain process-local. The earlier [Theme Life study](THEME_LIFE.md) and [matched gameplay comparisons](THEME_LIFE_PRODUCTION_REVIEW.md) preserve the roster used in those reviews.
 
 ## Moving bumper, score chute and gameplay views — 2026-11-18
 
@@ -231,7 +239,9 @@ The oval bumper travels horizontally between authored endpoints and keeps its or
 
 **Confirmed production atmosphere model — 2026-11-01:** Act geometry × Theme × Atmosphere Variant. Named, project-owned variants belong to Themes and are selected once per Zone with independent deterministic weighted randomness. Atmosphere applies to reusable Act × Theme bakes at runtime; it is not another bake dimension. The Lab retains separate user-local drafts and protects source Default appearances. Optional semantic terrain-category, background, foliage and decorative-neon hue controls preserve gameplay/readability exclusions. The initial roster contains only Defaults; Alex authors the final looks. See [production atmosphere ownership](ATMOSPHERE_VARIANTS.md).
 
-## Status and use
+## Historical design and implementation notes
+
+The following entries record earlier builds, including retired modes and former content pools. Use [Current game](#current-game) for today's play modes and roster. A feature marked implemented below was available at that milestone.
 
 **Confirmed passive telemetry evidence V4 — 2026-11-04:** Prototype JSON now records per-Act character/type and thesis, powered Slingshot activations, valid Drop Target hits/unique targets/Bank completions/timed resets, Speed approach outcomes by tuning-relative distance, Flight active time/lifts, Power affected-object types, and bounded 10 Hz ordinary Ball-speed statistics. Existing difficulty, timing, scoring, combo, enemy and Buddy metrics retain their meanings. Score categories remain authoritative: Drop Targets still use Switch/Bank scoring. Wide Spring Saver is absent and reports unavailable; interaction-gap analysis is deferred. No gameplay, targeting, balance or RNG changes. See [definitions, exclusions and version compatibility](PROTOTYPE_TELEMETRY.md).
 
@@ -324,9 +334,9 @@ This document records the project's intended direction, not a claim that its sys
 
 **Optional presentation experiment — 2026-10-25:** Normal Green Hill includes an OFF / Pixel-Dither / N64-ish / CRT / VHS comparison, cycled with F4. Effects can stack through F1's multiselect or the Retro live panel (toolbar button / Shift+F4). Live sliders adjust resolution, dither, larger CRT phosphor cells and glow, and VHS noise/bleed; settings remain session-only. It starts with the user-selected N64-ish + VHS + CRT stack, filters only the world SubViewport, and retains the native-resolution HUD. Green Hill starts with Dramatic Pinball and zoom 2.0; F11 or the footer button toggles fullscreen and restores the previous window. Existing MIT shaders supply the effects; tuning is provisional and no aesthetic is selected as the game's identity. Physics, gameplay, camera logic and Act loading remain independent. See [Retro Filter Lab](RETRO_FILTER_LAB.md) for source/license notes, identical-scene captures, tuning and measured limitations.
 
-### Current design and implementation snapshot — 2026-10-24
+### Retired alpha snapshot — 2026-10-24
 
-The current product defaults to an endlessly replayable Free Play physics sandbox. Standalone Score Attack adds a single-table objective; optional Green Hill Zone adds the first three-Act loop with score gates, checkpoint retries and Chao drafts. All modes share authoritative invisible 2D physics, seeded geometry, profiles, modifiers and the existing score events. The primitive playground and integrated Green Hill presentation remain separate launch options. Zone 2, permanent progression, limited lives, bosses, shops and rarity are outside the current prototype.
+The alpha opened in a generated Free Play physics sandbox. Standalone Score Attack added a single-table objective. The old Green Hill Zone tested a three-Act loop with score gates, checkpoint retries and Chao drafts. These modes shared invisible 2D physics, seeded geometry, profiles, modifiers and score events. The project retired this generator and these modes in October.
 
 Free Play and standalone Score Attack use the **Vertical Traversal Playground**: a seeded three-section course with reusable dual-connector middle chunks, bottom and middle flipper pairs plus a short upper flipper, reproducible difficulty preferences, a following perspective camera and fixed overview. Green Hill Zone extends the same construction to nine connected chunks with one bottom launch deck and one final cap. Shared physics profiles/modifiers, scoring, swept ring collection with cosmetic flight and live tuning remain intact. Generator validation and regression results are documented in `VERIFICATION.md`; subjective difficulty remains a playtesting question.
 
@@ -439,7 +449,7 @@ Completion update: the missing script was supplied by the prototype implementati
 
 The game should be accessible and immediately fun while supporting deep combinations of character physics, passive abilities, collectible Chao, scoring modifiers, and character-specific specials. Windows is the initial platform; Android is a potential later target. Development uses Godot 4 and GDScript.
 
-## Current scope: Playground, Score Attack and Green Hill Zone
+## Retired alpha modes — Playground, Score Attack and Green Hill Zone
 
 **Confirmed playground scope:** Free Play and standalone Score Attack generate three connected sections: the familiar bottom launch deck, a reusable middle with top/bottom openings and recovery flippers, and a capped upper section. Follow the ball upward, horizontally and back down. Falling between chunks is normal gameplay; drains in these two modes return to the bottom without checkpoints. Free Play remains an endlessly replayable sandbox. Green Hill Zone is a separate optional progression experiment described below; it does not replace the sandbox, difficulty preferences or construction-grid tools.
 
@@ -753,7 +763,7 @@ Near-term Zone playtesting should judge gate returns, final-climb timing, checkp
 
 Keep tentative values labeled until validated. Record implementation differences here when they arise, with their impact and a proposed next step. Do not interrupt the current phase or refactor unrelated code merely to satisfy a future design concept.
 
-### Selectable Chemical Plant presentation — 2026-10-25
+### Retired Chemical Plant presentation — 2026-10-25
 
 **Confirmed and implemented:** Green Hill and Chemical Plant are two data/art implementations of one presentation theme contract. The main game's Theme selector reskins the current authored or generated playfield while preserving the Act, physics bodies, gameplay objects, ring state, characters, scoring, lifecycle and camera state. Chemical Plant provides original procedural metal floors, framed machinery walls, cool night lighting, an industrial skyline and twelve collisionless decor variants, including emissive fluid vessels. Existing generic slots resolve deterministically per Act/slot/theme; no Act stores mesh paths or theme IDs. This is a visual skin, not a second Zone campaign. Retro filters remain optional. Matched open/curved example scenes and captures are documented in [Chemical Plant](CHEMICAL_PLANT.md). Material brightness, prop composition and night readability remain provisional art tuning for human review.
 

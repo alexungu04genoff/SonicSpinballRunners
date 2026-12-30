@@ -1,4 +1,13 @@
-# Endless authored-Act experiment
+# Endless graphics test and scored player rotation
+
+| Launcher | Act pool | Theme pool | Rules |
+|---|---|---|---|
+| Play Prototype.cmd, choose Endless | Selected authored Acts | Selected themes | Score targets, Goal Rings and Buddy drafts |
+| Play Endless Rotation.cmd | Boards 1–30 | 16 available | Scored Prototype player profile |
+| Play Endless.cmd | Seven snapshots | Five defaults | Graphics and streaming test |
+| Play Endless.cmd -ActRotation | Boards 1–30 | All 16 | Graphics and streaming test |
+
+Both graphics tests use unlimited checkpoint retries without score gates. The [stream plan](../scripts/endless/endless_plan.gd) defines the two Act pools. The [shared roster](../scripts/themes/theme_roster.gd) defines the full theme list and the default subset.
 
 ## Thirty-Act rotation — 2026-12-19
 
@@ -16,7 +25,7 @@ The seven streaming Acts bake into 35 variants across Green Hill, Casino Night, 
 
 Windows rendering defaults to **Forward+ / Vulkan** (2026-11-01), matching the Act editor and Lighting/Atmosphere Lab. Existing exported executables must be rebuilt to pick up the migration. Bakes remain source-hashed resources; first-use device-specific shader warm-up still happens during play.
 
-Open **Play Endless.cmd** after **Bake Endless.cmd** for the separate graphics, theme and streaming stress test. The main roguelite run is **Play Prototype.cmd**; F5 and **Play Act.cmd** start the standalone authored player. The procedural alpha modes are retired.
+Open **Play Endless.cmd** after **Bake Endless.cmd** for the graphics, theme and streaming stress test. **Play Prototype.cmd**, **Play Act.cmd** without arguments and Godot F5 all open Prototype Run Setup. Use [editor Play](PLAYABLE_PROTOTYPE.md#editor-play-uses-prototype) to test a single saved Act.
 
 The trial uses seven checked-in snapshots in `data/endless/`: **Second Simple**, **Third Complex**, **First Try Smooth Decor**, **RampMania**, **Reverse C Spring**, **Secret Entry** and **SpringUp**. Each Zone selects three distinct shuffled Acts from this pool under one theme. Adjacent Acts do not repeat across a Zone boundary. Themes use a shuffled bag without adjacent repeats. There are no score gates or limited lives. Shared ball physics, controls, profiles, mechanics and characters remain authoritative.
 
@@ -30,11 +39,11 @@ The background blend starts 200 pixels before a Zone entrance and finishes 250 p
 
 ## Bake from the editor, then load from disk
 
-1. Finish verification and playtesting, then save the Act in Act Builder.
-2. Click **Bake** in the editor header. The same offline baker used by **Bake Endless.cmd** prepares the saved Act for every theme.
+1. Finish verification and playtesting, then save the Act in Act Geometry Editor.
+2. Click **Bake** in the editor header. The same offline baker used by **Bake Endless.cmd** prepares the saved Act for the default themes.
 3. Keep `<Act name>.bake/` beside its `.tres` source, together with `data/endless/themes.bake/`, `data/endless/assets.bake/` and referenced imported assets.
 
-**Version 6** stores reusable Endless preparation data on disk:
+The [current bake format](../scripts/endless/geometry_bake.gd) is version 9. The offline baker stores reusable preparation data on disk.
 
 - Act sidecars contain pre-decomposed terrain collision shapes, complete visual recipes, material assignments, explicit animation bindings and CPU instance buffers. Primitive geometry is converted to vertex buffers offline.
 - Successful full document and rail-clearance validation is recorded with the Act bake. The runtime accepts this receipt only when the document, engine and pipeline fingerprints match and collision records are complete. The editor, standalone player and offline baker retain full validation; stale or incomplete Endless bakes stop with a rebake message.
@@ -46,7 +55,11 @@ Sidecars record their source and presentation-pipeline fingerprints, including e
 
 `template_library.gd` now owns disk loading, graphics staging and bounded caches. `template_builder.gd` adds authored construction and disk output for editor **Bake**, the batch baker and the explicitly selected developer fallback. Normal Endless cannot select construction in response to a failed load. Obsolete geometry-only loading, the raw geometry cache, the unused material-stripping helper and the duplicate material-probe helper have been removed; probe tests exercise the production warm-manifest implementation.
 
-**Bake Endless.cmd** bakes the seven trial snapshots across eight themes (56 variants); it is an authoring operation, not a session loading screen. Editor **Bake** saves beside the selected document and does not publish it into the fixed pool. Updating `data/acts/` does not update its snapshot in `data/endless/`. The four additions were copied unchanged from `data/acts/Authored/`, registered in `endless_plan.gd`, and validated across all 49 ordered connector pairs. Publishing future Acts still requires an explicit snapshot, roster update, connector verification and offline bake.
+Editor **Bake** saves beside the selected document. Updating `data/acts/` leaves the separate snapshots in `data/endless/` unchanged. Adding an Act to that graphics pool requires an explicit snapshot, roster update, connector verification and offline bake.
+
+## Historical bake trials
+
+The eight-theme, 56-recipe results below describe an earlier build. Use the launcher table above for today's pools.
 
 ### Flat surface trial
 

@@ -2,9 +2,15 @@
 
 The production model is **Act geometry × Theme × Atmosphere Variant**. Geometry and material topology still bake only as Act × Theme, including that Act/theme's scenery sidecar. Atmosphere is applied to those reusable recipes at runtime. Production does not read `user://lighting_lab_presets.cfg`.
 
-## Selectable baselines
+## Saved appearances
 
-Every theme offers **Default**, fourteen common starting looks and three signature looks. Sunset, Night and Stormfront share time-of-day cues across themes. Green Hill reflects its sky on the ocean, Ice Cap adjusts the lake and aurora, and Aquarium picks up the light on lagoon glass and lanterns.
+The [active roster](../scripts/themes/theme_roster.gd) has 16 Zones. Each [Zone file](../data/atmospheres) contains one **Default · Authored** and five named variants, for 96 saved appearances. A Zone and a look within a Zone have separate IDs. For example, a **Sky Sanctuary** look on Meridian Garden does not create a standalone Sky Sanctuary Zone.
+
+To try a lighting change, select the Zone and Default in Atmosphere Lab, then choose **Play Prototype**. This passes an unsaved snapshot to the Act test. Saving the selected variant changes its own overrides. Changes to shared source materials or theme defaults can affect other looks.
+
+## Lab starting looks
+
+The [Lab recipes](../scripts/atmosphere/lighting_looks.gd) provide starting points for editing. The following table lists themes with signature recipes. The player rotation uses the saved appearances above.
 
 | Theme | Signature looks |
 | --- | --- |
@@ -13,17 +19,21 @@ Every theme offers **Default**, fourteen common starting looks and three signatu
 | Ice Cap | Sundog Halo, Magnetic Midnight, Diamond Dust |
 | Rooftop Run | Bell Tower Blush, Rain on Terracotta, Festival of Kites |
 | Aquarium Park | Lantern Parade, Koi Moon, Sea Glass Morning |
-| Egg Fleet (material preview) | Signal Flare, Searchlight Watch, Cloudbreak Convoy |
+| Egg Fleet | Signal Flare, Searchlight Watch, Cloudbreak Convoy |
 
 Choose a baseline in **Atmosphere Lab → Try an atmosphere…**. The recipes start from the source art, including the character and hardware colors. Saved edits to Default and user-local drafts cannot change a starting look. All presets share the baked Act and theme geometry.
 
 **Run Setup → Settings → Themes** lists saved variants with an authored marker. By default all authored variants participate. The picker uses each checked variant's saved weight once per Zone. Each theme has 100 points across its authored variants. Selecting a subset divides each weight by the selected total. **Random** uses only the entries enabled for rotation in the Lab. The full stock recipe collection remains available in the Lab. Castle and Original Zone palettes retain the material colors from the environment branch. Individual colors apply when the loaded scenery exposes the corresponding material binding.
 
-## Smooth shadows on approved appearances — 2026-12-01
+## Historical lighting reviews
+
+The dated reviews below describe the rosters and settings at capture time. Use the saved appearances above for current selections.
+
+### Smooth shadows on approved appearances — 2026-12-01
 
 The 43 reviewed Defaults and named appearances use zero for both `shadow/levels` and `ssao/levels`. With **Use atmosphere** selected, this gives smooth cast shadows and native SSAO on Forward+. Strength, radius, contrast and sun settings vary by appearance. The [lighting review](lighting-consistency-20261201/README.md) records the values and the two matched court views from that review.
 
-## Five base-game Defaults as authored on 2026-11-28
+### Five base-game Defaults as authored on 2026-11-28
 
 The art directions below describe the November 28 records in roster order.
 
@@ -37,7 +47,7 @@ The art directions below describe the November 28 records in roster order.
 
 Native SSAO darkens the feet of bumpers and the inside corners of banks. The gain ranges from 12× on Rooftop's paving to 14.5× on Ice Cap's snow. Contact radii span 0.37–0.52 world units, while the key lights cast longer shadows that show each object's height. Camera-depth fog begins 5–5.5 world units from the camera. Ice Cap and Aquarium Park also have directional fog whose clear zone follows the camera's table target. Device shadow treatments still control how the local machine renders the authored cast tones.
 
-## Production Default atmosphere signatures — 2026-11-09
+### Production Default atmosphere signatures — 2026-11-09
 
 The first identity pass covered Green Hill, Chemical Plant, Rooftop Run and Casino Night. Alex initially deferred the other four themes until their texture rework, then requested the remaining pass after those materials landed. Production Retro remains on. OFF captures are lighting diagnostics only.
 
@@ -55,7 +65,7 @@ Only the four saved Default value dictionaries change. Exposure, tonemapper, all
 
 Every Theme has an authored **Default** atmosphere. Its appearance, enabled flag and weight are editable and save like other variants. Its ID/name remain fixed and the entry cannot be deleted. The Theme must still have an enabled positive-weight choice. An empty override dictionary still means the source appearance. Quick looks and old Lab saves are never promoted automatically.
 
-## Zone Defaults — 2026-11-01
+## Historical Zone Defaults — 2026-11-01
 
 Alex requested a fresh set of eight production Defaults, retaining gameplay visibility at night. These replace the previous saved Default lighting/palette values; other named variants and user-local Lab drafts remain intact. Select **Default** in the Lab selector to review them. **Show original atmosphere** still compares against source theme values.
 
@@ -85,12 +95,9 @@ Nearby Green Hill beaches previously used an untagged sand material, independent
 | Theme | Local controls added or verified |
 | --- | --- |
 | Green Hill | Nearby sand and rock tint; existing terrain and Foliage controls remain separate. |
-| Chemical Plant | Industrial body, metal and trim tints cover tanks, pipes and matching decor; cyan/pink retain their existing controls. |
 | Rooftop Run | Roof tint; existing Architecture and Vegetation tints already cover nearby facades and planting. |
 | Casino Night | Decorative metal tint and textured housing tint where present; existing skyline/neon controls cover the other landmark materials. |
-| Sky Sanctuary | Ruin stone tint is applied before the existing ruin haze, preserving both controls. |
 | Ice Cap | Snow, solid ice and mountain ridge tints, including vertex-colored ridges; crystals and Foliage remain separate. |
-| Lava Reef | Rock/mineral and mining-metal tints; existing magma/crystal controls remain separate. |
 | Aquarium Park | Architecture and roof tints, including vertex-colored roof tiles; lanterns, coral, water and Foliage retain their controls. |
 
 Shared prop materials use the same family control in nearby scenery and authored decor, and in distant copies where the source material is shared. Tint defaults are white and preserve authored shading. Controls use normal variant persistence and per-color Stack with Hue. Palette tagging now copies metadata dictionaries before editing them: retagging a duplicated, hazed material previously could overwrite its source material's bindings. Geometry, collision, placement and render-pass counts are unchanged. Recipe refresh is required for the new material tags.
@@ -123,10 +130,8 @@ Foliage means visible plant tissue: fronds, leaves, needles, vines, moss, shrubs
 | --- | --- |
 | Green Hill | Palm fronds, shrubs, decorative grass tufts, sunflower stems/leaves and distant vegetation mounds. Island turf and playable grass remain separate. |
 | Rooftop Run | Hedge/planter greenery and cypress foliage, including textured local materials. Vegetation tint remains a Palette input. |
-| Sky Sanctuary | Vines, moss, blossom stems and palm leaves; scenery haze remains a separate Palette input. |
 | Ice Cap | Pine/fir needles and frost-grass blades. Frost grass has a private shared copy of the snow material, with identical neutral appearance, so snowcaps do not follow it. |
 | Aquarium Park | The existing `plant` material, currently used for teal stalks in the branching aquatic arrangements. Pink coral branches retain Coral; fish retain Aquatic accent. |
-| Chemical Plant / Lava Reef | No plant materials; Foliage controls are hidden. |
 | Casino Night | The palm is a stylized mint-neon fixture, sharing its light material with casino accents. It deliberately remains under Neon/Neon mint, including its fronds. Foliage controls are hidden; signs are never classified as plants. |
 
 Controls, including Stack with Hue, appear only when the current preview contains Foliage bindings. A plant-free Act may therefore hide them even in a supporting theme. Saved values remain valid. Shared material tags survive Decor conversion, local/distant scenery copies, baking and runtime binding. Vegetation Palette inputs are applied before the single final Foliage adjustment; textured foliage shifts its sampled colors rather than a neutral tint. Selective Hue ranges follow that adjustment and can be disabled for Foliage with Stack with Hue. Neutral settings preserve source colors; no geometry, collision, random sampling, render pass or per-frame traversal is added. Frost grass's separate semantic material can split it from snow in a material batch; ordinary static batching remains enabled.
@@ -218,9 +223,9 @@ Each resident Zone owns private environment/sky state and one edited material co
 
 Adjacent Zones can use the same Theme with different variants. Their background viewports keep separate skies and materials; foreground light/environment parameters follow the existing distance-driven transition. Numeric lighting/fog/glow values blend. Discrete tonemapper/adjustment modes switch at the midpoint. No new light, viewport, render pass, screen-reading effect, refraction or texture rebake is introduced. Static MultiMeshes and recipe topology remain unchanged.
 
-The shader/binding implementation requires one ordinary source-hash bake refresh. Subsequent named-variant creation, renaming, weighting or color edits do not change the bake matrix or recipe fingerprint. Production remains five Acts × eight Themes (40 variants); Endless remains seven × eight (56). Runtime ignores the Lab save file and packaged games include the production registry.
+The [baker](../scripts/endless/act_baker.gd) prepares geometry for each Act and theme. Standard Prototype uses 39 Acts across 16 Zones. The numbered rotation uses 30 of those Acts. The separate graphics tour defaults to seven snapshots across five themes. Creating, renaming, reweighting or recoloring a variant reuses existing geometry. The runtime reads the production registry and ignores local Lab presets.
 
-## Verification
+## Historical verification
 
 The Foliage audit passed 444 all-prop checks in the working art checkout and 422 in clean staged source, plus 765 selective-range checks and 1,458 Lab checks. All 96 refreshed recipes passed material-role coverage (7,290 checks); both bake audits passed (401/465), batching passed 111 checks, and six streamed transitions passed 2,634 checks including live plant recoloring and non-plant isolation. Source defaults, variant weights and lighting files were not edited. Existing local Casino import warnings and streaming shutdown ObjectDB warnings remain. No performance benchmark was run.
 

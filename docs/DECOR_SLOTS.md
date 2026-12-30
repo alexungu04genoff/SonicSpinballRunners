@@ -4,7 +4,7 @@ The Act Editor stores theme-independent decor slots. The active presentation ski
 
 ## Try the examples
 
-Open **Act Geometry Editor.cmd → Load** to edit a file below. Open **Play Green Hill.cmd → Load Act…** to play it. Press **O** for an overview of the composition; normal follow mode remains available.
+Open **Act Geometry Editor.cmd → Load** to edit a file below. Choose a preview theme and press **Play Act**.
 
 | File | Composition | Slots |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ For Small, Medium and Big Auto slots, `DecorSkin.resolve()` hashes the JSON arra
 
 The document fingerprint, deep-copy history, validation, and atomic save/reload comparison include variant mode, index and scatter ownership. Angles and scale use the existing exact numeric byte storage convention. Formats 2–11 load in memory without rewriting source files; current saves use format 12. Old decor remains manual. Formats below 7 cannot carry decor, below 10 cannot carry fixed-variant fields, and below 12 cannot carry scatter ownership. Existing terrain transforms and composite outlines remain exact.
 
-For two-monitor authoring, save in the editor, then click **Reload Act** beside **Load Act…** in the main game, or press **F5**. Reload reads the current file without a picker, rebuilds the entire authored playfield and current theme, resolves decor again, and returns the ball to serve. It retains presentation preferences and the previous pause state. A missing file or invalid draft leaves the live Act intact; correct the file and press F5 again.
+For two-monitor authoring, save in the editor and use **Pause → Restart run** in the Act test. Prototype rebuilds the Act from the saved file, resolves decor for the chosen theme and returns the Ball to serve.
 
 ## Skin and runtime ownership
 

@@ -1,6 +1,6 @@
-# Editable terrain textures across all eight themes
+# Historical terrain texture study — eight themes
 
-**Authority correction — 2026-11-04:** Images below document historical source-material studies in Visual Lab/direct builders. Earlier “actual-game” wording did not mean Prototype. For current production appearance, use the [baked eight-theme Prototype comparison](PRODUCTION_APPEARANCE.md). Selected local artwork may supersede the original PNG generations described here.
+These Visual Lab and source builder studies predate the [current roster](../scripts/themes/theme_roster.gd). Use the [Prototype capture workflow](PRODUCTION_APPEARANCE.md) to review current art.
 
 Every registered theme now has image-based floor, raised-top, wall, outer-facade and ramp artwork, plus floor and top borders that follow the final terrain contours. Ramp edge caps use the same top-border artwork with route-distance coordinates. These are presentation changes: Act geometry, collisions, route height, width, control points, scoring and physics remain unchanged.
 

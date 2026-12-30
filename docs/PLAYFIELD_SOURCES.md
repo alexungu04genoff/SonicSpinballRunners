@@ -1,21 +1,23 @@
 # Authored Act play, Prototype and Endless
 
-Standalone Play Act supports level authoring; Prototype is the configurable roguelite run; Endless is the separate graphics/streaming stress test. Gameplay flows through Act Geometry Editor → Play Act → Bake Prototype → Play Prototype. Graphics work flows through Bake Endless → Play Endless. The alpha's random table generator, generated chunk recipes, Score Attack and score-gated Green Hill Zone have been retired. Historical design and verification documents may still describe those prototypes.
+Prototype owns both single-Act playtests and the configurable roguelite run. **Play Endless.cmd** opens a separate graphics and streaming test. The random table generator, generated Free Play, Score Attack and score-gated Green Hill progression are retired.
 
 ## Launch and reload
 
-1. Open **Play Act.cmd**. The default is First Try Smooth Decor from the production authored pool.
-2. Choose **Load Act…** to open a saved `.tres` containing a Spawn point. The picker pauses play and restores the previous pause state.
-3. Press X or gamepad X to release the ball. Z/C or LB/RB operate the flippers, the arrow keys or left stick steer, and Space or A activates the selected special.
-4. Save changes in the Act Editor, then choose **Reload Act** or press F5. Invalid saves preserve the current playable Act.
+1. In **Act Geometry Editor.cmd**, load an Act with a Spawn point, select a theme and save changes.
+2. Choose **Play Act**. Prototype opens a single-Act Practice test using the saved source geometry.
+3. After an edit, save and choose **Pause → Restart run** in the test.
+4. Use **Bake Prototype.cmd** and **Play Prototype.cmd** to check the published pool.
 
-Reload rebuilds authored terrain, objects, rings, decor and presentation, then resets to Spawn. Theme, retro filters, camera tuning, follow/overview choice, fullscreen state and the previous pause state persist. **Replay Act** uses the same saved file. Character selection, Scorecraft and F1 tuning remain available. The old Chao Lab is retired; Prototype uses the current Adventure Buddy system. Scores in standalone play are optional feedback, without a target or gate.
+Godot F5 and **Play Act.cmd** without arguments open Run Setup. To test a specific Act from PowerShell, run `& ".\Play Act.cmd" -ActPath "data/acts/scale_comparison.tres"`.
 
-For a specific Act, launch `experiments/visual_lab/visual_lab.tscn` with `-- --act res://data/acts/scale_comparison.tres`. Missing files or Spawn points report an error; no generated substitute is created.
+The [Prototype pool](../scripts/prototype/run_plan.gd) discovers saved Acts under `data/acts/Authored`. Other editable levels include candidates, workshop examples and regression fixtures. The [numbered rotation and graphics tour](../scripts/endless/endless_plan.gd) have separate path lists.
 
-**Play Endless.cmd** starts the streamed mode: three authored Acts per themed Zone, seamless entrances, independently prepared next-theme scenery and blended backgrounds/lighting. See [Endless mode](ENDLESS_MODE.md) for offline baking and streaming details. Its random seed chooses authored Act/theme order, not procedural geometry.
+For scored Endless with Buddy drafts, choose **Endless** in Run Setup. For the graphics tour, run **Bake Endless.cmd** and **Play Endless.cmd**. See [Endless mode](ENDLESS_MODE.md).
 
-## Ownership and contract
+## Shared systems and source preview
+
+The details below describe the underlying source preview and its diagnostic controls. For Prototype controls, see the [player guide](PLAYABLE_PROTOTYPE.md).
 
 `game.gd` creates one `PhysicsTuning`, `PlaygroundInput`, `PlaygroundBall`, `RingField`, `Scorecraft`, `CharacterSpecials` and HUD. Those instances survive Act changes. `TablePresentation`, its `Camera3D`, `WorldEnvironment`, key light and the Green Hill character presenter survive too; only playfield geometry, object meshes and per-layout feedback are rebuilt.
 

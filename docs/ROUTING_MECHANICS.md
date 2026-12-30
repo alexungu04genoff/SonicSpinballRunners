@@ -4,7 +4,7 @@ Implemented 2026-10-27 in the existing Act Editor, authoritative 2D engine and t
 
 ## Play and edit the sandbox
 
-Load [Routing Mechanics — Switch, Divert, Light, Dash](../data/acts/routing_mechanics_sandbox.tres) through **Act Geometry Editor → Load** or the main game's **Load Act**. Save changes, then use **Reload Act / F5** in the main game. The same saved document works in both applications.
+Load [Routing Mechanics — Switch, Divert, Light, Dash](../data/acts/routing_mechanics_sandbox.tres) through **Act Geometry Editor → Load** and choose **Play Act**. After editing, save and use **Pause → Restart run** in Prototype.
 
 The lower court has two floor switches and a green wall switch on the left wall. Completing their bank awards 250 points and sets the routing arm to B. State A returns an upward shot toward the lower court; B redirects it toward the upper left. A center spring supplies a stronger climb alongside the ordinary flippers. Above the arm, four physical posts define three passing gaps. Each clean shot earns 100 points; lighting all three awards 750, then clears the lights after 0.5 seconds. The cyan dash panel accelerates the upper left lane toward the exit and ring trail.
 

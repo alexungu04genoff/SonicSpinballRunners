@@ -1,5 +1,11 @@
 # Atmosphere authoring
 
+Use the [active Zone roster](../scripts/themes/theme_roster.gd), [saved variants](ATMOSPHERE_VARIANTS.md#saved-appearances) and [Lighting Lab guide](LIGHTING_LAB.md) for current work. Choose **Play Prototype** to review an unsaved look on the selected Act.
+
+## Historical Lab rollout
+
+The notes below record the October and November tools. Their theme lists, launch instructions and preset storage rules reflect those builds.
+
 **Shadow authoring (2026-11-19).** The Shadows tab separates atmosphere blur, physical penumbra, opacity and biases from six machine-local quality controls. See [device quality and migration](DEVICE_SHADOW_QUALITY.md).
 
 **Production variants (2026-11-01):** Named Theme atmospheres, weights, protected defaults, independent terrain-category/background/foliage/neon hue controls and deterministic Zone selection are now available in the same Lab. See [Atmosphere Variants](ATMOSPHERE_VARIANTS.md). Older lab-only ownership statements below describe the initial authoring pass.

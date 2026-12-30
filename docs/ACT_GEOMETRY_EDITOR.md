@@ -32,7 +32,7 @@ Reusable qualification commands, run against an imported disposable snapshot:
 
 The first command exports temporary mixed, linked and smoothed fixtures and tests
 format-19 persistence, editing, recovery and fresh-process preferences. The second
-uses the normal baker and rendered Prototype for all eight themes, including
+uses the normal baker and rendered Prototype to check the fixtures, including
 separate horizontal and vertical linked-assembly cases. It checks disk recipes,
 2D collision, object IDs/banks, collisionless 3D transforms, controls, scoring and
 zero fallback builds. Neither command edits the production Act pool.
@@ -237,7 +237,7 @@ In **Select / Move**, click any ring to select the whole trail. Drag its body to
 
 Rings have a **0.18-cell diameter**, centralized as `RING_RADIUS_CELLS` in `scripts/act_dimensions.gd`. Selection adds only a faint endpoint line and small handles. `ring_trails.gd` owns deterministic generation and default spacing; it has no runtime dependencies. The main Green Hill app uses this function to populate its existing `RingField`, scoring, special meter, Scorecraft and pickup presentation. A trail is limited to 4,096 rings to reject unbounded resource input without freezing the editor.
 
-The editor remains **authoring and persistence only**. Load its saved file through the main Green Hill app's **Level source / Load Act…** controls to play the exact trails using normal ring collection and character systems. See [playfield sources](PLAYFIELD_SOURCES.md).
+Save the Act and choose **Play Act** to try the trails with Prototype's ring collection and character systems. See [playfield sources](PLAYFIELD_SOURCES.md).
 
 ## Entry and Exit
 
@@ -322,7 +322,7 @@ Composite outlines, smoothing metadata, fractional terrain offsets and fine terr
 
 Transforms apply clockwise quarter-turns, then mirrors along the final screen axes. Rotate composes another clockwise turn with existing mirrors. Primitive saves reference shape IDs; composites store their final points. Normal field/shape validation and the existing unsaved-change workflow remain in place.
 
-The canvas emits edit requests; the editor owns mutations and history. Boolean union and smoothing are explicit editor-time operations in `composite_terrain.gd`; no automatic terrain cleanup, grid-occupancy masks or procedural-chunk assumptions are added. Save a file with Spawn, then load it through **Play Green Hill.cmd → Level source / Load Act…** to play its exact geometry in the existing game. See [the shared engine contract](PLAYFIELD_SOURCES.md). Runtime compilation remains separate from authoring. Boost pads, hazards, difficulty/reachability checks, horizontal Act alignment and Zone assembly remain deferred.
+The canvas emits edit requests. The editor owns mutations and history. Boolean union and smoothing are explicit editor-time operations in `composite_terrain.gd`. Save an Act with Spawn and choose **Play Act** to test its exact geometry. Runtime compilation remains separate from authoring. See [the shared engine contract](PLAYFIELD_SOURCES.md).
 
 ## Verification
 

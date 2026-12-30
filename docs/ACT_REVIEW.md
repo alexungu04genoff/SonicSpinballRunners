@@ -44,7 +44,7 @@ Act format **18** adds `authored_difficulty` (integer 1–5, default 3) and `des
 
 Both fields participate in the existing full-document fingerprint and copy/undo path. Consequently, this format change and later metadata edits invalidate old bake receipts under the normal convention. Use **Bake Prototype** or **Bake Endless** before their normal baked runs. Editor **Play Act** continues to build its selected Act in memory. There is no new metadata-only bake cache or bypass.
 
-Prototype telemetry format **3** adds `authored_difficulty`, `authored_difficulty_label` and `act_fingerprint` to completed and partial Act telemetry rows. Existing source/title, theme, character/type/action, run configuration, scores, lost Balls and timing evidence remain available. Values come from the resident Act document used by that run, so later file edits cannot relabel old evidence. Both clipboard export and automatic local archives use this schema. Old archives are neither rewritten nor assumed to have a rating; absent metadata stays unknown in legacy callers.
+[Prototype telemetry v6](PROTOTYPE_TELEMETRY.md) retains the `authored_difficulty`, `authored_difficulty_label` and `act_fingerprint` fields introduced in v3. Completed and partial Act rows take these values from the document used by that run. Later file edits cannot relabel old evidence. Older archives without a rating retain an unknown value.
 
 The source plus fingerprint permits future comparisons of the same Act revision and authored rating against drains, target time, Goal delay and score/sec. No aggregation/dashboard is implemented in V1. A later system may recommend reviewing an Easy Act after punishing playtests; it must never alter authored difficulty automatically.
 

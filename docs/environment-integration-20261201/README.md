@@ -1,4 +1,6 @@
-# Completed environments on main
+# Historical environment integration — December 1
+
+This report predates roster and variant retirements. See the [active roster](../../scripts/themes/theme_roster.gd) and [saved appearances](../ATMOSPHERE_VARIANTS.md#saved-appearances) for current counts.
 
 This consolidation merges `codex/three-zone-integration` at `606e0f5` and `codex/castle-original-era-atmospheres` at `c031422`, starting from main's approved lighting baseline `fda213d`.
 

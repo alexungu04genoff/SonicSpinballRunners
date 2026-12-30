@@ -1,6 +1,6 @@
-# Lava Reef — the golden cavern
+# Lava Reef — retired Zone
 
-Implemented 2026-10-25 as the seventh selectable presentation theme. Choose **Lava Reef** in the existing Theme dropdown in **Play Green Hill**. The same authored or generated table becomes an Act 1-inspired golden rock shelf above an active magma chamber. This is an original low-poly interpretation, not extracted Sega artwork.
+Lava Reef left the [active roster](../scripts/themes/theme_roster.gd). The October 25 study below placed a golden rock shelf above an active magma chamber. Its commands and captures refer to that build.
 
 ![Lava Reef cavern study](lava-captures/cavern.png)
 

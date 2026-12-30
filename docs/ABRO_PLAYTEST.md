@@ -7,8 +7,8 @@ Use a Windows x64 PC with a Vulkan-capable graphics driver.
 The first launch is preset to **Sonic**, **Practice** (unlimited retries),
 **Sound effects off**, and **3 Zones / 9 Acts**.
 
-The selected theme pool is **Green Hill, Chemical Plant, Casino Night and Rooftop Run**.
-Each run shuffles three of those four themes, with three Acts in each Zone.
+The selected theme pool is **Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park**.
+Each run shuffles three of those five themes, with three Acts in each Zone.
 Start another run to get a different course. Theme and Act selections remain editable.
 
 All five production Acts are included and selected: **First Try Smooth Decor,

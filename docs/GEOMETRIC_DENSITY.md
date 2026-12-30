@@ -1,5 +1,7 @@
 # Geometric density and style — 2026-11-04
 
+The density guidance still applies. The counts, images and tests below document the November builds. See the [content inventory](CONTENT_INVENTORY.md) for active Zones and the [production capture workflow](PRODUCTION_APPEARANCE.md) for new comparisons.
+
 **2026-11-17 supporting-model update:** the [model/depth pass](MODEL_DEPTH.md) replaces Green Hill's primitive rocks with shared 36-triangle chipped meshes and Ice fir cones with shared 24-triangle notched boughs. Aquarium coral uses tapered six-sided branches. New distant scenery uses the existing ordinary primitive families, with 21-triangle Ice peaks and broad architectural modules. The budgets below still guide construction; earlier totals are historical and are not measurements of the larger backgrounds.
 
 The subsequent Green Hill polish retains the 16-step loop silhouette while removing the separate grass lips from its faces. Its running surface now uses a continuous UV unwrap. Only the coastal variant shortens its approaches; authored footprint envelopes remain unchanged. Compact headlands reuse the existing rock and shrub families. [Matched appearance evidence](green-hill-polish-20261117/green_hill.jpg).
@@ -69,7 +71,7 @@ Apparent source offenders already neutralized by baking:
 
 **Bumper:** compared the production 16-side baseline against 16 and 12 with six-sided bolts. Choose 12 for circular bodies/pivots and six for bolts. Five visible material groups plus the existing nonshadowing accents/shadow grouping remain; the whole constructed actor has seven mesh nodes before and after. Visible triangles fall 1,276→676, and shadow-only triangles 508→388. The 48-side source request was never assumed to survive the bake.
 
-## All eight themes
+## Eight themes in the November study
 
 | Theme | Change or deliberate retention |
 | --- | --- |

@@ -1,5 +1,13 @@
 # SONIC SPINBALL RUNNERS — SHARED BRAIN SAVE
 
+## Start here for the current game
+
+Bro, check the [live Zone roster](../scripts/themes/theme_roster.gd) before picking a level for review. We have 16 active Zones and [96 authored appearances](../data/atmospheres), six per Zone including Default. Sky Sanctuary, Chemical Plant and Lava Reef are retired. For cloud banks, try Egg Fleet. For an indoor gravity lab, try Crazy Gadget.
+
+[Prototype](PLAYABLE_PROTOTYPE.md) offers 39 authored Acts, including the 30 numbered boards used by the player rotation. Scored Endless lives in Run Setup. [Play Endless.cmd](ENDLESS_MODE.md) is the graphics test with seven snapshots and five default themes. The standard game has 21 runners, seven Teams, 52 Buddies and telemetry v6. The [Buddy Pilot](BUDDY_PILOT.md) tests 100 Buddies separately.
+
+The [current inventory](CONTENT_INVENTORY.md) and the code take priority over older notes. Dated entries describe their builds. We keep the old screenshots, ideas and handoff below for context. Bro, a familiar name can still be a look on another Zone. Meridian Garden has a Sky Sanctuary variant.
+
 ## Mac and Cheese — 2026-12-26
 
 **Build Mac and Cheese.cmd** makes [Felix's two offline Mac playtests](MAC_AND_CHEESE.md). Spinball uses the 100-Buddy Pilot, numbered Boards and Felix's adjustable physics. Bumper Shot opens straight into the native workshop Sandbox. Each has a separate temporary home and a local data ZIP. Keep the standard 52-Buddy roster and the Windows teaching build separate.
@@ -84,7 +92,7 @@ The Special bar repeats the runner’s Type icon and action name. The charge per
 
 Keep Buddy, Team and Special descriptions short and conversational. Use [the shared vocabulary](../scripts/prototype/mechanic_terms.gd) for bold cyan terms. If one explanation mentions another mechanic, explain both in the same panel. A player reading about physical Rings should learn what a Ring Link does right there. Shared rules like the 100 charge limit belong in **Keywords**, available from setup, pause and Buddy drafts.
 
-Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The game, editor, graphics tour and Atmosphere Lab all use the same 16-Zone roster. Show only authored variants in player runs. After the Sirens remains available in the Lab. Discard retired theme and variant IDs when reading settings. The Mini ARK Buddy remains a separate gameplay item. Keep old single-variant preferences readable. Each theme has 100 points across the authored variants. Display the saved weights and the selected total. Roll once per Zone using the relative weights of the checked entries. Clearing the selection restores the Lab's enabled authored entries and their weights.
+Settings fills the game window. Classic, Adventure, Modern and Originals are display groups. The game, editor, 30-board graphics tour and Atmosphere Lab all use the same 16-Zone roster. Show only authored variants in player runs. Discard retired theme and variant IDs when reading settings. The Mini ARK Buddy remains a separate gameplay item. Keep old single-variant preferences readable. Each theme has 100 points across the authored variants. Display the saved weights and the selected total. Roll once per Zone using the relative weights of the checked entries. Clearing the selection restores the Lab's enabled authored entries and their weights.
 
 ## Thirty Acts and a clear climb — 2026-12-19
 
@@ -473,7 +481,7 @@ The Speed special is now Target Boost. Sonic runs and Shadow skates toward the l
 
 ## Five stages, two flipper shots — 2026-11-21
 
-Alex picked one stage per game for the current roster. Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park share the same authored Acts. In the [Workshop](LOOP_WORKSHOP.md), let the yellow spring carry the serve across the hill into the upright Loop. The left flipper feeds a climbing ramp and the right flipper shoots the angled Loop. Small and tall Loops have separate point values. The earlier eight-theme reviews below describe those builds. The pre-pivot Sky Sanctuary source is recorded in the Workshop notes.
+Alex picked one stage per game for this November build. Green Hill, Casino Night, Ice Cap, Rooftop Run and Aquarium Park still form the default graphics test pool. In the [Workshop](LOOP_WORKSHOP.md), let the yellow spring carry the serve across the hill into the upright Loop. The left flipper feeds a climbing ramp and the right flipper shoots the angled Loop. Small and tall Loops have separate point values. The earlier eight-theme reviews below describe those builds.
 
 Clover Scoop joins the Prototype pool as an Easy Act. It borrows SpringUp’s serve above one flipper and First Try’s short ring guides. The yellow spring sends Sonic across a small upright loop and into the right-hand goal pocket. The two smoothed banks can be unpacked with Unsmooth into their original 29 half-size stamps.
 
@@ -653,7 +661,7 @@ Alex approved the remaining phases after the tiny floor-density correction. The 
 
 The real Ice Cap theme and normal production path own `assets/textures/ice_cap/selected/`; source previews share those bindings and disk bakes retain the normals. Visual Lab F8 exposes only material detail and normal strength, reaching private and baked copies. Current details are in [ICE_CAP.md](ICE_CAP.md); experiment boards and older receipts remain historical. Alex requested wider Prototype screenshots with production Retro on. No commit or push is authorized during this material workflow.
 
-## Lava Reef materials are current — Phase 5, 2026-11-09
+## Retired Zone study — Lava Reef materials, 2026-11-09
 
 Alex approved the matched ochre rock floors, muted timber (darkened 4%), purple basalt walls and pipes, basalt ramps, gold guards and iron/brass facades. The eight albedos remain byte-identical. After rejecting subtle normal and recessed-geometry trials, Alex chose the exaggerated normal-only diagnostic: **6.0 on floor 1C and timber/insets 5B**, with **0.85 on other roles**. The geometry experiment is retired from the production path; flat visual surfaces, authored contours and authoritative 2D collision remain unchanged. No parallax. Lava, crystals, atmosphere and Retro remain current.
 
@@ -667,7 +675,7 @@ After approving the red border, Alex explicitly asked Bro to finish Phases 4 and
 
 The legacy terrain-material initialization is removed, while border widths remain 4/2 pixels. The bake policy preserves materials tagged `aquarium_selected`; both Prototype and Endless use the same selected factory. Visual Lab F8 exposes only Material detail and Normal strength. Its signals reach live bindings; `aquarium_selected_materials.gd.set_detail()` also reaches private/baked materials and batches. Current Prototype evidence is under `experiments/aquarium_texture_refined/final_review/`: normal gameplay and ramp views, matched detail-off controls, normal-only pixel response, unchanged camera/game state and current source-pixel matches. Historical albedo-only images remain under `phase3/`. See `docs/AQUARIUM_MATERIALS.md` for ownership and regeneration. No full regression suite, benchmark, commit or push; motion/feel testing remains separate from this completed material workflow.
 
-## Sky Sanctuary materials are current — Phase 5, 2026-11-09
+## Retired Zone study — Sky Sanctuary materials, 2026-11-09
 
 Alex approved the albedo/mapping review, including the low-angle wall views: 1A blue-inset paving, 2B green coping, 3B jade-column walls, 5A stone/grass upper paving, 6A green crowns, 7B azure ramps, 8A inset guards and 9B coffer facades. Role 4 is omitted. The eight albedos remain byte-identical. Phase 4 adds structural OpenGL normals and roughness under `assets/textures/sky_sanctuary/selected/`, with height PNGs retained as source references only. The response baker reuses the approved albedo shader's module definitions; color brightness does not drive height. No parallax, displacement, metallic or emission was added. Turf remains matte and low relief. Published atmosphere and terrain geometry stay unchanged.
 
@@ -747,7 +755,9 @@ The panel counts real generated Rings (including rails), baseline objects and di
 
 Act format 18 preserves the fields through saves and undo; legacy Acts become Standard in memory. Full-document fingerprints still own bake freshness, so old bakes need the normal rebake. Telemetry v3 snapshots difficulty and revision with each Act's existing playtest evidence. Analytics can come later and can only suggest review. See [Act Review](ACT_REVIEW.md). Alex still gets the final say after playing the thing.
 
-> Repository edition: shared context for Alex, Sol and Codex. The chat-opening directions below belong to the original handoff, not to every repository task. Current code, current docs and newer agreed decisions win. Update major facts together; keep the jokes and the archaeology.
+## Historical handoff
+
+> This is the original handoff for Alex, Sol and Codex. The chat-opening directions, old rosters and words like “current” below belong to that build. Check the [current game](#start-here-for-the-current-game) before using any of them. Keep the jokes and the archaeology.
 
 Hey! This is a context transfer for an ongoing passion project called **Sonic Spinball Runners**.
 
@@ -1213,7 +1223,7 @@ Do not recommend lowering physics rate merely to inflate the FPS counter unless 
 
 # CHARACTER PRESENTATION
 
-## Current type-action decision — 2026-11-04
+## Type-action decision — 2026-11-04
 
 Character gameplay is now **Type Action + existing physics profile**. Sonic and Shadow share Speed / Target Dash, Tails uses Fly / Flight, and Knuckles uses Power / Table Smash. No signatures or Team Tags yet: first find out whether these three actions are fun.
 
@@ -1576,7 +1586,7 @@ Current production spacing is roughly:
 Spacing remains tunable.
 
 
-# CURRENT PROTOTYPE RUN SETUP
+# HISTORICAL PROTOTYPE RUN SETUP
 
 Prototype supports configurable runs.
 
@@ -1598,9 +1608,9 @@ So:
 - 2 Zones = 6 Acts;
 - 7 Zones = 21 Acts.
 
-## Theme pool
+## Historical theme pool
 
-Registered themes:
+This handoff recorded eight themes.
 
 1. Green Hill
 2. Chemical Plant
@@ -1789,7 +1799,7 @@ The Goal Ring can be:
 This distinction is important for telemetry and level design.
 
 
-# CURRENT CONTROLS
+# HISTORICAL CONTROLS
 
 ## Keyboard
 
@@ -1878,7 +1888,7 @@ The old Chao Lab can die.
 The modifier foundation should live.
 
 
-# CURRENT SCORECRAFT V1
+# HISTORICAL SCORECRAFT V1
 
 Combo/Scoring Economy V1 is implemented.
 
@@ -2220,11 +2230,11 @@ Current area abilities use controlled/base scoring semantics rather than becomin
 If Alex proposes “Shadow instantly wins,” remind him that a game should generally continue existing after pressing A.
 
 
-# CURRENT SONIC RUNNERS ADVENTURE BUDDIES
+# ORIGINAL SONIC RUNNERS ADVENTURE BUDDIES
 
 The roguelite companion identities come from **Sonic Runners Adventure**.
 
-Current roster:
+The original draft pool contained eleven Buddies.
 
 1. Chip
 2. Dark Chao
@@ -2264,7 +2274,7 @@ Upgrading an owned persistent Buddy does not consume another slot.
 One-shot Buddies do not consume persistent slots.
 
 
-# CURRENT BUDDY EFFECTS
+# ORIGINAL BUDDY EFFECTS
 
 ## Chip
 
@@ -2552,7 +2562,7 @@ It does not always need to end with:
 
 
 
-# CURRENT BUDDY EVALUATION QUESTIONS — NOT VERDICTS
+# EARLY BUDDY EVALUATION QUESTIONS
 
 The implemented roster has a few obvious discussion targets, but these are **questions for playtesting**, not an instruction to immediately rework them. Effect values come from [buddy_catalog.gd](../scripts/prototype/buddy_catalog.gd); claims about strength, visibility or routing impact below are design inferences to test.
 
@@ -2861,9 +2871,9 @@ Telemetry prevented the wrong fix.
 This is exactly why we collect it.
 
 
-# THEMES
+# HISTORICAL THEMES
 
-Registered themes:
+This eight-theme snapshot predates the [active roster](../scripts/themes/theme_roster.gd).
 
 1. Green Hill
 2. Chemical Plant
@@ -2892,7 +2902,7 @@ Theme controls:
 Theme must not change physics.
 
 
-# THEME FLAVORS
+# HISTORICAL THEME FLAVORS
 
 ## Green Hill
 
@@ -3094,7 +3104,7 @@ The bake is useful for this engine.
 Optional GLB export could be a debug/art tool, but it should not replace the native runtime bake.
 
 
-# CURRENT BAKE OPTIMIZATION
+# EARLY BAKE OPTIMIZATION
 
 The baker already performs some visual-only optimization:
 
@@ -3720,7 +3730,7 @@ Rapid iteration matters.
 Do not invent a testing religion around a tiny experiment.
 
 
-# CURRENT NEAR-TERM DIRECTION
+# NEAR-TERM DIRECTION AT HANDOFF
 
 Broadly:
 
@@ -3916,7 +3926,7 @@ Alex requested three separate trim color groups: Edges are outer floor rims, Bor
 
 # REPOSITORY SNAPSHOT AND COMMIT HISTORY — KEEP THIS LAST
 
-## Current repository context — cleanup and first performance pass, 2026-10-30
+## Historical repository context — cleanup and first performance pass, 2026-10-30
 
 `main @ 77ecd3ff536fd5b8f868bc7994ef2eeb3debac71`
 
@@ -3952,7 +3962,7 @@ At that historical snapshot:
 - the SRA Buddy roster contains 11 entries.
 - persistent Buddy cap is 5.
 - Prototype discovers Acts dynamically from `data/acts/Authored`.
-- `Second Simple.tres` still exists there even though it is intended cleanup residue.
+- Second Simple was still in the pool at this point. Only its Endless snapshot remains after the December cleanup.
 - old Chao Lab cleanup is intended but should not be assumed complete until a newer commit confirms it.
 
 Newer repository evidence or a newer implementation report wins over this snapshot.

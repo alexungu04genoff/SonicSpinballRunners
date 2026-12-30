@@ -1,6 +1,8 @@
-# Vertical Traversal Playground: generation contract
+# Vertical Traversal Playground — retired generator
 
-## Current generator v11
+This is the historical contract for the procedural alpha. The current [playfield workflow](PLAYFIELD_SOURCES.md) uses saved Acts for both Prototype and Endless.
+
+## Generator v11
 
 Version 11 updates the bottom funnel to a 70px mouth with a central drain sensor and a gravity-fed side serve. It also preserves explicitly tagged checkpoint geometry in shared descriptors while excluding that retracted geometry from entry-open route checks. Active funnel passage, recovery and drain behavior have separate real-physics checks. Existing catalogue resources and normal flipper forces remain shared. Historical v10 fingerprints change because the lower deck's rails changed.
 
